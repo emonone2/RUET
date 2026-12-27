@@ -39,4 +39,12 @@ Serve the contents of `docs` as static files on port 3000. The generated `docs/i
 
 ## Publish
 
-GitHub Pages serves `/docs` from `main`. After changing the game, run `npm run build` and commit the updated `docs/index.html` alongside the source. Keep `docs/.nojekyll` so the static bundle is served unchanged.
+GitHub Pages serves the root of the `gh-pages` branch. The same static files are tracked under `docs/` on `main`. Keep `docs/.nojekyll` so the game is served unchanged.
+
+To update the site, run `npm run build` and `npm test`, then commit and push the source and updated `docs/index.html` to `main`. After checking for any independent changes on the deployment branch, publish the committed files from the repository root.
+
+```sh
+git fetch origin gh-pages
+site=$(git commit-tree main:docs -p origin/gh-pages -m "Publish RUET Skyguard")
+git push origin "$site:refs/heads/gh-pages"
+```
