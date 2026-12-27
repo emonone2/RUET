@@ -1,3 +1,4 @@
+import {memorialHeight} from './landmarks.js'
 import {views as demo,pond} from './layout.js'
 import {radarBackground,directory,area} from './navigator.js'
 import * as T from 'three'
@@ -9,7 +10,7 @@ const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1
 if(touch)document.body.classList.add('touch')
 const testGL=document.createElement('canvas').getContext('webgl2')
 const driver=testGL?.getExtension('WEBGL_debug_renderer_info')
-const lite=driver&&/swiftshader|llvmpipe|software/i.test(testGL.getParameter(driver.UNMASKED_RENDERER_WEBGL))
+const lite=(touch&&navigator.hardwareConcurrency<=6)||driver&&/swiftshader|llvmpipe|software/i.test(testGL.getParameter(driver.UNMASKED_RENDERER_WEBGL))
 testGL?.getExtension('WEBGL_lose_context')?.loseContext()
 let renderer
 try{
@@ -17,7 +18,7 @@ try{
 }catch(e){$('load').textContent='WebGL 2 required. Enable hardware acceleration or try another browser.';throw e}
 renderer.autoClear=false
 renderer.shadowMap.enabled=true
-renderer.shadowMap.type=lite?T.BasicShadowMap:T.PCFShadowMap
+renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.shadowMap.autoUpdate=false
 renderer.shadowMap.needsUpdate=true
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(66,1,.045,480),worldCamera=cam.position
@@ -229,20 +230,22 @@ function move(dt){
  let f=k('KeyW')-k('KeyS')+stick[1],r=k('KeyD')-k('KeyA')+stick[0]
  let speed=dt*(tour?(worldCamera.y<4?6:21):6.9)*(k('ShiftLeft')?1.65:1)*(1-.45*zoom)/Math.max(1,hypot(r,f))
  let dx=(r*cos(yaw)-f*sin(yaw))*speed,dz=(-f*cos(yaw)-r*sin(yaw))*speed
- const p=worldCamera
+ const p=worldCamera,base=memorialHeight(p.x,p.z)
  if(tour){
-  let prev=p.y;p.y=clamp(p.y+(k('Space')-k('KeyC'))*dt*13,1.65,155)
+  let prev=p.y;p.y=clamp(p.y+(k('Space')-k('KeyC'))*dt*13,1.65+base,155)
   if(!free(p,.36,true))p.y=prev
  }else{
   bob+=hypot(dx,dz)*1.67
   vy-=dt*15;alt=Math.max(0,alt+vy*dt);if(!alt)vy=0
-  p.y=1.72+alt+sin(bob)*.036
+  p.y=1.72+base+alt+sin(bob)*.036
  }
  const sub=Math.max(1,Math.ceil(hypot(dx,dz)/.45))
  for(let i=0;i<sub;i++){
   p.x+=dx/sub;if(!free(p,.37,tour))p.x-=dx/sub
   p.z+=dz/sub;if(!free(p,.37,tour))p.z-=dz/sub
  }
+ const step=memorialHeight(p.x,p.z)-base
+ if(!tour||p.y<=1.65+base+.01)p.y+=step
  cam.rotation.set(pitch+recoil*.009,yaw,0,'YXZ')
 }
 const pool=Array.from({length:6},drone)
@@ -411,8 +414,8 @@ function frame(ms){
  const dt=Math.min(.08,(ms-last)*.001);last=ms
  if(!step(dt))return
  const menu=state==='menu'||state==='guide'&&from==='menu'
- world.sky.position.copy(worldCamera);world.cull(worldCamera)
- if(worldCamera.distanceToSquared(shadowAt)>54*54&&worldCamera.y<35){
+ world.sky.position.copy(worldCamera);world.cull(worldCamera,t)
+ if(worldCamera.distanceToSquared(shadowAt)>28*28&&worldCamera.y<35){
   shadowAt.copy(worldCamera);world.sunlight(shadowAt.x,shadowAt.z);renderer.shadowMap.needsUpdate=true
  }
  scene.fog.density=.0077-.00335*clamp((worldCamera.y-10)/54,0,1)

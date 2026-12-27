@@ -6,8 +6,8 @@ function route(width,...points){
  for(let i=1;i<points.length;i++)roads.push([...points[i-1],...points[i],width])
 }
 // Highway, campus frontage and avenue. The admin block ends the first axis.
-route(21,[-190,16],[180,16])
-route(10,[109,16],[109,-271],[120,-341],[159,-437])
+route(26,[-190,18.5],[180,18.5])
+route(10,[109,18.5],[109,-271],[120,-341],[159,-437])
 route(18,[0,6],[0,-42])
 route(9,[0,-42],[-8,-54],[-30,-54],[-43,-65],[-43,-253])
 route(9,[0,-42],[8,-54],[31,-54],[42,-67],[42,-82],[58,-82],[58,-253])
@@ -97,16 +97,16 @@ export const landmarks=[
 const shots=[
  ['MAIN GATE',-4,2.45,26,-5.05,6.51,0,57],
  ['CAMPUS AERIAL',-31,78,68,1,0,-53,63],
- ['SHAHEED MINAR',36,2.2,-27,36,4,-8,56],
+ ['SHAHEED MINAR',36,2.6,-27,36,4.29,-8,56],
  ['AUDITORIUM',63.5,2.1,-29,68,4.2,-49,59],
  ['CENTRAL AVENUE',0,1.8,-13,0,4.8,-57,62],
  ['ADMINISTRATION',0,2,-46,0,5,-68,66],
  ['ACADEMIC TOWERS',3,41,-40,0,14,-92,58],
- ['ARCHITECTURE',-46,4,-52,-59,6,-76,60],
+ ['ARCHITECTURE',-45,3.2,-57.4,-58,6,-71,60],
  ['CIVIL ENGINEERING',-54,2,-89,-59,6,-110,64],
  ['POND',-9,5,-125,-24,2,-165,62],
  ['WATER TOWER',-16,5,-192,-20,9.5,-215,58],
- ['ME & METROLOGY',18,3,-81,26,11,-110,64],
+ ['ME & METROLOGY',22,3.6,-79,26,12,-107,64],
  ['LAB AVENUE',58,2,-158,57,5,-245,64],
  ['CSE & ETE',74,24,-73,80,5,-101,64],
  ['EEE',74,3,-120,80,6,-147,63],

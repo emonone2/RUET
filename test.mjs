@@ -5,7 +5,7 @@ import {build} from 'esbuild'
 import {readFileSync} from 'node:fs'
 const read=f=>readFileSync(f,'utf8')
 const bundle=await build({stdin:{contents:read('game.js')+`
- window.inspectGame=()=>({step,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free})
+ window.inspectGame=()=>({step,world,scene,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free})
 `,resolveDir:process.cwd()},bundle:true,write:false,minify:true})
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 try{
@@ -32,6 +32,24 @@ try{
    key('KeyM')
   }
   check(visited.size===el('stops').children.length,'distinct camera views')
+  // At ground level the free camera should follow both flights and landings.
+  el('stops').children[2].click();wait(1)
+  const {worldCamera:walk,scene,world}=get()
+  key('KeyC');wait(6);key('KeyC',false)
+  key('KeyW');wait(48)
+  check(walk.z>-16&&walk.z< -13&&Math.abs(walk.y-2.23)<.03,'first memorial landing')
+  wait(23);key('KeyW',false)
+  check(walk.z>-10.55&&walk.y>2.79,'memorial platform')
+  key('KeyS');wait(71);key('KeyS',false)
+  check(Math.abs(walk.y-1.65)<.02,'memorial descent')
+  const shuttle=scene.getObjectByName('Highway shuttle')
+  const leaves=scene.getObjectByName('Falling leaves')
+  world.cull(walk,1)
+  const busX=shuttle.position.x,leafY=leaves.instanceMatrix.array[13]
+  world.cull(walk,2)
+  check(shuttle.visible&&shuttle.position.x>busX&&shuttle.position.z>29.5,'shuttle in outer lane')
+  check(leaves.visible&&leaves.instanceMatrix.array[13]!==leafY,'leaf animation')
+  key('KeyM')
   el('stops').children[1].click();wait(1)
   const p=get().worldCamera,z=p.z,y=p.y
   key('KeyW');key('Space');wait(30);key('KeyW',false);key('Space',false)
@@ -74,7 +92,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points)
-  return 'Campus map, viewpoints, routes, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'Campus map, viewpoints, routes, memorial steps, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  }))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

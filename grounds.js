@@ -1,8 +1,11 @@
+import {pondSurface} from './ambience.js'
+import {memorial} from './landmarks.js'
 import {roads,pond} from './layout.js'
 import * as T from 'three'
 const white=0xf3f2e9,grey=0xb5b3ab,brick=0xa64532,steel=0x4a5451
 const {PI,cos,sin,hypot}=Math
-export function grounds({box,block,add,cyl,round,rod,label,shadeSpots,rand,pick,leaf,scene,road}){
+export function grounds(kit){
+ const {finish,box,block,add,cyl,round,rod,label,shadeSpots,rand,pick,leaf,scene,road}=kit
  // One continuous road texture across each junction, with endpoint caps.
  const areas={drive:[],path:[]}
  for(const [x,z,u,v,w] of roads){
@@ -13,7 +16,7 @@ export function grounds({box,block,add,cyl,round,rod,label,shadeSpots,rand,pick,
   if(w>=21||w===10){
    for(let j=2;j<l;j+=5)box(0xffefb5,x+j*sin(a),.021,z+j*cos(a),.12,.013,2.2,0,a)
   }
-  if(w===18||w===21||w<4)continue
+  if(w===18||w>=21||w<4)continue
   for(let side of [-1,1])for(let j=1;j<l-1;j+=1.5){
    const dx=x+j*sin(a)+(w/2+.58)*side*cos(a),dz=z+j*cos(a)-(w/2+.58)*side*sin(a)
    if(roads.some(([x1,z1,x2,z2,width])=>{
@@ -22,6 +25,15 @@ export function grounds({box,block,add,cyl,round,rod,label,shadeSpots,rand,pick,
     return hypot(dx-x1-q*(x2-x1),dz-z1-q*(z2-z1))<width/2+.45
    }))continue
    box(pick([0xbd8c70,0xad7860,0xc89779]),dx,.035,dz,1.26,.123,1.49,0,a)
+   if(w>=5){
+    const xx=dx-side*.515*cos(a),zz=dz+side*.515*sin(a)
+    box(0xb5b3ab,xx,.061,zz,.188,.176,1.493,0,a)
+    if(j%15===4){
+     const gx=dx-side*.945*cos(a),gz=dz+side*.945*sin(a)
+     box(0x25292b,gx,.022,gz,.4,.017,.83,0,a)
+     for(let k=-4;k<=4;k++)box(steel,gx+k*.083*sin(a),.038,gz+k*.083*cos(a),.4,.019,.034,0,a)
+    }
+   }
    if(z<-300&&w===7)box(j%3===1?0xeaaaa0:brick,dx-side*.53*cos(a),.095,dz+side*.53*sin(a),.21,.22,1.49,0,a)
   }
  }
@@ -31,13 +43,13 @@ export function grounds({box,block,add,cyl,round,rod,label,shadeSpots,rand,pick,
    const i=pos.length/3
    for(let [u,v] of [[-1,-1],[-1,1],[1,1],[1,-1]]){
     let X=x+cos(a)*w*u/2+sin(a)*l*v/2,Z=z-sin(a)*w*u/2+cos(a)*l*v/2
-    pos.push(X,name==='path'?.003:.012,Z);uv.push(X/10,Z/10)
+    pos.push(X,name==='path'?.003:.012,Z);uv.push(X/(name==='path'?3.45:11),Z/(name==='path'?3.45:11))
    }
    indices.push(i,i+1,i+2,i,i+2,i+3)
   }
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals()
-  const m=new T.Mesh(g,name==='drive'?road:new T.MeshLambertMaterial({color:0xdcb693}))
+  const m=new T.Mesh(g,name==='drive'?road:finish.walkway)
   m.receiveShadow=true;scene.add(m)
  }
  for(let side of [-1,1]){
@@ -48,6 +60,22 @@ export function grounds({box,block,add,cyl,round,rod,label,shadeSpots,rand,pick,
    box(i%2?white:0x465357,9*side,.12,z,.22,.22,.997)
   }
  }
+ // Concrete gullies and inspection covers on the main avenue.
+ for(let s of [-1,1]){
+  for(let z of [-9,-21,-34]){
+   box(0x2e3231,8.56*s,.022,z,.51,.026,1.05)
+   for(let j=-5;j<=5;j++)box(0x6b6f6e,8.56*s,.046,z+j*.091,.51,.033,.042)
+  }
+  for(let z of [-7,-26,-38]){
+   const x=s*7.21
+   add(cyl,0x423e3a,x,.031,z,.425,.027,.425)
+   add(round,0x66635c,x,.049,z,.361,.022,.361)
+   for(let j=-3;j<=3;j++)box(0x474a45,x+j*.076,.065,z,.032,.015,.56-.051*Math.abs(j))
+  }
+ }
+ for(let x=-176;x<178;x+=7){
+  for(let offset of [-6.2,6.2])box(0xd4ccaf,x,.019,18.5+offset,3,.011,.099)
+ }
  // Driveway, seating and forecourt details.
  box(0xb0a397,-59,.018,-17,34,.074,20)
  box(0xc4a58d,80,.02,-86,14,.066,8)
@@ -56,25 +84,7 @@ export function grounds({box,block,add,cyl,round,rod,label,shadeSpots,rand,pick,
   for(let a of [-1,1])box(white,x+a,.23,z+.25,.29,.58,.62)
   block(x,z+.23,3,.61,.62)
  }
- // Memorial, facing north across the lawn with terracotta terraces.
- const mx=36,mz=-8
- for(let i=0;i<5;i++){
-  box(0xba5a48,mx,.085+i*.154,mz+i*.41,22-i*1.38,.179,10.4-i*.82)
-  box(0xd98168,mx,.154+i*.154,mz-5.2+i*.82,.035+22-i*1.38,.055,.14)
- }
- box(white,mx,.859,mz,15,.23,6.9)
- add(round,0xc82131,mx,4.1,mz+1,2.25,.25,2.25,PI/2)
- for(let i=-2;i<=2;i++){
-  const x=mx+2.8*i,z=mz-Math.abs(i)*.79,h=i===0?7.15:5.6-.61*Math.abs(i)
-  for(let s of [-1,0,1])box(white,x+s*.89,1+h/2,z,s?.24:.13,h,.39)
-  box(white,x,1+h,z,2.02,.3,.46)
-  if(!i){
-   for(let s of [-1,0,1])rod(white,[x+s*.89,h+1,z],[x+s*.89,h+1.58,z-1.1],.12)
-   box(white,x,h+1.58,z-1.1,2,.22,.24)
-  }
- }
- block(mx,mz-1,14,3,6)
- for(let i=0;i<2;i++)for(let j=0;j<3;j++)box(0xb65b49,30+i*12,.086+j*.13,-17+j*.54,9,.17,.59)
+ memorial(kit)
  // Tall slender cross-braced columns under the cylindrical water tank.
  for(let i=0;i<10;i++){
   const a=i*PI/5,x=-20+3.45*cos(a),z=-215+3.45*sin(a)
@@ -86,15 +96,20 @@ export function grounds({box,block,add,cyl,round,rod,label,shadeSpots,rand,pick,
   }
  }
  for(let [r,y,h,c] of [[4.28,14.75,.41,grey],[4.55,16.94,4.06,white],[4.69,19.03,.23,0x685b51]])add(round,c,-20,y,-215,r,h,r)
+ for(let y of [15.42,17.67,18.84])add(round,0xc2c0b6,-20,y,-215,4.59,.128,4.59)
+ for(let j=0;j<32;j++){
+  const a=j*PI/16,b=(j+1)*PI/16
+  const point=(t,h)=>[-20+4.41*cos(t),h,-215+4.41*sin(t)]
+  rod(steel,point(a,19.1),point(a,20.08),.029)
+  for(let y of [19.55,20.08])rod(steel,point(a,y),point(b,y),.026)
+ }
+ for(let s of [-1,1])rod(steel,[-20+s*.39,0,-210.27],[-20+s*.39,20,-210.27],.043)
+ for(let y=.35;y<20;y+=.329)rod(steel,[-20.39,y,-210.27],[-19.61,y,-210.27],.029)
  block(-20,-215,8.8,8.8,4.8,14.45)
- // Pond: earth rim, olive water, reflection streaks and brick steps.
+ // Pond bank, rippling water and brick steps.
  let {x,z,rx,rz}=pond
  add(round,0xa3834f,x,.005,z,rx+.57,.06,rz+.68)
- add(round,0x497b65,x,.048,z,rx,.038,rz)
- for(let i=0;i<293;i++){
-  const a=rand()*PI*2,r=Math.sqrt(rand())*.95
-  box(pick([0x668962,0x8ca786,0x557e5d]),x+rx*r*cos(a),.073,z+rz*r*sin(a),.17+rand()*1.37,.011,.05+rand()*.14)
- }
+ pondSurface(kit)
  for(let j=0;j<6;j++)box(0x9e6a4f,-8+j*.55,.07+.097*j,-155,.62,.15,8.76)
  // North sports field, gates and a steel canopy over the bleachers.
  const lawn=0x89ac4b

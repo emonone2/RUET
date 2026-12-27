@@ -33,8 +33,13 @@ npm start
 
 Serve the contents of `docs` as static files on port 3000. The generated `docs/index.html` can also be copied alone. To run the fixed-step gameplay tests, set `CHROMIUM` to a local Chromium binary (default `/usr/bin/chromium`) and run `npm test`. The tests use Playwright and a seeded simulation to exercise controls, flight, damage, reload, defeat, replay and victory. They do not benchmark real-time frame rate.
 
+Run `node render-test.mjs` after building to check WebGL shader compilation in Chromium. Software rendering can take several minutes.
+
 - `layout.js` records roads, landmarks and cameras shared by the scene and the map in `navigator.js`.
-- `architecture.js`, `grounds.js` and `planting.js` model exterior details and landscaping.
+- `architecture.js`, `facades.js` and `landmarks.js` model the buildings and memorial steps.
+- `finishes.js` generates textures, tinted glass and projected canopy shading.
+- `grounds.js`, `planting.js` and `foliage.js` model roads, paving, trees, shrubs and wind.
+- `ambience.js` animates the pond surface, leaves and highway shuttle.
 - `campus.js` builds the campus, lighting and collision bounds.
 - `models.js` contains the weapon and quadcopters.
 - `game.js` handles rendering, input, HUD, sound and simulation.

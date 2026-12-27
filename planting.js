@@ -1,14 +1,20 @@
+import {foliage} from './foliage.js'
 import * as T from 'three'
 import {buildings,roads,views} from './layout.js'
 const {PI,sin,cos,hypot}=Math
 
-export function plant({add,box,cyl,leaf,stone,rod,block,shadeSpots,rand,pick,texture,special,lite}){
- // A spray of small individual leaves, wrapped around each solid crown.
- const spray=new T.PlaneGeometry(1,1,2,2)
- const pos=spray.attributes.position
- for(let i=0;i<pos.count;i++)pos.setZ(i,.12-.71*(pos.getX(i)**2+pos.getY(i)**2))
- spray.computeVertexNormals()
- const crown=new T.SphereGeometry(1,9,6)
+export function plant(kit){
+ const {add,leaf,stone,rod,block,shadeSpots,rand,pick,texture,special,lite,finish}=kit
+ const {tuft:spray,frond,grass}=foliage(kit)
+ const wood=(color,a,b,r)=>rod(color,a,b,r,finish.trunk)
+ const crown=new T.SphereGeometry(1,10,8)
+ const v=crown.attributes.position
+ for(let i=0;i<v.count;i++){
+  const a=v.getX(i),b=v.getY(i),c=v.getZ(i)
+  const d=1+sin(6*a+4*c)*cos(4*b+7*a)*.21+sin(12*c+6*b)*.08
+  v.setXYZ(i,d*a,b*d,c*d)
+ }
+ crown.computeVertexNormals()
  const leafTexture=texture(256,256,c=>{
    c.fillStyle='#8c9b86';c.fillRect(0,0,256,256)
    for(let i=0;i<4800;i++){
@@ -18,69 +24,111 @@ export function plant({add,box,cyl,leaf,stone,rod,block,shadeSpots,rand,pick,tex
    }
  })
  special.set(crown,new T.MeshLambertMaterial({map:leafTexture}))
- const leaves=texture(256,256,c=>{
-  for(let i=0;i<880;i++){
-   const a=rand()*PI*2,r=Math.sqrt(rand())*113
-   const x=128+r*cos(a),y=128+r*sin(a)
-   c.fillStyle=pick(['#adc57c','#9fb369','#e2efad','#d8e988','#d2ddaa','#7c9c68'])
-   c.beginPath();c.ellipse(x,y,4+rand()*9,2.8+rand()*3,a*.56+rand()*2,0,PI*2);c.fill()
+ // A cupped five-petal blossom for beds and flowering shrubs.
+ const petals=[],indices=[]
+ for(let j=0;j<5;j++){
+  const a=j*PI*.4
+  for(const [r,w,h] of [[.06,0,0],[.51,-.38,.19],[1,-.34,.44],[1.09,.13,.39],[.81,.43,.34],[.49,.38,.18]]){
+   petals.push(r*cos(a)-w*sin(a),h,r*sin(a)+w*cos(a))
   }
- })
- special.set(spray,new T.MeshLambertMaterial({map:leaves,alphaTest:.44,side:T.DoubleSide}))
+  for(let i=1;i<5;i++)indices.push(j*6,j*6+i+1,j*6+i)
+ }
+ const blossom=new T.BufferGeometry()
+ blossom.setAttribute('position',new T.Float32BufferAttribute(petals,3))
+ blossom.setIndex(indices);blossom.computeVertexNormals()
+ const petalMaterial=new T.MeshLambertMaterial({side:T.DoubleSide})
+ petalMaterial.userData.range=48;special.set(blossom,petalMaterial)
+ function bloom(c,x,y,z,rx,ry){
+  add(blossom,c,x,y,z,.122,.127,.122,rx,ry)
+  add(stone,0xffba3c,x,y+.013,z,.039,.04,.039)
+ }
  function tree(x,z,size=1,kind='shade'){
   const far=kind==='far',flower=kind==='flower',h=(6.8+rand()*2.64)*size,dx=(rand()-.5)*1.45
-  const bark=pick([0x554439,0x594634,0x685240,0x514136]),joints=far?4:7
+  const bark=pick([0x897561,0x9c8064,0x857665,0x846951]),joints=far?4:7
   const hue=rand()*.065+.226
   shadeSpots.push([x,z,1.65*h,1.53*h])
-  rod(bark,[x,0,z],[x+dx*.42,h*.47,z],h*.046)
-  rod(bark,[x+dx*.42,h*.46,z],[x+dx,h*.97,z],h*.028)
-  if(!far)block(x,z,h*.081,h*.081,h*.73)
+  wood(bark,[x,0,z],[x+dx*.42,h*.47,z],h*.046)
+  wood(bark,[x+dx*.42,h*.46,z],[x+dx,h*.97,z],h*.028)
+  if(!far){
+   block(x,z,h*.081,h*.081,h*.73)
+   for(let j=0;j<5;j++){
+    const a=j*PI*.4+h
+    wood(bark,[x+cos(a)*h*.105,-.03,z+sin(a)*h*.105],[x,h*.145,z],h*.021)
+   }
+  }
   for(let j=0;j<joints;j++){
    const a=j*2.4,r=j*h*.53/joints,xx=x+dx+r*cos(a),zz=z+r*sin(a),yy=h*(1.14-.34*j/joints)
    const scale=h*(.266+.087*rand()),l=.23+.092*rand()+.066*(1-j/joints)
    const color=new T.Color().setHSL(hue,.5,l,T.SRGBColorSpace)
    if(!far){
     const elbow=[x+dx*.65+r*.54*cos(a),yy*.68,z+r*.54*sin(a)]
-    rod(bark,[x+dx*.33,h*.34,z],elbow,h*.022)
-    rod(bark,elbow,[xx,yy,zz],h*.013)
+    wood(bark,[x+dx*.33,h*.34,z],elbow,h*.022)
+    wood(bark,elbow,[xx,yy,zz],h*.013)
    }
-   add(far?leaf:crown,color.multiplyScalar(far?1:1.53),xx,yy,zz,scale*1.21,scale*.9,scale*1.17,rand()*.25,a)
-   if(!far)for(let k=0;k<(lite?5:9);k++){
-    const angle=k*2.4+a,dy=rand()*1.13-.48
-    const tint=new T.Color().setHSL(hue-.016,.53,.365+dy*.112,T.SRGBColorSpace)
-    add(spray,tint,xx+scale*cos(angle),yy+scale*dy,zz+scale*sin(angle),scale*1.13,scale*.85,scale*.9,-dy,PI/2-angle,rand()*3)
-    if(flower&&k%2===0)add(stone,pick([0xe64c20,0xff7126,0xd33321]),xx+scale*1.1*cos(angle),yy+scale*.48,zz+scale*sin(angle),.63,.32,.55,rand(),angle)
+   add(crown,color.multiplyScalar(far?1.34:1.53),xx,yy,zz,scale*1.03,scale*.72,scale*.97,rand()*.25,a)
+   if(far){
+    wood(bark,[x+dx*.29,h*.36,z],[xx,yy,zz],h*.018)
+    for(let k=0;k<5;k++){
+     const t=a+k*PI*.4
+     add(spray,color,xx+scale*.86*cos(t),yy+scale*.55*sin(t*3),zz+scale*.86*sin(t),scale*1.65,scale*1.34,scale,-.3,PI/2-t,t)
+    }
+   }else for(let k=0;k<(lite?9:14);k++){
+    const angle=k*2.4+a,dy=rand()*1.46-.76
+    const tint=new T.Color().setHSL(hue-.02,.54,.395+dy*.132,T.SRGBColorSpace)
+    add(spray,tint,xx+scale*.89*cos(angle),yy+scale*dy,zz+scale*.89*sin(angle),scale*1.62,scale*1.28,scale*.97,-dy,PI/2-angle,rand()*3)
+    if(flower&&k%3===0)for(let bud=0;bud<6;bud++)
+     add(stone,pick([0xe64c20,0xff7126,0xd33321]),xx+scale*1.02*cos(angle)+rand()*.62,yy+scale*.19+rand()*.49,zz+scale*sin(angle)+rand()*.61,.142,.108,.134,rand(),angle)
    }
   }
  }
  function palm(x,z,h){
   const lean=rand()-.5
-  rod(0x756045,[x,0,z],[x+lean,h,z],.185);block(x,z,.39,.39,h)
+  wood(0x947859,[x,0,z],[x+lean,h,z],.185);block(x,z,.39,.39,h)
   shadeSpots.push([x,z,4,4])
-  for(let j=0;j<12;j++){
-   const a=j*2.4,span=2.6+rand()*2.07,c=pick([0x397832,0x54812c,0x759833,0x335f31]),lift=rand()*4+1
-   for(let k=0;k<9;k++){
-    const t=(k+.5)/9,y=h+lift*t-(span+.47)*t*t,px=x+lean+span*t*cos(a),pz=z+span*t*sin(a)
-    const pitch=Math.atan((lift-2*(span+.47)*t)/span)
-    add(stone,c,px,y,pz,.51,.07,.11+.24*sin(PI*t),0,-a,pitch)
-    if(!lite)for(let s of [-1,1])add(stone,c,px-.21*sin(a)*s,y-.12,pz+.21*cos(a)*s,.14,.047,.2+.53*sin(PI*t),.42*s,-a+s*.36,pitch)
-   }
+  for(let j=0;j<15;j++){
+   const a=j*2.4,span=3.1+rand()*1.82,c=pick([0x458338,0x649034,0x84a935,0x3e7739])
+   const q=new T.Quaternion().setFromEuler(new T.Euler(.15*sin(a),-a,.35-.042*j,'YXZ'))
+   add(frond,c,x+lean,h,z,span,span*(.6+rand()*.4),1.6,q)
   }
+  for(let i=1;i<15;i++)add(kit.cyl,0x967952,x+lean*i/15,h*i/15,z,.236-i*.004,.059,.236-i*.004)
   for(let i=0;i<4;i++)add(leaf,0x997732,x+lean+.32*cos(i*2),h-.4,z+.32*sin(i*2),.21,.25,.2)
  }
  function pine(x,z,h){
-  rod(0x635047,[x,0,z],[x,h,z],.14);block(x,z,.29,.29,h)
+  const tilt=x===69.65?1.31:0
+  wood(0x795e46,[x,0,z],[x+tilt,h*.921,z],.14);block(x,z,.29,.29,h)
   for(let i=0;i<12;i++){
    let r=(1-i/13)*h*.144
-   add(leaf,i%2?0x264f32:0x386637,x,h*(.26+i*.062),z,r,h*.104,r,0,i*.8)
+   const dx=x+tilt*(.26+i*.062),y=h*(.26+i*.062)
+   add(crown,0x2f6637,dx,y,z,r*.8,h*.084,r*.8,0,i*.8)
+   for(let j=0;j<7;j++){
+    const a=j*2.4+i
+    add(spray,i%2?0x326231:0x537f42,dx+.63*r*cos(a),y,z+.63*r*sin(a),1.31*r,r*.89,.65,.6,PI/2-a,0)
+   }
   }
  }
  function hedge(x,z,n,dx,dz,flower=false){
   for(let i=0;i<n;i++){
    const xx=x+dx*i,zz=z+dz*i,h=.56+rand()*.23
-   add(leaf,pick([0x62872b,0x8b9e2d,0x638d35]),xx,h*.64,zz,.65,h*.74,.65,rand(),rand())
-   if(flower)for(let j=0;j<5;j++)add(stone,pick([0xd6225d,0xfe557a,0xff9f32]),xx+rand()-.5,h*1.25,zz+rand()-.5,.12,.126,.12)
+   add(crown,pick([0x62872b,0x8b9e2d,0x638d35]),xx,h*.64,zz,.65,h*.7,.65,rand(),rand())
+   for(let j=0;j<6;j++){
+    const a=j*2.4
+    add(spray,pick([0x64933a,0x96aa39,0x508435]),xx+.42*cos(a),h*(.48+.51*rand()),zz+.42*sin(a),1.13,.87,.7,-rand()*.8,PI/2-a,a)
+   }
+   if(flower)for(let j=0;j<5;j++)bloom(pick([0xd6225d,0xfe557a,0xff9f32]),xx+rand()-.5,h*1.25,zz+rand()-.5,.32+j*.31,i*.79+j)
   }
+ }
+ for(let side of [-1,1]){
+   grass(side*10.99,-4,49,0,-.73)
+   grass(side*12,-5,44,0,-.77)
+   grass(58+side*6,-85,215,0,-.77)
+   grass(4.92*side,-89,204,0,-.78)
+   grass(36+side*6,-16,10,0,-.77)
+   grass(36+side*11,-5,18,0,-.77)
+   grass(68+side*10,-41,6,0,-.65)
+ }
+ for(let i=0;i<48;i++){
+   const a=i*PI/24
+   grass(-21+13.6*cos(a),-155+30.6*sin(a),5,-sin(a)*.57,cos(a)*.63)
  }
  // Entrance canopy, canteen lawn, auditorium garden.
  for(let [x,z,h] of [[-19,3,1.5],[22,2,1.34],[-26,-8,1.38],[-36,-5,1.27],[-38,-20,1.12],[-21,-42,1.43],[-34,-43,1.18],[52,-29,1],[57,-6,1.45],[90,-6,1.3],[-15,25,1.4],[25,28,1.35]])tree(x,z,h)
@@ -106,11 +154,24 @@ export function plant({add,box,cyl,leaf,stone,rod,block,shadeSpots,rand,pick,tex
   if(!views.some(([,u,,v])=>hypot(x-u,z-v)<6))tree(x,z,.97)
  }
  for(let i=0;i<2;i++){
+   const xx=68+(i?1:-1)*1.57
+   wood(0x83604a,[xx,.3,-39],[xx,2,-39],.068)
+   add(crown,0x416a1e,xx,1.49,-39,.94,.94,.91)
+   for(let j=0;j<25;j++){
+    let a=j*2.4,y=1.1+rand()*.86
+    add(spray,0x689344,xx+.74*cos(a),y,-39+.74*sin(a),1.24,1.21,1,.32,PI/2-a,j)
+    bloom(0xff5322,xx+.89*cos(a),y+.12,-39+.94*sin(a),1.19,a)
+   }
    hedge(61+i*13,-32,6,0,-.8,true)
    hedge(-55-i*8,-33,8,0,-.76)
    hedge(20+11*i,-85,10,0,-.81)
+   hedge(8*(i?1:-1),-52,9,0,-.67,true)
    hedge(-67+i*16,-89,12,0,-.79,true)
    hedge(74+i*12,-122,10,0,-.82)
+ }
+ for(let j=0;j<52;j++){
+  const a=PI*j/26
+  add(spray,0x8ca631,5.63*cos(a),1.69,1.45+3.19*sin(a),1.96,1.31,1,-.71,PI/2-a,a)
  }
  for(let j=0;j<16;j++){
   const a=j*PI/8
@@ -137,6 +198,7 @@ export function plant({add,box,cyl,leaf,stone,rod,block,shadeSpots,rand,pick,tex
   const xx=x+rand()*5,zz=z+rand()*4
   if(verge(xx,zz)&&rand()<.8)tree(xx,zz,.81+rand()*.55,rand()<.17?'flower':'shade')
  }
+ for(let x of [21,28,34,43,49])tree(x,1.72,1.57)
  for(let x=-92;x<106;x+=8)tree(x,34+rand()*9,1.22,'far')
  for(let z=-6;z>-424;z-=6){
   tree(-86-rand()*4,z,1.3,'far')

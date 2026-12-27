@@ -1,3 +1,5 @@
+import {ambience} from './ambience.js'
+import {finishes} from './finishes.js'
 import {plant} from './planting.js'
 import {architecture} from './architecture.js'
 import {grounds} from './grounds.js'
@@ -8,48 +10,16 @@ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 function pick(a){return a[Math.floor(rand()*a.length)]}
 function texture(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h
- paint(c.getContext('2d'),w,h)
+ paint(c.getContext('2d',{willReadFrequently:true}),w,h)
  const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t
-}
-function grain(grass){
- const tex=texture(512,512,(ctx,w,h)=>{
- ctx.fillStyle=grass?'#7e9e47':'#988e83';ctx.fillRect(0,0,w,h)
- for(let i=0;i<68000;i++){
-   ctx.fillStyle=grass?pick(['#395b252e','#fee65b33','#547d2e55']):pick(['#37364839','#faf3e938','#64514124'])
-   let s=rand()*1.8+.4;ctx.fillRect(rand()*w,rand()*h,s,grass?3*s:s)
- }
- })
- tex.wrapS=tex.wrapT=T.RepeatWrapping
- return new T.MeshLambertMaterial({map:tex})
 }
 export function campus(scene,lite){
  seed=173
  const special=new Map(),tiles=[]
  const shadeSpots=[],blockers=[],solid=[], batches=new Map(),mat=new T.MeshLambertMaterial(),dummy=new T.Object3D()
- const cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(1,1,1,12),round=new T.CylinderGeometry(1,1,1,48),leaf=new T.DodecahedronGeometry(1),stone=new T.IcosahedronGeometry(1,0)
+ const cyl=new T.CylinderGeometry(1,1,1,12),round=new T.CylinderGeometry(1,1,1,48),leaf=new T.DodecahedronGeometry(1),stone=new T.IcosahedronGeometry(1,0)
  const up=new V(0,1,0)
- // World-aligned brick courses keep the masonry scale independent of wing size.
- const masonry=new T.BoxGeometry()
- const brickTexture=texture(512,512,(c,w,h)=>{
-  c.fillStyle='#c0a293';c.fillRect(0,0,w,h)
-  for(let i=0;i<32;i++)for(let j=-1;j<16;j++){
-   const shade=174+Math.floor(65*rand())
-   c.fillStyle='rgb('+shade+','+(shade-9)+','+(shade-16)+')'
-   c.fillRect(j*32+(i%2)*16,i*16,31,15)
-  }
-  for(let j=0;j<14000;j++){c.fillStyle=rand()<.5?'#00000015':'#ffffff21';c.fillRect(rand()*w,rand()*h,2,2)}
- })
- brickTexture.wrapS=brickTexture.wrapT=T.RepeatWrapping
- const brickMat=new T.MeshLambertMaterial({map:brickTexture})
- brickMat.onBeforeCompile=shader=>{
-  shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`
-   #include <uv_vertex>
-   vec3 p=(instanceMatrix*vec4(position,1.)).xyz;
-   vMapUv=vec2(p.x+p.z,p.y)/4.0;
-  `)
- }
- special.set(masonry,brickMat)
- const burntClay=new Set([0xad543b,0xae4931,0xba5a48,0xa45b45,0xa64532])
+ const clock={value:0},finish=finishes(texture,special,lite,clock)
  function add(g,c,x,y,z,w,h,d,rx=0,ry=0,rz=0){
   dummy.position.set(x,y,z);dummy.scale.set(w,h,d)
   if(rx.isQuaternion)dummy.quaternion.copy(rx);else dummy.rotation.set(rx,ry,rz)
@@ -58,10 +28,13 @@ export function campus(scene,lite){
   if(!batches.has(key)) batches.set(key,{g,list:[]})
   batches.get(key).list.push([dummy.matrix.clone(),new T.Color(c)])
  }
- const box=(c,...a)=>add(burntClay.has(c)?masonry:cube,c,...a)
- function rod(c,a,b,r){
+ function box(c,x,y,z,w,h,d,...rot){
+  const g=finish.surface(c,w,h,d)
+  add(g,finish.textured(g)?0xffffff:c,x,y,z,w,h,d,...rot)
+ }
+ function rod(c,a,b,r,g=cyl){
    const u=new V(...a),v=new V(...b),m=u.clone().lerp(v,.5)
-   add(cyl,c,...m,r,u.distanceTo(v),r,new T.Quaternion().setFromUnitVectors(up,v.sub(u).normalize()))
+   add(g,c,...m,r,u.distanceTo(v),r,new T.Quaternion().setFromUnitVectors(up,v.sub(u).normalize()))
  }
  function block(x,z,w,d,h=20,y=0){
   let bounds=new T.Box3(new V(x-w/2,y,z-d/2),new V(x+w/2,h+y,z+d/2))
@@ -77,7 +50,7 @@ export function campus(scene,lite){
     ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=H*.78+'px UI,Bangla';ctx.fillText(str,W/2,H*.51,W*.98)
   },angle)
  }
- const road=grain(false),lawn=grain(true);if(lite)road.map.anisotropy=lawn.map.anisotropy=1
+ const {road,lawn}=finish
  function land(material,x,y,z,w,d){
    const g=new T.PlaneGeometry(w,d);let uv=g.attributes.uv
    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/9,uv.getY(i)*d/9)
@@ -85,7 +58,7 @@ export function campus(scene,lite){
  }
  land(lawn,0,-.05,-180,1400,1400)
  const white=0xf2f1e8,grey=0xd7d9d4,brick=0xae4931,glass=0x284757,metal=0x526475
- const kit={box,block,add,cyl,round,rod,label,shadeSpots,rand,pick,leaf,stone,texture,scene,road,special,lite}
+ const kit={finish,clock,box,block,add,cyl,round,rod,label,shadeSpots,rand,pick,leaf,stone,texture,scene,road,special,lite}
  grounds(kit)
  // Gate, elliptical island and guard house
  for(let [r,y,h,c] of [[7.45,.09,.2,0xd4a78c],[6.9,.19,.14,0xe18866],[6.05,.42,.5,brick],[6.08,.68,.065,0xe6a281],[6,.74,.12,0x476d2e]]){
@@ -107,6 +80,18 @@ export function campus(scene,lite){
    box(white,s*2.65,2.2,1.25,.06,1.9,.08);box(white,s*2.65,2.3,1.25,1.66,.07,.08)
    box(glass,s*3.8,2.24,-.5,.08,1.85,2.66)
  }
+ // Curved concrete return at the guard room, with a rising outer lip.
+ for(let j=0;j<21;j++){
+   const a=(j+.5)*PI/21,x=3.39+1.17*sin(a),z=-.49+1.89*cos(a)
+   const h=1.81+2.07*j/20
+   box(white,x,h/2,z,.37,h,.294,0,Math.atan2(1.89*sin(a),1.17*cos(a)))
+ }
+ for(let s of [-1,1]){
+   box(white,s*2.65,1.28,1.26,1.91,.101,.25)
+   box(white,s*3.85,2.25,-.5,.091,1.98,.079)
+   box(white,s*3.85,2.38,-.51,.091,.073,2.71)
+   for(let j=0;j<7;j++)box(metal,s*2.62,2.73+j*.083,1.237,1.47,.019,.034)
+ }
  box(white,0,3.34,-.42,8.4,.16,4.4)
  box(0xe3e2dd,0,3.96,1.8,2.92,7.92,1.62)
  block(0,1.8,2.92,1.62,8)
@@ -126,7 +111,9 @@ export function campus(scene,lite){
  for(let j=0;j<=64;j++){let a=-.18+1.99*j/64;let p=arc(a,15.55);j?shape.lineTo(...p):shape.moveTo(...p)}
  for(let j=64;j>=0;j--)shape.lineTo(...arc(-.18+1.99*j/64,14.52))
  shape.closePath()
- let arch=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:1.97,bevelEnabled:false}),new T.MeshLambertMaterial({color:grey}))
+ let arch=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:1.97,bevelEnabled:false}),new T.MeshLambertMaterial({color:0xf8fbff,map:finish.stoneMap}))
+ const bandUV=arch.geometry.attributes.uv
+ for(let i=0;i<bandUV.count;i++)bandUV.setXY(i,bandUV.getX(i)/3,bandUV.getY(i)/3)
  arch.position.z=.82;arch.castShadow=arch.receiveShadow=true;scene.add(arch)
  for(let j=0;j<32;j++){let [x,y]=arc(j*1.75/32,15);block(x,1.8,.95,2,1.05,y-.54)}
  box(white,-13.2,3,1.7,1.62,6,2.74);block(-13.2,1.7,1.62,2.74,6)
@@ -163,6 +150,20 @@ export function campus(scene,lite){
      add(cyl,0x222730,x+a,.56,z+s*1.28,.56,.37,.56,PI/2)
      add(cyl,metal,x+a,.56,z+s*1.28,.3,.4,.3,PI/2)
     }
+   }
+   for(let s of [-1,1]){
+    for(let j=-4;j<=4;j++)box(metal,x+j,2.52,z+s*1.389,.91,.041,.035)
+    box(0x433d3a,x,1.819,z+s*1.377,9.51,.076,.058)
+    if(s===1)box(0xd1bba1,x,3.18,z,9.48,.15,2.54)
+    box(metal,x+4.41,2.53,z+s*1.57,.137,.48,.16)
+    box(metal,x+4.41,2.69,z+s*1.43,.11,.103,.36)
+    box(0x253139,x+s*4.86,.572,z,.17,.22,2.74)
+    for(let i of [-1,1]){
+     box(0xffedc5,x+s*4.87,1.01,z+i*1.04,.13,.32,.38)
+     add(cyl,0xbab8af,x+3.1*i,.56,z+s*1.5,.13,.064,.13,PI/2)
+    }
+    for(let y of [.85,1,1.15,1.3])box(metal,x+s*4.865,y,z,.15,.086,1.36)
+    box(metal,x+s*4.85,2.29,z,.068,1.26,.074)
    }
    label(x,1.54,z+1.37,6,.42,'রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়')
  }
@@ -214,9 +215,9 @@ export function campus(scene,lite){
  for(const {g,list} of batches.values()){
   const m=new T.InstancedMesh(g,special.get(g)||mat,list.length)
   list.forEach(([matrix,color],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,color)})
-  m.castShadow=!m.material.alphaTest;m.receiveShadow=true;scene.add(m)
+  m.castShadow=!m.material.alphaTest&&!m.material.userData.range;m.receiveShadow=true;scene.add(m)
   m.computeBoundingSphere()
-  tiles.push([m,m.material.alphaTest?(lite?68:107):260])
+  tiles.push([m,m.material.userData.range??260])
  }
  // Sky dome with fractal cloud banks
  const skyTexture=texture(2048,512,(ctx,w,h)=>{
@@ -238,20 +239,22 @@ export function campus(scene,lite){
   }
   ctx.putImageData(data,0,0)
  })
+ const animate=ambience(kit)
  const sky=new T.Mesh(new T.SphereGeometry(340,56,28,0,PI*2,0,PI*.55),new T.MeshBasicMaterial({map:skyTexture,side:T.BackSide,fog:false,depthWrite:false}))
  sky.renderOrder=-2;scene.add(sky)
  scene.background=new T.Color(0xdbeaff);scene.fog=new T.FogExp2(0xc4e5fc,.0083)
- scene.add(new T.HemisphereLight(0xe2eeff,0xf4d3ba,1.49))
- const sun=new T.DirectionalLight(0xffebc8,2.24)
- sun.castShadow=true;sun.shadow.mapSize.setScalar(lite?1024:2048)
- Object.assign(sun.shadow.camera,{near:1,far:265,left:-75,right:75,top:75,bottom:-75})
- sun.shadow.normalBias=.048;sun.shadow.bias=-.00032
+ scene.add(new T.HemisphereLight(0xcadfff,0xf1d6bc,1.36))
+ const sun=new T.DirectionalLight(0xffebcd,2.49)
+ sun.castShadow=true;sun.shadow.mapSize.setScalar(lite?1536:2048)
+ Object.assign(sun.shadow.camera,{near:1,far:265,left:-56,right:56,top:56,bottom:-56})
+ sun.shadow.normalBias=.038;sun.shadow.bias=-.00015
  scene.add(sun,sun.target)
  function sunlight(x,z){
-  sun.position.set(x+48,104,z+55);sun.target.position.set(x,0,z)
+  sun.position.set(x+59,91,z+64);sun.target.position.set(x,0,z)
  }
  sunlight(0,-24)
- function cull(camera){
+ function cull(camera,time){
+  clock.value=time;animate(time,camera)
   for(const [m,max] of tiles){
    const {center,radius}=m.boundingSphere
    m.visible=center.distanceTo(camera)<radius+max+(max>120?camera.y:0)
