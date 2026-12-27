@@ -21,12 +21,29 @@ try{
   function key(code,on=true){document.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code}))}
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
-  click('tour');wait(1)
+  click('openMap')
+  check(get().state==='map'&&el('stops').children.length>=21,'campus directory')
+  const visited=new Set()
+  for(const btn of el('stops').children){
+   btn.click();wait(1)
+   const {worldCamera:p,free,state,tour}=get()
+   check(state==='run'&&tour&&free(p,.36,true),'obstructed camera at '+btn.textContent)
+   visited.add(p.toArray().join('/'))
+   key('KeyM')
+  }
+  check(visited.size===el('stops').children.length,'distinct camera views')
+  el('stops').children[1].click();wait(1)
   const p=get().worldCamera,z=p.z,y=p.y
   key('KeyW');key('Space');wait(30);key('KeyW',false);key('Space',false)
   check(p.z<z-10&&p.y>y+10,'flight movement')
   click('pause');click('back');click('play');wait(2)
   check(get().enemies.length===3&&get().ammo===24,'first wave')
+  const canWalk=(x,z)=>get().free({x,y:1.72,z},.37,false)
+  check(!canWalk(-21,-155)&&canWalk(41,-111),'pond relocated')
+  check(!canWalk(-59,-110)&&!canWalk(80,-147),'academic wing collision')
+  for(let z=-87;z>=-250;z--)check(canWalk(0,z),'central road blocked at '+z)
+  for(let z=-87;z>=-249;z--)check(canWalk(58,z),'lab road blocked at '+z)
+  for(let z=-255;z>=-388;z--)check(canWalk(9,z),'residential road blocked at '+z)
   key('Space');wait(5);check(get().alt>.1,'jump')
   click('pause');const pos=p.clone();wait(60);check(p.equals(pos)&&get().state==='pause','pause')
   click('resume');wait(4)
@@ -57,7 +74,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points)
-  return 'Controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'Campus map, viewpoints, routes, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  }))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

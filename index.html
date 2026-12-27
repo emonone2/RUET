@@ -7,6 +7,7 @@
 <body>
 <canvas id="scene"></canvas>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<symbol id="fold" viewBox="0 0 24 24"><path d="M2.5 5.5 9 3l6 2.5L21.5 3v15.5L15 21l-6-2.5L2.5 21Z M9 3v15.5M15 5.5V21"/></symbol>
 <symbol id="vol" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
 <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
 <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
@@ -32,6 +33,7 @@
 </footer>
 </section>
 <nav id="tools" hidden>
+<button id="openMap" title="Campus map (M)" aria-label="Campus map"><svg><use href="#fold"/></svg></button>
 <button id="guide" title="Controls" aria-label="Controls"><svg><use href="#help"/></svg></button>
 <button id="sound" title="Sound" aria-label="Toggle sound"><svg><use href="#vol"/></svg></button>
 <button id="full" title="Fullscreen" aria-label="Fullscreen"><svg><use href="#expand"/></svg></button>
@@ -40,6 +42,7 @@
 <div id="hurt"></div>
 <div id="radarBox"><canvas id="radar" width="260" height="260"></canvas><div id="zone"></div></div>
 <div id="status"></div>
+<button id="tourMap" aria-label="Campus map"><svg><use href="#fold"/></svg> MAP</button>
 <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M8 5v14m8-14v14"/></svg></button>
 <div id="combat">
 <div id="reticle"><b></b></div><div id="hit">╳</div>
@@ -50,6 +53,17 @@
 <div id="touch"><div id="stick"><i></i></div><button id="action"><svg><use href="#target"/></svg></button><button id="extra">R</button></div>
 </div>
 <div id="modal" hidden><article><div class="tag"><i></i>RUET SKYGUARD</div><h2></h2><div id="detail"></div><button class="primary" id="resume"></button><button id="back">MAIN MENU</button></article></div>
+<div id="directory" hidden>
+<div id="atlasPanel">
+<div id="plot"><canvas id="atlas" width="1000" height="1960"></canvas><span>↑ N</span></div>
+<div id="destinations">
+<div class="tag"><i></i>FREE FLIGHT</div>
+<h2>CAMPUS MAP</h2>
+<p>Select a view to explore the campus</p>
+<div id="stops"></div>
+</div>
+<button id="closeMap" aria-label="Close map">×</button>
+</div></div>
 <div id="load">LOADING CAMPUS…</div>
 <script>/*JS*/</script>
 </body></html>

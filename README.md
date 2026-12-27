@@ -6,6 +6,8 @@ A stylized Three.js first-person drone defense game and free-flight campus tour.
 
 ## খেলার নিয়ম
 
+**M** চাপুন বা উপরের ম্যাপ আইকন খুলে ২১টি ভিউয়ের যেকোনো একটি বাছুন। [ক্যাম্পাসের বিন্যাস ও ভিডিও বিশ্লেষণ](CAMPUS.md)।
+
 ব্রাউজারে গেমের HTML ফাইল খুলুন। WebGL 2 এবং হার্ডওয়্যার অ্যাক্সেলারেশন চালু থাকলে ভালো চলবে। **Play Now** দিয়ে তিন ওয়েভে ১২টি ড্রোন ধ্বংস করুন। লাল গোলাগুলো এড়িয়ে চলুন। **Explore** দিয়ে লড়াই ছাড়াই ক্যাম্পাসের ওপর দিয়ে উড়ুন। মেনুর ডানদিকের তীর দুটো বদলে বিভিন্ন জায়গা থেকে ঘোরা শুরু করতে পারবেন।
 
 | কাজ | কম্পিউটার | টাচস্ক্রিন |
@@ -31,6 +33,8 @@ npm start
 
 Serve the contents of `docs` as static files on port 3000. The generated `docs/index.html` can also be copied alone. To run the fixed-step gameplay tests, set `CHROMIUM` to a local Chromium binary (default `/usr/bin/chromium`) and run `npm test`. The tests use Playwright and a seeded simulation to exercise controls, flight, damage, reload, defeat, replay and victory. They do not benchmark real-time frame rate.
 
+- `layout.js` records roads, landmarks and cameras shared by the scene and the map in `navigator.js`.
+- `architecture.js`, `grounds.js` and `planting.js` model exterior details and landscaping.
 - `campus.js` builds the campus, lighting and collision bounds.
 - `models.js` contains the weapon and quadcopters.
 - `game.js` handles rendering, input, HUD, sound and simulation.
@@ -44,7 +48,7 @@ GitHub Pages serves the root of the `gh-pages` branch. The same static files are
 To update the site, run `npm run build` and `npm test`, then commit and push the source and updated `docs/index.html` to `main`. After checking for any independent changes on the deployment branch, publish the committed files from the repository root.
 
 ```sh
-git fetch origin gh-pages
+git fetch origin gh-pages:refs/remotes/origin/gh-pages
 site=$(git commit-tree main:docs -p origin/gh-pages -m "Publish RUET Skyguard")
 git push origin "$site:refs/heads/gh-pages"
 ```

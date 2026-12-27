@@ -1,0 +1,140 @@
+import {roads,pond} from './layout.js'
+import * as T from 'three'
+const white=0xf3f2e9,grey=0xb5b3ab,brick=0xa64532,steel=0x4a5451
+const {PI,cos,sin,hypot}=Math
+export function grounds({box,block,add,cyl,round,rod,label,shadeSpots,rand,pick,leaf,scene,road}){
+ // One continuous road texture across each junction, with endpoint caps.
+ const areas={drive:[],path:[]}
+ for(const [x,z,u,v,w] of roads){
+  const a=Math.atan2(u-x,v-z),l=hypot(x-u,z-v),path=w<=3
+  const mx=(x+u)/2,mz=(z+v)/2
+  const arr=path?areas.path:areas.drive
+  arr.push([mx,mz,w,l+w*.32,a])
+  if(w>=21||w===10){
+   for(let j=2;j<l;j+=5)box(0xffefb5,x+j*sin(a),.021,z+j*cos(a),.12,.013,2.2,0,a)
+  }
+  if(w===18||w===21||w<4)continue
+  for(let side of [-1,1])for(let j=1;j<l-1;j+=1.5){
+   const dx=x+j*sin(a)+(w/2+.58)*side*cos(a),dz=z+j*cos(a)-(w/2+.58)*side*sin(a)
+   if(roads.some(([x1,z1,x2,z2,width])=>{
+    if(x1===x&&z1===z&&u===x2&&v===z2)return false
+    const q=T.MathUtils.clamp(((dx-x1)*(x2-x1)+(dz-z1)*(z2-z1))/((x2-x1)**2+(z2-z1)**2),0,1)
+    return hypot(dx-x1-q*(x2-x1),dz-z1-q*(z2-z1))<width/2+.45
+   }))continue
+   box(pick([0xbd8c70,0xad7860,0xc89779]),dx,.035,dz,1.26,.123,1.49,0,a)
+   if(z<-300&&w===7)box(j%3===1?0xeaaaa0:brick,dx-side*.53*cos(a),.095,dz+side*.53*sin(a),.21,.22,1.49,0,a)
+  }
+ }
+ for(const [name,list] of Object.entries(areas)){
+  const pos=[],uv=[],indices=[]
+  for(const [x,z,w,l,a] of list){
+   const i=pos.length/3
+   for(let [u,v] of [[-1,-1],[-1,1],[1,1],[1,-1]]){
+    let X=x+cos(a)*w*u/2+sin(a)*l*v/2,Z=z-sin(a)*w*u/2+cos(a)*l*v/2
+    pos.push(X,name==='path'?.003:.012,Z);uv.push(X/10,Z/10)
+   }
+   indices.push(i,i+1,i+2,i,i+2,i+3)
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals()
+  const m=new T.Mesh(g,name==='drive'?road:new T.MeshLambertMaterial({color:0xdcb693}))
+  m.receiveShadow=true;scene.add(m)
+ }
+ for(let side of [-1,1]){
+  for(let x=14;x<104;x++)box(0xd3ab8b,side*x,.06,4.44,.999,.14,2.19)
+  for(let i=0;i<36;i++){
+   let z=-4-i
+   box(0xbb866e,9.81*side,.055,z,1.61,.14,.994)
+   box(i%2?white:0x465357,9*side,.12,z,.22,.22,.997)
+  }
+ }
+ // Driveway, seating and forecourt details.
+ box(0xb0a397,-59,.018,-17,34,.074,20)
+ box(0xc4a58d,80,.02,-86,14,.066,8)
+ for(let [x,z] of [[-6,-141],[-6,-168],[-36,-140],[-36,-158],[51,-56],[-22,-260],[27,-37],[40,-37]]){
+  for(let i=0;i<4;i++)box(0x88482d,x,.55,z+i*.16,3,.12,.145)
+  for(let a of [-1,1])box(white,x+a,.23,z+.25,.29,.58,.62)
+  block(x,z+.23,3,.61,.62)
+ }
+ // Memorial, facing north across the lawn with terracotta terraces.
+ const mx=36,mz=-8
+ for(let i=0;i<5;i++){
+  box(0xba5a48,mx,.085+i*.154,mz+i*.41,22-i*1.38,.179,10.4-i*.82)
+  box(0xd98168,mx,.154+i*.154,mz-5.2+i*.82,.035+22-i*1.38,.055,.14)
+ }
+ box(white,mx,.859,mz,15,.23,6.9)
+ add(round,0xc82131,mx,4.1,mz+1,2.25,.25,2.25,PI/2)
+ for(let i=-2;i<=2;i++){
+  const x=mx+2.8*i,z=mz-Math.abs(i)*.79,h=i===0?7.15:5.6-.61*Math.abs(i)
+  for(let s of [-1,0,1])box(white,x+s*.89,1+h/2,z,s?.24:.13,h,.39)
+  box(white,x,1+h,z,2.02,.3,.46)
+  if(!i){
+   for(let s of [-1,0,1])rod(white,[x+s*.89,h+1,z],[x+s*.89,h+1.58,z-1.1],.12)
+   box(white,x,h+1.58,z-1.1,2,.22,.24)
+  }
+ }
+ block(mx,mz-1,14,3,6)
+ for(let i=0;i<2;i++)for(let j=0;j<3;j++)box(0xb65b49,30+i*12,.086+j*.13,-17+j*.54,9,.17,.59)
+ // Tall slender cross-braced columns under the cylindrical water tank.
+ for(let i=0;i<10;i++){
+  const a=i*PI/5,x=-20+3.45*cos(a),z=-215+3.45*sin(a)
+  rod(white,[x,0,z],[x,15,z],.208);block(x,z,.45,.45,15)
+  for(let j=0;j<4;j++){
+   let xx=-20+3.45*cos(a+PI/5),zz=-215+3.45*sin(a+PI/5)
+   rod(grey,[x,j*3.65+.2,z],[xx,j*3.65+.2,zz],.102)
+   rod(white,[x,j*3.65+.2,z],[xx,j*3.65+3.85,zz],.073)
+  }
+ }
+ for(let [r,y,h,c] of [[4.28,14.75,.41,grey],[4.55,16.94,4.06,white],[4.69,19.03,.23,0x685b51]])add(round,c,-20,y,-215,r,h,r)
+ block(-20,-215,8.8,8.8,4.8,14.45)
+ // Pond: earth rim, olive water, reflection streaks and brick steps.
+ let {x,z,rx,rz}=pond
+ add(round,0xa3834f,x,.005,z,rx+.57,.06,rz+.68)
+ add(round,0x497b65,x,.048,z,rx,.038,rz)
+ for(let i=0;i<293;i++){
+  const a=rand()*PI*2,r=Math.sqrt(rand())*.95
+  box(pick([0x668962,0x8ca786,0x557e5d]),x+rx*r*cos(a),.073,z+rz*r*sin(a),.17+rand()*1.37,.011,.05+rand()*.14)
+ }
+ for(let j=0;j<6;j++)box(0x9e6a4f,-8+j*.55,.07+.097*j,-155,.62,.15,8.76)
+ // North sports field, gates and a steel canopy over the bleachers.
+ const lawn=0x89ac4b
+ for(let i=0;i<10;i++)box(i%2?lawn:0x87a749,46,.004,-378+i*6,42,.03,6)
+ for(let side of [-1,1]){
+  for(let post of [-3.74,3.74])box(white,46+post,1.27,-351+30*side,.115,2.56,.115)
+  box(white,46,2.53,-351+30*side,7.59,.14,.14)
+  box(white,46,.026,-351+30*side,42,.017,.097)
+  box(white,46+21*side,.026,-351,.097,.017,60)
+  box(white,46,.026,-351+22*side,21,.017,.09)
+  for(let i of [-1,1])box(white,46+i*10.5,.026,-351+26*side,.09,.017,8)
+ }
+ box(white,46,.026,-351,42,.017,.09)
+ for(let i=0;i<40;i++)box(white,46+5.3*cos(i*PI/20),.026,-351+5.3*sin(i*PI/20),.088,.017,.85,0,-i*PI/20)
+ for(let i=0;i<6;i++)box(grey,71+i*.9,.23+i*.35,-351,1,.46+i*.025,25)
+ box(0xcacfbf,73,5.81,-351,11.8,.16,26,0,0,-.14);block(73,-351,11.7,26,.25,5.8)
+ for(let j=-12;j<=12;j+=4){
+  rod(steel,[76,0,-351+j],[76,5.33,-351+j],.11)
+  rod(steel,[68,6.36,-351+j],[76,5.33,-351+j],.079)
+  rod(steel,[68,6.36,-351+j],[76,4.25,-351+j],.081)
+  block(76,-351+j,.26,.26,5.35)
+ }
+ block(73.6,-351,5.75,25,2)
+ for(let i=0;i<23;i++){
+  const zz=-317-i*3
+  if(Math.abs(zz+350)<5)continue
+  box(brick,15,1.04,zz,.5,2.08,.57)
+  box(white,15,2.13,zz,.57,.15,.69)
+  box(steel,15,1.61,zz-1.5,.1,.12,3)
+  for(let k=0;k<8;k++)box(grey,15,.89,zz-k*.373,.078,1.81,.077)
+  block(15,zz-1.5,.57,3,2.09)
+ }
+ for(let side of [-1,1]){box(white,15,2,-350+side*4,1,4,.99);block(15,-350+side*4,1,1,4)}
+ box(white,15,4.19,-350,1.41,.57,9.79);label(14.27,4.17,-350,6,.45,'RUET SPORTS FIELD','#3a4853',-PI/2)
+ // East and west boundary and railway at the edge of the academic zone.
+ for(let s of [-1,1]){
+   const xx=s===1?99:-82
+   box(0xa45b45,xx,.8,-210,.49,1.6,420);block(xx,-210,.49,420,1.65)
+   for(let k=0;k<52;k++)box(white,xx,.95,-4-k*8,.67,1.95,.56)
+   box(steel,0,.19,-433+s*.82,230,.1,.11)
+ }
+ for(let i=-115;i<=115;i++)box(0x62473d,i,.076,-433,.25,.15,2.65)
+}

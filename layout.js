@@ -1,0 +1,121 @@
+// Schematic local coordinates, with the main gate at the origin.
+// North is -Z. Geometry, map, radar and the tour all use this same frame.
+export const pond={x:-21,z:-155,rx:13,rz:30}
+export const roads=[]
+function route(width,...points){
+ for(let i=1;i<points.length;i++)roads.push([...points[i-1],...points[i],width])
+}
+// Highway, campus frontage and avenue. The admin block ends the first axis.
+route(21,[-190,16],[180,16])
+route(10,[109,16],[109,-271],[120,-341],[159,-437])
+route(18,[0,6],[0,-42])
+route(9,[0,-42],[-8,-54],[-30,-54],[-43,-65],[-43,-253])
+route(9,[0,-42],[8,-54],[31,-54],[42,-67],[42,-82],[58,-82],[58,-253])
+route(6,[-43,-82],[58,-82])
+route(7,[0,-82],[0,-256])
+route(5,[-43,-119],[0,-119])
+route(5,[0,-133],[58,-133])
+route(4,[0,-164],[14,-164],[14,-225],[0,-225])
+route(4,[0,-189],[17,-189])
+route(5,[-43,-193],[0,-193])
+route(7,[-68,-253],[95,-253])
+route(7,[9,-253],[9,-392])
+route(6,[-78,-313],[79,-313])
+route(5,[-76,-387],[84,-387])
+route(5,[69,-253],[69,-302],[84,-313],[84,-400])
+route(4,[-75,-94],[-75,-387])
+route(5,[-40,-65],[-40,-30],[-12,-30])
+route(4,[-40,-30],[-40,-10],[-59,-10])
+route(3,[-41,-36],[-60,-36],[-60,-43])
+route(3,[0,-43],[0,-84])
+route(3,[25,-82],[25,-97])
+route(3,[80,-82],[80,-90])
+route(3,[82,-37],[82,-29])
+route(3,[29,-133],[29,-144])
+route(3,[58,-161],[37,-161],[37,-169])
+route(3,[14,-194],[30,-194],[30,-200])
+route(3,[14,-225],[33,-225],[33,-230])
+route(3,[-21,-82],[-21,-91])
+route(3,[-43,-184],[-59,-184],[-59,-199])
+route(3,[-44,-351],[-44,-360])
+route(3,[-42,-313],[-42,-325])
+route(3,[9,-393],[27,-393],[27,-400])
+route(4,[16,-51],[24,-44],[53,-44],[66,-37],[88,-37])
+// The east lawn is crossed by narrow footpaths.
+route(2,[9,-11],[34,-32],[51,-32],[67,-37])
+route(1.8,[13,-41],[30,-23],[65,-23])
+route(2.1,[36,-32],[36,-14])
+route(2,[58,-82],[78,-82])
+route(2,[58,-128],[82,-128])
+route(2,[58,-165],[82,-165])
+route(2,[58,-194],[82,-194])
+route(2,[58,-225],[82,-225])
+route(2,[-43,-132],[-63,-132])
+route(2,[-43,-176],[-63,-176])
+route(2,[-43,-233],[-63,-233])
+route(3,[-43,-95],[-63,-95])
+route(3,[9,-266],[-14,-266])
+route(3,[-75,-351],[9,-351])
+// [name, x, z, width, depth, storeys, exterior family]
+export const buildings=[
+ ['ADMINISTRATION · IPE',0,-68,67,12,3,'admin'],
+ ['ARCHITECTURE',-59,-77,22,17,4,'studio'],
+ ['CIVIL ENGINEERING',-59,-110,22,18,4,'brick'],
+ ['CE LAB',-59,-154,22,25,2,'lab'],
+ ['URP & CE LAB',-59,-210,21,26,3,'studio'],
+ ['ME & METROLOGY',26,-110,28,22,9,'sand'],
+ ['FLUID MECHANICS',29,-150,22,14,2,'lab'],
+ ['GCE & MTE',37,-178,20,20,5,'glass'],
+ ['HEAT ENGINE LAB',30,-207,21,17,2,'lab'],
+ ['BOILER LAB',33,-237,22,15,1,'lab'],
+ ['CSE & ETE',80,-101,24,23,5,'court'],
+ ['EEE',80,-147,25,23,4,'brick'],
+ ['ELECTRICAL MACHINES',81,-179,23,16,2,'lab'],
+ ['ELECTRICAL MEASUREMENTS',82,-208,23,16,2,'lab'],
+ ['ELECTRONICS LAB',82,-239,23,16,2,'lab'],
+ ['ACADEMIC TOWER',-21,-98,23,19,9,'tower'],
+ ['GUEST HOUSE',-60,-49,19,13,4,'guest'],
+ ['PHYSICAL EDUCATION',27,-405,18,10,1,'lab'],
+ ['SERVICE BLOCK',-62,-236,18,11,2,'blue'],
+ ['NEW BLOCK',85,-286,21,21,7,'raw'],
+ ['TRANSPORT',-59,-22,33,17,2,'garage'],
+ ['RESIDENCE',-48,-282,36,29,4,'court'],
+ ['RESIDENCE',-42,-333,40,18,4,'hall'],
+ ['RESIDENCE',-44,-369,46,19,5,'hall'],
+ ['RESIDENCE',-2,-410,39,18,7,'tower'],
+ ['RESIDENCE',-46,-410,33,17,8,'sand'],
+ ['ACADEMIC BLOCK',46,-286,32,29,9,'sand'],
+ ['RESIDENCE',65,-406,29,16,5,'hall']
+]
+export const landmarks=[
+ ['MAIN GATE',0,1],['SHAHEED MINAR',36,-9],['AUDITORIUM',68,-57],
+ ['CAFETERIA',82,-21],['POND',-21,-155],['WATER TOWER',-20,-215],
+ ['CENTRAL LIBRARY',-7,-282],['SPORTS FIELD',46,-351],
+ ...buildings.map(([name,x,z])=>[name,x,z])
+]
+// Name, camera position, focus point, vertical field of view.
+const shots=[
+ ['MAIN GATE',-4,2.45,26,-5.05,6.51,0,57],
+ ['CAMPUS AERIAL',-31,78,68,1,0,-53,63],
+ ['SHAHEED MINAR',36,2.2,-27,36,4,-8,56],
+ ['AUDITORIUM',63.5,2.1,-29,68,4.2,-49,59],
+ ['CENTRAL AVENUE',0,1.8,-13,0,4.8,-57,62],
+ ['ADMINISTRATION',0,2,-46,0,5,-68,66],
+ ['ACADEMIC TOWERS',3,41,-40,0,14,-92,58],
+ ['ARCHITECTURE',-46,4,-52,-59,6,-76,60],
+ ['CIVIL ENGINEERING',-54,2,-89,-59,6,-110,64],
+ ['POND',-9,5,-125,-24,2,-165,62],
+ ['WATER TOWER',-16,5,-192,-20,9.5,-215,58],
+ ['ME & METROLOGY',18,3,-81,26,11,-110,64],
+ ['LAB AVENUE',58,2,-158,57,5,-245,64],
+ ['CSE & ETE',74,24,-73,80,5,-101,64],
+ ['EEE',74,3,-120,80,6,-147,63],
+ ['CENTRAL LIBRARY',-12,3,-250,-7,8,-282,58],
+ ['NORTH CAMPUS',-5,65,-234,-9,3,-323,59],
+ ['SPORTS FIELD',44,4,-318,43,4,-378,62],
+ ['RESIDENTIAL HALLS',-34,6,-311,-45,6,-334,63],
+ ['TRANSPORT',-42,2,-4,-57,3,-23,64],
+ ['CAFETERIA',80,2.6,-42,82,3.4,-28,61]
+]
+export const views=shots.map(([name,x,y,z,u,v,w,f])=>
+ [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f])

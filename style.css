@@ -85,3 +85,35 @@ nav{z-index:3}
 @media(max-height:560px){#modal article{max-width:65vw}#tools{gap:5px}}
 @media(max-width:600px){#notice{font-size:4.5vw}#touch #stick{width:88px;height:88px}#extra{right:5%;bottom:calc(21% + 89px)}}
 @media(max-height:475px){#touch #action{width:64px;height:64px}#touch #extra{right:calc(5% + 76px)}}
+#tourMap{position:absolute;top:3vh;right:calc(2.3vw + var(--s) + 10px);padding:0 12px;font-size:12px;gap:6px}
+#directory{position:fixed;inset:0;background:#031324b8;display:grid;place-items:center;z-index:5;backdrop-filter:blur(7px)}
+#atlasPanel{display:flex;position:relative;gap:4vmin;background:#0c1c2cfa;padding:3vmin;width:min(94vw,900px);height:min(93dvh,790px);border-top:4px solid var(--hot)}
+#plot{height:100%;aspect-ratio:250/490;position:relative;align-self:center;max-width:46%;max-height:84vw}
+#atlas{width:100%;height:100%}#plot span{position:absolute;top:2%;right:4%;color:white}
+#destinations{flex:1;min-width:0;display:flex;flex-direction:column}
+#destinations h2{font-size:clamp(25px,6vh,54px);margin:.3em 0 .15em}
+#destinations p{font:15px Text;margin:.5em 0 1.2em;color:#a1b6c5}
+#stops{display:grid;gap:5px;overflow:auto;scrollbar-color:#526477 #192b3e;scrollbar-width:thin}
+#stops,#stops *{touch-action:pan-y}
+#stops button{justify-content:flex-start;font-size:12px;letter-spacing:1px;padding:10px;height:auto;min-height:38px;text-align:left;border-color:#ffffff24}
+#stops b{color:var(--hot)}
+#plot button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#102236;min-width:0;width:clamp(13px,2.95vh,23px);height:clamp(13px,2.95vh,23px);font-size:clamp(8px,1.6vh,12px);letter-spacing:0;padding:0}
+#plot button:hover,#plot button.lit,#plot button.selected{background:var(--hot);z-index:1;border-color:white}
+#stops button.selected,#stops button.lit{border-color:var(--hot)}
+#closeMap{position:absolute;right:2vmin;top:2vmin;font:27px Text;width:36px;min-width:36px;height:36px}
+@media(max-width:650px){
+ #atlasPanel{width:98vw;height:94dvh;padding:10px;gap:12px}
+ #plot{max-height:83vw}
+ #stops button{gap:6px;padding:8px;font-size:10px}
+ #destinations .tag{margin-top:45px;font-size:9px}
+ #destinations p{font-size:12px}
+ #tourMap{font-size:0;padding:0;gap:0}
+ #status{font-size:9px;max-width:34%}
+}
+@media(max-width:650px){
+ #plot button{width:3.55vw;height:3.55vw;font-size:2.2vw}
+ #stops button{min-height:42px}
+}
+@media(max-height:500px) and (min-width:651px){
+ #plot button{width:3.6vh;height:3.6vh;font-size:2.4vh}
+}
