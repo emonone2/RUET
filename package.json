@@ -1,0 +1,21 @@
+{
+  "name": "ruet-skyguard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "python3 -m http.server 3000 --bind 0.0.0.0 --directory docs",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@fontsource/noto-sans-bengali": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.173.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

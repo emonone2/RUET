@@ -1,0 +1,42 @@
+# RUET Skyguard
+
+[Play RUET Skyguard](https://emonone2.github.io/RUET/)
+
+A stylized Three.js first-person drone defense game and free-flight campus tour. The scene is inspired by the supplied RUET map, photos and drone footage. Exterior geometry, the skyline and distances are approximate. The game bundles local geometry, fonts, procedural textures and synthesized effects. No external requests are needed to play.
+
+## খেলার নিয়ম
+
+ব্রাউজারে গেমের HTML ফাইল খুলুন। WebGL 2 এবং হার্ডওয়্যার অ্যাক্সেলারেশন চালু থাকলে ভালো চলবে। **Play Now** দিয়ে তিন ওয়েভে ১২টি ড্রোন ধ্বংস করুন। লাল গোলাগুলো এড়িয়ে চলুন। **Explore** দিয়ে লড়াই ছাড়াই ক্যাম্পাসের ওপর দিয়ে উড়ুন। মেনুর ডানদিকের তীর দুটো বদলে বিভিন্ন জায়গা থেকে ঘোরা শুরু করতে পারবেন।
+
+| কাজ | কম্পিউটার | টাচস্ক্রিন |
+| --- | --- | --- |
+| চলাফেরা | WASD, Shift ধরে দৌড় | বাম জয়স্টিক |
+| তাকানো | মাউস, ড্র্যাগ বা তীর চিহ্নের কী | স্ক্রিনে সোয়াইপ |
+| ফায়ার | বাম ক্লিক ধরে রাখুন | লক্ষ্য চিহ্নে ধরে রাখুন এবং সরান |
+| জুম | ডান ক্লিক | — |
+| রিলোড | R | R |
+| লাফ | Space | — |
+| ফ্লাই মোডে ওপরে / নিচে | Space / C | ↑ / ↓ |
+| পজ | Esc বা P | উপরের ডানদিকের পজ বাটন |
+
+## Development
+
+With Node.js 22+, npm and Python 3, run these commands from the repository root.
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Serve the contents of `docs` as static files on port 3000. The generated `docs/index.html` can also be copied alone. To run the fixed-step gameplay tests, set `CHROMIUM` to a local Chromium binary (default `/usr/bin/chromium`) and run `npm test`. The tests use Playwright and a seeded simulation to exercise controls, flight, damage, reload, defeat, replay and victory. They do not benchmark real-time frame rate.
+
+- `campus.js` builds the campus, lighting and collision bounds.
+- `models.js` contains the weapon and quadcopters.
+- `game.js` handles rendering, input, HUD, sound and simulation.
+- `index.html` and `style.css` provide the interface. Rebuild after edits.
+- `build.mjs` inlines Three.js, Barlow, Barlow Condensed, Noto Sans Bengali and their license notices.
+
+## Publish
+
+GitHub Pages serves `/docs` from `main`. After changing the game, run `npm run build` and commit the updated `docs/index.html` alongside the source. Keep `docs/.nojekyll` so the static bundle is served unchanged.
