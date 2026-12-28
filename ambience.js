@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {rickshaw} from './street.js'
 import {pond} from './layout.js'
 const {PI,sin,cos}=Math
 
@@ -28,7 +29,7 @@ export function pondSurface({scene,clock,finish}){
    float fresnel=pow(clamp(1.-dot(V,N),0.,1.),2.);
    vec3 bed=mix(vec3(.037,.136,.108),vec3(.16,.209,.085),smoothstep(.84,1.,rim));
    diffuseColor.rgb=mix(bed,reflection*vec3(.51,.71,.73),.29+.63*fresnel);
-   diffuseColor.rgb+=vec3(.025,.04,.034)*sin(46.*p.y+swell*8.+t*1.8)*.45;
+   diffuseColor.rgb+=vec3(.025,.04,.034)*sin(16.*p.y+swell*8.+t*1.8)*.32*(1.-smoothstep(.04,.27,fwidth(p.y)));
    diffuseColor.rgb+=vec3(.59,.62,.56)*smoothstep(.112,.22,swell+ripple)*fresnel;
   `)
  }
@@ -70,9 +71,9 @@ function fallingLeaves({scene,lite,rand,pick}){
 
 // A campus shuttle passing on the far lane of the highway, outside the playable
 // bounds. Merge the chassis into a single draw and rotate the wheels separately.
-function shuttle({scene,texture}){
+function shuttle({scene,texture},mini=false){
  const bus=new T.Group(),parts=[],wheels=[]
- const paint=0xffeac9,belt=0x922824,trim=0x373f46,rubber=0x191f25
+ const paint=mini?0xe2e5e4:0xffeac9,belt=mini?0xafb3b1:0x922824,trim=0x373f46,rubber=0x191f25
  function piece(g,c,x,y,z){
   g.translate(x,y,z)
   const count=g.attributes.position.count
@@ -129,7 +130,33 @@ function shuttle({scene,texture}){
  })
  const shadow=new T.Mesh(new T.PlaneGeometry(14,5.3),new T.MeshBasicMaterial({map:occlusion,transparent:true,depthWrite:false}))
  shadow.rotation.x=-PI/2;shadow.position.y=.057;bus.add(shadow)
- bus.name='Highway shuttle';scene.add(bus)
+ scene.add(bus)
+ if(mini){
+  const windshield=new T.Mesh(new T.PlaneGeometry(2.25,1.053),
+   new T.MeshLambertMaterial({map:kitGlass(),color:0x617a80}))
+  function kitGlass(){return texture(512,256,(c,w,h)=>{
+   const tint=c.createLinearGradient(0,0,0,h)
+   tint.addColorStop(0,'#9bb5bd');tint.addColorStop(1,'#46515f')
+   c.fillStyle=tint;c.fillRect(0,0,w,h)
+   c.strokeStyle='#212c39';c.lineWidth=5
+   for(let x of [9,258]){c.beginPath();c.moveTo(x,245);c.lineTo(x+202,213);c.stroke()}
+  })}
+  windshield.rotation.y=PI/2;windshield.position.set(4.79,2.268,0);bus.add(windshield)
+  const plate=texture(256,64,c=>{
+   c.fillStyle='#293843';c.font='58px UI';c.textAlign='center';c.fillText('RUET',128,54)
+  })
+  const sign=new T.Mesh(new T.PlaneGeometry(1.03,.255),new T.MeshBasicMaterial({map:plate,transparent:true}))
+  sign.rotation.y=PI/2;sign.position.set(4.798,1.525,0);bus.add(sign)
+  bus.name='Library minibus'
+  bus.scale.set(.8,.91,.92);bus.rotation.y=-PI/2;bus.visible=false
+  return seconds=>{
+   bus.visible=seconds!==null&&seconds<8
+   if(!bus.visible)return
+   bus.position.set(1.65,0,-157+5.03*seconds)
+   for(let wheel of wheels)wheel.rotation.z=-seconds*5.03/.49
+  }
+ }
+ bus.name='Highway shuttle'
  return (t,camera)=>{
   const x=((t*9.4+132)%364)-184
   bus.visible=Math.abs(camera.x-x)<170&&camera.z>-150
@@ -137,7 +164,50 @@ function shuttle({scene,texture}){
   for(let wheel of wheels)wheel.rotation.z=-x/.54
  }
 }
+
+// Bake the same local model used for parking into one mobile mesh. Only
+// guided walks have timed traffic, so free flight and combat stay clear.
+function autoRickshaw(kit){
+ const geometry=[],dummy=new T.Object3D(),up=new T.Vector3(0,1,0)
+ function add(g,c,x,y,z,w,h,d,q){
+  dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.quaternion.copy(q);dummy.updateMatrix()
+  const part=g.index?g.toNonIndexed():g.clone()
+  part.applyMatrix4(dummy.matrix)
+  const count=part.attributes.position.count,colors=new T.BufferAttribute(new Float32Array(count*3),3)
+  const col=new T.Color(c)
+  for(let j=0;j<count;j++)colors.setXYZ(j,col.r,col.g,col.b)
+  part.setAttribute('color',colors)
+  geometry.push(part)
+ }
+ const cube=new T.BoxGeometry()
+ function rod(c,a,b,r){
+  const u=new T.Vector3(...a),v=new T.Vector3(...b),dir=v.clone().sub(u)
+  add(kit.cyl,c,...u.lerp(v,.5),r,dir.length(),r,new T.Quaternion().setFromUnitVectors(up,dir.normalize()))
+ }
+ rickshaw({...kit,add,rod,box:(...args)=>add(cube,...args),block:()=>{},shadeSpots:[]},0,0,0,0x218765,true)
+ const auto=new T.Mesh(mergeGeometries(geometry),new T.MeshLambertMaterial({vertexColors:true}))
+ auto.receiveShadow=true;auto.visible=false;auto.name='Passing auto'
+ const shadow=kit.texture(64,64,c=>{
+  const g=c.createRadialGradient(32,32,6,32,32,32)
+  g.addColorStop(0,'#110e0bcd');g.addColorStop(1,'#110e0b00');c.fillStyle=g;c.fillRect(0,0,64,64)
+ })
+ const patch=new T.Mesh(new T.PlaneGeometry(2.7,4.1),new T.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false}))
+ patch.rotation.x=-PI/2;patch.position.y=.069;auto.add(patch);kit.scene.add(auto)
+ return (id,t)=>{
+  auto.visible=false
+  if(t===null)return
+  if(id===1&&t>=25&&t<43)auto.position.set(11.39,0,-312-4.04*(t-25))
+  else if(id===3&&t>=4.75&&t<29)auto.position.set(1.38,0,-124-9.6*Math.min(t-4.75,2.7)-4.79*Math.max(0,t-7.45))
+  else if(id===5&&t<23)auto.position.set(1.65,0,-57+2.29*t)
+  else return
+  auto.visible=true;auto.rotation.y=id===5?0:PI
+ }
+}
 export function ambience(kit){
  const updateLeaves=fallingLeaves(kit),updateBus=shuttle(kit)
- return (t,camera)=>{updateLeaves(t,camera);updateBus(t,camera)}
+ const mini=shuttle(kit,true),auto=autoRickshaw(kit)
+ return (t,camera,id,seconds)=>{
+  updateLeaves(t,camera);updateBus(t,camera)
+  mini(id===3?seconds:null);auto(id,seconds)
+ }
 }

@@ -1,3 +1,4 @@
+import {blueWing,library} from './walk-landmarks.js'
 import {construction} from './construction.js'
 import {cse} from './cse.js'
 import {administration} from './administration.js'
@@ -113,6 +114,7 @@ export function architecture(kit){
   }
  }
  for(const [name,x,z,w,d,n,type] of buildings){
+  if(type==='field'){blueWing(kit,x,z,w,d,n);continue}
   if(type==='cse'){cse(kit,x,z,w,d);continue}
   if(type==='raw'){construction(kit,x,z,w,d,n);continue}
   department(name,x,z,w,d,n)
@@ -242,40 +244,5 @@ export function architecture(kit){
  block(89,-30,2,4.6,2.7)
  for(let j=0;j<4;j++)box(0xd8cbad,82,.077+j*.093,-31.05+j*.21,11.34,.16,2.75-j*.42)
  label(82,3.09,-13.59,12,.66,'CAFETERIA')
- // Library with continuous shading bands and curved eastern reading bays.
- const lx=-7,lz=-282
- block(lx,lz,30,17,16.6)
- for(let f=0;f<5;f++){
-  const y=f*3.28
-  box(0x879188,lx,y+1.63,lz,27,3.28,15)
-  box(glass,lx,y+1.89,lz+7.57,26,1.85,.21)
-  box(glass,lx,y+1.89,lz-7.57,26,1.85,.21)
-  for(let s of [-1,1]){
-   box(glass,lx+s*13.52,y+1.89,lz, .23,1.85,14.8)
-   for(let i=-7;i<=7;i++)strip(steel,lx+s*13.67,y+2.07,lz+i,.1,1.88,.074)
-   for(let i=-11;i<=11;i++)strip(aluminium,lx+1.11*i,y+2.09,lz+s*7.72,.076,1.86,.08)
-   strip(steel,lx,y+2.56,lz+s*7.724,26,.048,.082)
-  }
-  box(white,lx,y+.62,lz,28,1.28,16)
-  box(0xd4d5cb,lx,y+3.11,lz,28,.37,16.4)
-  for(let s of [-1,1]){
-   const xx=lx+s*10
-   add(finish.bowWindow,white,xx,y+1.7,lz+5,5.7,3.15,4.5)
-   add(round,white,xx,y+.65,lz+5,6.11,1.36,5)
-   add(round,white,xx,y+3.14,lz+5,6.12,.28,5)
-   for(let j=0;j<18;j++){
-    const a=PI*j/17
-    box(0xbfbeb8,xx+5.75*Math.cos(a),y+2.14,lz+5+4.53*Math.sin(a),.104,1.72,.11)
-    if(j<17){
-     const p=t=>[xx+5.79*Math.cos(t),y+2.54,lz+5+4.58*Math.sin(t)]
-     rod(steel,p(a),p(a+PI/17),.031)
-    }
-   }
-  }
- }
- for(let j of [-3,-1,1,3])box(white,lx+.82*j,9.87,lz+7.95,.123,12.78,.41)
- box(roof,lx,16.51,lz,27,.28,15)
- porch(lx,lz+7.68,'CENTRAL LIBRARY',9,1,0x254566)
- box(0xb9896d,lx,.009,-263,34,.055,18)
- for(let i=-7;i<=7;i++)box(0xdabca4,lx+i*2,.045,-263,.042,.02,18)
+ library(kit)
 }

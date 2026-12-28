@@ -5,12 +5,12 @@ import {build} from 'esbuild'
 import {readFileSync} from 'node:fs'
 const read=f=>readFileSync(f,'utf8')
 const bundle=await build({stdin:{contents:read('game.js')+`
- window.inspectGame=()=>({step,world,scene,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free,walkTime,pitch})
+ window.inspectGame=()=>({step,world,scene,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free,walkTime,pitch,limit})
 `,resolveDir:process.cwd()},bundle:true,write:false,minify:true})
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-gpu-rasterization']})
 try{
  const page=await browser.newPage({viewport:{width:960,height:540},hasTouch:true})
- const errors=[];page.on('pageerror',e=>errors.push(e))
+ const errors=[];page.on('pageerror',e=>{console.error(e);errors.push(e)})
  await page.evaluate(()=>{window.requestAnimationFrame=f=>window.draw=f;Math.random=(()=>{let x=107;return ()=>((x=x*16807%2147483647)/2147483647)})()})
  await page.setContent(read('index.html').replace('/*CSS*/',()=>read('style.css')).replace('/*JS*/',()=>bundle.outputFiles[0].text))
  await page.waitForFunction(()=>typeof window.draw==='function',null,{polling:100,timeout:60000})
@@ -22,7 +22,7 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length>=29,'campus directory')
+  check(get().state==='map'&&el('stops').children.length>=32,'campus directory')
   const visited=new Set()
   for(const btn of el('stops').children){
    btn.click();wait(1)
@@ -32,6 +32,32 @@ try{
    key('KeyM')
   }
   check(visited.size===el('stops').children.length,'distinct camera views')
+  // At every source timestamp the reconstructed camera has to clear the
+  // same tree trunks, benches, gates and parked vehicles as free flight.
+  for(const [stop,frames] of [[29,1495],[30,2837],[31,2026]]){
+   el('stops').children[stop].click()
+   const {world,worldCamera,scene}=get()
+   const id=2*(stop-29)+1,auto=scene.getObjectByName('Passing auto'),mini=scene.getObjectByName('Library minibus')
+   world.cull(worldCamera,0,true,id,3)
+   check(mini.visible===(id===3),'minibus follows the library clip')
+   world.cull(worldCamera,0,true,id,id===1?36:8)
+   check(auto.visible,'timed auto on walk '+stop)
+   world.cull(worldCamera,0,false,id,8)
+   check(!mini.visible&&!auto.visible,'no tour traffic during combat')
+   for(let f=0;f<frames;f++){
+    const {worldCamera:p,free,step,walkTime}=get()
+    check(walkTime!==null && Math.abs(walkTime-f/30)<.001,'unexpected walk end at '+stop+' '+f)
+    check(Number.isFinite(p.y)&&free(p,.37,true),'blocked walk '+stop+' at frame '+f+' '+p.toArray())
+    step(1/30)
+   }
+   wait(1)
+   check(get().walkTime===null,'finish walk '+stop)
+   key('KeyR');wait(2)
+   check(get().walkTime>0,'replay walk '+stop)
+   key('ArrowRight');wait(1);key('ArrowRight',false)
+   check(get().walkTime===null,'manual turn on walk '+stop)
+   key('KeyM')
+  }
   const enterWalk=()=>el('stops').children[21].click()
   enterWalk()
   const life=get().scene.getObjectByName('Campus life')
@@ -81,7 +107,8 @@ try{
   check(!canWalk(87,-265.96)&&!canWalk(80,-267),'sheet-metal gate and mural hut')
   check(!canWalk(80.54,-78.29)&&!canWalk(94.9,-75.21),'cycle stand and car bay')
   for(let z=-40;z>=-82;z--)check(canWalk(0,z),'administration passage blocked at '+z)
-  check(!canWalk(6.61,-52)&&!canWalk(11.13,-52),'administration buses')
+  check(!canWalk(-6.61,-82)&&!canWalk(-11.13,-82)&&!canWalk(15.85,-44.1),'administration buses')
+  for(let x=-16;x<0;x+=.25)check(canWalk(x,-76.2),'foot passage behind buses at '+x)
   for(let z=-87;z>=-250;z--)check(canWalk(0,z),'central road blocked at '+z)
   for(let z=-87;z>=-249;z--)check(canWalk(58,z),'lab road blocked at '+z)
   for(let z=-255;z>=-388;z--)check(canWalk(9,z),'residential road blocked at '+z)
@@ -94,9 +121,16 @@ try{
   wait(1000);check(get().hp===0&&get().state==='end','loss')
   click('resume');wait(1);check(get().hp===100&&get().wave===1,'retry')
   // Track visible drones using the arrow keys, exercising the normal hit tests.
-  let ry=.015,rx=.103
+  let ry=.015,rx=.103,obscured=0
   for(let i=0;i<5500&&get().state==='run';i++){
-   let e=get().enemies[0]
+   // A moving drone may duck behind a gate post. Check the actual sight
+   // line and strafe out from behind cover when all remaining targets hide.
+   const e=get().enemies.find(({m})=>{
+    const d=m.position.clone().sub(p),range=d.length()
+    return get().limit(p,d.normalize(),range)>=range
+   })
+   obscured=(!e&&get().enemies.length)?obscured+1:0
+   key('KeyD',obscured>50)
    let x=0,y=0
    if(e){
     const d=e.m.position.clone().sub(p)
@@ -114,8 +148,8 @@ try{
    }else ceaseFire()
    get().step(delta)
   }
-  check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points)
-  return 'Campus map, 29 viewpoints, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
+  return 'Campus map, 32 viewpoints, 6358 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  }))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

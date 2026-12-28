@@ -6,9 +6,11 @@ A stylized Three.js first-person drone defense game and free-flight campus tour.
 
 [ভিডিওর পথ ধরে CSE Walk](https://emonone2.github.io/RUET/#cse-walk) · [টিনের গেট ও নতুন ভবন](https://emonone2.github.io/RUET/#new-block) · [প্রশাসনিক ভবন](https://emonone2.github.io/RUET/#administration)
 
+[মাঠের পাশের রাস্তা](https://emonone2.github.io/RUET/#field-walk) · [পুকুর থেকে লাইব্রেরি](https://emonone2.github.io/RUET/#library-walk) · [গেট থেকে প্রশাসন ভবন](https://emonone2.github.io/RUET/#gate-walk)
+
 ## খেলার নিয়ম
 
-**M** চাপুন বা উপরের ম্যাপ আইকন খুলে ২৯টি ভিউয়ের যেকোনো একটি বাছুন। [ক্যাম্পাসের বিন্যাস ও ভিডিও বিশ্লেষণ](CAMPUS.md)।
+**M** চাপুন বা উপরের ম্যাপ আইকন খুলে ৩২টি ভিউয়ের যেকোনো একটি বাছুন। ▶ চিহ্ন দেওয়া পথগুলোতে ক্যামেরা নিজে থেকে চলে। চলার কী চাপলে বা স্ক্রিনে টানলে নিজে নিয়ন্ত্রণ নিতে পারবেন। **R** চাপলে বা ম্যাপ থেকে একই পথ বাছলে আবার শুরু হবে। [ক্যাম্পাসের বিন্যাস ও ভিডিও বিশ্লেষণ](CAMPUS.md)।
 
 ব্রাউজারে গেমের HTML ফাইল খুলুন। WebGL 2 এবং হার্ডওয়্যার অ্যাক্সেলারেশন চালু থাকলে ভালো চলবে। **Play Now** দিয়ে তিন ওয়েভে ১২টি ড্রোন ধ্বংস করুন। লাল গোলাগুলো এড়িয়ে চলুন। **Explore** দিয়ে লড়াই ছাড়াই ক্যাম্পাসের ওপর দিয়ে উড়ুন। মেনুর ডানদিকের তীর দুটো বদলে বিভিন্ন জায়গা থেকে ঘোরা শুরু করতে পারবেন।
 
@@ -41,7 +43,9 @@ Run `node render-test.mjs` after building to check WebGL shader compilation in C
 - `architecture.js`, `facades.js` and `landmarks.js` model the buildings and memorial steps.
 - `finishes.js` generates textures, tinted glass and projected canopy shading.
 - `grounds.js`, `planting.js` and `foliage.js` model roads, paving, trees, shrubs and wind.
-- `ambience.js` animates the pond surface, leaves and highway shuttle.
+- `walks.js` and `analysis/pans.json` drive the four automatic tours. The larger CSV files are for analysis only.
+- `gate-walk.js` and `walk-landmarks.js` model the gate terrace, south passage, field frontage, library and courtyard.
+- `ambience.js` animates the pond surface, leaves, highway shuttle and timed campus traffic.
 - `campus.js` builds the campus, lighting and collision bounds.
 - `models.js` contains the weapon and quadcopters.
 - `game.js` handles rendering, input, HUD, sound and simulation.

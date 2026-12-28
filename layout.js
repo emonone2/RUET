@@ -2,7 +2,7 @@
 // North is -Z. Geometry, map, radar and the tour all use this same frame.
 export const pond={x:-21,z:-155,rx:13,rz:30}
 // Office return above the two parking bays, measured from the bridge centre.
-export const adminBay={firstPost:4.35,width:4.52,length:16.1,postWidth:.46}
+export const adminBay={firstPost:4.35,width:4.52,length:13.86,postWidth:.46}
 export const roads=[]
 function route(width,...points){
  for(let i=1;i<points.length;i++)roads.push([...points[i-1],...points[i],width])
@@ -11,10 +11,13 @@ function route(width,...points){
 route(26,[-190,18.5],[180,18.5])
 route(10,[109,18.5],[109,-271],[120,-341],[159,-437])
 route(18,[0,6],[0,-42])
-route(9,[0,-42],[-15,-47],[-23,-54],[-30,-54],[-43,-65],[-43,-253])
+route(8,[0,-36],[-21,-36],[-23,-54],[-30,-54],[-43,-65],[-43,-253])
 route(7,[0,-41],[17,-41],[31,-54])
 route(9,[31,-54],[42,-67],[42,-82],[58,-82],[58,-253])
-route(6,[-43,-82],[58,-82])
+// The west spur now ends at the bus bays, with a foot passage along the wall.
+route(6,[-43,-82],[-15,-82])
+route(2,[-16,-82],[-16,-76.2],[0,-76.2])
+route(6,[0,-82],[58,-82])
 route(7,[0,-82],[0,-256])
 route(5,[-43,-119],[0,-119])
 route(5,[0,-133],[58,-133])
@@ -43,7 +46,7 @@ route(3,[-43,-184],[-59,-184],[-59,-199])
 route(3,[-44,-351],[-44,-360])
 route(3,[-42,-313],[-42,-325])
 route(3,[9,-393],[27,-393],[27,-400])
-route(4,[21,-45],[24,-44],[53,-44],[66,-37],[88,-37])
+route(5,[9,-44],[24,-44],[53,-44],[66,-37],[88,-37])
 // The east lawn is crossed by narrow footpaths.
 route(2,[9,-11],[34,-32],[51,-32],[67,-37])
 route(1.8,[13,-41],[30,-23],[65,-23])
@@ -58,7 +61,9 @@ route(2,[-43,-176],[-63,-176])
 route(2,[-43,-233],[-63,-233])
 route(3,[-43,-95],[-63,-95])
 route(3,[9,-266],[-14,-266])
-route(3,[-75,-351],[9,-351])
+route(4,[9,-328],[-21,-328])
+route(4,[9,-348],[-6,-348])
+route(3,[-75,-351],[-21,-351],[-21,-328])
 // [name, x, z, width, depth, storeys, exterior family]
 export const buildings=[
  ['ADMINISTRATION · IPE',0,-68,67,12,2,'admin'],
@@ -79,7 +84,7 @@ export const buildings=[
  ['ACADEMIC TOWER',-21,-98,23,19,9,'tower'],
  ['GUEST HOUSE',-60,-49,19,13,4,'guest'],
  ['PHYSICAL EDUCATION',27,-405,18,10,1,'lab'],
- ['SERVICE BLOCK',-11,-340,15,12,3,'blue'],
+ ['BLUE WING',-13,-348,13,30,4,'field'],
  ['SERVICE BLOCK',-62,-236,18,11,2,'blue'],
  ['NEW BLOCK',85,-286,21,21,7,'raw'],
  ['TRANSPORT',-59,-22,33,17,2,'garage'],
@@ -104,7 +109,7 @@ const shots=[
  ['SHAHEED MINAR',36,2.6,-27,36,4.29,-8,56],
  ['AUDITORIUM',63.5,2.1,-29,68,4.2,-49,59],
  ['CENTRAL AVENUE',0,1.8,-13,0,4.8,-57,62],
- ['ADMINISTRATION',1.55,1.89,-29.8,3,4.02,-62,49,49],
+ ['ADMINISTRATION',-1.55,1.89,-106.2,-3,4.02,-74,49,49],
  ['ACADEMIC TOWERS',3,41,-40,0,14,-92,58],
  ['ARCHITECTURE',-45,3.2,-57.4,-58,6,-71,60],
  ['CIVIL ENGINEERING',-54,2,-89,-59,6,-110,64],
@@ -123,11 +128,14 @@ const shots=[
  ['CSE WALK',60.1,1.72,-81.95,90,4.79,-82.96,58,58],
  ['CYCLE PARKING',73.1,1.71,-82.26,89,2,-80.8,57,57],
  ['NEW BLOCK',84,1.81,-254.52,84.06,7.04,-276,54,54],
- ['ADMIN PASSAGE',.86,1.76,-90.2,0,3.69,-74,54,54],
+ ['ADMIN PASSAGE',-.86,1.76,-35.2,0,3.69,-62,54,54],
  ['POND WALK',.11,1.76,-123,0,3.17,-168,58,58],
  ['GATE LAWN',26.5,1.78,-23,6,2.08,-4,56,56],
- ['TREE COURT',-26,1.76,-34,-36,2.6,-21,61,61],
- ['HALL ROAD',9,1.72,-318.4,6.7,3.38,-343,61,61]
+ ['TREE COURT',-21.76,1.76,-265.21,-32,1.5,-261,61,61],
+ ['HALL ROAD',9,1.72,-318.4,6.7,3.38,-343,61,61],
+ ['FIELD WALK',10.82,1.735,-315.9,4, .63,-335,56,56],
+ ['LIBRARY WALK',-.72,1.735,-129,1.78,2.1,-149,55,55],
+ ['GATE WALK',-3.68,1.735,-11.61,.98,3.31,-1.61,59,59]
 ]
 export const views=shots.map(([name,x,y,z,u,v,w,f,tourFov=69])=>
  [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f,tourFov])

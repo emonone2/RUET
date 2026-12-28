@@ -1,3 +1,5 @@
+import {gateWalk} from './gate-walk.js'
+import {roadside} from './walk-landmarks.js'
 import {campusLife} from './campus-life.js'
 import {streetscape} from "./streetscape.js"
 import {ambience} from './ambience.js'
@@ -141,6 +143,8 @@ export function campus(scene,lite){
  }
  architecture(kit)
  streetscape(kit)
+ gateWalk(kit)
+ roadside(kit)
  plant(kit)
  function bus(x,z,old=false){
    block(x,z,9.6,2.7,3.15)
@@ -171,8 +175,19 @@ export function campus(scene,lite){
    }
    label(x,1.54,z+1.37,6,.42,'রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়')
  }
- bus(-57,-18);bus(-21,-26);bus(45,-106,true);bus(-22,-37,true)
+ bus(-57,-18);bus(-33,-16);bus(45,-106,true)
+ for(const x of [15.85,26.63]){
+  const z=-44.1
+  bus(x,z)
+  shadeSpots.push([x,z,13.4,5.61])
+  box(0x762635,x,.846,z,9.71,.661,2.83)
+  for(const s of [-1,1])box(0x762635,x,1.252,z+1.392*s,9.71,.13,.035)
+  box(0x284550,x-4.91,2.34,z,.08,1.4,2.52)
+  box(0xd0ae6f,x-4.927,1.443,z,.08,.408,2.44)
+  label(x-4.98,1.47,z,.91,.23,'RUET','#453b35',-PI/2)
+ }
  for(let s of [-1,1])for(let z of [-9,-36,-93,-140,-210,-235]){
+  if(s<0&&z>-60||z===-235||z===-140)continue
   let x=s*(z>-60?9.5:4.7);rod(metal,[x,0,z],[x,6.5,z],.082);rod(metal,[x,6,z],[x-s*1.66,6.78,z],.08)
   box(0x293745,x-1.8*s,6.74,z,.93,.14,.43)
   box(0xfff2b8,x-1.8*s,6.65,z,.78,.05,.34)
@@ -199,13 +214,13 @@ export function campus(scene,lite){
      rod(0x464746,[x+side*11,8.14,v],[x+side*22,8.5,v],.021)
     }
  }
- for(let [x,z,name] of [[-13,-53,'← CE    |    ME →'],[16,-48,'AUDITORIUM →'],[-5,-125,'← POND'],[5,-213,'↑ LIBRARY'],[14,-307,'FIELD →']]){
+ for(let [x,z,name] of [[-5,-125,'← POND'],[5,-213,'↑ LIBRARY'],[14,-307,'FIELD →']]){
    for(let a of [-1,1])rod(metal,[x+a,0,z],[x+a,2,z],.056)
    box(0x16688b,x,1.65,z,3.5,1.13,.15)
    label(x,1.65,z+.082,3.2,.38,name,'white')
  }
  // Soft contact under canopies and the buildings
- shadeSpots.push([0,1,20,14],[68,-52,37,32],[-21,-26,15,7],[45,-106,15,7])
+ shadeSpots.push([0,1,20,14],[68,-52,37,32],[-33,-16,15,7],[45,-106,15,7])
  const shadow=texture(128,128,ctx=>{
   const gradient=ctx.createRadialGradient(64,64,0,64,64,64)
   gradient.addColorStop(0,'#101e2ae0');gradient.addColorStop(.42,'#15283170');gradient.addColorStop(1,'#162b3900')
@@ -246,9 +261,9 @@ export function campus(scene,lite){
  const animate=ambience(kit)
  const sky=new T.Mesh(new T.SphereGeometry(340,56,28,0,PI*2,0,PI*.55),new T.MeshBasicMaterial({map:skyTexture,side:T.BackSide,fog:false,depthWrite:false}))
  sky.renderOrder=-2;scene.add(sky)
- scene.background=new T.Color(0xdbeaff);scene.fog=new T.FogExp2(0xc4e5fc,.0083)
- scene.add(new T.HemisphereLight(0xcadfff,0xf1d6bc,1.36))
- const sun=new T.DirectionalLight(0xffebcd,2.49)
+ scene.background=new T.Color(0xdbeaff);scene.fog=new T.FogExp2(0xd3e0ef,.0083)
+ scene.add(new T.HemisphereLight(0xd9e3ef,0xeedac6,1.88))
+ const sun=new T.DirectionalLight(0xffefd9,2.14)
  sun.castShadow=true;sun.shadow.mapSize.setScalar(lite?1536:2048)
  Object.assign(sun.shadow.camera,{near:1,far:265,left:-56,right:56,top:56,bottom:-56})
  sun.shadow.normalBias=.038;sun.shadow.bias=-.00015
@@ -258,9 +273,9 @@ export function campus(scene,lite){
  }
  sunlight(0,-24)
  const students=campusLife(kit)
- function cull(camera,time,explore=false){
-  students(time,camera,explore)
-  clock.value=time;animate(time,camera)
+ function cull(camera,time,explore=false,id,seconds=null){
+  students(seconds??time,camera,explore)
+  clock.value=time;animate(time,camera,explore?id:null,seconds)
   for(const [m,max] of tiles){
    const {center,radius}=m.boundingSphere
    m.visible=center.distanceTo(camera)<radius+max+(max>120?camera.y:0)

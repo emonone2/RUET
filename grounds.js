@@ -21,8 +21,10 @@ export function grounds(kit){
    const dx=x+j*sin(a)+(w/2+.58)*side*cos(a),dz=z+j*cos(a)-(w/2+.58)*side*sin(a)
    // The administration parking apron opens directly onto the east fork.
    if(dx>60&&dx<97&&dz>-86&&dz<-78)continue
-   if(dx>3.3&&dx<13.2&&dz<-77&&dz>-87)continue
-   if(dx>3.75&&dx<14.14&&dz< -44&&dz> -46)continue
+   if(dx< -3.3&&dx> -14.2&&dz<-77&&dz>-87)continue
+   if(dx>8&&dx<33&&dz> -49&&dz< -39)continue
+   if(dx> -17&&dx<5&&dz< -39&&dz> -63)continue
+   if(dx>1&&dx<9&&dz< -336&&dz> -352)continue
    if(roads.some(([x1,z1,x2,z2,width])=>{
     if(x1===x&&z1===z&&u===x2&&v===z2)return false
     const q=T.MathUtils.clamp(((dx-x1)*(x2-x1)+(dz-z1)*(z2-z1))/((x2-x1)**2+(z2-z1)**2),0,1)
@@ -60,6 +62,7 @@ export function grounds(kit){
   for(let x=14;x<104;x++)box(0xd3ab8b,side*x,.06,4.44,.999,.14,2.19)
   for(let i=0;i<(side>0?34:36);i++){
    let z=-4-i
+   if(side<0&&z<=-7&&z>=-33||side>0&&z< -12&&z> -21)continue
    box(0xbb866e,9.81*side,.055,z,1.61,.14,.994)
    box(i%2?white:0x465357,9*side,.12,z,.22,.22,.997)
   }
@@ -82,7 +85,7 @@ export function grounds(kit){
  }
  // Driveway, seating and forecourt details.
  box(0xb0a397,-59,.018,-17,34,.074,20)
- for(let [x,z] of [[-6,-141],[-6,-168],[-36,-140],[-36,-158],[51,-56],[-22,-260],[27,-37],[40,-37]]){
+ for(let [x,z] of [[-6,-141],[-7.89,-177],[-36,-140],[-36,-158],[51,-56],[-22,-260],[27,-37],[40,-37]]){
   for(let i=0;i<4;i++)box(0x88482d,x,.55,z+i*.16,3,.12,.145)
   for(let a of [-1,1])box(white,x+a,.23,z+.25,.29,.58,.62)
   block(x,z+.23,3,.61,.62)
@@ -140,9 +143,16 @@ export function grounds(kit){
   const zz=-317-i*3
   if(Math.abs(zz+350)<5)continue
   box(brick,15,1.04,zz,.5,2.08,.57)
+  box(brick,15,.334,zz-1.5,.31,.67,3)
+  box(grey,15,.71,zz-1.5,.35,.084,3)
+  box(steel,15,1.02,zz-1.5,.08,.062,3)
   box(white,15,2.13,zz,.57,.15,.69)
   box(steel,15,1.61,zz-1.5,.1,.12,3)
-  for(let k=0;k<8;k++)box(grey,15,.89,zz-k*.373,.078,1.81,.077)
+  for(let k=0;k<10;k++){
+   const q=zz-k*.3
+   rod(grey,[15,.71,q],[15,1.79,q],.023)
+   for(let s of [-1,1])rod(grey,[15,1.79,q],[15,1.66,q+s*.15],.021)
+  }
   block(15,zz-1.5,.57,3,2.09)
  }
  for(let side of [-1,1]){box(white,15,2,-350+side*4,1,4,.99);block(15,-350+side*4,1,1,4)}

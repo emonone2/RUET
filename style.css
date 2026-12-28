@@ -97,6 +97,10 @@ nav{z-index:3}
 #stops,#stops *{touch-action:pan-y}
 #stops button{justify-content:flex-start;font-size:12px;letter-spacing:1px;padding:10px;height:auto;min-height:38px;text-align:left;border-color:#ffffff24}
 #stops b{color:var(--hot)}
+#stops button.guided{order:-1;background:#16354a}
+#stops .guided span{font-variant-emoji:text;color:#89ebdc;margin-left:auto;font-size:11px;white-space:nowrap}
+#stops button.guided:hover{background:#214961}
+@media(max-width:580px){#stops .guided span{font-size:0}#stops .guided span::after{content:"▶";font-size:10px}}
 #plot button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#102236;min-width:0;width:clamp(13px,2.95vh,23px);height:clamp(13px,2.95vh,23px);font-size:clamp(8px,1.6vh,12px);letter-spacing:0;padding:0}
 #plot button:hover,#plot button.lit,#plot button.selected{background:var(--hot);z-index:1;border-color:white}
 #stops button.selected,#stops button.lit{border-color:var(--hot)}
@@ -109,6 +113,8 @@ nav{z-index:3}
  #destinations p{font-size:12px}
  #tourMap{font-size:0;padding:0;gap:0}
  #status{font-size:9px;max-width:34%}
+ #radar{max-width:25vw}
+ #zone{max-width:26vw}
 }
 @media(max-width:650px){
  #plot button{width:3.55vw;height:3.55vw;font-size:2.2vw}

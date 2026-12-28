@@ -112,3 +112,54 @@ export function parking(kit){
  add(round,red,90.73,.51,-87.68,.35,.96,.35);add(round,white,90.73,.93,-87.68,.365,.042,.365)
  shadeSpots.push([72,-84,6,1.8],[82,-87.23,12,6])
 }
+
+// Three-wheeler with a curved hood, open sides, spare tyre and painted tail.
+export function rickshaw(kit,x,z,angle,paint,driver=false){
+ const {part,shape,bar}=vehicle(kit,x,z,angle,1.47,2.68,2.05)
+ const {cyl,round}=kit,trim=0xe2ab4c,hood=0x203233
+ part(paint,0,.513,-.12,1.41,.36,2.07)
+ part(iron,0,.31,-.12,1.373,.12,2.09)
+ part(paint,0,.967,-1.089,1.43,.69,.168)
+ part(0x653329,0,.781,-.86,1.251,.175,.442)
+ part(0x532b29,0,1.049,-.99,1.221,.444,.091)
+ part(0x482627,0,.781,.41,.89,.149,.38)
+ part(hood,0,1.991,-.06,1.29,.106,2.26)
+ part(0x427474,0,2.034,-.06,1.07,.064,2.184)
+ for(const side of [-1,1]){
+  part(paint,side*.67,.744,-.67,.087,.32,.921)
+  part(hood,side*.679,1.53,-.761,.075,.861,.612)
+  part(trim,side*.714,1.53,-.51,.024,.855,.049)
+  for(let v of [-1.06,.04])bar([.67*side,.61,v],[.67*side,1.94,v],.022)
+  bar([.56*side,.71,.816],[.621*side,1.94,1.024],.028,iron)
+  bar([.67*side,.969,-.41],[.67*side,.97,.463],.031,grey)
+  part(hood,side*.648,1.929,-.06,.16,.13,2.26)
+  part(red,side*.609,.65,-1.186,.15,.181,.048)
+  part(trim,side*.602,.799,-1.186,.156,.071,.046)
+  for(let k=0;k<11;k++){
+   const u=k*.195-1.04
+   bar([side*.719,1.915,u],[side*.718,1.826+.025*(k%2),u],.017,k%2?trim:0xc74327)
+  }
+ }
+ for(let [a,b,c] of [[.646,.33,-.73],[-.646,.33,-.73],[0,.33,1.054],[.691,.893,.019]]){
+  for(let [r,l,col] of [[.304,.147,tire],[.19,.152,grey],[.15,.156,paint],[.067,.16,iron]])
+   shape(round,col,a,b,c,r,l,r,0,0,PI/2)
+ }
+ bar([0,.33,1.05],[0,1.124,.831],.067,grey)
+ bar([-.35,1.137,.814],[.35,1.137,.814],.035,iron)
+ shape(cyl,0xffebb9,0,.89,1.043,.123,.13,.123,PI/2)
+ part(0x62afbc,0,.967,-1.181,1.211,.378,.02)
+ for(let j=-2;j<=2;j++){
+  shape(cyl,j%2?0xffc154:0xe7e6a1,.215*j,.914,-1.2,.113,.022,.112,PI/2)
+  part(trim,j*.239,1.226,-1.194,.163,.048,.032)
+ }
+ for(let y of [.411,.519,1.361])bar([-.72,y,-1.248],[.72,y,-1.248],.024)
+ if(driver){
+  shape(cyl,0x245581,0,1.14,.387,.214,.592,.203)
+  shape(kit.leaf,0xa6734d,0,1.61,.442,.136,.181,.153)
+  shape(kit.leaf,0x261e1d,0,1.706,.426,.147,.122,.162)
+  for(let s of [-1,1]){
+   bar([s*.174,1.344,.41],[s*.28,1.145,.81],.061,0x276b94)
+   bar([s*.114,.879,.43],[s*.21,.738,.782],.1,0x4c453e)
+  }
+ }
+}

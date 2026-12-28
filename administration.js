@@ -1,17 +1,17 @@
 import {adminBay} from './layout.js'
 
-// Main administration entrance as seen from the avenue, looking north.
-// Local z=0 is the face of the two-storey bridge. Positive z is toward the gate.
+// Blue administration frontage as seen from the pond road, facing the gate.
+// Local z=0 is the face of the two-storey bridge. Positive z is away from the gate.
 export function administration(kit,x,z,w,d){
  const {box,add,cyl,block,label,shadeSpots,finish}=kit
  const sky=0xc6f3ff,ivory=0xf2f1e8,red=0xb44832,glass=0x284550
  const maroon=0x762635,steel=0x394449,shadow=0x22282b,cream=0xffebc4
- const front=z+d/2,clear=4.16,h=8.54
+ const front=z-d/2,clear=4.16,h=8.54
  const part=(c,a,b,e,...size)=>{
-  if(c===sky)add(finish.render,c,x+a,b,front+e,...size)
-  else box(c,x+a,b,front+e,...size)
+  if(c===sky)add(finish.render,c,x-a,b,front-e,...size)
+  else box(c,x-a,b,front-e,...size)
  }
- const bounds=(a,e,ww,dd,height,base=0)=>block(x+a,front+e,ww,dd,height,base)
+ const bounds=(a,e,ww,dd,height,base=0)=>block(x-a,front-e,ww,dd,height,base)
  const pane=(a,b,e,width,s)=>{
   part(glass,a,b,e+.07*s,width,1.68,.16)
   for(let k of [-1,0,1])part(steel,a+k*width*.496,b,e+.17*s,.065,1.79,.086)
@@ -20,7 +20,7 @@ export function administration(kit,x,z,w,d){
   part(red,a,b+.96,e+.28*s,width+.39,.136,.73)
  }
  const gap=4.16,wing=w/2-gap
- shadeSpots.push([x,z,w+12,d+13],[x+9,front+8,16,24])
+ shadeSpots.push([x,z,w+12,d+13],[x-9,front-8,16,24])
  // The ground-floor passage has no columns in the carriageway.
  for(let s of [-1,1]){
   const a=s*(gap+wing/2)
@@ -65,10 +65,10 @@ export function administration(kit,x,z,w,d){
  part(ivory,0,4.18,.55,10.16,.88,1.23)
  bounds(0,.55,10.16,1.23,.88,3.74)
  part(red,0,4.69,.63,10.46,.16,1.49)
- label(x-2.28,4.18,front+1.21,4.24,.69,'প্রশাসন ভবন','#39291c')
- label(x+2.04,4.16,front+1.21,4.38,.57,'ADMINISTRATION','#39291c')
+ label(x+2.28,4.18,front-1.21,4.24,.69,'প্রশাসন ভবন','#39291c',Math.PI)
+ label(x-2.04,4.16,front-1.21,4.38,.57,'ADMINISTRATION','#39291c',Math.PI)
  for(let e of [-2,-6,-10])part(0xfff5cf,0,4.1,e,1.62,.1,.38)
- // East return, with two bus bays below the upper offices.
+ // Northwest return, with two bus bays below the upper offices.
  const {firstPost:begin,width:bay,length,postWidth}=adminBay,mid=begin+bay
  part(sky,mid,7.06,length/2,bay*2+postWidth,5.8,length)
  bounds(mid,length/2,2*bay+postWidth,length,5.8,clear)
@@ -78,7 +78,7 @@ export function administration(kit,x,z,w,d){
   const a=begin+bay*i
   part(sky,a,2.1,e,.49,4.2,.58)
   part(steel,a,.19,e,.52,.38,.62)
-  part(sky,a,3.89,e,.93,.63,.58,0,0,.25)
+  part(sky,a,3.89,e,.93,.63,.58,0,0,-.25)
   bounds(a,e,.49,.58,clear)
  }
  for(let s of [-1,1]){
@@ -103,7 +103,7 @@ export function administration(kit,x,z,w,d){
  part(ivory,begin+.47,6,length+.28,.36,.29,.07)
  // Parked buses are perpendicular to the old transport-depot fleet.
  for(let j=0;j<2;j++){
-  const a=begin+bay*(j+.5),end=length-.43-j*.94
+  const a=begin+bay*(j+.5),end=length-.32-j*.43
   bounds(a,end-5,2.74,10,3.45)
   part(cream,a,1.95,end-5,2.71,2.92,10)
   part(maroon,a,.89,end-5,2.75,.77,10.04)
@@ -118,7 +118,7 @@ export function administration(kit,x,z,w,d){
   }
   part(cream,a,3.43,end-5,2.57,.126,9.78)
   part(0x998872,a,1.57,end+.046,2.61,.031,.042)
-  shadeSpots.push([x+a,front+end-5,4.65,14])
+  shadeSpots.push([x-a,front-end+5,4.65,14])
   part(steel,a,.65,end+.061,2.83,.22,.19)
   part(ivory,a,1.06,end+.052,.63,.25,.07)
   for(let s of [-1,1]){
@@ -126,8 +126,8 @@ export function administration(kit,x,z,w,d){
    for(let k=0;k<3;k++)part([0xb53027,ivory,0xe58031][k],a+s*1.12,.87+k*.124,end+.097,.157,.092,.03)
    for(let i=0;i<9;i++)part(glass,a+s*1.367,2.54,end-.68-i*1.07,.065,1.24,.94)
    for(let e of [end-1.65,end-8.51]){
-    add(cyl,shadow,x+a+s*1.23,.55,front+e,.55,.39,.55,0,0,Math.PI/2)
-    add(cyl,steel,x+a+s*1.23,.55,front+e,.28,.44,.28,0,0,Math.PI/2)
+    add(cyl,shadow,x-a-s*1.23,.55,front-e,.55,.39,.55,0,0,Math.PI/2)
+    add(cyl,steel,x-a-s*1.23,.55,front-e,.28,.44,.28,0,0,Math.PI/2)
    }
   }
  }

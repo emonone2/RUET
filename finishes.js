@@ -100,6 +100,7 @@ export function finishes(texture,special,lite,clock){
   special.set(geo,mat)
   return geo
  }
+ const mosaic=project(paving(16,16,["#eeeeeb","#c0c9cd","#c6d5d9","#e2e2de","#b7bcbc"],false),1.74)
  const render=project(stoneMap,3.8),masonry=project(clay,2.1),pavers=project(path,3.45),terrace=project(flagstone,3.1),marble=project(granite,4.5),slabs=project(concrete,4.9)
  const bark=tile(512,(c,n)=>{
   c.fillStyle='#b5a58d';c.fillRect(0,0,n,n)
@@ -230,14 +231,18 @@ export function finishes(texture,special,lite,clock){
      float cseLane=smoothstep(48.,66.,g.x)*(1.-smoothstep(1.75,3.2,abs(g.y+82.)));
      float pondLane=(1.-smoothstep(3.,4.,v))*smoothstep(-208.,-164.,g.y)*(1.-smoothstep(-130.,-106.,g.y));
      diffuseColor.rgb+=(vec3(.22,.159,.108)*cseLane+vec3(.167,.132,.101)*pondLane)*(.44+grit);
+     float fieldLane=(1.-smoothstep(3.6,5.1,abs(g.x-9.)))*smoothstep(-391.,-374.,g.y)*(1.-smoothstep(-318.,-304.,g.y));
+     float drive=step(-261.,g.y)*(1.-smoothstep(-42.,-12.,g.y))*(1.-smoothstep(3.65,4.54,v));
+     float wear=max(fieldLane,max(drive,entrance));
+     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.51+vec3(.32,.265,.224)*(.53+.68*grit),.83*wear);
      float driveway=smoothstep(-69.,-57.,g.y)*(1.-smoothstep(-35.,-17.,g.y))*(1.-smoothstep(7.,12.,v));
      diffuseColor.rgb+=driveway*vec3(.145,.078,.037)*smoothstep(.51,.87,grit);
      float breeze=.008*sin(uTime*1.08+g.y*.72+g.x*.36)+.004*sin(uTime*2.16+g.x);
      float lightGap=texture2D(gaps,g*.108+vec2(breeze,breeze*.69)).r;
      float canopy=texture2D(stone,g*.083).r;
      float treeLine=max(entrance*smoothstep(2.,7.6,abs(g.x-1.85)),step(g.y,-89.)*step(-247.,g.y));
-     float shade=treeLine*smoothstep(.62,.79,canopy);
-     diffuseColor.rgb*=1.-shade*(.53-.72*lightGap);
+     float shade=max(treeLine,fieldLane)*smoothstep(.62,.79,canopy);
+     diffuseColor.rgb*=1.-shade*(.37-.56*lightGap);
      diffuseColor.rgb+=vec3(.054,.044,.022)*shade*lightGap;
     `:`
      diffuseColor.rgb*=.51+.75*texture2D(stone,g.yx*.084).r;
@@ -247,7 +252,7 @@ export function finishes(texture,special,lite,clock){
   }
  }
  groundShading(road,true);groundShading(lawn,false)
- return {panorama,surface,marble,pavers,terrace,render,trunk,road,lawn,bowWindow,windowBox,
+ return {panorama,surface,mosaic,marble,pavers,terrace,render,trunk,road,lawn,bowWindow,windowBox,
   walkway:new T.MeshLambertMaterial({map:path}),stoneMap,
   textured:g=>g!==generic&&g!==render}
 }
