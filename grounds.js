@@ -1,4 +1,4 @@
-import {pondSurface} from './ambience.js'
+import {pondBank} from './pond.js'
 import {memorial} from './landmarks.js'
 import {roads,pond} from './layout.js'
 import * as T from 'three'
@@ -20,6 +20,8 @@ export function grounds(kit){
   for(let side of [-1,1])for(let j=1;j<l-1;j+=1.5){
    const dx=x+j*sin(a)+(w/2+.58)*side*cos(a),dz=z+j*cos(a)-(w/2+.58)*side*sin(a)
    // The administration parking apron opens directly onto the east fork.
+   if(dx>2&&dx<28&&dz<-151&&dz>-187)continue
+   if(dx< -3.3&&dx> -5&&Math.abs(dz-pond.z)<3.4)continue
    if(dx>60&&dx<97&&dz>-86&&dz<-78)continue
    if(dx< -3.3&&dx> -14.2&&dz<-77&&dz>-87)continue
    if(dx>8&&dx<33&&dz> -49&&dz< -39)continue
@@ -85,7 +87,7 @@ export function grounds(kit){
  }
  // Driveway, seating and forecourt details.
  box(0xb0a397,-59,.018,-17,34,.074,20)
- for(let [x,z] of [[-6,-141],[-7.89,-177],[-36,-140],[-36,-158],[51,-56],[-22,-260],[27,-37],[40,-37]]){
+ for(let [x,z] of [[-6,-141],[-9.9,-177],[-36,-140],[-37.4,-158],[51,-56],[-22,-260],[27,-37],[40,-37]]){
   for(let i=0;i<4;i++)box(0x88482d,x,.55,z+i*.16,3,.12,.145)
   for(let a of [-1,1])box(white,x+a,.23,z+.25,.29,.58,.62)
   block(x,z+.23,3,.61,.62)
@@ -112,11 +114,7 @@ export function grounds(kit){
  for(let s of [-1,1])rod(steel,[-20+s*.39,0,-210.27],[-20+s*.39,20,-210.27],.043)
  for(let y=.35;y<20;y+=.329)rod(steel,[-20.39,y,-210.27],[-19.61,y,-210.27],.029)
  block(-20,-215,8.8,8.8,4.8,14.45)
- // Pond bank, rippling water and brick steps.
- let {x,z,rx,rz}=pond
- add(round,0xa3834f,x,.005,z,rx+.57,.06,rz+.68)
- pondSurface(kit)
- for(let j=0;j<6;j++)box(0x9e6a4f,-8+j*.55,.07+.097*j,-155,.62,.15,8.76)
+ pondBank(kit)
  // North sports field, gates and a steel canopy over the bleachers.
  const lawn=0x89ac4b
  for(let i=0;i<10;i++)box(i%2?lawn:0x87a749,46,.004,-418+i*6,42,.03,6)

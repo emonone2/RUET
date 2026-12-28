@@ -276,7 +276,7 @@ export function campus(scene,lite){
  sunlight(0,-24)
  const students=campusLife(kit)
  function cull(camera,time,explore=false,id,seconds=null){
-  students(seconds??time,camera,explore)
+  students(seconds??time,camera,explore,seconds!==null&&id===4)
   clock.value=time;animate(time,camera,explore?id:null,seconds)
   for(const [m,max] of tiles){
    const {center,radius}=m.boundingSphere

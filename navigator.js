@@ -1,7 +1,14 @@
-import {court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
+import {cme,court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
 import {walks} from './walks.js'
 const $=id=>document.getElementById(id)
-export function area(p){
+export function area(p,yaw=0){
+ // From the shared road, the pond lies to the left and CME to the right.
+ if(Math.abs(p.z-cme.z)<9&&p.x>=-3.5&&p.x<cme.front){
+  if(p.x>3.5||Math.sin(yaw)<-.23)return cme.name
+  if(Math.sin(yaw)>.23)return 'POND'
+  return 'POND WALK'
+ }
+ if(p.x< -3.5&&p.x>pond.x-pond.rx-1&&Math.abs(p.z-pond.z)<pond.rz-2)return 'POND'
  if(p.x>8.6&&p.x<18&&Math.abs(p.z-court.z)<4.44)return court.name
  if(p.z>-5&&Math.abs(p.x)<23)return 'MAIN GATE'
  if(p.z>-45&&Math.abs(p.x)<10)return 'CENTRAL AVENUE'
@@ -27,10 +34,15 @@ function draw(c){
   c.fillRect(x-w/2,z-d/2,w,d)
  }
  c.fillStyle='#2d8caa';c.beginPath();c.ellipse(pond.x,pond.z,pond.rx,pond.rz,0,0,7);c.fill()
+ c.fillStyle='#f4efe0';c.fillRect(cme.lettersX,cme.z-2.9,1.9,5.8)
  c.fillStyle='#63954c';c.fillRect(21,-420,51,60)
  c.fillStyle='#e5caa0'
  for(const [,x,z,w,d,,type] of buildings){
   c.fillRect(x-w/2,z-d/2,w,d)
+  if(type==='cme'){
+   c.fillStyle='#a8b7ac';c.fillRect(x-w/2,z-2.25,w,4.5)
+   c.fillStyle='#e5caa0'
+  }
   if(type==='admin'){
    const {firstPost,width,length,postWidth}=adminBay
    c.fillRect(x-firstPost+postWidth/2,z-d/2,-2*width-postWidth,-length)
@@ -109,7 +121,7 @@ export function overviewLabels(){
  const layer=$('overview'),marks=[]
  for(const [side,names] of [
   [-1,['SHAHID ABDUL HAMID HALL','CENTRAL LIBRARY','WATER TOWER','POND','CIVIL ENGINEERING','ADMINISTRATION · IPE','MAIN GATE']],
-  [1,['SPORTS FIELD','PHYSICAL EDUCATION','FOOD COURT','ELECTRONICS LAB','GCE & MTE','CSE & ETE','AUDITORIUM','SHAHEED MINAR']]
+  [1,['SPORTS FIELD','PHYSICAL EDUCATION','FOOD COURT','ELECTRONICS LAB','CME','CSE & ETE','AUDITORIUM','SHAHEED MINAR']]
  ]){
   for(const name of names){
    const [,x,z]=landmarks.find(l=>l[0]===name)

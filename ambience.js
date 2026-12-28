@@ -1,43 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {rickshaw} from './street.js'
-import {pond} from './layout.js'
 const {PI,sin,cos}=Math
-
-// The breeze is shared by the roadside leaves, the water and the canopy shadows.
-export function pondSurface({scene,clock,finish}){
- const water=new T.MeshLambertMaterial({color:0x467563})
- water.onBeforeCompile=s=>{
-  s.uniforms.t=clock
-  s.uniforms.bank={value:finish.panorama}
-  s.uniforms.noiseMap={value:finish.stoneMap}
-  s.vertexShader='varying vec3 pos;\n'+s.vertexShader.replace('#include <begin_vertex>',`
-   #include <begin_vertex>
-   pos=(modelMatrix*vec4(position,1.)).xyz;
-  `)
-  s.fragmentShader='uniform float t; uniform sampler2D bank,noiseMap; varying vec3 pos;\n'+s.fragmentShader.replace('#include <color_fragment>',`
-   #include <color_fragment>
-   vec2 p=pos.xz;
-   float swell=texture2D(noiseMap,p*vec2(.066,.45)+vec2(.018,.095)*t).r-.72;
-   float ripple=texture2D(noiseMap,p*vec2(.24,1.41)-vec2(.031,.081)*t).r-.70;
-   vec3 N=normalize(vec3(.27*swell,1.,.55*swell+.34*ripple));
-   vec3 V=normalize(cameraPosition-pos);
-   vec3 dir=reflect(-V,N);
-   float rim=length((p-vec2(${pond.x.toFixed(1)},${pond.z.toFixed(1)}))/vec2(${pond.rx.toFixed(1)},${pond.rz.toFixed(1)}));
-   vec2 horizon=vec2(atan(dir.x,dir.z)*.159155+.5+pos.z*.011,.36+dir.y*.6-.084*rim);
-   vec3 reflection=texture2D(bank,horizon).rgb;
-   float fresnel=pow(clamp(1.-dot(V,N),0.,1.),2.);
-   vec3 bed=mix(vec3(.037,.136,.108),vec3(.16,.209,.085),smoothstep(.84,1.,rim));
-   diffuseColor.rgb=mix(bed,reflection*vec3(.51,.71,.73),.29+.63*fresnel);
-   diffuseColor.rgb+=vec3(.025,.04,.034)*sin(16.*p.y+swell*8.+t*1.8)*.32*(1.-smoothstep(.04,.27,fwidth(p.y)));
-   diffuseColor.rgb+=vec3(.59,.62,.56)*smoothstep(.112,.22,swell+ripple)*fresnel;
-  `)
- }
- const mesh=new T.Mesh(new T.CircleGeometry(1,96),water)
- mesh.position.set(pond.x,.067,pond.z)
- mesh.rotation.x=-PI/2;mesh.scale.set(pond.rx,pond.rz,1)
- mesh.receiveShadow=true;scene.add(mesh)
-}
 
 function fallingLeaves({scene,lite,rand,pick}){
  const shape=new T.Shape()
@@ -199,6 +163,7 @@ function autoRickshaw(kit){
   if(id===1&&t>=25&&t<43)auto.position.set(11.39,0,-352-4.04*(t-25))
   else if(id===21&&t>=17&&t<32)auto.position.set(8.23,0,-287-3.75*(t-17))
   else if(id===22&&t>=26&&t<39)auto.position.set(12.56,0,-254-2.95*(t-26))
+  else if(id===4&&t>49&&t<60)auto.position.set(1.36,0,-128.5+5.87*(t-56.8))
   else if(id===4&&t<5)auto.position.set(1.23,0,-73+2.96*t)
   else if(id===3&&t>=4.75&&t<29)auto.position.set(1.38,0,-124-9.6*Math.min(t-4.75,2.7)-4.79*Math.max(0,t-7.45))
   else if(id===5&&t<23)auto.position.set(1.65,0,-57+2.29*t)
@@ -211,6 +176,9 @@ export function ambience(kit){
  const mini=shuttle(kit,true),auto=autoRickshaw(kit)
  return (t,camera,id,seconds)=>{
   updateLeaves(t,camera);updateBus(t,camera)
-  mini(id===3?seconds:null);auto(id,seconds)
+  // The same light van approaches in the distance at the end of Tower Walk.
+  const approach=id===4&&seconds!==null&&seconds>=99
+  mini(approach?seconds-121:id===3?seconds:null)
+  auto(id,seconds)
  }
 }

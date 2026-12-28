@@ -1,3 +1,4 @@
+import {academicBlock,labAnnex} from './cme.js'
 import {cafeteria} from './cafeteria.js'
 import {hallRoad,roadsideBuilding} from './hall-road.js'
 import {blueWing,library} from './walk-landmarks.js'
@@ -117,6 +118,8 @@ export function architecture(kit){
  }
  for(const [name,x,z,w,d,n,type] of buildings){
   if(['shops','tin','food','sports'].includes(type)){roadsideBuilding(kit,x,z,w,d,type);continue}
+  if(type==='cme'){academicBlock(kit,strip,n);continue}
+  if(type==='annex'){labAnnex(kit,strip,x,z,w,d);continue}
   if(type==='field'){blueWing(kit,x,z,w,d,n);continue}
   if(type==='cse'){cse(kit,x,z,w,d);continue}
   if(type==='raw'){construction(kit,x,z,w,d,n);continue}

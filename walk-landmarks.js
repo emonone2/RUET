@@ -232,7 +232,7 @@ export function blueWing(kit,x,z,w,d,n){
 export function roadside(kit){
  directions(kit,10.4,-52.67,[['Central Library',-1],['Auditorium',0],['Cafeteria',0]])
  notices(kit,14.11,-52.31)
- for(const [x,z,a] of [[6,-151,-.49],[-5.11,-171,.8],[-4.46,-217,1.02],[5.5,-207,-.83],[8.24,-26,-.62],[4.29,-395,1.19]]){
+ for(const [x,z,a] of [[5.9,-171.88,-.49],[-5.11,-171,.8],[-4.46,-217,1.02],[5.5,-207,-.83],[8.24,-26,-.62],[4.29,-395,1.19]]){
   kit.box(0x534a45,x,1.38,z,.069,2.74,.072)
   kit.box(0x453473,x,2.24,z,.831,.831,.072,0,a,.785)
   kit.label(x+.044*sin(a),2.26,z+.044*cos(a),.63,.186,'RUET','#fcf3e6',a)

@@ -29,7 +29,7 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length>=52,'campus directory')
+  check(get().state==='map'&&el('stops').children.length>=53,'campus directory')
   const pins=[...el('plot').querySelectorAll('button')].map(btn=>btn.getBoundingClientRect())
   check(pins.length===el('stops').children.length,'one pin per stop')
   for(const [i,pin] of pins.entries()){
@@ -47,6 +47,21 @@ try{
    key('KeyM')
   }
   check(visited.size===el('stops').children.length,'distinct camera views')
+  // The two opposite sides of the same road have distinct entrances.
+  el('stops').children[52].click();wait(1)
+  check(el('zone').textContent==='CME','CME road view')
+  const pond=get().scene.getObjectByName('Campus pond')
+  check(pond?.isReflector && pond.scale.x===14.5 && pond.position.z===-155,'pond surface')
+  const time=pond.material.uniforms.time
+  get().world.cull(get().worldCamera,8)
+  check(time.value===8,'water animation clock')
+  const cme=get().worldCamera
+  cme.set(-5.4,1.88,-155);wait(1)
+  check(el('zone').textContent==='POND','crossing from CME to the pond')
+  key('KeyM')
+  el('stops').children[9].click();wait(1)
+  check(el('zone').textContent==='POND'&&cme.x>pond.position.x+pond.scale.x,'pond landing')
+  key('KeyM')
   // The four seats border an open court on the east side of the entrance.
   el('stops').children[51].click();wait(1)
   check(el('zone').textContent==='LOW CG CHOTTOR','named gate seating stop')
@@ -110,12 +125,22 @@ try{
    check(mini.visible===(id===3),'minibus follows the library clip')
    world.cull(worldCamera,0,true,id,id===1?36:id===22?35:id===21?26:id===4?2:8)
    check(auto.visible===(id!==6),'timed auto on walk '+stop)
+   if(id===4){
+    world.cull(worldCamera,0,true,id,56.4)
+    check(auto.visible,'second passing auto')
+    world.cull(worldCamera,0,true,id,110)
+    check(mini.visible&&mini.position.z< -180,'CME approach minibus')
+    const crowd=scene.getObjectByName('Campus life')
+    for(const m of crowd.children)check(m.count<=m.instanceMatrix.count,'traffic pool capacity')
+   }
    world.cull(worldCamera,0,false,id,8)
    check(!mini.visible&&!auto.visible,'no tour traffic during combat')
    for(let f=0;f<frames;f++){
     const {worldCamera:p,free,step,walkTime}=get()
     check(walkTime!==null && Math.abs(walkTime-(pts[f]-pts[0]))<.00001,'unexpected walk end at '+stop+' '+f)
     check(Number.isFinite(p.y)&&free(p,.37,true),'blocked walk '+stop+' at frame '+f+' '+p.toArray())
+    if(id===4&&f===2911)check(el('zone').textContent==='CME','CME turn at frame 2911')
+    if(id===4&&f===3053)check(el('zone').textContent==='POND','across the water at frame 3053')
     step(f===frames-1?.036:pts[f+1]-pts[f])
    }
    wait(1)
@@ -176,6 +201,16 @@ try{
    check(canWalk(13.5+t*s,-10+t*d),'bench corner blocked '+[s,d,t])
   for(let z=-5;z>=-17;z-=.25)check(canWalk(10,z),'gate footway blocked '+z)
   check(!canWalk(-21,-155)&&canWalk(41,-111),'pond relocated')
+  check(!canWalk(11,-159.2)&&!canWalk(35,-163),'CME letters and building')
+  for(let x=-6.35;x<0;x+=.1)check(canWalk(x,-155),'blocked pond access '+x)
+  for(let x=26.2;x<42;x+=.1)check(canWalk(x,-159.2),'CME passage '+x)
+  for(const line of [[[0,-164.7],[15.9,-164.7],[22,-163.9],[26.2,-159.2]],
+                     [[0,-153.8],[16.5,-153.8],[22,-154.5],[26.2,-159.2]]]){
+   for(let i=1;i<line.length;i++){
+    const [x,z]=line[i-1],[u,v]=line[i]
+    for(let f=0;f<1;f+=.01)check(canWalk(x+(u-x)*f,z+(v-z)*f),'CME garden paths '+i+' '+f)
+   }
+  }
   check(!canWalk(-59,-110)&&!canWalk(80,-147),'academic wing collision')
   for(let x=58;x<=95;x++)check(canWalk(x,-82),'CSE forecourt blocked at '+x)
   check(!canWalk(45,-71.96)&&!canWalk(38,-73),'sheet-metal gate and mural hut')
@@ -230,7 +265,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'Campus map, 52 viewpoints, Low CG Chottor benches and paths, 15308 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'Campus map, 53 viewpoints, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 15308 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  },times))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

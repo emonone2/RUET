@@ -230,6 +230,8 @@ export function finishes(texture,special,lite,clock){
      diffuseColor.rgb+=vec3(.112,.077,.042)*dust;
      float cseLane=smoothstep(48.,66.,g.x)*(1.-smoothstep(1.75,3.2,abs(g.y+82.)));
      float pondLane=(1.-smoothstep(3.,4.,v))*smoothstep(-208.,-164.,g.y)*(1.-smoothstep(-130.,-106.,g.y));
+     float approach=smoothstep(-169.,-165.,g.y)*(1.-smoothstep(-153.,-150.,g.y))*smoothstep(1.,5.,g.x)*(1.-smoothstep(22.,27.,g.x));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.43,.386,.345)*(.42+.82*grit),approach*.82);
      diffuseColor.rgb+=(vec3(.22,.159,.108)*cseLane+vec3(.167,.132,.101)*pondLane)*(.44+grit);
      float hallAxis=9.+5.*smoothstep(-299.,-283.,g.y);
      float fieldLane=(1.-smoothstep(3.6,5.1,abs(g.x-hallAxis)))*smoothstep(-431.,-414.,g.y)*(1.-smoothstep(-254.,-247.,g.y));

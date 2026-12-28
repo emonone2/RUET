@@ -68,10 +68,10 @@ export function campusLife({scene,texture}){
   part.scale.set(r,dir.length()+.024,r)
   part.quaternion.setFromUnitVectors(up,dir.normalize());draw(limb,c)
  }
- function bike(p){
+ function bike(p,motor){
   for(let s of [-1,1]){
-   const z=.565*s
-   shape(wheel,shoe,0,.356,z,1,1,1,0,PI/2)
+   const z=(motor?.675:.565)*s
+   shape(wheel,shoe,0,.356,z,1,1,motor?4:1,0,PI/2)
    for(let j=0;j<5;j++){
     const a=p*2.7+j*PI/5,y=.303*cos(a),v=.303*sin(a)
     bar(0xa7a9ab,[0,.356-y,z-v],[0,.356+y,z+v],.006)
@@ -79,17 +79,31 @@ export function campusLife({scene,texture}){
    bar(0x343737,[s*.047,.354,z],[s*.047,s>0?1.008:.914,s>0?.34:-.139],.019)
    bar(0x2f5d64,[0,.36,z],[0,.36,0],.018)
   }
+  if(motor){
+   shape(oval,iron,0,.55,0,.236,.247,.35)
+   shape(oval,0xb52f2c,0,.79,.167,.227,.196,.318)
+   shape(oval,shoe,0,.86,-.27,.18,.078,.43)
+   shape(oval,0xac2723,0,.84,-.587,.186,.111,.18)
+   shape(oval,0xe83922,0,.86,-.756,.122,.055,.025)
+   shape(oval,0x383835,0,.944,.504,.192,.139,.143)
+   shape(oval,0xffefc3,0,.93,.616,.119,.093,.048)
+   for(let s of [-1,1]){
+    bar(iron,[s*.271,1,.35],[s*.353,1.19,.47],.015)
+    shape(oval,shoe,s*.353,1.19,.47,.091,.048,.043)
+   }
+   return
+  }
   bar(0x129180,[0,.36,0],[0,.88,-.145],.029)
   bar(0x129180,[0,.36,0],[0,.877,.391],.031)
   bar(0x129180,[0,.88,-.145],[0,.877,.391],.02)
   bar(0x44484e,[-.29,1.01,.336],[.29,1.01,.336],.019)
   shape(oval,shoe,0,.92,-.138,.105,.048,.159)
  }
- function person(p,coat,ride,style){
+ function person(p,coat,ride,style,motor=false){
   const swing=sin(p),base=ride?1.003:.89+.022*cos(p*2)
   const lean=ride?.164:0,pants=style%3===0?0x24222c:denim
   shape(shadow,0xffffff,0,.058,0,1.23,ride?2.58:1.32,1,-PI/2)
-  if(ride)bike(p)
+  if(ride)bike(p,motor)
   const scarf=!ride&&(coat===0x884c6b||coat===0x563584)
   shape(oval,coat,0,base+.205,lean*.5,.206,.34,.143,lean*1.81)
   shape(oval,coat,0,base+.434,lean,.243,.12,.148)
@@ -109,17 +123,17 @@ export function campusLife({scene,texture}){
    bar(coat,elbow,wrist,.056)
    shape(oval,skin,...wrist,.05,.073,.052)
    bar(strap,[s*.145,base+.526,lean-.041],[s*.127,base+.247,lean*.54+.123],.022)
-   const ankle=ride?[s*.144,.423+.157*sin(a),.149*cos(a)-.058]:
+   const ankle=motor?[s*.188,.393,-.092]:ride?[s*.144,.423+.157*sin(a),.149*cos(a)-.058]:
       [s*.103,.099+.14*Math.max(0,-cos(a)),.295*sin(a)]
-   const knee=[s*.115,base-.366+(ride?.14*sin(a):0),ride?.212+.094*cos(a):.144*sin(a)+.082]
+   const knee=[s*.115,base-.366+(ride&&!motor?.14*sin(a):0),motor?.265:ride?.212+.094*cos(a):.144*sin(a)+.082]
    bar(pants,[s*.102,base,-lean*.61],knee,.089)
    bar(pants,knee,ankle,.069)
    shape(oval,shoe,s*.112,ankle[1]-.015,ankle[2]+.065,.077,.065,.152)
-   if(ride)bar(iron,[s*.1,.36,0],ankle,.014)
+   if(ride&&!motor)bar(iron,[s*.1,.36,0],ankle,.014)
   }
  }
  const iron=0x41444a
- return (time,cam,explore)=>{
+ return (time,cam,explore,tower)=>{
   group.visible=explore
   if(!explore)return
   for(const m of pools)m.count=0
@@ -137,6 +151,17 @@ export function campusLife({scene,texture}){
     pose.scale.setScalar(ride?1:.975+.032*(i%3));pose.updateMatrix()
     person(time*(ride?5.77:5.64)+2.15*i,coats[i],ride,i)
    }
+  }
+  // Frame 960, then the red bikes crossing at the CME fork (3270–3310).
+  if(tower){
+   const rider=(x,z,speed,coat)=>{
+    pose.position.set(x,.026,z);pose.rotation.y=speed<0?PI:0
+    pose.scale.setScalar(1);pose.updateMatrix()
+    person(time*Math.abs(speed)/.85,coat,true,0,true)
+   }
+   if(time>25&&time<36)rider(1.29,-101+6.5*(time-32),6.5,0x302f38)
+   if(time>106)rider(-.94,-163-6.55*(time-108.99),-6.55,0x626277)
+   if(time>103)rider(1.54,-164+7.54*(time-110.24),7.54,0x194981)
   }
   for(const m of pools){
    m.visible=m.count>0

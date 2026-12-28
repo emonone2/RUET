@@ -1,7 +1,7 @@
 import {cafeteriaHeight} from './cafeteria.js'
 import {terraceHeight} from './gate-walk.js'
 import {memorialHeight} from './landmarks.js'
-import {views as demo,pond,benches,court} from './layout.js'
+import {views as demo,pond,pondHeight,cme,benches,court} from './layout.js'
 import {walks} from './walks.js'
 import {radarBackground,directory,area,overviewLabels} from './navigator.js'
 import * as T from 'three'
@@ -278,7 +278,7 @@ function free(v,r=.38,fly=false){
  if(!fly&&(((v.x-pond.x)/pond.rx)**2+((v.z-pond.z)/pond.rz)**2<1||v.x**2/41+(v.z-1.45)**2/14<1))return false
  return !(fly?world.solid:world.blockers).some(b=>b.min.x-r<v.x&&b.max.x+r>v.x&&b.min.z-r<v.z&&b.max.z+r>v.z&&(!fly||v.y+r>b.min.y&&v.y-r<b.max.y))
 }
-function ground(x,z){return memorialHeight(x,z)+terraceHeight(x,z)+cafeteriaHeight(x,z)}
+function ground(x,z){return memorialHeight(x,z)+terraceHeight(x,z)+cafeteriaHeight(x,z)+pondHeight(x,z)}
 function move(dt){
  const k=c=>down[c]?1:0
  turn((k('ArrowRight')-k('ArrowLeft'))*dt*720,(k('ArrowDown')-k('ArrowUp'))*dt*600)
@@ -448,8 +448,8 @@ function radar(){
   c.fillStyle='#ff512c';c.beginPath();c.arc(x*r,z*r,9,0,7);c.fill()
  }
  c.restore();c.fillStyle='#fff';c.beginPath();c.moveTo(130,111);c.lineTo(143,145);c.lineTo(130,139);c.lineTo(117,145);c.fill()
- const [name,x,y,z]=demo[selected],zone=area(p)
- $('zone').textContent=tour&&name!==court.name&&zone!==court.name&&hypot(x-p.x,z-p.z)<9?name:zone
+ const [name,x,y,z]=demo[selected],zone=area(p,yaw)
+ $('zone').textContent=tour&&name!==court.name&&zone!==court.name&&name!==cme.name&&name!=='POND'&&hypot(x-p.x,z-p.z)<9?name:zone
  if(tour){
   const stamp=seconds=>Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
   $('status').textContent=standingPosition?'SEATED':walkTime!==null?name+'  •  '+stamp(Math.floor(walkTime))+' / '+stamp(Math.ceil(walk.duration)):'FREE FLIGHT  •  '+Math.round(p.y)+' M'
@@ -481,9 +481,9 @@ function step(dt){
    // Ease back to the usual wide field of view as the player leaves a close-up.
    const [name,x,y,z,,,,entryFov]=demo[selected]
    const offset=walk?0:hypot(worldCamera.x-x,worldCamera.y-y,worldCamera.z-z)
-   // Fit both sides of the cafeteria or the seating square on narrow screens.
+   // Keep the landmarks and their foreground details together on phones.
    let entry=entryFov+portrait
-   if(name==='CAFETERIA'||name===court.name)entry=clamp(2*T.MathUtils.radToDeg(Math.atan(.58/cam.aspect)),entry,105)
+   if(name==='CAFETERIA'||name===court.name||name===cme.name)entry=clamp(2*T.MathUtils.radToDeg(Math.atan(.58/cam.aspect)),entry,105)
    fov=T.MathUtils.lerp(entry,69+portrait,T.MathUtils.smoothstep(offset,1,12))
   }
   cam.fov=fov-zoom*26

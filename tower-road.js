@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {car,motorcycle} from './street.js'
+import {cme,parkingTrees} from './layout.js'
 import {utility} from './streetscape.js'
 const {PI,sin,cos}=Math
 const iron=0x635950,white=0xe2e0d5,blue=0x2374ad
@@ -8,24 +9,27 @@ const iron=0x635950,white=0xe2e0d5,blue=0x2374ad
 function lawnLetters({add,box,block,shadeSpots}){
  const chars=[
   [[1.63,2.07],[1.63,1.48],[1.13,1.48],[1.13,1.61],[.53,1.61],[.53,.47],
-   [1.13,.47],[1.13,.65],[1.63,.65],[1.63,0],[0,0],[0,2.07]],
+   [1.13,.47],[1.13,.65],[1.63,.65],[1.63,.18],[1.57,.065],[1.39,0],[.24,0],[.07,.065],[0,.24],[0,1.83],[.07,2],[.24,2.07],[1.39,2.07],[1.57,2]],
   [[0,0],[0,2.07],[.64,2.07],[1.02,1.34],[1.4,2.07],[2.04,2.07],[2.04,0],
    [1.52,0],[1.52,1.19],[1.02,.43],[.52,1.19],[.52,0]],
   [[0,0],[0,2.07],[1.63,2.07],[1.63,1.59],[.52,1.59],[.52,1.26],[1.44,1.26],
    [1.44,.85],[.52,.85],[.52,.48],[1.63,.48],[1.63,0]]
  ]
- const q=new T.Quaternion().setFromEuler(new T.Euler(-1.05,-PI/2,0,'YXZ'))
+ const q=new T.Quaternion().setFromEuler(new T.Euler(-1.06,-PI/2,0,'YXZ'))
+ const {lettersX:x,z:mid}=cme
  for(const [i,points] of chars.entries()){
   const outline=new T.Shape(points.map(([x,y])=>new T.Vector2(x,y)))
   const slab=new T.ExtrudeGeometry(outline,{depth:.37,bevelThickness:.019,bevelSize:.019,bevelSegments:1})
   const face=new T.ShapeGeometry(outline)
-  const z=-162.23+[0,1.85,4.12][i]
-  add(slab,0x502c33,7.04,.06,z,1,1,1,q)
-  add(face,0xfff9df,7.04-.395*cos(1.05),.06+.395*sin(1.05),z,1,1,1,q)
+  const z=mid-2.875+[0,1.85,4.12][i]
+  add(slab,0x38252b,x,-.175,z,1,1,1,q)
+  add(face,0xfffaf2,x-.395*cos(1.06),-.175+.395*sin(1.06),z,1,1,1,q)
+  const width=i===1?2.04:1.63
+  box(0x38252b,x+1.59,.403,z+width/2,.36,.87,width-.022)
+  for(const edge of [.12,width-.12])box(0x38252b,x+1.09,.21,z+edge,1,.5,.22,0,0,.5)
  }
- box(0x724039,7.95,.26,-159.35,1.47,.52,5.14)
- block(7.77,-159.35,2.11,5.84,1.17)
- shadeSpots.push([7.39,-159.35,5,9])
+ block(x+.82,mid,2.11,5.79,1.23)
+ shadeSpots.push([x+.82,mid,5,9])
 }
 export function towerRoad(kit){
  const {add,cyl,round,stone,box,block,rod,label,shadeSpots,finish}=kit
@@ -43,7 +47,15 @@ export function towerRoad(kit){
  hoarding(6.46,-87.9,16)
  hoarding(-4.94,-110.4,7)
  hoarding(-7.16,-132.03,4)
- utility(kit,[[5.13,-86.31],[5.18,-103],[5.21,-119],[5.28,-136.3],[5.29,-154.17],[5.17,-171]])
+ // Return of the low corrugated shed on the west verge.
+ box(0x756861,-8.09,1.91,-136,2.17,.14,10.86,0,0,.089)
+ box(0x918779,-8.12,.91,-135.71,1.87,1.96,9.8)
+ block(-8.12,-135.71,1.87,9.8,1.97)
+ for(let i=0;i<9;i++){
+  const z=-159.29-.81*i
+  add(stone,i%3===0?0x9e9886:0xc8bfaa,-5.01,.52,z,.28,.147,.447,.11,i*.13,.06)
+ }
+ utility(kit,[[5.13,-86.31],[5.18,-103],[5.21,-119],[5.28,-136.3],[6.28,-148.76],[6.73,-172.66]])
  // Blue balcony returns on the white west tower and the grid of the unfinished east wing.
  for(let i=0;i<9;i++){
   const y=1.69+3.38*i
@@ -52,13 +64,34 @@ export function towerRoad(kit){
   box(blue,-8.72,y-1.08,-96.94,.31,.71,3.34)
   box(white,-8.78,y-1.49,-96.94,.65,.23,4.24)
   for(const z of [-98.65,-95.23])box(white,-8.78,y,z,.49,3.38,.27)
-  box(0xbebcb7,8.17,y+1.57,-107,.23,.28,26.4)
+  // Recessed white metal frames, ventilation bars and the concrete
+  // panel seams revealed by the upward sweep at frame 1149.
+  add(finish.render,0xe3e0da,8.17,y,-107,.26,3.38,26.2)
+  box(0xbebcb7,8.016,y+1.57,-107,.19,.28,26.4)
   for(let j=0;j<8;j++){
    const z=-107+(j-3.5)*3.25
-   box(0xbeb9b0,8.41,y,z-1.62,.23,3.39,.19)
-   if(i<2)for(let k=-4;k<=4;k++)box(iron,8.24,y+k*.165,z,.056,.036,1.71)
+   const size=i<2?1.87:1.48
+   add(finish.render,0xd3cfc7,7.95,y,z-1.62,.31,3.38,i<2?.2:.52)
+   box(0x284550,7.98,y,z,.168,1.74,size)
+   for(const s of [-1,1]){
+    box(white,7.88,y,z+s*size*.5,.14,1.88,.069)
+    box(white,7.88,y+s*.896,z,.14,.074,size+.08)
+   }
+   box(white,7.88,y,z-.236,.1,1.74,.056)
+   box(white,7.88,y+.472,z,.1,.047,size)
+   box(0xaea99f,7.87,y+1.02,z,.35,.13,size+.24)
+   for(let k=-5;k<=5;k++)box(iron,7.85,y-.21+k*.12,z-(i<2?0:.49),.052,.031,i<2?size:.47)
+   if(i<2){
+    for(let k=0;k<4;k++)box(0x9e988d,8.027,y+1.23,z-1.62+k*.81,.036,.57,.023)
+    box(0xaaa29b,8.023,y+1.24,z,.049,.025,3.24)
+   }
+   if(j===1&&i>=3&&i<=6){
+    for(let k=-2;k<=2;k++)box(0xb4a18c,7.62,y,z+k*.354,.54,3.384,.098)
+    if(i===3)box(0x898079,7.62,y-1.65,z,.84,.19,1.89)
+   }
   }
  }
+ block(8,-107,.43,26.32,30.42)
  for(let j=0;j<6;j++){
   const z=-108.55-j*3.81
   const size=1.08+.3*sin(j*5)
@@ -91,18 +124,52 @@ export function towerRoad(kit){
  // A shallow open drain, a row of utility covers and shaded paved parking.
  for(let i=0;i<19;i++){
   const z=-139.5-i*1.97
+  if(Math.abs(z+155)<3.85)continue
   box(0x4e493d,-4.58,.08,z,.67,.056,1.97)
   for(let s of [-1,1])box(0x8c8880,-4.58+s*.346,.16,z,.092,.269,1.97)
   if(i%4===0)for(let j=-6;j<=6;j++)box(iron,-4.58,.297,z+j*.126,.82,.046,.052)
  }
- add(finish.pavers,0xc5b6aa,18.63,.001,-171.46,14.52,.061,12.18)
- for(const [x,z] of [[18,-168],[21,-174]]){
-  add(round,0xae4931,x,.25,z,1.27,.47,1.27)
-  add(round,0x82613c,x,.49,z,1.18,.027,1.18)
-  block(x,z,2.35,2.35,.56)
+ add(finish.render,0xb5a18c,17,.001,-172.84,17.47,.058,11.1)
+ for(const [x,z] of parkingTrees){
+  add(round,0xa05c3c,x,.22,z,1.32,.44,1.32)
+  add(round,0xc08360,x,.441,z,1.35,.06,1.35)
+  add(round,0x72543e,x,.48,z,1.18,.027,1.18)
+  block(x,z,2.53,2.53,.51)
  }
- car(kit,18.66,-171.72,1.76,0x222733)
- motorcycle(kit,12.1,-168.65,-.12,0x31334b)
+ car(kit,18.7,-172.53,1.64,0x1e2331)
+ car(kit,19.37,-175.77,1.67,0x432832)
+ motorcycle(kit,9.05,-168.65,-.66,0x1486a9)
+ for(let j=0;j<4;j++)motorcycle(kit,26.91,-165.21-j*1.16,-1.14,j%2?0x343634:0x315486)
+ // Red bin in its steel cage, slim solar lamp and taped notices on the palm.
+ const lamp=8.51,line=-157.17
+ add(cyl,0xb9c0b4,lamp,3.15,line,.065,6.31,.065)
+ block(lamp,line,.14,.14,6.31)
+ box(0x4c5153,lamp,6.41,line,.98,.066,1.45,.17)
+ for(let j=-3;j<=3;j++)box(0x294d69,lamp,6.45-.034*j,line+j*.196,.92,.022,.184,.17)
+ rod(iron,[lamp,5.38,line],[lamp-1.16,6.19,line],.041)
+ box(0x676b6d,lamp-1.34,6.17,line,.81,.103,.325,0,0,-.19)
+ box(0xfdf6dc,lamp-1.34,6.11,line,.69,.049,.284,0,0,-.19)
+ box(0xadaca1,6.53,.087,-169.22,1.3,.16,1.6)
+ add(cyl,0xa43021,6.55,.61,-169.33,.318,.96,.318)
+ add(cyl,0x632718,6.55,1.11,-169.33,.333,.067,.333)
+ block(6.53,-169.22,1.21,1.47,1.21)
+ for(let s of [-1,1]){
+  box(iron,6.53+s*.51,1.16,-169.22,.054,.054,1.37)
+  box(iron,6.53,1.16,-169.22+s*.67,1.06,.054,.054)
+  for(let a of [-1,1])box(iron,6.53+s*.51,.62,-169.22+a*.67,.046,1.14,.046)
+ }
+ box(0xe7e4db,6.21,2.06,-161.51,.045,1.49,.46)
+ kit.panel(6.183,2.06,-161.51,.45,1.46,(ctx,w,h)=>{
+  ctx.fillStyle='#e0dfdc';ctx.fillRect(0,0,w,h)
+  ctx.textAlign='center'
+  for(let i=0;i<3;i++){
+   const y=i*h/3
+   ctx.fillStyle=['#565992','#ab5540','#377786'][i];ctx.fillRect(0,y,w,102)
+   ctx.fillStyle='#faf5ee';ctx.font='68px UI';ctx.fillText(['RUET','CME','RUET'][i],w/2,y+81)
+   ctx.fillStyle='#44444c'
+   for(let j=0;j<7;j++)ctx.fillRect(w*.08,y+147+j*37,w*(.69+.13*cos(j*12.78)),10)
+  }
+ },-PI/2)
  // Stacked paving blocks beside the wet passage and parked motorcycles.
  for(let i=0;i<5;i++)for(let j=0;j<4;j++)
   box(0x8d7e76,-2.48+.21*i,.078+j*.142,-70+i*.079,.205,.137,.38)

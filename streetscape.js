@@ -48,13 +48,13 @@ export function streetscape(kit){
    box(0xae4931,-4.97,.185,z,.47,.412,1.349)
    box(0xa3937b,-4.97,.403,z,.496,.074,1.349)
   }
-  if(Math.abs(z+133)>3.33&&Math.abs(z+164)>2.6)box(0xb0a397,4.34,.095,z,1.62,.059,1.34)
+  if(Math.abs(z+133)>3.33&&Math.abs(z+159.2)>7.9)box(0xb0a397,4.34,.095,z,1.62,.059,1.34)
  }
  // Hand-painted wall lettering on the far side of the pond walk.
- box(0xe7dccb,18.77,2.05,-146,1.04,3.42,5.27)
- label(18.232,2.17,-146,4.82,.74,'FLUID','#283551',-PI/2)
- label(18.232,1.41,-146,4.82,.61,'MECHANICS','#883623',-PI/2)
- for(let j=0;j<3;j++)box([0xb03521,0x476886,0xb57e58][j],18.241,2.62-j*.15,-147.53,.051,.19,1.34,.48)
+ box(0xe7dccb,13.45,2.05,-141.9,1.04,3.42,5.27)
+ label(12.91,2.17,-141.9,4.82,.74,'FLUID','#283551',-PI/2)
+ label(12.91,1.41,-141.9,4.82,.61,'MECHANICS','#883623',-PI/2)
+ for(let j=0;j<3;j++)box([0xb03521,0x476886,0xb57e58][j],12.92,2.62-j*.15,-143.43,.051,.19,1.34,.48)
  lowCG(kit)
  // The blue shed south of the side lane, facing the painted trees.
  box(0xc8d9dc,-9,1.61,-361.6,9.57,3.22,5.82)
