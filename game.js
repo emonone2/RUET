@@ -1,3 +1,4 @@
+import {cafeteriaHeight} from './cafeteria.js'
 import {terraceHeight} from './gate-walk.js'
 import {memorialHeight} from './landmarks.js'
 import {views as demo,pond} from './layout.js'
@@ -238,6 +239,7 @@ function free(v,r=.38,fly=false){
  if(!fly&&(((v.x-pond.x)/pond.rx)**2+((v.z-pond.z)/pond.rz)**2<1||v.x**2/41+(v.z-1.45)**2/14<1))return false
  return !(fly?world.solid:world.blockers).some(b=>b.min.x-r<v.x&&b.max.x+r>v.x&&b.min.z-r<v.z&&b.max.z+r>v.z&&(!fly||v.y+r>b.min.y&&v.y-r<b.max.y))
 }
+function ground(x,z){return memorialHeight(x,z)+terraceHeight(x,z)+cafeteriaHeight(x,z)}
 function move(dt){
  const k=c=>down[c]?1:0
  turn((k('ArrowRight')-k('ArrowLeft'))*dt*720,(k('ArrowDown')-k('ArrowUp'))*dt*600)
@@ -252,9 +254,9 @@ function move(dt){
    return
   }
  }
- let speed=dt*(tour?(worldCamera.y<4?6:21):6.9)*(k('ShiftLeft')?1.65:1)*(1-.45*zoom)/Math.max(1,hypot(r,f))
+ const p=worldCamera,base=ground(p.x,p.z)
+ let speed=dt*(tour?(p.y-base<4?6:21):6.9)*(k('ShiftLeft')?1.65:1)*(1-.45*zoom)/Math.max(1,hypot(r,f))
  let dx=(r*cos(yaw)-f*sin(yaw))*speed,dz=(-f*cos(yaw)-r*sin(yaw))*speed
- const p=worldCamera,base=memorialHeight(p.x,p.z)+terraceHeight(p.x,p.z)
  if(tour){
   let prev=p.y;p.y=clamp(p.y+(k('Space')-k('KeyC'))*dt*13,1.65+base,215)
   if(!free(p,.36,true))p.y=prev
@@ -268,7 +270,7 @@ function move(dt){
   p.x+=dx/sub;if(!free(p,.37,tour))p.x-=dx/sub
   p.z+=dz/sub;if(!free(p,.37,tour))p.z-=dz/sub
  }
- const step=memorialHeight(p.x,p.z)+terraceHeight(p.x,p.z)-base
+ const step=ground(p.x,p.z)-base
  if(!tour||p.y<=1.65+base+.01)p.y+=step
  cam.rotation.set(pitch+recoil*.009,yaw,0,'YXZ')
 }
@@ -430,14 +432,18 @@ function step(dt){
   if(!tour)combat(dt)
   else $('hurt').style.opacity=0
   radar()
-  let fov=72
+  const portrait=cam.aspect<.8?14:0
+  let fov=72+portrait
   if(tour){
    // Ease back to the usual wide field of view as the player leaves a close-up.
-   const [,x,y,z,,,,entryFov]=demo[selected]
+   const [name,x,y,z,,,,entryFov]=demo[selected]
    const offset=walk?0:hypot(worldCamera.x-x,worldCamera.y-y,worldCamera.z-z)
-   fov=entryFov+(69-entryFov)*T.MathUtils.smoothstep(offset,1,12)
+   // Fit the kiosk and both stair runs in the initial portrait view.
+   let entry=entryFov+portrait
+   if(name==='CAFETERIA')entry=clamp(2*T.MathUtils.radToDeg(Math.atan(.58/cam.aspect)),entry,105)
+   fov=T.MathUtils.lerp(entry,69+portrait,T.MathUtils.smoothstep(offset,1,12))
   }
-  cam.fov=fov+(cam.aspect<.8?14:0)-zoom*26
+  cam.fov=fov-zoom*26
   if((notice-=dt)<=0)$('notice').textContent=''
  }else return false
  cam.near=clamp(worldCamera.y*.018,.19,2.5)

@@ -4,7 +4,7 @@
 
 A stylized Three.js first-person drone defense game and free-flight campus tour. The scene is inspired by the supplied RUET map, photos and drone footage. Exterior geometry, the skyline and distances are approximate. The game bundles local geometry, fonts, procedural textures and synthesized effects. No external requests are needed to play.
 
-[ভিডিওর পথ ধরে CSE Walk](https://emonone2.github.io/RUET/#cse-walk) · [টিনের গেট ও নতুন ভবন](https://emonone2.github.io/RUET/#new-block) · [প্রশাসনিক ভবন](https://emonone2.github.io/RUET/#administration)
+[ভিডিওর পথ ধরে CSE Walk](https://emonone2.github.io/RUET/#cse-walk) · [টিনের গেট ও নতুন ভবন](https://emonone2.github.io/RUET/#new-block) · [প্রশাসনিক ভবন](https://emonone2.github.io/RUET/#administration) · [রুয়েট ক্যাফেটেরিয়া](https://emonone2.github.io/RUET/#cafeteria)
 
 [মাঠের পাশের রাস্তা](https://emonone2.github.io/RUET/#field-walk) · [পুকুর থেকে লাইব্রেরি](https://emonone2.github.io/RUET/#library-walk) · [গেট থেকে প্রশাসন ভবন](https://emonone2.github.io/RUET/#gate-walk)
 

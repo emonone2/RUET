@@ -170,7 +170,7 @@ export function finishes(texture,special,lite,clock){
     float band=.75+.25*cos(pane.y*128.);
     vec3 inside=vec3(.013,.033,.044)+blind*band*vec3(.092,.076,.06);
     vec3 finish=mix(inside,reflection*vec3(.58,.78,.88),.36+.22*tint+.33*facing*facing);
-    diffuseColor.rgb=mix(vec3(.012,.018,.022),finish,edge);
+    diffuseColor.rgb*=mix(vec3(.012,.018,.022),finish,edge);
   `)
  }
  const windowBox=new T.BoxGeometry(),bowWindow=new T.CylinderGeometry(1,1,1,64)

@@ -124,6 +124,5 @@ nav{z-index:3}
 #overview .west b{right:100%}#overview .east b{left:100%}
 #overview .west:after{right:-3px}#overview .east:after{left:-3px}
 @media(max-aspect-ratio:6/5),(max-height:356px){#overview{display:none}}
-@media(min-aspect-ratio:6/5) and (min-height:357px){
- #overview:not([hidden])~#hud #notice{top:auto;bottom:2%;font:clamp(10px,1.6vh,15px) UI;background:#071427bc;padding:6px 12px}
-}
+/* Keep the flight hint below the landmark and clear of touch controls. */
+#tourMap:not([hidden])~#notice:not(:empty){top:auto;bottom:2%;font:clamp(10px,min(1.9vh,3vw),15px) UI;letter-spacing:.08em;background:#071427bc;padding:7px 12px}

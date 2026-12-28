@@ -43,7 +43,10 @@ export function plant(kit){
   add(stone,0xffba3c,x,y+.013,z,.039,.04,.039)
  }
  function tree(x,z,size=1,kind='shade'){
-  const far=kind==='far',flower=kind==='flower',marked=kind==='marked',h=(6.8+rand()*2.64)*size,dx=(rand()-.5)*1.45
+  const gold=kind==='gold',painted=gold||kind==='whitewash'
+  const lean=kind==='whitewash'?2.42:gold?-.72:0
+  const far=kind==='far',flower=kind==='flower',marked=kind==='marked'||painted
+  const h=(6.8+rand()*2.64)*size,dx=gold?-1.39:(rand()-.5)*1.45
   const bark=pick([0x897561,0x9c8064,0x857665,0x846951]),joints=far?4:7
   const hue=rand()*.065+(marked?.268:.226)
   shadeSpots.push([x,z,1.65*h,1.53*h])
@@ -52,8 +55,9 @@ export function plant(kit){
   if(marked){
    const foot=y=>[x+dx*.42*y/(h*.47),y,z]
    rod(0xede1d2,foot(.026),foot(.869),h*.035)
-   rod(0x3679b8,foot(.862),foot(.989),h*.0353)
-   if(x>60){
+   rod(gold?0x93312c:0x3679b8,foot(.862),foot(.989),h*.0353)
+   if(kind==='whitewash')rod(0x262426,foot(.016),foot(.66),h*.0355)
+   if(x>60&&!painted){
     const a=x+dx*.42*1.74/(h*.47)
     kit.box(0xe9e0b8,a,1.72,z+h*.031,.469,.357,.036)
     kit.label(a,1.73,z+h*.031+.022,.422,.115,'রুয়েট')
@@ -67,17 +71,18 @@ export function plant(kit){
    }
   }
   for(let j=0;j<joints;j++){
-   const a=j*2.4,r=j*h*.53/joints,xx=x+dx+r*cos(a),zz=z+r*sin(a),yy=h*(1.14-.34*j/joints)
+   const a=j*2.4,r=j*h*.53/joints,xx=x+dx+r*cos(a)
+   const zz=z+r*sin(a)+lean,yy=h*(1.14-.34*j/joints)
    const scale=h*(.266+.087*rand())*(marked?.71:1),l=.23+.092*rand()+.066*(1-j/joints)
    const color=new T.Color().setHSL(hue,marked?.31:.46,l,T.SRGBColorSpace)
    if(!far){
-    const elbow=[x+dx*.65+r*.54*cos(a),yy*.68,z+r*.54*sin(a)]
+    const elbow=[x+dx*.65+r*.54*cos(a),yy*.68,z+r*.54*sin(a)+lean*.72]
     wood(bark,[x+dx*.33,h*.34,z],elbow,h*(marked?.014:.02))
     wood(bark,elbow,[xx,yy,zz],h*(marked?.009:.013))
    }
    if(marked){
     // Smaller offshoots under the crown break up its silhouette against the sky.
-    const fork=[x+dx*.66+r*.52*cos(a),yy*.68,z+r*.52*sin(a)]
+    const fork=[x+dx*.66+r*.52*cos(a),yy*.68,z+r*.52*sin(a)+lean*.72]
     for(let k=-1;k<2;k++){
      const theta=a+k*.86
      const end=[fork[0]+h*.238*cos(theta),yy*(.76+.076*sin(a+k)),fork[2]+h*.238*sin(theta)]
@@ -101,6 +106,10 @@ export function plant(kit){
     const angle=k*2.4+a,dy=rand()*1.46-.76
     const tint=new T.Color().setHSL(hue-.02,marked?.33:.48,.395+dy*.132,T.SRGBColorSpace)
     add(spray,tint,xx+scale*.89*cos(angle),yy+scale*dy,zz+scale*.89*sin(angle),scale*1.62,scale*1.28,scale*.97,-dy,PI/2-angle,rand()*3)
+    if(gold&&k%2===0)for(let bud=0;bud<6;bud++){
+     const bx=xx+scale*cos(angle)+.13*sin(bud*4),bz=zz+scale*sin(angle)+.17*cos(bud*4)
+     add(stone,bud%2?0xffc42f:0xffeb48,bx,yy+scale*dy-bud*.066,bz,.094,.092,.086,angle,bud)
+    }
     if(flower&&k%3===0)for(let bud=0;bud<6;bud++)
      add(stone,pick([0xe64c20,0xff7126,0xd33321]),xx+scale*1.02*cos(angle)+rand()*.62,yy+scale*.19+rand()*.49,zz+scale*sin(angle)+rand()*.61,.142,.108,.134,rand(),angle)
    }
@@ -309,4 +318,11 @@ export function plant(kit){
   if(z<0&&Math.abs(x)<3)continue
   add(stone,pick([0xe5a446,0xbb772d,0xd3b356,0x8e9b37]),x,.056,z,.04+rand()*.085,.012,.039,0,rand()*6)
  }
+ // Painted tree bases flank the steps in the two cafeteria photographs.
+ tree(66.58,-31.49,1.05,'gold')
+ tree(66.4,-12.1,1.16,'whitewash')
+ for(const [x,z] of [[61,-25.3],[63.2,-25.1],[64,-16.2],[62.5,-17.2],[60.1,-18.5],[61.2,-19.1]]){
+  grass(x,z,3,.32,.24)
+ }
+ hedge(63.4,-10.1,4,.71,0)
 }

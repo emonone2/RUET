@@ -1,3 +1,4 @@
+import {cafeteria} from './cafeteria.js'
 import {hallRoad,roadsideBuilding} from './hall-road.js'
 import {blueWing,library} from './walk-landmarks.js'
 import {construction} from './construction.js'
@@ -231,21 +232,6 @@ export function architecture(kit){
  block(-46.46,-110,2,8.7,10.8)
  auditorium(kit)
  hallRoad(kit)
- wing(82,-21,19,13,2,'lab')
- add(round,white,82,6.98,-21,4.9,.68,4.9)
- box(cream,82,3.49,-28.4,12,6.95,2.61);block(82,-28.4,12,2.61,7)
- for(let j=0;j<2;j++)box(glass,82,1.83+3.24*j,-29.75,9.5,1.92,.15)
- box(cream,82,6.47,-29.95,11,1.14,.38)
- for(let x of [76.8,79.4,84.6,87.2])add(cyl,white,x,3,-30.02,.24,6,.24)
- box(cream,82,3.28,-30.02,11.26,.23,1.56)
- box(glass,82,1.65,-30,4.4,3.3,.18)
- doorway(82,-29.99,6,-1)
- for(let h of [1.79,4.98])for(let k=-6;k<=6;k++)strip(white,82+.735*k,h,-29.88,.065,1.92,.12)
- label(82,6.49,-30.17,10,.89,'রূপালী ব্যাংক পিএলসি','#ae3931',PI)
- for(let i=0;i<17;i++)box(grey,89,3.4-i*.2,-28-i*.27,2,.2,.3)
- rod(steel,[89.9,4.35,-28],[89.9,1.08,-32.32],.049)
- block(89,-30,2,4.6,2.7)
- for(let j=0;j<4;j++)box(0xd8cbad,82,.077+j*.093,-31.05+j*.21,11.34,.16,2.75-j*.42)
- label(82,3.09,-13.59,12,.66,'CAFETERIA')
+ cafeteria(kit)
  library(kit)
 }

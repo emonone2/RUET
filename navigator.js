@@ -1,4 +1,4 @@
-import {adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
+import {cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
 import {walks} from './walks.js'
 const $=id=>document.getElementById(id)
 export function area(p){
@@ -33,7 +33,7 @@ function draw(c){
    c.restore()
   }
  }
- c.fillRect(59,-64,24,26);c.fillRect(72,-28,19,14);c.fillRect(-22,-290,29,18)
+ c.fillRect(59,-64,24,26);c.fillRect(cafe.front,cafe.axis-11.84,16.72,23.5);c.fillRect(-22,-290,29,18)
  c.fillRect(-20,-33,12,26);c.fillRect(25,-13,22,8);c.fillRect(-24,-219,8,8);c.fillRect(-13,-2,26,4)
 }
 export function radarBackground(){

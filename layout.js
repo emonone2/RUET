@@ -1,5 +1,6 @@
 // Schematic local coordinates, with the main gate at the origin.
 // North is -Z. Geometry, map, radar and the tour all use this same frame.
+export const cafe={front:73.5,axis:-21.5}
 export const pond={x:-21,z:-155,rx:13,rz:30}
 // Office return above the two parking bays, measured from the bridge centre.
 export const adminBay={firstPost:4.35,width:4.52,length:13.86,postWidth:.46}
@@ -42,7 +43,7 @@ route(3,[-41,-36],[-60,-36],[-60,-43])
 route(6,[0,-41],[0,-84])
 route(3,[19,-82],[19,-94])
 route(3,[80,-82],[80,-90])
-route(3,[82,-37],[82,-29])
+route(2.6,[64,-36],[64,-29],[67,-27])
 route(3,[29,-133],[29,-144])
 route(3,[58,-161],[37,-161],[37,-169])
 route(3,[14,-194],[30,-194],[30,-200])
@@ -58,7 +59,8 @@ route(2,[50,-51],[58,-51])
 route(3,[48,-44],[41,-35],[36,-32])
 // The east lawn is crossed by narrow footpaths.
 route(2,[9,-11],[34,-32],[51,-32],[67,-37])
-route(1.8,[13,-41],[30,-23],[65,-23])
+route(1.8,[13,-41],[30,-23],[53,-23])
+route(3,[53,-23],[66.7,-21.5])
 route(2.1,[36,-32],[36,-14])
 route(5,[58,-82],[94,-82])
 route(2,[58,-128],[82,-128])
@@ -138,7 +140,7 @@ const shots=[
  ['SPORTS FIELD',44,4,-358,43,4,-418,62],
  ['RESIDENTIAL HALLS',-34,6,-351,-45,6,-374,63],
  ['TRANSPORT',-42,2,-4,-57,3,-23,64],
- ['CAFETERIA',80,2.6,-36.61,82,3.4,-28,61],
+ ['CAFETERIA',53.1,1.82,-21.5,73.5,4.24,-21.5,55,55],
  ['CSE WALK',60.1,1.72,-81.95,90,4.79,-82.96,58,58],
  ['CYCLE PARKING',73.1,1.71,-82.26,89,2,-80.8,57,57],
  ['NEW BLOCK',42,1.81,-60.52,42.06,7.04,-82,54,54],

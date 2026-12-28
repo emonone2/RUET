@@ -47,6 +47,28 @@ try{
    key('KeyM')
   }
   check(visited.size===el('stops').children.length,'distinct camera views')
+  // Approach the cafeteria from the lawn, follow the two exterior runs
+  // around the middle guardrail, and return by the same route.
+  el('stops').children[20].click()
+  key('KeyC');wait(2);key('KeyC',false)
+  const cafe=get().worldCamera
+  function walkBy(code,distance){
+   key(code)
+   for(let i=0;i<Math.round(distance*10);i++){
+    get().step(.1/6)
+    check(get().free(cafe,.36,true),'blocked at cafeteria '+cafe.toArray())
+   }
+   key(code,false)
+  }
+  walkBy('KeyW',14.6);walkBy('KeyD',9.6);walkBy('KeyW',2.9)
+  check(Math.abs(cafe.y-2.42)<.02,'cafeteria forecourt '+cafe.toArray())
+  walkBy('KeyA',4.9)
+  check(Math.abs(cafe.y-4.1)<.02,'cafeteria mid landing '+cafe.toArray())
+  walkBy('KeyW',1.5);walkBy('KeyD',4.8)
+  check(Math.abs(cafe.y-5.78)<.02,'cafeteria bank landing '+cafe.toArray())
+  walkBy('KeyA',4.8);walkBy('KeyS',1.5);walkBy('KeyD',4.9);walkBy('KeyS',4.1)
+  check(Math.abs(cafe.y-1.65)<.02,'cafeteria stair descent '+cafe.toArray())
+  key('KeyM')
   // At every source timestamp the reconstructed camera has to clear the
   // same tree trunks, benches, gates and parked vehicles as free flight.
   for(const [stop,clip,frames] of [[29,1,1495],[30,3,2837],[31,5,2026],[32,2.2,1915],[33,2.1,1938],[34,4,3375],[35,6,1722]]){
@@ -173,7 +195,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'Campus map, 51 viewpoints, 15308 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'Campus map, 51 viewpoints, 15308 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  },times))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

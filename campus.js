@@ -229,8 +229,8 @@ export function campus(scene,lite){
   ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128)
  })
  const ao=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false}),shadeSpots.length)
- shadeSpots.forEach(([x,z,w,d],i)=>{
-   dummy.position.set(x,.039,z);dummy.rotation.set(-PI/2,0,0);dummy.scale.set(w,d,1);dummy.updateMatrix();ao.setMatrixAt(i,dummy.matrix)
+ shadeSpots.forEach(([x,z,w,d,y=.039],i)=>{
+   dummy.position.set(x,y,z);dummy.rotation.set(-PI/2,0,0);dummy.scale.set(w,d,1);dummy.updateMatrix();ao.setMatrixAt(i,dummy.matrix)
  })
  scene.add(ao)
  for(const {g,list} of batches.values()){
