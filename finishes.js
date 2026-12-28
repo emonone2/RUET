@@ -231,9 +231,14 @@ export function finishes(texture,special,lite,clock){
      float cseLane=smoothstep(48.,66.,g.x)*(1.-smoothstep(1.75,3.2,abs(g.y+82.)));
      float pondLane=(1.-smoothstep(3.,4.,v))*smoothstep(-208.,-164.,g.y)*(1.-smoothstep(-130.,-106.,g.y));
      diffuseColor.rgb+=(vec3(.22,.159,.108)*cseLane+vec3(.167,.132,.101)*pondLane)*(.44+grit);
-     float fieldLane=(1.-smoothstep(3.6,5.1,abs(g.x-9.)))*smoothstep(-391.,-374.,g.y)*(1.-smoothstep(-318.,-304.,g.y));
+     float hallAxis=9.+5.*smoothstep(-299.,-283.,g.y);
+     float fieldLane=(1.-smoothstep(3.6,5.1,abs(g.x-hallAxis)))*smoothstep(-431.,-414.,g.y)*(1.-smoothstep(-254.,-247.,g.y));
+     float site=(1.-smoothstep(3.4,5.,abs(g.x)))*smoothstep(-147.,-124.,g.y)*(1.-smoothstep(-81.,-70.,g.y));
+     float eastBend=smoothstep(31.,43.,g.x)*(1.-smoothstep(55.,61.,g.x))*smoothstep(-75.,-68.,g.y)*(1.-smoothstep(-44.,-38.,g.y));
+     float sand=max(max(site,eastBend),smoothstep(11.,18.,g.x)*(1.-smoothstep(31.,41.,g.x))*(1.-smoothstep(2.,3.6,abs(g.y+305.))));
+     diffuseColor.rgb+=sand*vec3(.26,.192,.145)*(.58+grit*.92);
      float drive=step(-261.,g.y)*(1.-smoothstep(-42.,-12.,g.y))*(1.-smoothstep(3.65,4.54,v));
-     float wear=max(fieldLane,max(drive,entrance));
+     float wear=max(max(fieldLane,sand),max(drive,entrance));
      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.51+vec3(.32,.265,.224)*(.53+.68*grit),.83*wear);
      float driveway=smoothstep(-69.,-57.,g.y)*(1.-smoothstep(-35.,-17.,g.y))*(1.-smoothstep(7.,12.,v));
      diffuseColor.rgb+=driveway*vec3(.145,.078,.037)*smoothstep(.51,.87,grit);

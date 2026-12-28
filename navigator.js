@@ -12,14 +12,14 @@ export function area(p){
  return best
 }
 function draw(c){
- c.fillStyle='#164136';c.fillRect(-120,-446,250,490)
+ c.fillStyle='#164136';c.fillRect(-120,-486,250,530)
  c.lineCap='round'
  for(const [x,z,u,v,w] of roads){
   c.strokeStyle=w<4?'#b89776':'#a8b7ac';c.lineWidth=w
   c.beginPath();c.moveTo(x,z);c.lineTo(u,v);c.stroke()
  }
  c.fillStyle='#2d8caa';c.beginPath();c.ellipse(pond.x,pond.z,pond.rx,pond.rz,0,0,7);c.fill()
- c.fillStyle='#63954c';c.fillRect(21,-380,51,60)
+ c.fillStyle='#63954c';c.fillRect(21,-420,51,60)
  c.fillStyle='#e5caa0'
  for(const [,x,z,w,d,,type] of buildings){
   c.fillRect(x-w/2,z-d/2,w,d)
@@ -33,21 +33,41 @@ function draw(c){
    c.restore()
   }
  }
- c.fillRect(55,-68,26,24);c.fillRect(72,-28,19,14);c.fillRect(-22,-291,30,19)
+ c.fillRect(59,-64,24,26);c.fillRect(72,-28,19,14);c.fillRect(-22,-290,29,18)
  c.fillRect(-20,-33,12,26);c.fillRect(25,-13,22,8);c.fillRect(-24,-219,8,8);c.fillRect(-13,-2,26,4)
 }
 export function radarBackground(){
- const m=document.createElement('canvas');m.width=1000;m.height=1960
- const c=m.getContext('2d');c.scale(4,4);c.translate(120,446);draw(c)
+ const m=document.createElement('canvas');m.width=1000;m.height=2120
+ const c=m.getContext('2d');c.scale(4,4);c.translate(120,486);draw(c)
  return m
 }
 export function directory(visit){
  const c=$('atlas').getContext('2d')
- c.scale(4,4);c.translate(120,446);draw(c)
+ c.scale(4,4);c.translate(120,486);draw(c)
+ // Preview a guided route with the same camera samples used by the game.
+ const base=radarBackground()
+ let focus=-1
+ function highlight(i){
+  const tour=walks[views[i]?.[0]]
+  c.drawImage(base,-120,-486,250,530)
+  if(!tour)return
+  c.beginPath()
+  for(let t=0;t<=tour.duration;t+=.25){
+   const [x,,z]=tour.sample(t)
+   if(!t)c.moveTo(x,z)
+   else c.lineTo(x,z)
+  }
+  c.strokeStyle='#122c3a';c.lineWidth=7;c.stroke()
+  c.strokeStyle='#ffb174';c.lineWidth=3.8;c.stroke()
+  const [x,,z]=tour.sample(tour.duration)
+  c.beginPath();c.arc(x,z,4,0,7);c.fillStyle='#ffbe87';c.fill()
+ }
  const pins=[]
  for(const [i,[name,x,,z]] of views.entries()){
   const match=landmarks.find(a=>a[0]===name)
-  const offsets={1:[-50,17],4:[-16,-22],5:[0,-80],6:[-20,-98],16:[25,-246],18:[-44,-333],21:[56,-86],22:[89,-75],24:[0,-57],25:[1,-144],26:[19,-16],27:[-41,-262],29:[0,-349],30:[0,-173],31:[-39,-13]}
+  const offsets={1:[-50,17],4:[-15,-24],5:[0,-80],6:[-20,-98],16:[57,-257],18:[-44,-373],21:[56,-79],23:[42,-100],22:[89,-75],24:[0,-56],25:[1,-147],26:[16,-24],27:[-41,-262],29:[0,-389],30:[0,-173],31:[-36,-11],
+   32:[11,-254],33:[10,-302],34:[0,-122],35:[48,-56],36:[-9,-341],37:[-45,-324],
+   38:[30,-274],39:[32,-315],50:[-91,16]}
   const [u,v]=offsets[i]||(match?match.slice(1,3):[x,z])
   const btn=document.createElement('button'),pin=document.createElement('button')
   const num=String(i+1).padStart(2,'0')
@@ -58,15 +78,56 @@ export function directory(visit){
    btn.innerHTML+='<span>▶ '+Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0')+'</span>'
   }
   pin.textContent=num;pin.title=pin.ariaLabel=name
-  pin.style.left=(u+120)/2.5+'%';pin.style.top=(v+446)/4.9+'%'
+  pin.style.left=(u+120)/2.5+'%';pin.style.top=(v+486)/5.3+'%'
   btn.onclick=pin.onclick=()=>visit(i)
   for(const [a,b] of [[btn,pin],[pin,btn]]){
-   a.onmouseenter=a.onfocus=()=>b.classList.add('lit')
-   a.onmouseleave=a.onblur=()=>b.classList.remove('lit')
+   a.onmouseenter=a.onfocus=()=>{b.classList.add('lit');highlight(i)}
+   a.onmouseleave=a.onblur=()=>{b.classList.remove('lit');highlight(focus)}
   }
   $('stops').append(btn);$('plot').append(pin);pins.push([btn,pin])
  }
- return index=>pins.forEach(([btn,pin],i)=>{
-  for(let el of [btn,pin])el.classList.toggle('selected',index===i)
- })
+ return index=>{
+  focus=index;highlight(index)
+  pins.forEach(([btn,pin],i)=>{
+   for(let el of [btn,pin])el.classList.toggle('selected',index===i)
+  })
+ }
+}
+
+// Project real landmark positions onto the overhead view. The callouts recede
+// as soon as the player leaves the survey position or looks away.
+export function overviewLabels(){
+ const layer=$('overview'),marks=[]
+ for(const [side,names] of [
+  [-1,['SHAHID ABDUL HAMID HALL','CENTRAL LIBRARY','WATER TOWER','POND','CIVIL ENGINEERING','ADMINISTRATION · IPE','MAIN GATE']],
+  [1,['SPORTS FIELD','PHYSICAL EDUCATION','FOOD COURT','ELECTRONICS LAB','GCE & MTE','CSE & ETE','AUDITORIUM','SHAHEED MINAR']]
+ ]){
+  for(const name of names){
+   const [,x,z]=landmarks.find(l=>l[0]===name)
+   const label=document.createElement('div')
+   label.className=side<0?'west':'east'
+   const text=document.createElement('b')
+   text.textContent=name.replace('SHAHID ABDUL HAMID HALL','HAMID HALL').split(' ·')[0]
+   label.append(text);layer.append(label);marks.push([x,z,side,label])
+  }
+ }
+ let last=''
+ return (active,camera)=>{
+  const {position:p,rotation:r}=camera
+  const show=active&&p.y>210&&Math.abs(p.x-7)<3&&Math.abs(p.z+197)<3&&Math.abs(r.y)<.04&&r.x< -1.42
+  layer.hidden=!show
+  if(!show)return
+  const key=[innerWidth,innerHeight,...p.toArray(),r.x,r.y,camera.fov].join('/')
+  if(key===last)return
+  last=key
+  const v=p.clone()
+  for(const [x,z,side,label] of marks){
+   v.set(x,1,z).project(camera)
+   const start=innerWidth*(1+v.x)*.5
+   const target=innerWidth*.5+side*innerHeight*.247
+   label.style.top=(1-v.y)*50+'%'
+   label.style.left=Math.min(start,target)+'px'
+   label.style.width=Math.abs(target-start)+'px'
+  }
+ }
 }

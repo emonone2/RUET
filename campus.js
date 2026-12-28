@@ -1,3 +1,4 @@
+import {towerRoad} from './tower-road.js'
 import {gateWalk} from './gate-walk.js'
 import {roadside} from './walk-landmarks.js'
 import {campusLife} from './campus-life.js'
@@ -143,6 +144,7 @@ export function campus(scene,lite){
  }
  architecture(kit)
  streetscape(kit)
+ towerRoad(kit)
  gateWalk(kit)
  roadside(kit)
  plant(kit)
@@ -175,7 +177,7 @@ export function campus(scene,lite){
    }
    label(x,1.54,z+1.37,6,.42,'রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়')
  }
- bus(-57,-18);bus(-33,-16);bus(45,-106,true)
+ bus(-57,-18);bus(-33,-16);bus(44,-119,true)
  for(const x of [15.85,26.63]){
   const z=-44.1
   bus(x,z)
@@ -214,13 +216,13 @@ export function campus(scene,lite){
      rod(0x464746,[x+side*11,8.14,v],[x+side*22,8.5,v],.021)
     }
  }
- for(let [x,z,name] of [[-5,-125,'← POND'],[5,-213,'↑ LIBRARY'],[14,-307,'FIELD →']]){
+ for(let [x,z,name] of [[-5,-125,'← POND'],[5,-213,'↑ LIBRARY'],[14.87,-323,'FIELD →']]){
    for(let a of [-1,1])rod(metal,[x+a,0,z],[x+a,2,z],.056)
    box(0x16688b,x,1.65,z,3.5,1.13,.15)
    label(x,1.65,z+.082,3.2,.38,name,'white')
  }
  // Soft contact under canopies and the buildings
- shadeSpots.push([0,1,20,14],[68,-52,37,32],[-33,-16,15,7],[45,-106,15,7])
+ shadeSpots.push([0,1,20,14],[68,-52,37,32],[-33,-16,15,7],[44,-119,15,7])
  const shadow=texture(128,128,ctx=>{
   const gradient=ctx.createRadialGradient(64,64,0,64,64,64)
   gradient.addColorStop(0,'#101e2ae0');gradient.addColorStop(.42,'#15283170');gradient.addColorStop(1,'#162b3900')

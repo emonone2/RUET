@@ -3,7 +3,7 @@ import {car,motorcycle} from './street.js'
 const {PI}=Math
 const grey=0xb5b3ab,white=0xf2f1e8,iron=0x413e3b,blue=0x246bbb
 
-function utility(kit,points){
+export function utility(kit,points){
  const {rod,add,cyl,box,block,label}=kit
  for(const [i,[x,z]] of points.entries()){
   const pole=(y,h,r,color)=>add(cyl,color,x,y,z,r,h,r)
@@ -33,8 +33,8 @@ function utility(kit,points){
 
 export function streetscape(kit){
  const {box,rod,block,label,shadeSpots}=kit
- utility(kit,[[49,-79.1],[66.6,-79.54],[84,-70.64],[97,-69]])
- utility(kit,[[71,-265],[90,-265],[97,-268]])
+ utility(kit,[[55,-82.9],[66.6,-79.54],[84,-70.64],[97,-69]])
+ utility(kit,[[34.7,-71.1],[48.4,-71.3],[54,-69.1]])
  rod(0x787572,[66.6,6.81,-79.54],[66.6,0,-73.7],.088)
  rod(iron,[66.6,6.81,-79.54],[68,7.08,-89.5],.02)
  // The parked pair next to the lawn sits clear of both entrance lanes.
@@ -61,11 +61,11 @@ export function streetscape(kit){
   block(x,z,2.47,.62,.6);shadeSpots.push([x,z,3.31,1.45])
  }
  // The blue shed south of the side lane, facing the painted trees.
- box(0xc8d9dc,-9,1.61,-321.6,9.57,3.22,5.82)
- block(-9,-321.6,9.57,5.82,3.22)
- for(let s of [-1,1])box(0x597974,-9,3.69,-321.6+s*1.57,10.1,.14,3.39,s*.29)
- box(0x446675,-4.18,1.56,-321.65,.115,2.8,1.67)
- utility(kit,[[4,-324.93],[3.54,-334],[3.39,-352.56],[3.64,-367]])
+ box(0xc8d9dc,-9,1.61,-361.6,9.57,3.22,5.82)
+ block(-9,-361.6,9.57,5.82,3.22)
+ for(let s of [-1,1])box(0x597974,-9,3.69,-361.6+s*1.57,10.1,.14,3.39,s*.29)
+ box(0x446675,-4.18,1.56,-361.65,.115,2.8,1.67)
+ utility(kit,[[4,-364.93],[3.54,-374],[3.39,-392.56],[3.64,-407]])
  utility(kit,[[5.22,-197],[5.4,-216],[5.66,-234],[6,-249]])
  car(kit,10.27,-206,.16,0xacae9f)
 }

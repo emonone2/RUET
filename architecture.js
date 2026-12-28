@@ -1,3 +1,4 @@
+import {hallRoad,roadsideBuilding} from './hall-road.js'
 import {blueWing,library} from './walk-landmarks.js'
 import {construction} from './construction.js'
 import {cse} from './cse.js'
@@ -114,6 +115,7 @@ export function architecture(kit){
   }
  }
  for(const [name,x,z,w,d,n,type] of buildings){
+  if(['shops','tin','food','sports'].includes(type)){roadsideBuilding(kit,x,z,w,d,type);continue}
   if(type==='field'){blueWing(kit,x,z,w,d,n);continue}
   if(type==='cse'){cse(kit,x,z,w,d);continue}
   if(type==='raw'){construction(kit,x,z,w,d,n);continue}
@@ -228,6 +230,7 @@ export function architecture(kit){
  }
  block(-46.46,-110,2,8.7,10.8)
  auditorium(kit)
+ hallRoad(kit)
  wing(82,-21,19,13,2,'lab')
  add(round,white,82,6.98,-21,4.9,.68,4.9)
  box(cream,82,3.49,-28.4,12,6.95,2.61);block(82,-28.4,12,2.61,7)

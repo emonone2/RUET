@@ -18,7 +18,7 @@ export function directions({box,panel,block},x,z,rows,angle=0){
   })
  },angle)
 }
-function notices({box,panel,block},x,z,angle=0){
+export function notices({box,panel,block},x,z,angle=0){
  const dx=cos(angle),dz=-sin(angle)
  for(const s of [-1,1])box(steel,x+1.25*dx*s,1.02,z+1.25*dz*s,.078,2.05,.078)
  box(0x66493a,x,1.53,z,2.97,1.59,.13,0,angle)
@@ -189,7 +189,7 @@ export function blueWing(kit,x,z,w,d,n){
  box(0xb0a397,-2.81,.013,z,8.1,.049,6.57)
  // Low wall with thin pale pickets, and paired lattice gates left open.
  for(let i=0;i<14;i++){
-  const a=-331.95-i*2.68
+  const a=-371.95-i*2.68
   if(Math.abs(a-z)<4)continue
   const low=a>z?.81:.41
   box(0xb5b3ab,1.65,low/2,a,.31,low,2.68)
@@ -217,22 +217,22 @@ export function blueWing(kit,x,z,w,d,n){
   }
  }
  for(let i=0;i<4;i++){
-  const b=-332.51-i*.48
+  const b=-372.51-i*.48
   box(0x285f9e,1.23,1.31,b,.12,2.28,.5)
   for(let k=0;k<6;k++)box(0x315d8d,1.31,1.31,b-.2+k*.08,.07,2.27,.024)
  }
- box(0xae4931,-5,.65,-325.12,13.12,1.33,.29)
- notices(kit,3.32,-331.92,PI/2)
- box(0xb0a397,4.08,-.009,-341.62,4.97,.057,8.2)
- rickshaw(kit,4.32,-340.13,PI-.1,0x225452)
- rickshaw(kit,4.52,-343.29,PI-.05,0x128151)
- motorcycle(kit,-.12,-339.95,1.7,0x92232d)
- motorcycle(kit,-.17,-341.14,1.84,0x2e3033)
+ box(0xae4931,-5,.65,-365.12,13.12,1.33,.29)
+ notices(kit,3.32,-371.92,PI/2)
+ box(0xb0a397,4.08,-.009,-381.62,4.97,.057,8.2)
+ rickshaw(kit,4.32,-380.13,PI-.1,0x225452)
+ rickshaw(kit,4.52,-383.29,PI-.05,0x128151)
+ motorcycle(kit,-.12,-379.95,1.7,0x92232d)
+ motorcycle(kit,-.17,-381.14,1.84,0x2e3033)
 }
 export function roadside(kit){
  directions(kit,10.4,-52.67,[['Central Library',-1],['Auditorium',0],['Cafeteria',0]])
  notices(kit,14.11,-52.31)
- for(const [x,z,a] of [[6,-151,-.49],[-5.11,-171,.8],[-4.46,-217,1.02],[5.5,-207,-.83],[8.24,-26,-.62],[4.29,-355,1.19]]){
+ for(const [x,z,a] of [[6,-151,-.49],[-5.11,-171,.8],[-4.46,-217,1.02],[5.5,-207,-.83],[8.24,-26,-.62],[4.29,-395,1.19]]){
   kit.box(0x534a45,x,1.38,z,.069,2.74,.072)
   kit.box(0x453473,x,2.24,z,.831,.831,.072,0,a,.785)
   kit.label(x+.044*sin(a),2.26,z+.044*cos(a),.63,.186,'RUET','#fcf3e6',a)

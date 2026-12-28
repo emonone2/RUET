@@ -24,7 +24,7 @@ export function grounds(kit){
    if(dx< -3.3&&dx> -14.2&&dz<-77&&dz>-87)continue
    if(dx>8&&dx<33&&dz> -49&&dz< -39)continue
    if(dx> -17&&dx<5&&dz< -39&&dz> -63)continue
-   if(dx>1&&dx<9&&dz< -336&&dz> -352)continue
+   if(dx>1&&dx<9&&dz< -376&&dz> -392)continue
    if(roads.some(([x1,z1,x2,z2,width])=>{
     if(x1===x&&z1===z&&u===x2&&v===z2)return false
     const q=T.MathUtils.clamp(((dx-x1)*(x2-x1)+(dz-z1)*(z2-z1))/((x2-x1)**2+(z2-z1)**2),0,1)
@@ -119,29 +119,29 @@ export function grounds(kit){
  for(let j=0;j<6;j++)box(0x9e6a4f,-8+j*.55,.07+.097*j,-155,.62,.15,8.76)
  // North sports field, gates and a steel canopy over the bleachers.
  const lawn=0x89ac4b
- for(let i=0;i<10;i++)box(i%2?lawn:0x87a749,46,.004,-378+i*6,42,.03,6)
+ for(let i=0;i<10;i++)box(i%2?lawn:0x87a749,46,.004,-418+i*6,42,.03,6)
  for(let side of [-1,1]){
-  for(let post of [-3.74,3.74])box(white,46+post,1.27,-351+30*side,.115,2.56,.115)
-  box(white,46,2.53,-351+30*side,7.59,.14,.14)
-  box(white,46,.026,-351+30*side,42,.017,.097)
-  box(white,46+21*side,.026,-351,.097,.017,60)
-  box(white,46,.026,-351+22*side,21,.017,.09)
-  for(let i of [-1,1])box(white,46+i*10.5,.026,-351+26*side,.09,.017,8)
+  for(let post of [-3.74,3.74])box(white,46+post,1.27,-391+30*side,.115,2.56,.115)
+  box(white,46,2.53,-391+30*side,7.59,.14,.14)
+  box(white,46,.026,-391+30*side,42,.017,.097)
+  box(white,46+21*side,.026,-391,.097,.017,60)
+  box(white,46,.026,-391+22*side,21,.017,.09)
+  for(let i of [-1,1])box(white,46+i*10.5,.026,-391+26*side,.09,.017,8)
  }
- box(white,46,.026,-351,42,.017,.09)
- for(let i=0;i<40;i++)box(white,46+5.3*cos(i*PI/20),.026,-351+5.3*sin(i*PI/20),.088,.017,.85,0,-i*PI/20)
- for(let i=0;i<6;i++)box(grey,71+i*.9,.23+i*.35,-351,1,.46+i*.025,25)
- box(0xcacfbf,73,5.81,-351,11.8,.16,26,0,0,-.14);block(73,-351,11.7,26,.25,5.8)
+ box(white,46,.026,-391,42,.017,.09)
+ for(let i=0;i<40;i++)box(white,46+5.3*cos(i*PI/20),.026,-391+5.3*sin(i*PI/20),.088,.017,.85,0,-i*PI/20)
+ for(let i=0;i<6;i++)box(grey,71+i*.9,.23+i*.35,-391,1,.46+i*.025,25)
+ box(0xcacfbf,73,5.81,-391,11.8,.16,26,0,0,-.14);block(73,-391,11.7,26,.25,5.8)
  for(let j=-12;j<=12;j+=4){
-  rod(steel,[76,0,-351+j],[76,5.33,-351+j],.11)
-  rod(steel,[68,6.36,-351+j],[76,5.33,-351+j],.079)
-  rod(steel,[68,6.36,-351+j],[76,4.25,-351+j],.081)
-  block(76,-351+j,.26,.26,5.35)
+  rod(steel,[76,0,-391+j],[76,5.33,-391+j],.11)
+  rod(steel,[68,6.36,-391+j],[76,5.33,-391+j],.079)
+  rod(steel,[68,6.36,-391+j],[76,4.25,-391+j],.081)
+  block(76,-391+j,.26,.26,5.35)
  }
- block(73.6,-351,5.75,25,2)
+ block(73.6,-391,5.75,25,2)
  for(let i=0;i<23;i++){
-  const zz=-317-i*3
-  if(Math.abs(zz+350)<5)continue
+  const zz=-357-i*3
+  if(Math.abs(zz+390)<5)continue
   box(brick,15,1.04,zz,.5,2.08,.57)
   box(brick,15,.334,zz-1.5,.31,.67,3)
   box(grey,15,.71,zz-1.5,.35,.084,3)
@@ -155,14 +155,14 @@ export function grounds(kit){
   }
   block(15,zz-1.5,.57,3,2.09)
  }
- for(let side of [-1,1]){box(white,15,2,-350+side*4,1,4,.99);block(15,-350+side*4,1,1,4)}
- box(white,15,4.19,-350,1.41,.57,9.79);label(14.27,4.17,-350,6,.45,'RUET SPORTS FIELD','#3a4853',-PI/2)
+ for(let side of [-1,1]){box(white,15,2,-390+side*4,1,4,.99);block(15,-390+side*4,1,1,4)}
+ box(white,15,4.19,-390,1.41,.57,9.79);label(14.27,4.17,-390,6,.45,'RUET SPORTS FIELD','#3a4853',-PI/2)
  // East and west boundary and railway at the edge of the academic zone.
  for(let s of [-1,1]){
    const xx=s===1?99:-82
-   box(0xa45b45,xx,.8,-210,.49,1.6,420);block(xx,-210,.49,420,1.65)
-   for(let k=0;k<52;k++)box(white,xx,.95,-4-k*8,.67,1.95,.56)
-   box(steel,0,.19,-433+s*.82,230,.1,.11)
+   box(0xa45b45,xx,.8,-230,.49,1.6,460);block(xx,-230,.49,460,1.65)
+   for(let k=0;k<57;k++)box(white,xx,.95,-4-k*8,.67,1.95,.56)
+   box(steel,0,.19,-473+s*.82,230,.1,.11)
  }
- for(let i=-115;i<=115;i++)box(0x62473d,i,.076,-433,.25,.15,2.65)
+ for(let i=-115;i<=115;i++)box(0x62473d,i,.076,-473,.25,.15,2.65)
 }

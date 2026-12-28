@@ -7,6 +7,13 @@ const read=f=>readFileSync(f,'utf8')
 const bundle=await build({stdin:{contents:read('game.js')+`
  window.inspectGame=()=>({step,world,scene,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free,walkTime,pitch,limit})
 `,resolveDir:process.cwd()},bundle:true,write:false,minify:true})
+const times={}
+for(const line of read('analysis/walk-frames.csv').trimEnd().split('\n').slice(1)){
+ const [clip,f,time]=line.split(',')
+ const list=times[clip]??=[]
+ if(list.length!==Number(f))throw Error('Missing frame '+line)
+ list.push(Number(time))
+}
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-gpu-rasterization']})
 try{
  const page=await browser.newPage({viewport:{width:960,height:540},hasTouch:true})
@@ -14,7 +21,7 @@ try{
  await page.evaluate(()=>{window.requestAnimationFrame=f=>window.draw=f;Math.random=(()=>{let x=107;return ()=>((x=x*16807%2147483647)/2147483647)})()})
  await page.setContent(read('index.html').replace('/*CSS*/',()=>read('style.css')).replace('/*JS*/',()=>bundle.outputFiles[0].text))
  await page.waitForFunction(()=>typeof window.draw==='function',null,{polling:100,timeout:60000})
- console.log(await page.evaluate(()=>{
+ console.log(await page.evaluate(times=>{
   const check=(pass,message)=>{if(!pass)throw Error(message)}
   const get=window.inspectGame, el=id=>document.getElementById(id), click=id=>el(id).click()
   const wait=n=>{for(let i=0;i<n;i++)get().step(.04)}
@@ -22,7 +29,15 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length>=32,'campus directory')
+  check(get().state==='map'&&el('stops').children.length>=51,'campus directory')
+  const pins=[...el('plot').querySelectorAll('button')].map(btn=>btn.getBoundingClientRect())
+  check(pins.length===el('stops').children.length,'one pin per stop')
+  for(const [i,pin] of pins.entries()){
+   check(pin.width>5,'empty map pin')
+   for(const other of pins.slice(0,i)){
+    check(Math.hypot(pin.x-other.x,pin.y-other.y)>=pin.width-.1,'overlapping pin '+i)
+   }
+  }
   const visited=new Set()
   for(const btn of el('stops').children){
    btn.click();wait(1)
@@ -34,21 +49,23 @@ try{
   check(visited.size===el('stops').children.length,'distinct camera views')
   // At every source timestamp the reconstructed camera has to clear the
   // same tree trunks, benches, gates and parked vehicles as free flight.
-  for(const [stop,frames] of [[29,1495],[30,2837],[31,2026]]){
+  for(const [stop,clip,frames] of [[29,1,1495],[30,3,2837],[31,5,2026],[32,2.2,1915],[33,2.1,1938],[34,4,3375],[35,6,1722]]){
    el('stops').children[stop].click()
    const {world,worldCamera,scene}=get()
-   const id=2*(stop-29)+1,auto=scene.getObjectByName('Passing auto'),mini=scene.getObjectByName('Library minibus')
+   const pts=times[clip]
+   check(pts.length===frames,'frame count '+clip)
+   const id=Number(String(clip).replace('.','')),auto=scene.getObjectByName('Passing auto'),mini=scene.getObjectByName('Library minibus')
    world.cull(worldCamera,0,true,id,3)
    check(mini.visible===(id===3),'minibus follows the library clip')
-   world.cull(worldCamera,0,true,id,id===1?36:8)
-   check(auto.visible,'timed auto on walk '+stop)
+   world.cull(worldCamera,0,true,id,id===1?36:id===22?35:id===21?26:id===4?2:8)
+   check(auto.visible===(id!==6),'timed auto on walk '+stop)
    world.cull(worldCamera,0,false,id,8)
    check(!mini.visible&&!auto.visible,'no tour traffic during combat')
    for(let f=0;f<frames;f++){
     const {worldCamera:p,free,step,walkTime}=get()
-    check(walkTime!==null && Math.abs(walkTime-f/30)<.001,'unexpected walk end at '+stop+' '+f)
+    check(walkTime!==null && Math.abs(walkTime-(pts[f]-pts[0]))<.00001,'unexpected walk end at '+stop+' '+f)
     check(Number.isFinite(p.y)&&free(p,.37,true),'blocked walk '+stop+' at frame '+f+' '+p.toArray())
-    step(1/30)
+    step(f===frames-1?.036:pts[f+1]-pts[f])
    }
    wait(1)
    check(get().walkTime===null,'finish walk '+stop)
@@ -104,14 +121,21 @@ try{
   check(!canWalk(-21,-155)&&canWalk(41,-111),'pond relocated')
   check(!canWalk(-59,-110)&&!canWalk(80,-147),'academic wing collision')
   for(let x=58;x<=95;x++)check(canWalk(x,-82),'CSE forecourt blocked at '+x)
-  check(!canWalk(87,-265.96)&&!canWalk(80,-267),'sheet-metal gate and mural hut')
+  check(!canWalk(45,-71.96)&&!canWalk(38,-73),'sheet-metal gate and mural hut')
   check(!canWalk(80.54,-78.29)&&!canWalk(94.9,-75.21),'cycle stand and car bay')
   for(let z=-40;z>=-82;z--)check(canWalk(0,z),'administration passage blocked at '+z)
   check(!canWalk(-6.61,-82)&&!canWalk(-11.13,-82)&&!canWalk(15.85,-44.1),'administration buses')
   for(let x=-16;x<0;x+=.25)check(canWalk(x,-76.2),'foot passage behind buses at '+x)
   for(let z=-87;z>=-250;z--)check(canWalk(0,z),'central road blocked at '+z)
   for(let z=-87;z>=-249;z--)check(canWalk(58,z),'lab road blocked at '+z)
-  for(let z=-255;z>=-388;z--)check(canWalk(9,z),'residential road blocked at '+z)
+  for(let z=-255;z>=-428;z--){
+   const x=9+5*Math.max(0,Math.min(1,(299+z)/16))
+   check(canWalk(x,z),'residential road blocked at '+z)
+  }
+  for(let x=9;x>=-15;x-=.25){
+   check(canWalk(x,-341),'tinshed entrance '+x)
+   check(canWalk(x,-315),'hall entrance '+x)
+  }
   key('Space');wait(5);check(get().alt>.1,'jump')
   click('pause');const pos=p.clone();wait(60);check(p.equals(pos)&&get().state==='pause','pause')
   click('resume');wait(4)
@@ -149,7 +173,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'Campus map, 32 viewpoints, 6358 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
- }))
+  return 'Campus map, 51 viewpoints, 15308 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+ },times))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

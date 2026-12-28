@@ -1,5 +1,5 @@
 // The corrugated gate, painted caretaker's hut and screened stair core share
-// one frontage. This scene is attached to the existing north campus new block.
+// one frontage on the curve between the auditorium and the CSE road.
 const white=0xf2f1e8,plaster=0xe6e7e1,cement=0xb5b3ab,steel=0x443931,glass=0x284550
 
 function mural(c,w,h){
@@ -34,7 +34,7 @@ export function construction(kit,x,z,w,d,n){
  const {add,finish,box,round,rod,panel,shadeSpots,block}=kit
  const front=z+d/2,h=n*3.54
  box(plaster,x,h/2,z,w,h,d);block(x,z,w,d,h)
- shadeSpots.push([x,z,34,38],[x-4,-267.5,11,9])
+ shadeSpots.push([x,z,34,38],[x-4,z+18.5,11,9])
  // Pale concrete panels, two recessed window stacks and a band of open loggias.
  for(const s of [-1,1]){
   const end=x+s*w/2
@@ -47,7 +47,7 @@ export function construction(kit,x,z,w,d,n){
  box(white,x,h+.16,z,w+.37,.39,d+.37)
  box(plaster,x-2,h+1,z,6,2,4)
  for(let j=-10;j<=10;j++)box(0xc7c4be,x+j,h/2,front+.024,.04,h,.038)
- for(let j=0;j<25;j++)box(0xc7c4be,x,j,front+.024,w,.038,.038)
+ for(let j=0;j<h;j++)box(0xc7c4be,x,j,front+.024,w,.038,.038)
  for(let f=0;f<n;f++){
   const y=f*3.54+1.8
   for(let j=0;j<3;j++){
@@ -85,15 +85,15 @@ export function construction(kit,x,z,w,d,n){
   for(let k=0;k<4;k++)box(white,x-6.15,y+3.7+k*.222,front+2.42,8.61,.044,.06)
  }
  // Vertical corrugation on the gate leaves, horizontal laps on the fence.
- const gate=-265.96
- box(0xb0a397,x,.002,-265,23,.05,17.73)
- for(const [a,width] of [[74.75,5.64],[93.74,8.76]]){
+ const gate=z+20.04
+ box(0xb0a397,x,.002,gate-3.3,23,.05,13.4)
+ for(const [a,width] of [[x-9.72,4.57],[x+8.38,8]]){
   block(a,gate,width,.16,2.53)
   for(let k=0;k<27;k++)box(k%2?0x9f9ea2:0xbfbdb6,a,.12+k*.09,gate+(k%2)*.025,width,.108,.091,-.25)
   for(let k=-1;k<=1;k++)box(steel,a+k*width*.43,1.31,gate+.12,.063,2.7,.066)
  }
  for(let j=0;j<2;j++){
-  const a=85.71+2.42*j
+  const a=x+.71+2.42*j
   block(a,gate,2.416,.14,2.67)
   for(let i=0;i<29;i++)box(i%2?0xaba9a5:0xbebcb8,a+(i-14)*.083,1.394,gate+(i%2)*.029,.09,2.46,.109)
   for(let s of [-1,1]){
@@ -102,11 +102,11 @@ export function construction(kit,x,z,w,d,n){
   }
   for(let y of [.166,1.39,2.612])box(steel,a,y,gate+.11,2.4,.066,.063)
  }
- for(let a of [84.35,89.46]){
+ for(let a of [x-.65,x+4.46]){
   box(cement,a,1.45,gate,.285,2.9,.341);block(a,gate,.28,.34,2.9)
   for(let i=-1;i<=1;i++)box(steel,a+i*.086,2.98,gate,.021,.42,.024)
  }
- const hut=80.22
+ const hut=x-4.78
  add(finish.render,0xc39255,hut,1.54,gate-1.95,6.66,3.08,3.9)
  block(hut,gate-1.95,6.66,3.9,3.13)
  box(0x786959,hut,.188,gate,6.69,.376,.26)

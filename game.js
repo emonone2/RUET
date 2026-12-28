@@ -2,7 +2,7 @@ import {terraceHeight} from './gate-walk.js'
 import {memorialHeight} from './landmarks.js'
 import {views as demo,pond} from './layout.js'
 import {walks} from './walks.js'
-import {radarBackground,directory,area} from './navigator.js'
+import {radarBackground,directory,area,overviewLabels} from './navigator.js'
 import * as T from 'three'
 import {campus} from './campus.js'
 import {drone,weapon} from './models.js'
@@ -91,6 +91,7 @@ $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():docum
 function change(n){view=(view+n+demo.length)%demo.length;$('place').textContent=demo[view][0];beep(470,.06)}
 $('prev').onclick=()=>change(-1);$('next').onclick=()=>change(1)
 let returnTo='menu'
+const showLabels=overviewLabels()
 const markView=directory(i=>{view=i;change(0);start(true,demo[i])})
 function openMap(){
  if(state!=='menu'&&!(state==='run'&&tour))return
@@ -233,7 +234,7 @@ function limit(origin,dir,max){
  return max
 }
 function free(v,r=.38,fly=false){
- if(fly?(v.x>113||v.x< -95||v.z>82||v.z< -437):(v.x>98||v.x< -81||v.z>28||v.z< -419))return false
+ if(fly?(v.x>113||v.x< -95||v.z>82||v.z< -477):(v.x>98||v.x< -81||v.z>28||v.z< -459))return false
  if(!fly&&(((v.x-pond.x)/pond.rx)**2+((v.z-pond.z)/pond.rz)**2<1||v.x**2/41+(v.z-1.45)**2/14<1))return false
  return !(fly?world.solid:world.blockers).some(b=>b.min.x-r<v.x&&b.max.x+r>v.x&&b.min.z-r<v.z&&b.max.z+r>v.z&&(!fly||v.y+r>b.min.y&&v.y-r<b.max.y))
 }
@@ -255,7 +256,7 @@ function move(dt){
  let dx=(r*cos(yaw)-f*sin(yaw))*speed,dz=(-f*cos(yaw)-r*sin(yaw))*speed
  const p=worldCamera,base=memorialHeight(p.x,p.z)+terraceHeight(p.x,p.z)
  if(tour){
-  let prev=p.y;p.y=clamp(p.y+(k('Space')-k('KeyC'))*dt*13,1.65+base,155)
+  let prev=p.y;p.y=clamp(p.y+(k('Space')-k('KeyC'))*dt*13,1.65+base,215)
   if(!free(p,.36,true))p.y=prev
  }else{
   bob+=hypot(dx,dz)*1.67
@@ -395,7 +396,7 @@ function radar(){
  c.rotate(yaw)
  let s=tour?1.32:3.5
  c.globalAlpha=.64
- c.drawImage(chart,(-120-p.x)*s,(-446-p.z)*s,250*s,490*s)
+ c.drawImage(chart,(-120-p.x)*s,(-486-p.z)*s,250*s,530*s)
  c.globalAlpha=1
  for(let e of enemies){
   let x=e.m.position.x-p.x,z=e.m.position.z-p.z,r=Math.min(s,115/hypot(x,z))
@@ -410,7 +411,7 @@ function radar(){
  }
 }
 function showcase(){
- const [,x,y,z,a,b,fov]=demo[view],portrait=cam.aspect<1
+ const [,x,y,z,a,b,fov]=demo[view],portrait=cam.aspect<1&&y<190
  worldCamera.set(x+sin(t*.24)*.38,y+sin(t*.61)*.055,z)
  cam.rotation.set(b-(portrait?.185:0),a+sin(t*.22)*.01-(portrait&&view===0?.196:0),0,'YXZ')
  cam.fov=fov+(portrait?16:0)
@@ -452,8 +453,9 @@ function frame(ms){
  if(worldCamera.distanceToSquared(shadowAt)>28*28&&worldCamera.y<35){
   shadowAt.copy(worldCamera);world.sunlight(shadowAt.x,shadowAt.z);renderer.shadowMap.needsUpdate=true
  }
- scene.fog.density=.0077-.00335*clamp((worldCamera.y-10)/54,0,1)
+ scene.fog.density=.0077-.00335*clamp((worldCamera.y-10)/54,0,1)-.00265*clamp((worldCamera.y-82)/90,0,1)
  renderer.clear();renderer.render(scene,cam)
+ showLabels(tour&&!menu&&demo[selected][0]==='CAMPUS OVERVIEW',cam)
  if(!tour||menu){
   const lift=reload>0&&!menu?sin(reload/1.32*PI):0
   const compact=Math.min(cam.aspect/1.55,1)

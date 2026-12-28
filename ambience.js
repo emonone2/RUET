@@ -47,7 +47,7 @@ function fallingLeaves({scene,lite,rand,pick}){
  leaves.instanceMatrix.setUsage(T.DynamicDrawUsage)
  const origins=[]
  for(let i=0;i<leaves.count;i++){
-  const [x,z,w]=pick([[0,-6,9],[0,-18,9],[0,-29,9],[0,-39,9],[0,-114,4],[58,-149,5],[58,-199,5],[0,-169,4],[9,-344,4],[36,-12,10]])
+  const [x,z,w]=pick([[0,-6,9],[0,-18,9],[0,-29,9],[0,-39,9],[0,-114,4],[58,-149,5],[58,-199,5],[0,-169,4],[9,-384,4],[36,-12,10]])
   const side=rand()<.5?-1:1
   origins.push([x+side*w,z+rand()*11-5,rand()*12,7+rand()*7,rand()*.118+.097,side])
   leaves.setColorAt(i,new T.Color(pick([0xffc748,0xd1ab4a,0x9c9025,0xce7136,0xa28644])))
@@ -196,11 +196,14 @@ function autoRickshaw(kit){
  return (id,t)=>{
   auto.visible=false
   if(t===null)return
-  if(id===1&&t>=25&&t<43)auto.position.set(11.39,0,-312-4.04*(t-25))
+  if(id===1&&t>=25&&t<43)auto.position.set(11.39,0,-352-4.04*(t-25))
+  else if(id===21&&t>=17&&t<32)auto.position.set(8.23,0,-287-3.75*(t-17))
+  else if(id===22&&t>=26&&t<39)auto.position.set(12.56,0,-254-2.95*(t-26))
+  else if(id===4&&t<5)auto.position.set(1.23,0,-73+2.96*t)
   else if(id===3&&t>=4.75&&t<29)auto.position.set(1.38,0,-124-9.6*Math.min(t-4.75,2.7)-4.79*Math.max(0,t-7.45))
   else if(id===5&&t<23)auto.position.set(1.65,0,-57+2.29*t)
   else return
-  auto.visible=true;auto.rotation.y=id===5?0:PI
+  auto.visible=true;auto.rotation.y=id===5||id===4?0:PI
  }
 }
 export function ambience(kit){

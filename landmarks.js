@@ -1,3 +1,4 @@
+import * as T from 'three'
 const {PI,sin,cos}=Math
 const white=0xf3f2e9,porcelain=0xebece5,metal=0x576062,cream=0xe3dcc6,glass=0x284550
 // Both camera movement and the model use the same flight and landing dimensions.
@@ -55,7 +56,31 @@ export function memorial({box,add,round,block,finish,rod}){
  }
 }
 
-export function auditorium({box,block,add,cyl,round,rod,label,finish}){
+// The garden faces the west lawn. Rotate the entire survey, including the
+// shutters, grille, access ramp and solids, from facade to campus coordinates.
+export function auditorium(kit){
+ const {cyl,round,finish}=kit
+ const turn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-PI/2)
+ const point=([x,y,z])=>[14-z,y,x-119]
+ const rotation=(rx=0,ry=0,rz=0)=>turn.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)))
+ const box=(c,x,y,z,w,h,d,...r)=>kit.box(c,...point([x,y,z]),w,h,d,rotation(...r))
+ const add=(g,c,x,y,z,w,h,d,...r)=>kit.add(g,c,...point([x,y,z]),w,h,d,rotation(...r))
+ const block=(x,z,w,d,...a)=>kit.block(14-z,x-119,d,w,...a)
+ const label=(x,y,z,w,h,s,c)=>kit.label(...point([x,y,z]),w,h,s,c,-PI/2)
+ const rod=(c,a,b,r)=>kit.rod(c,point(a),point(b),r)
+ // Concrete incline, railings and overhanging entrance canopy.
+ box(0xb39d8a,74,.21,-42.94,8.5,.18,1.56,0,0,-.048)
+ for(let i=0;i<3;i++){
+  const z=-42.21-i*.66
+  if(i===1)continue
+  rod(metal,[69.8,1.34,z],[78.21,.94,z],.036)
+  for(let j=0;j<8;j++){
+   const x=69.86+j*1.17
+   rod(metal,[x,.37-j*.05,z],[x,1.34-j*.055,z],.027)
+  }
+ }
+ box(porcelain,68,3.48,-42.31,7,.21,3.58)
+ block(68,-42.31,7,3.58,.21,3.37)
  box(0xe6e7e1,68,5,-58,21,10,20);block(68,-58,21,20,10)
  box(0x84b8a8,68,10.07,-58,20,.17,19)
  box(porcelain,68,2.34,-46,26,4.7,4);block(68,-46,26,4,4.7)
@@ -92,9 +117,9 @@ export function auditorium({box,block,add,cyl,round,rod,label,finish}){
  box(0xb2b3ae,68,9.26,-47.973,19.21,.095,.088)
  box(white,68,6.19,-47.22,1.68,3.34,1.73)
  box(porcelain,68,3.42,-43.51,6.93,.16,1.43)
- box(porcelain,68,4.08,-43.36,7.12,1.26,.53)
- label(68,4.28,-43.08,6.3,.96,'মিলনায়তন','#272326')
- label(68,3.75,-43.075,4.2,.423,'AUDITORIUM','#231f22')
+ box(porcelain,68,3.98,-40.73,7.12,1.26,.53)
+ label(68,4.22,-40.454,6.3,.96,'মিলনায়তন','#272326')
+ label(68,3.69,-40.453,4.2,.423,'AUDITORIUM','#231f22')
  box(0xd2bd9f,68,.023,-39.91,26,.064,8.15)
  add(round,0x353736,68,.22,-39,3.47,.39,1.98);block(68,-39,6.02,3.45,1.15)
  add(round,0x9e9281,68,.43,-39,3.48,.064,2)
