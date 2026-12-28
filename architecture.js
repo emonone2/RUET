@@ -1,3 +1,4 @@
+import {surveyBuildings} from './survey-buildings.js'
 import {academicBlock,labAnnex} from './cme.js'
 import {cafeteria} from './cafeteria.js'
 import {hallRoad,roadsideBuilding} from './hall-road.js'
@@ -17,8 +18,8 @@ export function architecture(kit){
  const {strip,windowFrame,sideWindow,exterior,doorway,department,hall}=facades(kit)
  // A wing can be part of an open quadrangle, or a complete block.
  function wing(x,z,w,d,n,type,base=0){
-  const h=n*3.38,brickwork=['studio','brick','court','guest'].includes(type)
-  const wall=brickwork?brick:type==='blue'?0xbfe5e8:type==='lab'?sky:type==='sand'?0xd9cbb4:cream
+  const h=n*3.38,brickwork=['studio','brick','court'].includes(type)
+  const wall=brickwork?brick:type==='lab'?sky:type==='sand'?0xd9cbb4:cream
   const isTall=['tower','sand'].includes(type)
   const band=white
   const depth=brickwork?1.13:.52
@@ -74,7 +75,7 @@ export function architecture(kit){
     for(let a of [-1,1])box(type==='sand'?0xccbfae:band,x+a*(w/2-1.5),base+h/2,face+side*.42,2.63,h+.55,1.46)
    }
    if(type==='lab')for(let i=0;i<cols;i++)box(white,x-w/2+i*bay,base+h/2,face+.25*side,.17,h,.78)
-   if(type==='guest'||type==='studio')for(let i=0;i<=cols*2;i++)box(white,x-w/2+i*bay/2,base+h*.57,face+side*.6,.15,h*.84,1.33)
+   if(type==='studio')for(let i=0;i<=cols*2;i++)box(white,x-w/2+i*bay/2,base+h*.57,face+side*.6,.15,h*.84,1.33)
   }
   box(roof,x,base+h+.06,z,w+.42,.22,d+.42)
   for(let side of [-1,1]){
@@ -116,7 +117,10 @@ export function architecture(kit){
    for(let j=0;j<4;j++)box(0x544038,x,high+.39+j*.26,z+s*d/2,w,.049,.043)
   }
  }
+ const models=surveyBuildings(kit,strip)
  for(const [name,x,z,w,d,n,type] of buildings){
+  const custom=models[type]
+  if(custom){custom(x,z,w,d,n);continue}
   if(['shops','tin','food','sports'].includes(type)){roadsideBuilding(kit,x,z,w,d,type);continue}
   if(type==='cme'){academicBlock(kit,strip,n);continue}
   if(type==='annex'){labAnnex(kit,strip,x,z,w,d);continue}
@@ -150,6 +154,18 @@ export function architecture(kit){
     strip(0xffdd9c,x+i*6.48,3.52,z+2,.16,.068,2.4)
     strip(0xf5d08a,x+i*6.48-2.38,.073,z,.096,.018,d-.65)
    }
+   // Orange folding shutters on three rear bays, with the avenue side open.
+   const back=z-d/2+.34
+   for(let j=0;j<9;j++){
+    const u=x-w/2+.31+(j+.5)*(w-.62)/15
+    box(0xb25e36,u,1.9,back,2.11,3.76,.112)
+    for(let s of [-1,1]){
+     rod(cream,[u-s*.98,.14,back-.08],[u+s*.98,3.66,back-.08],.034)
+     box(cream,u+s*1.045,1.9,back-.08,.041,3.77,.059)
+    }
+    add(cyl,cream,u,1.9,back-.12,.176,.051,.176,PI/2)
+   }
+   block(x-w/2+.31+(w-.62)*.3,back,(w-.62)*.6,.14,3.79)
    box(0xe7dccb,x,4.33,z+d/2+.66,10,.78,.17)
    label(x,4.36,z+d/2+.76,9.7,.53,'পরিবহন শাখা  •  TRANSPORT')
    continue
@@ -161,12 +177,16 @@ export function architecture(kit){
   if(type==='studio'&&name==='ARCHITECTURE'){
    wing(x,z,w,d,n-1,type,3.46)
    for(let i=-2;i<=2;i++)for(let j of [-1,1]){
+    if(i===0)continue
     add(cyl,white,x+5*i,1.74,z+j*7,.32,3.53,.32);block(x+5*i,z+j*7,.6,.6,3.54)
    }
    box(brick,x,5.38,z+d/2+1.34,w,3.89,.4)
    box(0xb0a397,x,.013,z,w,.092,d)
    for(let i=-5;i<=5;i++)strip(white,x+1.85*i,8.76,z+d/2+1.45,.108,3.08,.48)
    for(let side of [-1,1])box(white,x+side*(w/2-.17),5.38,z+d/2+1.5,.34,3.97,.62)
+   // Open deck above the brick sign, with the blue construction canopy.
+   box(0x205785,x,3.38*n+.63,z+d/2+.56,w+.54,.18,3.02)
+   for(let j=-6;j<=6;j++)strip(steel,x+1.65*j,3.38*n+.2,z+d/2+1.18,.081,1.94,.093)
    for(let [j,line] of ['Academic Building 5','স্থাপত্য বিভাগ','Department of Architecture'].entries())label(x,6.06-.65*j,z+d/2+1.56,9,.61,line,'white')
    continue
   }
@@ -204,32 +224,29 @@ export function architecture(kit){
     for(let j=0;j<n;j++)box(0x776958,xx,j*3.38+1.37,front+3.13,2.57,.95,.08)
    }
   }
-  if(type==='guest'){
-   for(let s of [-1,1])for(let j=0;j<4;j++){
-    add(cyl,white,x+s*w*.47,1.66,front-3.65*j,.29,3.31,.29)
+  // Interlocking white fins on the four-storey brick elevation in part 1.
+  if(name==='URP & CE LAB'){
+   for(let j=1;j<n;j++)for(let i=0;i<18;i++){
+    const a=x+(i-8.5)*w/18,v=front+1.51,h=3.38*j
+    box(white,a,h+1.68,v,.184,3.38,.39)
+    box(white,a+w/36,h+(i%2?1.17:2.24),v,w/18,.17,.38)
    }
-   box(brick,x,5,front+1.39,w-.25,3,.3)
-   label(x,5.38,front+1.56,8,.67,'RUET GUEST HOUSE','white')
-   label(x,4.57,front+1.56,5,.68,'গেস্ট হাউস','white')
   }
-  if(type==='blue'){
-   for(let i=1;i<=n;i++)box(0xb24b45,x,i*3.38+.06,z,w+1.05,.18,d+.96)
-   box(0x275e9f,x,n*3.38+.48,z,w+1,1.05,d+1)
-   for(let j=-2;j<=2;j++)box(brick,x+3*j,n*1.69,front+.19,1.83,n*3.38,.36)
-  }
-  if(name==='CIVIL ENGINEERING'){
-   for(let j=-6;j<=6;j++)box(white,x+1.58*j,10.07,front+1.34,.15,6.35,.68)
-   box(white,x,13.37,front+1.18,w+.42,.25,1.38)
-   box(sky,x,5.13,front+1.47,w,3.35,.27)
-   for(let [j,l] of ['Academic Building 4','পুরকৌশল বিভাগ','Department of Civil Engineering'].entries())label(x,6.25-.63*j,front+1.63,10,.64,l)
-  }
-  porch(x,front,name==='CIVIL ENGINEERING'?'':name,Math.min(w-1,Math.max(8,name.length*.47)),1,type==='lab'?steel:trim)
+  porch(x,front,name,Math.min(w-1,Math.max(8,name.length*.47)),1,type==='lab'?steel:trim)
  }
  // An external return stair on the east end of CE.
  for(let k=0;k<3;k++){
   const s=k%2?-1:1,xx=-46.46
   for(let i=0;i<15;i++)box(steel,xx,k*3.38+.19+i*.225,-110+s*(i-7)*.42,1.84,.135,.44)
-  box(steel,xx,(k+1)*3.38,-110+s*3.65,2,.16,1.45)
+  box(steel,xx-.42,(k+1)*3.38,-110+s*3.65,2.91,.16,1.45)
+  for(let side of [-1,1]){
+   rod(steel,[xx+side*.84,k*3.38,-110-3*s],[xx+side*.84,(k+1)*3.38,-110+3*s],.084)
+   for(let j=0;j<=4;j++){
+    const h=k*3.38+.18+j*.81,b=-110+(j-2)*1.49*s
+    rod(steel,[xx+side*.91,h,b],[xx+side*.91,h+.89,b],.038)
+   }
+  }
+  box(steel,xx+.9,5.05,-110+s*3.98,.136,10.1,.136)
   for(let side of [-1,1])for(let j=0;j<3;j++)rod(steel,[xx+side*.91,k*3.38+.38+j*.34,-110-3*s],[xx+side*.91,(k+1)*3.38+.38+j*.34,-110+3*s],.036)
  }
  block(-46.46,-110,2,8.7,10.8)

@@ -53,6 +53,14 @@ export function administration(kit,x,z,w,d){
    part(sky,i*span,6.53,e+f*.4,.26,3.85,.98)
   }
  }
+ // Grilled upper windows and condensers on the pond-facing elevation.
+ for(let i of [-7,-5,-3,3,5,7]){
+  const a=i*w/17
+  for(let j=-4;j<=4;j++)part(steel,a+.246*j,6.24,.22,.035,1.68,.035)
+  part(ivory,a,5.02,.31,1.1,.66,.51)
+  add(cyl,steel,x-a-.09,5.02,front-.58,.254,.065,.254,Math.PI/2)
+  for(let j=-3;j<=3;j++)part(cream,a+.09,5.02+j*.063,.63,.51,.023,.034)
+ }
  for(let i of [-1,1]){
   part(sky,i*4.51,2.1,.44,.58,4.22,1.14)
   part(steel,i*4.51,.32,.45,.62,.64,1.18)

@@ -63,7 +63,7 @@ export function roadsideBuilding(kit,x,z,w,d,type){
   return
  }
  if(type==='sports'){
-  add(finish.render,0xd2d2c8,x,1.96,z,w,3.93,d)
+  add(finish.render,0xb3c7cc,x,1.96,z,w,3.93,d)
   block(x,z,w,d,3.93)
   box(0x85746b,x,4.02,z,w+.61,.2,d+.82)
   for(let j=-2;j<=2;j++){
@@ -72,6 +72,7 @@ export function roadsideBuilding(kit,x,z,w,d,type){
    box(ivory,a+1.37,1.98,-311.25,.31,4,.58)
    for(let k=-4;k<=4;k++)box(iron,a+k*.241,j?1.86:1.47,-311.28,.035,j?1.58:2.94,.04)
   }
+  for(let i of [-2,-1,1,2])box(0xa9503c,x+3.18*i,2.72,-311.11,2.37,.125,.79)
   box(0x975b4a,x,3.05,-310.69,5.05,.19,1.9)
   box(0x2e5892,x,3.63,-311.12,4.93,.96,.15)
   label(x,3.74,-311.03,4.54,.44,'শারীরিক শিক্ষা কেন্দ্র','white')
@@ -229,14 +230,17 @@ export function hallRoad(kit){
  // The short, unlettered pale beam on the south side of the field.
  for(let s of [-1,1]){
   const z=-326+2.81*s
-  box(0xd5cfc5,15.32,1.74,z,.55,3.48,.59)
-  block(15.32,z,.55,.59,3.48)
+  const high=s>0?5.24:4.04
+  box(0xd5cfc5,15.32,high/2,z+.34*s,.75,high,1.28)
+  for(let j=1;j*.68<high;j++)box(0x8e8e82,14.935,j*.68,z+.34*s,.024,.016,1.29)
+  for(let j=-1;j<=1;j++)box(0x908d89,14.94,high/2,z+s*.34+j*.44,.018,high,.014)
+  block(15.32,z+.34*s,.75,1.28,high)
   for(let i=0;i<14;i++)rod(ink,[15.34+.18*i,.14,z],[15.34+.18*i,2.39,z],.027)
   for(let y of [.15,.55,2.31])box(ink,16.52,y,z,2.52,.061,.092)
   block(16.54,z,2.5,.12,2.39)
  }
- box(0xe1dcd1,15.32,3.59,-326,.67,.41,6.84)
- block(15.32,-326,.67,6.84,.42,3.38)
+ box(0xe1dcd1,15.32,3.59,-326,.78,.46,8.91)
+ block(15.32,-326,.78,8.91,.42,3.38)
  for(let j=0;j<9;j++){
   const z=-330.5-j*3
   box(0xae4931,15,.28,z,.28,.58,3)

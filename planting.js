@@ -214,10 +214,10 @@ export function plant(kit){
     bloom(0xff5322,53+.89*cos(a),y+.12,zz+.94*sin(a),1.19,a)
    }
    hedge(55,-58+i*14,4,.72,0,true)
-   hedge(-55-i*8,-33,8,0,-.76)
+   hedge(-55-i*8,-38,7,0,-.68)
    hedge(13+13*i,-86,6,0,-.81)
    hedge(i?15:-18,-52,9,0,-.67,true)
-   hedge(-67+i*16,-89,12,0,-.79,true)
+   hedge(-69+i*20,-88,7,0,-.71,true)
    hedge(74+i*12,-122,10,0,-.82)
  }
  for(let j=0;j<52;j++){
@@ -268,7 +268,7 @@ export function plant(kit){
   if(x> -9&&x<12&&z> -169)return false
   if(x>14&&x<80&&z<-352&&z>-430)return false
   if(x>64&&x<93&&(z>-130||z<-162&&z>-180))return false
-  if(x<-40&&z>-102)return false
+  if(x<-40&&z>-102||x<-44&&z<-221&&z>-249||x< -44&&z> -156&&z< -127||x>5&&x<30&&z< -190&&z>-211)return false
   if(x>-40&&x<1&&z<-117&&z>-252)return false
   if(x>-41&&x<10&&z<-255&&z>-303)return false
   if(buildings.some(([,u,v,w,d])=>Math.abs(x-u)<w/2+3&&Math.abs(z-v-1.5)<d/2+4.8))return false
@@ -383,4 +383,17 @@ export function plant(kit){
  for(let z of [-139.36,-149.25,-161.5,-168.14,-176.42]){
   shrub(-5.59,z,.91,.37,0x93a264)
  }
+ // Paired trees frame the red gate and the approaches in part 2.
+ for(let side of [-1,1]){
+  pine(-59+side*4.52,-147.75,8.71)
+  palm(-59+side*7.44,-64.93,11.31)
+  palm(-58+side*10.88,-93.1,12.77)
+  hedge(26+side*1.84,-306.97,6,0,-.71)
+  hedge(-44+side*5.86,-395,7,.66*side,0,true)
+  shrub(-44+side*5.93,-395.7,1.67,1.19,0x97ae3a)
+  shrub(20+side*2.44,-198.98,1.67,.87,side===1?0xc18f2d:0x9d4c20)
+  shrub(-60+side*3.54,-39.34,1.57,.88,0x629138)
+ }
+ for(let j=0;j<4;j++)shrub(24,-155.61+j*.96,.91,.32,0x508348)
+ tree(20.2,-198.45,1.13,'marked')
 }

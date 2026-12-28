@@ -82,6 +82,17 @@ export function gateWalk(kit){
    }
   }
  }
+ // The tables sit between two columns, clear of the through road (part 3).
+ box(0xc15c46,-4.01,4.28,-51,.52,.33,21.9)
+ for(let j=4;j<8;j++){
+  const z=-41.82-j*2.653
+  box(0x875238,-4.64,1.14,z,.9,.084,1.95)
+  block(-4.64,z,.9,1.96,.91,.31)
+  for(let s of [-1,1]){
+   box(0x563729,-4.64,.99,z+s*.83,.81,.22,.083)
+   for(let u of [-1,1])box(0x594436,-4.64+u*.35,.72,z+s*.83,.081,.84,.081)
+  }
+ }
  for(let j=0;j<6;j++)motorcycle(kit,-7.63,-42-j*1.35,1.24,[0x344048,red,0x25396a][j%3],j===2)
  shadeSpots.push([-10.2,-51,21,32])
  box(iron,-5.02,5.23,-39.96,.48,.46,.17)

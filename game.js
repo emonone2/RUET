@@ -188,6 +188,7 @@ function turn(dx,dy){
 document.addEventListener('keydown',e=>{
  if(e.repeat)return
  if(state==='map'){
+  if(e.target.tagName==='SELECT')return
   if(e.code==='Escape'||e.code==='KeyM')ui(returnTo)
   return
  }
@@ -521,6 +522,7 @@ async function init(){
  world=campus(scene,lite);change(0);ui('menu')
  const initial=demo.findIndex(([name])=>'#'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')===location.hash)
  if(initial>=0){view=initial;change(0);start(true,demo[initial],true)}
+ else if(location.hash==='#distances'){openMap();$('compareTab').click()}
  $('load').hidden=true;requestAnimationFrame(frame)
 }
 init().catch(e=>{$('load').textContent='Load error: '+e.message;console.error(e)})

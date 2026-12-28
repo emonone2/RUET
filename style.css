@@ -130,3 +130,38 @@ nav{z-index:3}
 @media(max-aspect-ratio:6/5),(max-height:356px){#overview{display:none}}
 /* Keep the flight hint below the landmark and clear of touch controls. */
 #tourMap:not([hidden])~#notice:not(:empty){top:auto;bottom:2%;font:clamp(10px,min(1.9vh,3vw),15px) UI;letter-spacing:.08em;background:#071427bc;padding:7px 12px}
+
+/* Geometry and measurements share the same north-up map. */
+#mapModes{display:flex;gap:5px;margin:7px 0 13px}
+#mapModes button{font-size:12px;height:36px;padding:0 15px;border-color:#ffffff30}
+#mapModes button[aria-pressed=true]{background:#23445a;color:#fff;border-bottom:2px solid var(--hot)}
+#mapModes [lang=bn],#measurePanel,#measurePanel button{font:15px UI,Bangla,sans-serif;letter-spacing:0}
+.measuring #plot button{display:none}
+#measurePanel{overflow:auto;scrollbar-width:thin;scrollbar-color:#526477 #192b3e;padding-right:6px;line-height:1.48}
+#measurePanel,#measurePanel *{touch-action:pan-y}
+#choices{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px 8px}
+#choices label{display:flex;gap:8px;align-items:center;color:#8aead9}
+#choices label+label{color:#ffb174}
+#choices select{flex:1;min-width:0;background:#173247;color:white;border:1px solid #ffffff36;border-radius:4px;height:38px;padding:0 7px;font:13px UI,sans-serif;touch-action:auto}
+#choices #reverse{grid-area:1/2/3/3;align-self:center;font:23px sans-serif;min-width:36px;height:46px}
+#metric{display:flex;align-items:baseline;gap:0 13px;flex-wrap:wrap;margin:14px 0 2px;color:#ffb174;font-size:18px}
+#range{font-size:27px;color:white}
+#measurePanel .fine{color:#c3d0dd;font-size:14px;margin:3px 0 6px}
+#facts>div{border-top:1px solid #ffffff24;margin-top:11px;padding-top:11px}
+#facts strong{display:block;letter-spacing:1px;font:14px UI;margin-bottom:5px}
+#facts small{font:12px UI,Bangla,sans-serif;color:#9db5cb}
+#measurePanel #seeSite{margin:16px 0 4px;width:100%;height:41px}
+@media(max-width:650px){
+ #mapModes button{padding:0 7px;font-size:11px}
+ #mapModes [lang=bn]{font-size:14px}
+ .measuring #plot{max-width:34%;max-height:63vw}
+ .measuring #destinations h2{font-size:23px}
+ #choices{grid-template-columns:minmax(0,1fr) 32px;gap:5px}
+ #choices select{padding:0 2px;font-size:11px}
+ #choices #reverse{min-width:31px}
+ #measurePanel .fine{font-size:13px}
+}
+@media(max-height:510px){
+ #destinations h2,#destinations .tag{display:none}
+ #mapModes{margin:0 0 6px}
+}

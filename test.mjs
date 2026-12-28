@@ -29,7 +29,7 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length>=53,'campus directory')
+  check(get().state==='map'&&el('stops').children.length===60,'campus directory')
   const pins=[...el('plot').querySelectorAll('button')].map(btn=>btn.getBoundingClientRect())
   check(pins.length===el('stops').children.length,'one pin per stop')
   for(const [i,pin] of pins.entries()){
@@ -38,6 +38,19 @@ try{
     check(Math.hypot(pin.x-other.x,pin.y-other.y)>=pin.width-.1,'overlapping pin '+i)
    }
   }
+  click('compareTab')
+  check(!el('measurePanel').hidden&&el('siteA').options.length===47&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
+  click('reverse')
+  check(el('bearing').textContent.startsWith('পূর্ব')&&el('siteB').value==='CME','reverse comparison')
+  el('siteA').value='CME';el('siteA').dispatchEvent(new Event('change'))
+  check(el('bearing').textContent==='একই জায়গা','same location')
+  el('siteA').value='ARCHITECTURE';el('siteB').value='CIVIL ENGINEERING'
+  el('siteB').dispatchEvent(new Event('change'))
+  check(el('bearing').textContent.startsWith('উত্তর')&&el('range').textContent==='৩৩ মি','north on map')
+  click('seeSite');wait(1)
+  check(get().state==='run'&&get().tour&&el('zone').textContent==='CIVIL ENGINEERING','visit compared building')
+  key('KeyM')
+  check(el('measurePanel').hidden&&!el('stops').hidden,'map resets after comparison')
   const visited=new Set()
   for(const btn of el('stops').children){
    btn.click();wait(1)
@@ -211,7 +224,8 @@ try{
     for(let f=0;f<1;f+=.01)check(canWalk(x+(u-x)*f,z+(v-z)*f),'CME garden paths '+i+' '+f)
    }
   }
-  check(!canWalk(-59,-110)&&!canWalk(80,-147),'academic wing collision')
+  check(canWalk(-59,-110)&&!canWalk(-59,-115)&&!canWalk(-68,-110)&&!canWalk(80,-147),'civil court and academic walls')
+  check(canWalk(-59,-150)&&!canWalk(-59,-163)&&!canWalk(-68,-151),'CE lab court and wings')
   for(let x=58;x<=95;x++)check(canWalk(x,-82),'CSE forecourt blocked at '+x)
   check(!canWalk(45,-71.96)&&!canWalk(38,-73),'sheet-metal gate and mural hut')
   check(!canWalk(80.54,-78.29)&&!canWalk(94.9,-75.21),'cycle stand and car bay')
@@ -265,7 +279,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'Campus map, 53 viewpoints, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 15308 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'Campus map, 60 viewpoints, 47-site distances, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 15308 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  },times))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

@@ -2,6 +2,10 @@
 
 [Play RUET Skyguard](https://emonone2.github.io/RUET/)
 
+[৪৭টি জায়গার দিক ও দূরত্ব](https://emonone2.github.io/RUET/#distances) · [তিন অংশের ভিডিও বিশ্লেষণ](analysis/parts.md) · [পুরকৌশল ভবনের উঠান](https://emonone2.github.io/RUET/#civil-gallery)
+
+গেমের ম্যাপে **দিক ও দূরত্ব** চাপলে যেকোনো দুটি জায়গার মধ্যকার সরল দূরত্ব, দিক, তলা ও প্রবেশমুখ দেখাবে। হিসাবটি গেমের স্কেলে।
+
 A stylized Three.js first-person drone defense game and free-flight campus tour. The scene is inspired by the supplied RUET map, photos and drone footage. Exterior geometry, the skyline and distances are approximate. The game bundles local geometry, fonts, procedural textures and synthesized effects. No external requests are needed to play.
 
 [ভিডিওর পথ ধরে CSE Walk](https://emonone2.github.io/RUET/#cse-walk) · [টিনের গেট ও নতুন ভবন](https://emonone2.github.io/RUET/#new-block) · [প্রশাসনিক ভবন](https://emonone2.github.io/RUET/#administration) · [রুয়েট ক্যাফেটেরিয়া](https://emonone2.github.io/RUET/#cafeteria)
@@ -14,7 +18,7 @@ A stylized Three.js first-person drone defense game and free-flight campus tour.
 
 ## খেলার নিয়ম
 
-**M** চাপুন বা উপরের ম্যাপ আইকন খুলে ৫৩টি ভিউয়ের যেকোনো একটি বাছুন। ▶ চিহ্ন দেওয়া পথগুলোতে ক্যামেরা নিজে থেকে চলে। চলার কী চাপলে বা স্ক্রিনে টানলে নিজে নিয়ন্ত্রণ নিতে পারবেন। **R** চাপলে বা ম্যাপ থেকে একই পথ বাছলে আবার শুরু হবে। [ক্যাম্পাসের বিন্যাস ও ভিডিও বিশ্লেষণ](CAMPUS.md)।
+**M** চাপুন বা উপরের ম্যাপ আইকন খুলে ৬০টি ভিউয়ের যেকোনো একটি বাছুন। ▶ চিহ্ন দেওয়া পথগুলোতে ক্যামেরা নিজে থেকে চলে। চলার কী চাপলে বা স্ক্রিনে টানলে নিজে নিয়ন্ত্রণ নিতে পারবেন। **R** চাপলে বা ম্যাপ থেকে একই পথ বাছলে আবার শুরু হবে। [ক্যাম্পাসের বিন্যাস ও ভিডিও বিশ্লেষণ](CAMPUS.md)।
 
 ব্রাউজারে গেমের HTML ফাইল খুলুন। WebGL 2 এবং হার্ডওয়্যার অ্যাক্সেলারেশন চালু থাকলে ভালো চলবে। **Play Now** দিয়ে তিন ওয়েভে ১২টি ড্রোন ধ্বংস করুন। লাল গোলাগুলো এড়িয়ে চলুন। **Explore** দিয়ে লড়াই ছাড়াই ক্যাম্পাসের ওপর দিয়ে উড়ুন। মেনুর ডানদিকের তীর দুটো বদলে বিভিন্ন জায়গা থেকে ঘোরা শুরু করতে পারবেন।
 

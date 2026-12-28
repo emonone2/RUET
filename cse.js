@@ -78,7 +78,7 @@ export function cse(kit,x,z,w,d){
  for(let level=2;level<=4;level++){
   const y=floor*level,base=level===2?0:y-floor
   plaster(x,y-.07,face-1.27,w+.78,.22,3.49)
-  box(mint,x,y-.027,face+.488,w+.82,.181,.086)
+  box(0xb44832,x,y-.027,face+.488,w+.82,.181,.086)
   block(x,face-1.27,w+.78,3.49,.22,y-.18)
   for(let j=-3;j<=3;j++)add(spandrel,cream,x+j*span,y-1.25,face-.26,1,1,1)
   block(x,face,w,.48,.64,y-.76)
@@ -104,7 +104,7 @@ export function cse(kit,x,z,w,d){
  plaster(x+5,top+1.05,z,6,2,4.1)
  box(mint,x+5,top+2.12,z,6.56,.16,4.6)
  // Rounded porte-cochère with a stepped green cornice.
- for(let [y,h,r,c] of [[3.39,.49,4.97,cream],[3.69,.133,5.03,0x589f8d],[3.82,.143,5.11,mint],[3.946,.13,5.18,0x9fd6bc]]){
+ for(let [y,h,r,c] of [[3.39,.49,4.97,cream],[3.69,.133,5.03,0x589f8d],[3.82,.143,5.11,mint],[3.946,.13,5.18,0xb44832]]){
   box(c,x,y,face-1,r*2,h,3.86)
   add(round,c,x,y,face+.87,r,h,2.93+(r-5))
  }

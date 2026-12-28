@@ -68,15 +68,14 @@ export function facades({box,add,cyl,rod,special,lite}){
    for(let j of [1.77,2.44,3.14])add(cyl,aluminium,xx,h+r*j,zz,r*1.16,.105,r*1.16)
    add(cyl,steel,xx,h+r*3.3,zz,r*.91,.088,r*.91)
   }
-  if(name==='BOILER LAB'||name==='HEAT ENGINE LAB'){
+  if(name==='BOILER LAB'){
    for(let s of [-1,1]){
     const xx=x+s*w*.35
     box(steel,xx,1.53,front+.166,3.92,2.94,.24)
     blades(xx,1.58,front+.31,17,.16,3.76,0x898c85)
     box(0x963f30,xx,3,front+.59,4.6,.16,1.32)
    }
-   if(n===1)exhaust(x-w*.31,z,1.04)
-   else for(let j=0;j<3;j++)exhaust(x-1.62*j,z+3,.61)
+   exhaust(x-w*.31,z,1.04)
   }
   if(name==='ELECTRICAL MACHINES'||name==='FLUID MECHANICS'||name==='CE LAB'){
    const axis=name==='CE LAB'?1:-1

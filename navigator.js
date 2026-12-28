@@ -1,4 +1,5 @@
 import {cme,court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
+import {sites,measure} from './survey.js'
 import {walks} from './walks.js'
 const $=id=>document.getElementById(id)
 export function area(p,yaw=0){
@@ -38,6 +39,12 @@ function draw(c){
  c.fillStyle='#63954c';c.fillRect(21,-420,51,60)
  c.fillStyle='#e5caa0'
  for(const [,x,z,w,d,,type] of buildings){
+  if(type==='civil'||type==='civilCourt'){
+   c.fillRect(x-w/2,z-d/2,w,8.4)
+   if(type==='civil')c.fillRect(x-w/2,z-d/2+8,8,d-8)
+   else for(const s of [-1,1])c.fillRect(x+s*(w/2-2)-2,z-d/2+8,4,d-8)
+   continue
+  }
   c.fillRect(x-w/2,z-d/2,w,d)
   if(type==='cme'){
    c.fillStyle='#a8b7ac';c.fillRect(x-w/2,z-2.25,w,4.5)
@@ -66,8 +73,64 @@ export function directory(visit){
  c.scale(4,4);c.translate(120,486);draw(c)
  // Preview a guided route with the same camera samples used by the game.
  const base=radarBackground()
- let focus=-1
+ let focus=-1,comparing=false
+ const from=$('siteA'),to=$('siteB'),panel=$('measurePanel')
+ const bn=n=>n.toLocaleString('bn-BD',{maximumFractionDigits:1})
+ for(const site of [...sites].sort((a,b)=>a.name.localeCompare(b.name))){
+  for(const select of [from,to])select.add(new Option(site.name,site.name))
+ }
+ from.value='CME';to.value='POND'
+ function compare(){
+  const a=sites.find(s=>s.name===from.value),b=sites.find(s=>s.name===to.value)
+  const {direction,bearing,distance}=measure(a,b)
+  c.drawImage(base,-120,-486,250,530)
+  c.beginPath();c.moveTo(a.x,a.z);c.lineTo(b.x,b.z)
+  c.strokeStyle='#06162b';c.lineWidth=5;c.stroke()
+  c.strokeStyle='#ffd69f';c.lineWidth=2.6;c.stroke()
+  c.save()
+  c.font='12px UI';c.textAlign='center';c.textBaseline='middle'
+  $('facts').replaceChildren()
+  for(const [site,letter,color] of [[a,'A','#8aead9'],[b,'B','#ffb174']]){
+   if(a===b&&letter==='A')continue
+   const {x,z,name,floors,detail,gate,ref}=site
+   c.fillStyle=color;c.strokeStyle='#091c2a';c.lineWidth=1.7
+   c.beginPath();c.arc(x,z,Math.min(9,(distance||24)/2.23),0,Math.PI*2);c.fill();c.stroke()
+   c.fillStyle='#091c2a';c.fillText(letter,x,z)
+   const card=document.createElement('div'),head=document.createElement('strong')
+   head.textContent=letter+'  ·  '+name
+   head.style.color=color
+   const spec=document.createElement('div'),body=document.createElement('div')
+   spec.textContent=(floors?bn(floors)+' তলা  ·  ':'')+'প্রবেশ — '+gate
+   body.textContent=detail
+   body.className='fine'
+   const clip=document.createElement('small')
+   clip.textContent=ref?'PART '+ref:'ম্যাপ ও আগের রেফারেন্স'
+   card.append(head,spec,body,clip)
+   $('facts').append(card)
+  }
+  c.restore()
+  $('range').textContent=bn(distance)+' মি'
+  $('bearing').textContent=direction+(bearing===null?'':'  ·  '+bn(bearing)+'°')
+  $('seeSite').hidden=b.view<0
+  $('seeSite').onclick=()=>visit(b.view)
+ }
+ from.onchange=to.onchange=compare
+ $('reverse').onclick=()=>{
+  const old=from.value;from.value=to.value;to.value=old;compare()
+ }
+ function switchMode(on){
+  comparing=on
+  $('atlasPanel').classList.toggle('measuring',on)
+  $('viewsTab').setAttribute('aria-pressed',!on)
+  $('compareTab').setAttribute('aria-pressed',on)
+  $('stops').hidden=on;panel.hidden=!on
+  if(on){panel.scrollTop=0;compare()}
+  else highlight(focus)
+ }
+ $('viewsTab').onclick=()=>switchMode(false)
+ $('compareTab').onclick=()=>switchMode(true)
  function highlight(i){
+  if(comparing)return
   const tour=walks[views[i]?.[0]]
   c.drawImage(base,-120,-486,250,530)
   if(!tour)return
@@ -87,7 +150,7 @@ export function directory(visit){
   const match=landmarks.find(a=>a[0]===name)
   const offsets={0:[-3,4],1:[-50,17],2:[38,-9],4:[-15,-24],5:[0,-80],6:[-20,-98],16:[57,-257],18:[-44,-373],21:[56,-79],23:[42,-100],22:[89,-75],24:[0,-56],25:[1,-147],26:[15,-31],27:[-41,-262],29:[0,-389],30:[0,-173],31:[-36,-11],
    32:[11,-254],33:[10,-302],34:[0,-122],35:[48,-56],36:[-9,-341],37:[-45,-324],
-   38:[30,-274],39:[32,-315],50:[-91,16],51:[16,-5]}
+   38:[30,-274],39:[32,-315],50:[-91,16],51:[16,-5],54:[-20,-383],55:[-81,-49],57:[18,-183],59:[-39,-106]}
   const [u,v]=offsets[i]||(match?match.slice(1,3):[x,z])
   const btn=document.createElement('button'),pin=document.createElement('button')
   const num=String(i+1).padStart(2,'0')
@@ -108,7 +171,7 @@ export function directory(visit){
   $('stops').append(btn);$('plot').append(pin);pins.push([btn,pin])
  }
  return index=>{
-  focus=index;highlight(index)
+  focus=index;switchMode(false)
   pins.forEach(([btn,pin],i)=>{
    for(let el of [btn,pin])el.classList.toggle('selected',index===i)
   })

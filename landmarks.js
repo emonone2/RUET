@@ -68,6 +68,31 @@ export function auditorium(kit){
  const block=(x,z,w,d,...a)=>kit.block(14-z,x-119,d,w,...a)
  const label=(x,y,z,w,h,s,c)=>kit.label(...point([x,y,z]),w,h,s,c,-PI/2)
  const rod=(c,a,b,r)=>kit.rod(c,point(a),point(b),r)
+ // The two-tone music mural beside the auditorium (part 3, 00:38).
+ // The freestanding wall's precise distance from the hall is inferred.
+ kit.box(porcelain,88.05,1.89,-42.35,9.9,3.78,.36)
+ kit.block(88.05,-42.35,9.9,.36,3.78)
+ kit.box(metal,88.05,3.81,-42.35,10.17,.14,.58)
+ kit.panel(88.05,1.9,-42.156,9.89,3.74,(ctx,w,h)=>{
+  for(let j=0;j<2;j++){
+   const ink=j?'#272322':'#f2ecde',accent='#dc7d42',cx=w*(j?.757:.243)
+   ctx.fillStyle=j?'#f2ecde':'#272322'
+   ctx.fillRect(j*w/2,0,w/2,h)
+   for(let k=0;k<3;k++){
+    ctx.strokeStyle=k===1?ink:accent;ctx.lineWidth=k===1?2:5
+    ctx.strokeRect(cx-82-k*12,44-k*11,164+k*24,h-88+22*k)
+   }
+   ctx.fillStyle=ink;ctx.textAlign='center';ctx.font='55px Bangla'
+   ctx.fillText(j?'ছন্দ':'সুর',cx,h*.56,138)
+   for(let s of [-1,1])for(let i=-3;i<=3;i++){
+    const x=cx+130*s,y=h/2+i*31
+    ctx.fillStyle=i%2?accent:ink
+    ctx.beginPath();ctx.moveTo(x-9,y);ctx.lineTo(x,y-11);ctx.lineTo(x+9,y);ctx.lineTo(x,y+11);ctx.fill()
+   }
+   ctx.font='35px sans-serif'
+   for(let k=0;k<5;k++)ctx.fillText('♪',w/2+(j?22:-22),h*.16+k*h*.18)
+  }
+ })
  // Concrete incline, railings and overhanging entrance canopy.
  box(0xb39d8a,74,.21,-42.94,8.5,.18,1.56,0,0,-.048)
  for(let i=0;i<3;i++){
@@ -118,6 +143,7 @@ export function auditorium(kit){
  box(white,68,6.19,-47.22,1.68,3.34,1.73)
  box(porcelain,68,3.42,-43.51,6.93,.16,1.43)
  box(porcelain,68,3.98,-40.73,7.12,1.26,.53)
+ label(68,9.56,-47.51,7.64,.58,'AUDITORIUM','#fbfbf3')
  label(68,4.22,-40.454,6.3,.96,'মিলনায়তন','#272326')
  label(68,3.69,-40.453,4.2,.423,'AUDITORIUM','#231f22')
  box(0xd2bd9f,68,.023,-39.91,26,.064,8.15)

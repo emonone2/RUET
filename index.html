@@ -61,7 +61,23 @@
 <div id="destinations">
 <div class="tag"><i></i>FREE FLIGHT</div>
 <h2>CAMPUS MAP</h2>
-<p>Play a walk or select a viewpoint</p>
+<div id="mapModes">
+<button id="viewsTab" aria-pressed="true">VIEWS</button>
+<button id="compareTab" lang="bn" aria-pressed="false">দিক ও দূরত্ব</button>
+</div>
+<div id="measurePanel" lang="bn" hidden>
+ <div id="choices">
+  <label for="siteA"><b>A</b><select id="siteA" aria-label="শুরুর জায়গা"></select></label>
+  <label for="siteB"><b>B</b><select id="siteB" aria-label="গন্তব্য"></select></label>
+  <button id="reverse" title="অদলবদল" aria-label="অদলবদল">⇅</button>
+ </div>
+ <div aria-live="polite">
+  <div id="metric"><strong id="range"></strong><span id="bearing"></span></div>
+  <div class="fine">দূরত্ব দুই কেন্দ্রের সরলরেখায়। তলা, প্রবেশমুখ ও দূরত্ব গেমের মডেল অনুযায়ী।</div>
+  <div id="facts"></div>
+ </div>
+ <button id="seeSite" class="primary">গন্তব্য দেখুন</button>
+</div>
 <div id="stops"></div>
 </div>
 <button id="closeMap" aria-label="Close map">×</button>
