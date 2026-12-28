@@ -1,3 +1,5 @@
+import {campusLife} from './campus-life.js'
+import {streetscape} from "./streetscape.js"
 import {ambience} from './ambience.js'
 import {finishes} from './finishes.js'
 import {plant} from './planting.js'
@@ -41,7 +43,8 @@ export function campus(scene,lite){
   solid.push(bounds);if(y<1.8)blockers.push(bounds)
  }
  function panel(x,y,z,w,h,paint,angle=0){
-   let tex=texture(768,Math.round(768*h/w),paint)
+   const width=Math.min(768,Math.round(1536*w/h))
+   let tex=texture(width,Math.round(width*h/w),paint)
    const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.2}))
    m.position.set(x,y,z);m.rotation.y=angle;scene.add(m)
  }
@@ -58,7 +61,7 @@ export function campus(scene,lite){
  }
  land(lawn,0,-.05,-180,1400,1400)
  const white=0xf2f1e8,grey=0xd7d9d4,brick=0xae4931,glass=0x284757,metal=0x526475
- const kit={finish,clock,box,block,add,cyl,round,rod,label,shadeSpots,rand,pick,leaf,stone,texture,scene,road,special,lite}
+ const kit={finish,clock,box,block,add,cyl,round,rod,label,panel,shadeSpots,rand,pick,leaf,stone,texture,scene,road,special,lite}
  grounds(kit)
  // Gate, elliptical island and guard house
  for(let [r,y,h,c] of [[7.45,.09,.2,0xd4a78c],[6.9,.19,.14,0xe18866],[6.05,.42,.5,brick],[6.08,.68,.065,0xe6a281],[6,.74,.12,0x476d2e]]){
@@ -137,6 +140,7 @@ export function campus(scene,lite){
   }
  }
  architecture(kit)
+ streetscape(kit)
  plant(kit)
  function bus(x,z,old=false){
    block(x,z,9.6,2.7,3.15)
@@ -167,7 +171,7 @@ export function campus(scene,lite){
    }
    label(x,1.54,z+1.37,6,.42,'রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়')
  }
- bus(-57,-18);bus(-28,-23);bus(45,-106,true);bus(-22,-37,true)
+ bus(-57,-18);bus(-21,-26);bus(45,-106,true);bus(-22,-37,true)
  for(let s of [-1,1])for(let z of [-9,-36,-93,-140,-210,-235]){
   let x=s*(z>-60?9.5:4.7);rod(metal,[x,0,z],[x,6.5,z],.082);rod(metal,[x,6,z],[x-s*1.66,6.78,z],.08)
   box(0x293745,x-1.8*s,6.74,z,.93,.14,.43)
@@ -195,13 +199,13 @@ export function campus(scene,lite){
      rod(0x464746,[x+side*11,8.14,v],[x+side*22,8.5,v],.021)
     }
  }
- for(let [x,z,name] of [[-11,-48,'← CE    |    ME →'],[11,-48,'AUDITORIUM →'],[-5,-125,'← POND'],[5,-213,'↑ LIBRARY'],[14,-307,'FIELD →']]){
+ for(let [x,z,name] of [[-13,-53,'← CE    |    ME →'],[16,-48,'AUDITORIUM →'],[-5,-125,'← POND'],[5,-213,'↑ LIBRARY'],[14,-307,'FIELD →']]){
    for(let a of [-1,1])rod(metal,[x+a,0,z],[x+a,2,z],.056)
    box(0x16688b,x,1.65,z,3.5,1.13,.15)
    label(x,1.65,z+.082,3.2,.38,name,'white')
  }
  // Soft contact under canopies and the buildings
- shadeSpots.push([0,1,20,14],[68,-52,37,32],[-28,-23,15,7],[45,-106,15,7])
+ shadeSpots.push([0,1,20,14],[68,-52,37,32],[-21,-26,15,7],[45,-106,15,7])
  const shadow=texture(128,128,ctx=>{
   const gradient=ctx.createRadialGradient(64,64,0,64,64,64)
   gradient.addColorStop(0,'#101e2ae0');gradient.addColorStop(.42,'#15283170');gradient.addColorStop(1,'#162b3900')
@@ -253,7 +257,9 @@ export function campus(scene,lite){
   sun.position.set(x+59,91,z+64);sun.target.position.set(x,0,z)
  }
  sunlight(0,-24)
- function cull(camera,time){
+ const students=campusLife(kit)
+ function cull(camera,time,explore=false){
+  students(time,camera,explore)
   clock.value=time;animate(time,camera)
   for(const [m,max] of tiles){
    const {center,radius}=m.boundingSphere

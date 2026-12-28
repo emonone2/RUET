@@ -43,27 +43,52 @@ export function plant(kit){
   add(stone,0xffba3c,x,y+.013,z,.039,.04,.039)
  }
  function tree(x,z,size=1,kind='shade'){
-  const far=kind==='far',flower=kind==='flower',h=(6.8+rand()*2.64)*size,dx=(rand()-.5)*1.45
+  const far=kind==='far',flower=kind==='flower',marked=kind==='marked',h=(6.8+rand()*2.64)*size,dx=(rand()-.5)*1.45
   const bark=pick([0x897561,0x9c8064,0x857665,0x846951]),joints=far?4:7
-  const hue=rand()*.065+.226
+  const hue=rand()*.065+(marked?.268:.226)
   shadeSpots.push([x,z,1.65*h,1.53*h])
-  wood(bark,[x,0,z],[x+dx*.42,h*.47,z],h*.046)
-  wood(bark,[x+dx*.42,h*.46,z],[x+dx,h*.97,z],h*.028)
+  wood(bark,[x,0,z],[x+dx*.42,h*.47,z],h*(marked?.029:.041))
+  wood(bark,[x+dx*.42,h*.46,z],[x+dx,h*.97,z],h*(marked?.019:.026))
+  if(marked){
+   const foot=y=>[x+dx*.42*y/(h*.47),y,z]
+   rod(0xede1d2,foot(.026),foot(.869),h*.035)
+   rod(0x3679b8,foot(.862),foot(.989),h*.0353)
+   if(x>60){
+    const a=x+dx*.42*1.74/(h*.47)
+    kit.box(0xe9e0b8,a,1.72,z+h*.031,.469,.357,.036)
+    kit.label(a,1.73,z+h*.031+.022,.422,.115,'রুয়েট')
+   }
+  }
   if(!far){
-   block(x,z,h*.081,h*.081,h*.73)
+   block(x,z,h*(marked?.065:.082),h*(marked?.065:.082),h*.73)
    for(let j=0;j<5;j++){
     const a=j*PI*.4+h
-    wood(bark,[x+cos(a)*h*.105,-.03,z+sin(a)*h*.105],[x,h*.145,z],h*.021)
+    wood(bark,[x+cos(a)*h*.08,-.03,z+sin(a)*h*.08],[x,h*(marked?.04:.091),z],h*.011)
    }
   }
   for(let j=0;j<joints;j++){
    const a=j*2.4,r=j*h*.53/joints,xx=x+dx+r*cos(a),zz=z+r*sin(a),yy=h*(1.14-.34*j/joints)
-   const scale=h*(.266+.087*rand()),l=.23+.092*rand()+.066*(1-j/joints)
-   const color=new T.Color().setHSL(hue,.5,l,T.SRGBColorSpace)
+   const scale=h*(.266+.087*rand())*(marked?.71:1),l=.23+.092*rand()+.066*(1-j/joints)
+   const color=new T.Color().setHSL(hue,marked?.31:.46,l,T.SRGBColorSpace)
    if(!far){
     const elbow=[x+dx*.65+r*.54*cos(a),yy*.68,z+r*.54*sin(a)]
-    wood(bark,[x+dx*.33,h*.34,z],elbow,h*.022)
-    wood(bark,elbow,[xx,yy,zz],h*.013)
+    wood(bark,[x+dx*.33,h*.34,z],elbow,h*(marked?.014:.02))
+    wood(bark,elbow,[xx,yy,zz],h*(marked?.009:.013))
+   }
+   if(marked){
+    // Smaller offshoots under the crown break up its silhouette against the sky.
+    const fork=[x+dx*.66+r*.52*cos(a),yy*.68,z+r*.52*sin(a)]
+    for(let k=-1;k<2;k++){
+     const theta=a+k*.86
+     const end=[fork[0]+h*.238*cos(theta),yy*(.76+.076*sin(a+k)),fork[2]+h*.238*sin(theta)]
+     wood(bark,fork,end,h*.008)
+     for(let m=-1;m<=1;m++){
+      const t=theta+.82*m,tip=[end[0]+h*.119*cos(t),end[1]+.45*sin(3*t),end[2]+h*.119*sin(t)]
+      wood(bark,end,tip,h*.0035)
+      const c=new T.Color().setHSL(hue,.34,.36+.07*cos(3*t),T.SRGBColorSpace)
+      add(spray,c,...tip,h*.193,h*.217,h*.14,.48*cos(t),PI/2-t,theta+m)
+     }
+    }
    }
    add(crown,color.multiplyScalar(far?1.34:1.53),xx,yy,zz,scale*1.03,scale*.72,scale*.97,rand()*.25,a)
    if(far){
@@ -74,7 +99,7 @@ export function plant(kit){
     }
    }else for(let k=0;k<(lite?9:14);k++){
     const angle=k*2.4+a,dy=rand()*1.46-.76
-    const tint=new T.Color().setHSL(hue-.02,.54,.395+dy*.132,T.SRGBColorSpace)
+    const tint=new T.Color().setHSL(hue-.02,marked?.33:.48,.395+dy*.132,T.SRGBColorSpace)
     add(spray,tint,xx+scale*.89*cos(angle),yy+scale*dy,zz+scale*.89*sin(angle),scale*1.62,scale*1.28,scale*.97,-dy,PI/2-angle,rand()*3)
     if(flower&&k%3===0)for(let bud=0;bud<6;bud++)
      add(stone,pick([0xe64c20,0xff7126,0xd33321]),xx+scale*1.02*cos(angle)+rand()*.62,yy+scale*.19+rand()*.49,zz+scale*sin(angle)+rand()*.61,.142,.108,.134,rand(),angle)
@@ -133,8 +158,8 @@ export function plant(kit){
  // Entrance canopy, canteen lawn, auditorium garden.
  for(let [x,z,h] of [[-19,3,1.5],[22,2,1.34],[-26,-8,1.38],[-36,-5,1.27],[-38,-20,1.12],[-21,-42,1.43],[-34,-43,1.18],[52,-29,1],[57,-6,1.45],[90,-6,1.3],[-15,25,1.4],[25,28,1.35]])tree(x,z,h)
  for(let side of [-1,1]){
-  for(let z of [-8,-19,-29,-39])tree(side*(11.86+rand()),z,(z===-8?.9:1.25)+rand()*.16,z===-29?'flower':'shade')
-  for(let z of [-6,-22,-34])hedge(side*11,z,8,0,-.79)
+  for(let z of [-8,-19,-29,-39])tree(side*(11.86+rand()),side===1&&z===-39?-35:z,(z===-8?.9:1.25)+rand()*.16,z===-29?'flower':'shade')
+  for(let z of [-6,-22,-34])hedge(side*11,side===1&&z===-34?-31:z,8,0,-.79)
   hedge(side*16,1.34,77,side*.83,0)
  }
  for(let [x,z,h] of [[15,-5,12],[18,-8,9.6],[-16,-4,11.6],[23,-31,10.6],[48,-32,11],[52,-17,8],[93,-29,12],[5,-239,13],[5,-222,11],[-13,-218,12],[-27,-214,13],[-23,-205,12]])palm(x,z,h)
@@ -146,11 +171,10 @@ export function plant(kit){
   for(let z of [-89,-114,-137,-166,-202,-231,-250])tree(a*5.65,z,1.04)
  }
  pine(69.65,-39,9.1)
- for(let x of [76.6,79,81.4,83.5])palm(x,-98,10.5)
- for(let x of [-31,-21,-11,12,25,31])pine(x,-59,8+rand()*3)
+ for(let x of [-31,-21,-11,17,25,31])pine(x,-59,8+rand()*3)
  for(let x of [-19,-11,-1])palm(x,-268,10.8)
  hedge(-21,-271,10,.71,0,true);hedge(-5,-271,8,.71,0,true)
- for(let [x,z] of [[-31,-12],[-23,-15],[-34,-50],[-50,-5],[62,-6],[48,-60],[89,-49],[93,-62],[89,-83],[93,-119],[45,-117],[19,-123],[33,-124],[-35,-116],[-32,-133],[-28,-199],[-31,-231],[19,-266],[24,-272],[85,-373],[4,-339],[22,-390]]){
+ for(let [x,z] of [[-31,-12],[-23,-15],[-34,-50],[-50,-5],[62,-6],[48,-60],[89,-49],[93,-62],[93,-119],[45,-117],[19,-123],[33,-124],[-35,-116],[-32,-133],[-28,-199],[-31,-231],[19,-266],[24,-272],[85,-373],[4,-339],[22,-390]]){
   if(!views.some(([,u,,v])=>hypot(x-u,z-v)<6))tree(x,z,.97)
  }
  for(let i=0;i<2;i++){
@@ -165,7 +189,7 @@ export function plant(kit){
    hedge(61+i*13,-32,6,0,-.8,true)
    hedge(-55-i*8,-33,8,0,-.76)
    hedge(20+11*i,-85,10,0,-.81)
-   hedge(8*(i?1:-1),-52,9,0,-.67,true)
+   hedge(i?15:-8,-52,9,0,-.67,true)
    hedge(-67+i*16,-89,12,0,-.79,true)
    hedge(74+i*12,-122,10,0,-.82)
  }
@@ -182,6 +206,8 @@ export function plant(kit){
  for(let z=-320;z>=-384;z-=9)tree(3.2,z,1.1)
  // Fill open verges while keeping the roads, lawns and camera approaches clear.
  function verge(x,z){
+  if(x> -16&&x<4&&z< -317&&z> -348)return false
+  if(x>69&&z< -256&&z> -277)return false
   if(x>14&&x<80&&z<-312&&z>-390)return false
   if(x>64&&x<93&&(z>-130||z<-162&&z>-180))return false
   if(x<-40&&z>-102)return false
@@ -199,6 +225,32 @@ export function plant(kit){
   if(verge(xx,zz)&&rand()<.8)tree(xx,zz,.81+rand()*.55,rand()<.17?'flower':'shade')
  }
  for(let x of [21,28,34,43,49])tree(x,1.72,1.57)
+ // Canopy along the administration drive. Keep both road forks and bus bays clear.
+ for(const [x,z,h] of [[-5.12,-55,1.35],[-7.6,-57.8,1.45],[-8.5,-52.9,1.26],[16.9,-53,1.26]])tree(x,z,h)
+ grass(-4.88,-52,14,0,-.59)
+ // Blue-and-white tree bases, red ixora and the leafy edges of the walk.
+ for(const [x,z,h] of [[65.44,-85.98,1.08],[71.2,-77.11,1.15],[77.12,-71.38,1.22],[96.28,-85.37,.97],
+   [83.92,-264.74,1.14],[73.19,-263,1.22],[95.01,-262,.99],[16.24,-11.25,1.28],
+   [21.3,-13.9,1.2],[-30.45,-19.38,1.04],[-38.42,-25.64,1.21],[-26.71,-28.45,.87],
+   [-6.08,-77.85,1.1],[-1,-326.1,1.3],[-16,-323.38,1.23],[13.48,-327,1.06],[13.53,-342,1.24]])tree(x,z,h,'marked')
+ for(let [x,z] of [[65,-87.55],[74.18,-87.75],[68,-77.59],[70.95,-78.1],[67,-76.85],
+                  [90.84,-88.93],[96.38,-87.64],[63.3,-78.67],[95,-264.8]]){
+  hedge(x-1.2,z,4,.71,0,true)
+  for(let j=0;j<12;j++){
+   const a=x+rand()*2.65-1.28,b=z+rand()-.5,h=.82+rand()*.88
+   wood(0x7e7352,[x,.1,z],[a,h,b],.014)
+   for(let k=0;k<4;k++){
+    const t=k*2.23+j
+    add(spray,pick([0x8caf46,0x619142,0xb5c550,0x567640]),a+.19*cos(t),h-.13*k,b+.19*sin(t),1.12,1.09,.81,-.38,t,j)
+   }
+   if(j%2===0)for(let k=0;k<6;k++)add(stone,k%2?0xdf2734:0xb81b24,a+.083*sin(k),h+.09+.061*cos(k*3),b+.08*cos(k),.063,.067,.071)
+  }
+ }
+ for(const [x,z] of [[61,-84.9],[61,-79.03],[72,-71.51],[73,-264.6],[91,-264.32]])grass(x,z,13,.51,0)
+ for(let z of [-128,-145,-157,-172,-188])palm(6.1,z,10.27+rand()*3)
+ for(let z of [-136,-148,-168,-174,-184])hedge(6.13,z,5,0,-.82)
+ hedge(1.8,-319,9,0,-.82);hedge(-35.8,-18.69,5,.71,0);hedge(-30.1,-20.5,4,.69,0)
+ hedge(13.76,-321,29,0,-.82)
  for(let x=-92;x<106;x+=8)tree(x,34+rand()*9,1.22,'far')
  for(let z=-6;z>-424;z-=6){
   tree(-86-rand()*4,z,1.3,'far')

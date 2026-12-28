@@ -1,5 +1,5 @@
 import {memorialHeight} from './landmarks.js'
-import {views as demo,pond} from './layout.js'
+import {views as demo,pond,cseWalk,walkDuration} from './layout.js'
 import {radarBackground,directory,area} from './navigator.js'
 import * as T from 'three'
 import {campus} from './campus.js'
@@ -35,6 +35,7 @@ function resize(){
 }
 resize();window.addEventListener('resize',resize)
 const hero=drone();scene.add(hero)
+let walkTime=null
 let selected=1,world,view=0,state='menu',tour=false,audio,muted=false,t=0,last=0,yaw=0,pitch=0,fire=false,ads=false,zoom=0,recoil=0,bob=0
 let hp,ammo,delay,reload,damage,mark,wave,points,rest,notice,vy,alt,elapsed
 let down={},enemies=[],shots=[],effects=[],stick=[0,0],drag=null,shadowAt=new V(0,0,-24)
@@ -56,7 +57,7 @@ let activeLock=false
 function lock(){
  if(!touch&&canvas.requestPointerLock)try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
 }
-function ui(mode){
+function ui(mode,auto=false){
  state=mode
  $('menu').hidden=mode!=='menu'
  $('tools').hidden=mode!=='menu'&&mode!=='pause'
@@ -68,7 +69,7 @@ function ui(mode){
  $('action').innerHTML=tour?'↑':'<svg><use href="#target"/></svg>'
  $('extra').textContent=tour?'↓':'R'
  down={};fire=ads=false;drag=null;stick=[0,0];$('stick').firstChild.style.transform=''
- if(mode==='run'){document.activeElement?.blur();lock()}
+ if(mode==='run'){document.activeElement?.blur();if(!auto)lock()}
  else if(document.pointerLockElement){activeLock=false;document.exitPointerLock()}
 }
 function popup(mode,title,detail,btn){
@@ -111,14 +112,18 @@ function clear(){
 }
 $('back').onclick=()=>{clear();ui('menu');hero.visible=true;flash.visible=false;zoom=recoil=0}
 function say(text,time=2){$('notice').textContent=text;notice=time}
-function start(explore,shot){
- unlock();clear();tour=explore;ui('run');hero.visible=false;flash.visible=false
+function start(explore,shot,auto=false){
+ if(!auto)unlock()
+ walkTime=null
+ clear();tour=explore;ui('run',auto);hero.visible=false;flash.visible=false
  hp=100;ammo=24;delay=reload=damage=mark=wave=points=rest=notice=vy=alt=elapsed=zoom=recoil=bob=0
  if(tour){
    selected=shot?view:view||1
    let [,x,y,z,ry,rx]=demo[selected]
    worldCamera.set(x,y,z);yaw=ry;pitch=rx
-   $('status').textContent='FREE FLIGHT';say(touch?'DRAG TO LOOK  •  ↑ ↓ ALTITUDE':'WASD TO FLY  •  SPACE / C ALTITUDE',4)
+   if(demo[selected][0]==='CSE WALK')walkTime=0
+   $('status').textContent='FREE FLIGHT'
+   if(walkTime===null)say(touch?'DRAG TO LOOK  •  ↑ ↓ ALTITUDE':'WASD TO FLY  •  SPACE / C ALTITUDE',4)
  }else{
    worldCamera.set(-5.8,1.72,20);yaw=.015;pitch=.103;nextWave()
  }
@@ -132,6 +137,7 @@ function load(){
  if(!tour&&!reload&&ammo<24){reload=1.32;beep(261,.2,.05,63,'square')}
 }
 function turn(dx,dy){
+ if(dx||dy)walkTime=null
  const speed=(touch?.0045:.00245)*(1-zoom*.44)
  yaw-=dx*speed;pitch=clamp(pitch-dy*speed,-1.48,1.48)
 }
@@ -228,6 +234,16 @@ function move(dt){
  const k=c=>down[c]?1:0
  turn((k('ArrowRight')-k('ArrowLeft'))*dt*720,(k('ArrowDown')-k('ArrowUp'))*dt*600)
  let f=k('KeyW')-k('KeyS')+stick[1],r=k('KeyD')-k('KeyA')+stick[0]
+ if(walkTime!==null){
+  if(f||r||k('Space')||k('KeyC'))walkTime=null
+  else {
+   walkTime+=dt
+   const [x,y,z,a,b]=cseWalk(walkTime)
+   worldCamera.set(x,y,z);yaw=a;pitch=b;cam.rotation.set(b,a,0,'YXZ')
+   if(walkTime>=walkDuration)walkTime=null
+   return
+  }
+ }
  let speed=dt*(tour?(worldCamera.y<4?6:21):6.9)*(k('ShiftLeft')?1.65:1)*(1-.45*zoom)/Math.max(1,hypot(r,f))
  let dx=(r*cos(yaw)-f*sin(yaw))*speed,dz=(-f*cos(yaw)-r*sin(yaw))*speed
  const p=worldCamera,base=memorialHeight(p.x,p.z)
@@ -381,7 +397,7 @@ function radar(){
  c.restore();c.fillStyle='#fff';c.beginPath();c.moveTo(130,111);c.lineTo(143,145);c.lineTo(130,139);c.lineTo(117,145);c.fill()
  const [name,x,y,z]=demo[selected]
  $('zone').textContent=tour&&hypot(x-p.x,z-p.z)<9?name:area(p)
- if(tour)$('status').textContent='FREE FLIGHT  •  '+Math.round(p.y)+' M'
+ if(tour)$('status').textContent=walkTime!==null?'CSE WALK  •  '+Math.floor(walkTime)+'s':'FREE FLIGHT  •  '+Math.round(p.y)+' M'
 }
 function showcase(){
  const [,x,y,z,a,b,fov]=demo[view],portrait=cam.aspect<1
@@ -402,7 +418,15 @@ function step(dt){
   move(dt)
   if(!tour)combat(dt)
   else $('hurt').style.opacity=0
-  radar();cam.fov=(tour?69:72)+(cam.aspect<.8?14:0)-zoom*26
+  radar()
+  let fov=72
+  if(tour){
+   // Ease back to the usual wide field of view as the player leaves a close-up.
+   const [,x,y,z,,,,entryFov]=demo[selected]
+   const offset=demo[selected][0]==='CSE WALK'?0:hypot(worldCamera.x-x,worldCamera.y-y,worldCamera.z-z)
+   fov=entryFov+(69-entryFov)*T.MathUtils.smoothstep(offset,1,12)
+  }
+  cam.fov=fov+(cam.aspect<.8?14:0)-zoom*26
   if((notice-=dt)<=0)$('notice').textContent=''
  }else return false
  cam.near=clamp(worldCamera.y*.018,.19,2.5)
@@ -414,7 +438,7 @@ function frame(ms){
  const dt=Math.min(.08,(ms-last)*.001);last=ms
  if(!step(dt))return
  const menu=state==='menu'||state==='guide'&&from==='menu'
- world.sky.position.copy(worldCamera);world.cull(worldCamera,t)
+ world.sky.position.copy(worldCamera);world.cull(worldCamera,t,tour&&!menu)
  if(worldCamera.distanceToSquared(shadowAt)>28*28&&worldCamera.y<35){
   shadowAt.copy(worldCamera);world.sunlight(shadowAt.x,shadowAt.z);renderer.shadowMap.needsUpdate=true
  }
@@ -434,6 +458,8 @@ function frame(ms){
 async function init(){
  await Promise.all(['UI','Bangla','Display'].map(f=>document.fonts.load('24px '+f)))
  world=campus(scene,lite);change(0);ui('menu')
+ const initial=demo.findIndex(([name])=>'#'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')===location.hash)
+ if(initial>=0){view=initial;change(0);start(true,demo[initial],true)}
  $('load').hidden=true;requestAnimationFrame(frame)
 }
 init().catch(e=>{$('load').textContent='Load error: '+e.message;console.error(e)})

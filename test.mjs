@@ -5,9 +5,9 @@ import {build} from 'esbuild'
 import {readFileSync} from 'node:fs'
 const read=f=>readFileSync(f,'utf8')
 const bundle=await build({stdin:{contents:read('game.js')+`
- window.inspectGame=()=>({step,world,scene,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free})
+ window.inspectGame=()=>({step,world,scene,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free,walkTime,pitch})
 `,resolveDir:process.cwd()},bundle:true,write:false,minify:true})
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-gpu-rasterization']})
 try{
  const page=await browser.newPage({viewport:{width:960,height:540},hasTouch:true})
  const errors=[];page.on('pageerror',e=>errors.push(e))
@@ -22,7 +22,7 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length>=21,'campus directory')
+  check(get().state==='map'&&el('stops').children.length>=29,'campus directory')
   const visited=new Set()
   for(const btn of el('stops').children){
    btn.click();wait(1)
@@ -32,6 +32,24 @@ try{
    key('KeyM')
   }
   check(visited.size===el('stops').children.length,'distinct camera views')
+  const enterWalk=()=>el('stops').children[21].click()
+  enterWalk()
+  const life=get().scene.getObjectByName('Campus life')
+  get().world.cull(get().worldCamera,1,true)
+  const before=life.children[0].instanceMatrix.array[12]
+  get().world.cull(get().worldCamera,2,true)
+  check(life.visible&&life.children[0].count>0&&before!==life.children[0].instanceMatrix.array[12],'tour animation')
+  get().world.cull(get().worldCamera,3,false)
+  check(!life.visible,'no people during combat')
+  for(let i=0;i<313;i++){
+   wait(1)
+   check(get().free(get().worldCamera,.37,true),'blocked at CSE walk step '+i)
+  }
+  check(get().walkTime===null&&get().pitch>.55&&get().worldCamera.x>72,'walk ends with tilt up')
+  key('KeyM');enterWalk();wait(9)
+  key('KeyW');wait(1);key('KeyW',false)
+  check(get().walkTime===null,'manual control interrupts walk')
+  key('KeyM')
   // At ground level the free camera should follow both flights and landings.
   el('stops').children[2].click();wait(1)
   const {worldCamera:walk,scene,world}=get()
@@ -59,6 +77,11 @@ try{
   const canWalk=(x,z)=>get().free({x,y:1.72,z},.37,false)
   check(!canWalk(-21,-155)&&canWalk(41,-111),'pond relocated')
   check(!canWalk(-59,-110)&&!canWalk(80,-147),'academic wing collision')
+  for(let x=58;x<=95;x++)check(canWalk(x,-82),'CSE forecourt blocked at '+x)
+  check(!canWalk(87,-265.96)&&!canWalk(80,-267),'sheet-metal gate and mural hut')
+  check(!canWalk(80.54,-78.29)&&!canWalk(94.9,-75.21),'cycle stand and car bay')
+  for(let z=-40;z>=-82;z--)check(canWalk(0,z),'administration passage blocked at '+z)
+  check(!canWalk(6.61,-52)&&!canWalk(11.13,-52),'administration buses')
   for(let z=-87;z>=-250;z--)check(canWalk(0,z),'central road blocked at '+z)
   for(let z=-87;z>=-249;z--)check(canWalk(58,z),'lab road blocked at '+z)
   for(let z=-255;z>=-388;z--)check(canWalk(9,z),'residential road blocked at '+z)
@@ -92,7 +115,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points)
-  return 'Campus map, viewpoints, routes, memorial steps, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'Campus map, 29 viewpoints, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  }))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

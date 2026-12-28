@@ -1,6 +1,8 @@
 // Schematic local coordinates, with the main gate at the origin.
 // North is -Z. Geometry, map, radar and the tour all use this same frame.
 export const pond={x:-21,z:-155,rx:13,rz:30}
+// Office return above the two parking bays, measured from the bridge centre.
+export const adminBay={firstPost:4.35,width:4.52,length:16.1,postWidth:.46}
 export const roads=[]
 function route(width,...points){
  for(let i=1;i<points.length;i++)roads.push([...points[i-1],...points[i],width])
@@ -9,8 +11,9 @@ function route(width,...points){
 route(26,[-190,18.5],[180,18.5])
 route(10,[109,18.5],[109,-271],[120,-341],[159,-437])
 route(18,[0,6],[0,-42])
-route(9,[0,-42],[-8,-54],[-30,-54],[-43,-65],[-43,-253])
-route(9,[0,-42],[8,-54],[31,-54],[42,-67],[42,-82],[58,-82],[58,-253])
+route(9,[0,-42],[-15,-47],[-23,-54],[-30,-54],[-43,-65],[-43,-253])
+route(7,[0,-41],[17,-41],[31,-54])
+route(9,[31,-54],[42,-67],[42,-82],[58,-82],[58,-253])
 route(6,[-43,-82],[58,-82])
 route(7,[0,-82],[0,-256])
 route(5,[-43,-119],[0,-119])
@@ -27,7 +30,7 @@ route(4,[-75,-94],[-75,-387])
 route(5,[-40,-65],[-40,-30],[-12,-30])
 route(4,[-40,-30],[-40,-10],[-59,-10])
 route(3,[-41,-36],[-60,-36],[-60,-43])
-route(3,[0,-43],[0,-84])
+route(6,[0,-41],[0,-84])
 route(3,[25,-82],[25,-97])
 route(3,[80,-82],[80,-90])
 route(3,[82,-37],[82,-29])
@@ -40,12 +43,12 @@ route(3,[-43,-184],[-59,-184],[-59,-199])
 route(3,[-44,-351],[-44,-360])
 route(3,[-42,-313],[-42,-325])
 route(3,[9,-393],[27,-393],[27,-400])
-route(4,[16,-51],[24,-44],[53,-44],[66,-37],[88,-37])
+route(4,[21,-45],[24,-44],[53,-44],[66,-37],[88,-37])
 // The east lawn is crossed by narrow footpaths.
 route(2,[9,-11],[34,-32],[51,-32],[67,-37])
 route(1.8,[13,-41],[30,-23],[65,-23])
 route(2.1,[36,-32],[36,-14])
-route(2,[58,-82],[78,-82])
+route(5,[58,-82],[94,-82])
 route(2,[58,-128],[82,-128])
 route(2,[58,-165],[82,-165])
 route(2,[58,-194],[82,-194])
@@ -58,7 +61,7 @@ route(3,[9,-266],[-14,-266])
 route(3,[-75,-351],[9,-351])
 // [name, x, z, width, depth, storeys, exterior family]
 export const buildings=[
- ['ADMINISTRATION · IPE',0,-68,67,12,3,'admin'],
+ ['ADMINISTRATION · IPE',0,-68,67,12,2,'admin'],
  ['ARCHITECTURE',-59,-77,22,17,4,'studio'],
  ['CIVIL ENGINEERING',-59,-110,22,18,4,'brick'],
  ['CE LAB',-59,-154,22,25,2,'lab'],
@@ -68,7 +71,7 @@ export const buildings=[
  ['GCE & MTE',37,-178,20,20,5,'glass'],
  ['HEAT ENGINE LAB',30,-207,21,17,2,'lab'],
  ['BOILER LAB',33,-237,22,15,1,'lab'],
- ['CSE & ETE',80,-101,24,23,5,'court'],
+ ['CSE & ETE',80,-101,24,23,4,'cse'],
  ['EEE',80,-147,25,23,4,'brick'],
  ['ELECTRICAL MACHINES',81,-179,23,16,2,'lab'],
  ['ELECTRICAL MEASUREMENTS',82,-208,23,16,2,'lab'],
@@ -76,6 +79,7 @@ export const buildings=[
  ['ACADEMIC TOWER',-21,-98,23,19,9,'tower'],
  ['GUEST HOUSE',-60,-49,19,13,4,'guest'],
  ['PHYSICAL EDUCATION',27,-405,18,10,1,'lab'],
+ ['SERVICE BLOCK',-11,-340,15,12,3,'blue'],
  ['SERVICE BLOCK',-62,-236,18,11,2,'blue'],
  ['NEW BLOCK',85,-286,21,21,7,'raw'],
  ['TRANSPORT',-59,-22,33,17,2,'garage'],
@@ -93,14 +97,14 @@ export const landmarks=[
  ['CENTRAL LIBRARY',-7,-282],['SPORTS FIELD',46,-351],
  ...buildings.map(([name,x,z])=>[name,x,z])
 ]
-// Name, camera position, focus point, vertical field of view.
+// Name, camera position, focus point, menu FOV and optional close-up tour FOV.
 const shots=[
  ['MAIN GATE',-4,2.45,26,-5.05,6.51,0,57],
  ['CAMPUS AERIAL',-31,78,68,1,0,-53,63],
  ['SHAHEED MINAR',36,2.6,-27,36,4.29,-8,56],
  ['AUDITORIUM',63.5,2.1,-29,68,4.2,-49,59],
  ['CENTRAL AVENUE',0,1.8,-13,0,4.8,-57,62],
- ['ADMINISTRATION',0,2,-46,0,5,-68,66],
+ ['ADMINISTRATION',1.55,1.89,-29.8,3,4.02,-62,49,49],
  ['ACADEMIC TOWERS',3,41,-40,0,14,-92,58],
  ['ARCHITECTURE',-45,3.2,-57.4,-58,6,-71,60],
  ['CIVIL ENGINEERING',-54,2,-89,-59,6,-110,64],
@@ -108,14 +112,37 @@ const shots=[
  ['WATER TOWER',-16,5,-192,-20,9.5,-215,58],
  ['ME & METROLOGY',22,3.6,-79,26,12,-107,64],
  ['LAB AVENUE',58,2,-158,57,5,-245,64],
- ['CSE & ETE',74,24,-73,80,5,-101,64],
+ ['CSE & ETE',72.7,1.72,-81.86,80,5.9,-90,63,63],
  ['EEE',74,3,-120,80,6,-147,63],
  ['CENTRAL LIBRARY',-12,3,-250,-7,8,-282,58],
  ['NORTH CAMPUS',-5,65,-234,-9,3,-323,59],
  ['SPORTS FIELD',44,4,-318,43,4,-378,62],
  ['RESIDENTIAL HALLS',-34,6,-311,-45,6,-334,63],
  ['TRANSPORT',-42,2,-4,-57,3,-23,64],
- ['CAFETERIA',80,2.6,-42,82,3.4,-28,61]
+ ['CAFETERIA',80,2.6,-42,82,3.4,-28,61],
+ ['CSE WALK',60.1,1.72,-81.95,90,4.79,-82.96,58,58],
+ ['CYCLE PARKING',73.1,1.71,-82.26,89,2,-80.8,57,57],
+ ['NEW BLOCK',84,1.81,-254.52,84.06,7.04,-276,54,54],
+ ['ADMIN PASSAGE',.86,1.76,-90.2,0,3.69,-74,54,54],
+ ['POND WALK',.11,1.76,-123,0,3.17,-168,58,58],
+ ['GATE LAWN',26.5,1.78,-23,6,2.08,-4,56,56],
+ ['TREE COURT',-26,1.76,-34,-36,2.6,-21,61,61],
+ ['HALL ROAD',9,1.72,-318.4,6.7,3.38,-343,61,61]
 ]
-export const views=shots.map(([name,x,y,z,u,v,w,f])=>
- [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f])
+export const views=shots.map(([name,x,y,z,u,v,w,f,tourFov=69])=>
+ [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f,tourFov])
+
+// Time along the walk in 20261228_123423. Preserve the final tilt and the
+// rightward glance across the racks. A single input hands control to the player.
+export const walkDuration=12.462
+export function cseWalk(time){
+ const t=Math.min(time,walkDuration)
+ const ease=(a,b)=>{const k=Math.max(0,Math.min(1,(t-a)/(b-a)));return k*k*(3-2*k)}
+ const turn=ease(10.15,12.38),stride=t*10.66
+ const x=60.1+1.077*t-.95*turn
+ const z=-81.95+.32*ease(1,5)-.71*ease(6,11)+.031*Math.sin(stride*.5)
+ const y=1.72+.019*Math.sin(stride)
+ const yaw=-1.537-.081*ease(2,6)-.041*ease(7,9.9)+.919*turn
+ const pitch=.102-.087*ease(2,7)+.578*turn+.003*Math.sin(stride)
+ return [x,y,z,yaw,pitch]
+}

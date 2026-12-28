@@ -19,6 +19,10 @@ export function grounds(kit){
   if(w===18||w>=21||w<4)continue
   for(let side of [-1,1])for(let j=1;j<l-1;j+=1.5){
    const dx=x+j*sin(a)+(w/2+.58)*side*cos(a),dz=z+j*cos(a)-(w/2+.58)*side*sin(a)
+   // The administration parking apron opens directly onto the east fork.
+   if(dx>60&&dx<97&&dz>-86&&dz<-78)continue
+   if(dx>3.3&&dx<13.2&&dz<-77&&dz>-87)continue
+   if(dx>3.75&&dx<14.14&&dz< -44&&dz> -46)continue
    if(roads.some(([x1,z1,x2,z2,width])=>{
     if(x1===x&&z1===z&&u===x2&&v===z2)return false
     const q=T.MathUtils.clamp(((dx-x1)*(x2-x1)+(dz-z1)*(z2-z1))/((x2-x1)**2+(z2-z1)**2),0,1)
@@ -54,7 +58,7 @@ export function grounds(kit){
  }
  for(let side of [-1,1]){
   for(let x=14;x<104;x++)box(0xd3ab8b,side*x,.06,4.44,.999,.14,2.19)
-  for(let i=0;i<36;i++){
+  for(let i=0;i<(side>0?34:36);i++){
    let z=-4-i
    box(0xbb866e,9.81*side,.055,z,1.61,.14,.994)
    box(i%2?white:0x465357,9*side,.12,z,.22,.22,.997)
@@ -78,7 +82,6 @@ export function grounds(kit){
  }
  // Driveway, seating and forecourt details.
  box(0xb0a397,-59,.018,-17,34,.074,20)
- box(0xc4a58d,80,.02,-86,14,.066,8)
  for(let [x,z] of [[-6,-141],[-6,-168],[-36,-140],[-36,-158],[51,-56],[-22,-260],[27,-37],[40,-37]]){
   for(let i=0;i<4;i++)box(0x88482d,x,.55,z+i*.16,3,.12,.145)
   for(let a of [-1,1])box(white,x+a,.23,z+.25,.29,.58,.62)

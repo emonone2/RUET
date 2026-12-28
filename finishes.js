@@ -227,6 +227,11 @@ export function finishes(texture,special,lite,clock){
      float dust=smoothstep(7.3,9.,v+grit-.71)*entrance;
      diffuseColor.rgb*=1.-.14*(1.-smoothstep(.04,.74,track))*entrance;
      diffuseColor.rgb+=vec3(.112,.077,.042)*dust;
+     float cseLane=smoothstep(48.,66.,g.x)*(1.-smoothstep(1.75,3.2,abs(g.y+82.)));
+     float pondLane=(1.-smoothstep(3.,4.,v))*smoothstep(-208.,-164.,g.y)*(1.-smoothstep(-130.,-106.,g.y));
+     diffuseColor.rgb+=(vec3(.22,.159,.108)*cseLane+vec3(.167,.132,.101)*pondLane)*(.44+grit);
+     float driveway=smoothstep(-69.,-57.,g.y)*(1.-smoothstep(-35.,-17.,g.y))*(1.-smoothstep(7.,12.,v));
+     diffuseColor.rgb+=driveway*vec3(.145,.078,.037)*smoothstep(.51,.87,grit);
      float breeze=.008*sin(uTime*1.08+g.y*.72+g.x*.36)+.004*sin(uTime*2.16+g.x);
      float lightGap=texture2D(gaps,g*.108+vec2(breeze,breeze*.69)).r;
      float canopy=texture2D(stone,g*.083).r;

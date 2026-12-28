@@ -1,0 +1,134 @@
+import {adminBay} from './layout.js'
+
+// Main administration entrance as seen from the avenue, looking north.
+// Local z=0 is the face of the two-storey bridge. Positive z is toward the gate.
+export function administration(kit,x,z,w,d){
+ const {box,add,cyl,block,label,shadeSpots,finish}=kit
+ const sky=0xc6f3ff,ivory=0xf2f1e8,red=0xb44832,glass=0x284550
+ const maroon=0x762635,steel=0x394449,shadow=0x22282b,cream=0xffebc4
+ const front=z+d/2,clear=4.16,h=8.54
+ const part=(c,a,b,e,...size)=>{
+  if(c===sky)add(finish.render,c,x+a,b,front+e,...size)
+  else box(c,x+a,b,front+e,...size)
+ }
+ const bounds=(a,e,ww,dd,height,base=0)=>block(x+a,front+e,ww,dd,height,base)
+ const pane=(a,b,e,width,s)=>{
+  part(glass,a,b,e+.07*s,width,1.68,.16)
+  for(let k of [-1,0,1])part(steel,a+k*width*.496,b,e+.17*s,.065,1.79,.086)
+  part(steel,a,b+.39,e+.17*s,width,.051,.074)
+  part(ivory,a,b-.9,e+.18*s,width+.22,.115,.42)
+  part(red,a,b+.96,e+.28*s,width+.39,.136,.73)
+ }
+ const gap=4.16,wing=w/2-gap
+ shadeSpots.push([x,z,w+12,d+13],[x+9,front+8,16,24])
+ // The ground-floor passage has no columns in the carriageway.
+ for(let s of [-1,1]){
+  const a=s*(gap+wing/2)
+  part(sky,a,clear/2,-d/2,wing,clear,d)
+  bounds(a,-d/2,wing,d,clear)
+  part(steel,a,.22,-d/2,wing+.07,.44,d+.07)
+  for(let j=0;j<7;j++)for(let f of [-1,1]){
+   const u=s*(gap+(j+.5)*wing/7)
+   pane(u,2.05,(f-1)*d/2,2.39,f)
+   for(let i=0;i<4;i++)part(steel,u,1.36+i*.37,(f-1)*d/2+.24*f,2.37,.034,.039)
+  }
+  for(let k=0;k<4;k++){
+   part(glass,s*(w/2+.06),2,-(k+.5)*d/4,.16,1.73,1.69)
+   part(glass,s*(gap-.034),2,-(k+.5)*d/4,.1,1.54,1.69)
+  }
+ }
+ part(sky,0,(h+clear)/2,-d/2,w,h-clear,d)
+ bounds(0,-d/2,w,d,h-clear,clear)
+ part(red,0,h,-d/2,w+.38,.19,d+.54)
+ part(0xaba69b,0,h+.112,-d/2,w-.3,.087,d-.24)
+ for(let f of [-1,1]){
+  const e=(f-1)*d/2,span=w/17
+  part(red,0,4.46,e+f*.26,w+.47,.21,.87)
+  for(let i=-8;i<=8;i++){
+   if(f===1&&Math.abs(i)<=1)continue
+   pane(i*span,6.24,e,2.35,f)
+  }
+  for(let i=-8.5;i<=8.5;i++){
+   if(f===1&&Math.abs(i)<1)continue
+   part(sky,i*span,6.53,e+f*.4,.26,3.85,.98)
+  }
+ }
+ for(let i of [-1,1]){
+  part(sky,i*4.51,2.1,.44,.58,4.22,1.14)
+  part(steel,i*4.51,.32,.45,.62,.64,1.18)
+  bounds(i*4.51,.44,.58,1.14,4.22)
+  pane(i*1.96,6.19,0,1.93,1)
+  part(sky,i*3.57,6.6,.36,1.15,3.79,.84)
+  for(let j=-3;j<=3;j++)part(steel,i*1.96+j*.243,6.21,.21,.032,1.65,.035)
+ }
+ part(sky,0,6.6,.42,1.79,3.79,1.02)
+ part(ivory,0,4.18,.55,10.16,.88,1.23)
+ bounds(0,.55,10.16,1.23,.88,3.74)
+ part(red,0,4.69,.63,10.46,.16,1.49)
+ label(x-2.28,4.18,front+1.21,4.24,.69,'প্রশাসন ভবন','#39291c')
+ label(x+2.04,4.16,front+1.21,4.38,.57,'ADMINISTRATION','#39291c')
+ for(let e of [-2,-6,-10])part(0xfff5cf,0,4.1,e,1.62,.1,.38)
+ // East return, with two bus bays below the upper offices.
+ const {firstPost:begin,width:bay,length,postWidth}=adminBay,mid=begin+bay
+ part(sky,mid,7.06,length/2,bay*2+postWidth,5.8,length)
+ bounds(mid,length/2,2*bay+postWidth,length,5.8,clear)
+ part(red,mid,9.98,length/2,2*bay+.82,.21,length+.33)
+ part(red,mid,4.31,length/2,2*bay+.67,.22,length+.12)
+ for(let i=0;i<3;i++)for(let e of [1,8.1,length-.3]){
+  const a=begin+bay*i
+  part(sky,a,2.1,e,.49,4.2,.58)
+  part(steel,a,.19,e,.52,.38,.62)
+  part(sky,a,3.89,e,.93,.63,.58,0,0,.25)
+  bounds(a,e,.49,.58,clear)
+ }
+ for(let s of [-1,1]){
+  const a=mid+s*(bay+.25)
+  for(let i=0;i<7;i++){
+   const e=(i+.5)*length/7
+   part(glass,a,7.17,e,.14,3.82,1.85)
+   part(steel,a+s*.1,7.62,e,.087,.078,1.92)
+   part(sky,a+s*.14,7.09,e-.97,.52,5.41,.25)
+  }
+  part(red,a+s*.16,4.53,length/2,.61,.22,length+.03)
+ }
+ part(0xb0a397,mid,.009,(length+1.46)/2,9.7,.08,length+1.59)
+ part(steel,mid,4.11,length-.08,9.35,.1,.25)
+ for(let i=0;i<3;i++){
+  const a=begin+i*bay
+  part(0x62788e,a,1.82,length+.014,.32,.43,.033)
+  for(let k=0;k<4;k++)part(ivory,a,1.93-.078*k,length+.037,.258,.028,.015)
+ }
+ part(steel,mid,5.89,length+.028,9.31,.033,.034)
+ part(steel,begin+.47,6,length+.14,.46,.42,.25)
+ part(ivory,begin+.47,6,length+.28,.36,.29,.07)
+ // Parked buses are perpendicular to the old transport-depot fleet.
+ for(let j=0;j<2;j++){
+  const a=begin+bay*(j+.5),end=length-.43-j*.94
+  bounds(a,end-5,2.74,10,3.45)
+  part(cream,a,1.95,end-5,2.71,2.92,10)
+  part(maroon,a,.89,end-5,2.75,.77,10.04)
+  part(maroon,a,1.42,end-5,2.75,.12,10.04)
+  part(shadow,a,2.65,end+.046,2.34,1.06,.09)
+  part(0x273238,a,2.65,end+.101,2.19,.89,.036)
+  for(let k=0;k<7;k++)part(0x454b49,a,2.46+k*.069,end+.125,2.14,.013,.02)
+  for(let s of [-1,1]){
+   part(0xe1d3b2,a+s*.806,2.39,end+.139,.36,.199,.016)
+   part(0x623326,a+s*1.01,3.31,end+.029,.286,.075,.061)
+   part(shadow,a+s*.86,.35,end-.89,.46,.54,.082)
+  }
+  part(cream,a,3.43,end-5,2.57,.126,9.78)
+  part(0x998872,a,1.57,end+.046,2.61,.031,.042)
+  shadeSpots.push([x+a,front+end-5,4.65,14])
+  part(steel,a,.65,end+.061,2.83,.22,.19)
+  part(ivory,a,1.06,end+.052,.63,.25,.07)
+  for(let s of [-1,1]){
+   part(0x572727,a+s*1.12,.99,end+.045,.21,.43,.086)
+   for(let k=0;k<3;k++)part([0xb53027,ivory,0xe58031][k],a+s*1.12,.87+k*.124,end+.097,.157,.092,.03)
+   for(let i=0;i<9;i++)part(glass,a+s*1.367,2.54,end-.68-i*1.07,.065,1.24,.94)
+   for(let e of [end-1.65,end-8.51]){
+    add(cyl,shadow,x+a+s*1.23,.55,front+e,.55,.39,.55,0,0,Math.PI/2)
+    add(cyl,steel,x+a+s*1.23,.55,front+e,.28,.44,.28,0,0,Math.PI/2)
+   }
+  }
+ }
+}

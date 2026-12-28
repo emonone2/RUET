@@ -1,3 +1,6 @@
+import {construction} from './construction.js'
+import {cse} from './cse.js'
+import {administration} from './administration.js'
 import {facades} from './facades.js'
 import {auditorium} from './landmarks.js'
 import {buildings} from './layout.js'
@@ -10,10 +13,10 @@ export function architecture(kit){
  const {strip,windowFrame,sideWindow,exterior,doorway,department,hall}=facades(kit)
  // A wing can be part of an open quadrangle, or a complete block.
  function wing(x,z,w,d,n,type,base=0){
-  const h=n*3.38,brickwork=['studio','brick','court','guest','admin','raw'].includes(type)
-  const wall=brickwork?brick:type==='lab'?sky:type==='sand'?0xd9cbb4:cream
-  const isTall=['tower','sand','raw'].includes(type)
-  const band=type==='raw'?0xb3a99a:white
+  const h=n*3.38,brickwork=['studio','brick','court','guest'].includes(type)
+  const wall=brickwork?brick:type==='blue'?0xbfe5e8:type==='lab'?sky:type==='sand'?0xd9cbb4:cream
+  const isTall=['tower','sand'].includes(type)
+  const band=white
   const depth=brickwork?1.13:.52
   exterior(x,z,w,d,h,base,type)
   block(x,z,w,d,h+.44,base)
@@ -29,7 +32,7 @@ export function architecture(kit){
     const slit=type==='lab'?1.24:1.84
     for(let i=0;i<cols;i++){
      const a=x-w/2+(i+.5)*bay
-     const color=type==='raw'?0x382e28:pick([0x2c4450,0x41565c,0x45565a,0x354953,0x32424b])
+     const color=pick([0x2c4450,0x41565c,0x45565a,0x354953,0x32424b])
      box(color,a,y,face+side*.055,bay*(isTall?.56:.76),slit,.12)
      windowFrame(a,y,face,bay*(isTall?.56:.76),slit,side,type)
      if(!isTall){
@@ -43,8 +46,8 @@ export function architecture(kit){
       strip(steel,a+.25,y-1.09,face+.46,.17,.28,.028)
      }
     }
-    box(type==='admin'||type==='lab'?trim:frame,x,y+1.54,face+side*.17,w+.47,type==='admin'?.33:.37,depth*1.4)
-    if(brickwork&&f>0&&type!=='raw'){
+    box(type==='lab'?trim:frame,x,y+1.54,face+side*.17,w+.47,.37,depth*1.4)
+    if(brickwork&&f>0){
      for(let i=0;i<3;i++)box(steel,x,y-1.38+.31*i,face+side*depth,w,.05,.056)
     }
     const bays=Math.max(2,Math.round(d/3.35))
@@ -53,7 +56,7 @@ export function architecture(kit){
      const zz=z-d/2+(j+.5)*d/bays
      box(glass,x+side*(w/2+.03),y,zz,.12,slit,1.62)
      sideWindow(x+side*w/2,y,zz,side,slit)
-     if(brickwork&&type!=='raw'){
+     if(brickwork){
       box(white,x+side*(w/2+.36),y,zz-d/bays*.49,.79,3.31,.2)
       if(f>0)for(let k=0;k<3;k++)strip(steel,x+side*(w/2+.69),y-1.35+k*.29,zz,.05,.048,d/bays)
      }
@@ -110,6 +113,8 @@ export function architecture(kit){
   }
  }
  for(const [name,x,z,w,d,n,type] of buildings){
+  if(type==='cse'){cse(kit,x,z,w,d);continue}
+  if(type==='raw'){construction(kit,x,z,w,d,n);continue}
   department(name,x,z,w,d,n)
   if(type==='court'){
    for(let s of [-1,1])wing(x+s*(w/2-3.3),z,6.6,d,n,'court')
@@ -142,22 +147,7 @@ export function architecture(kit){
    continue
   }
   if(type==='admin'){
-   for(let s of [-1,1])wing(x+s*20,z,26,d,3,'admin')
-   wing(x,z,14,d,2,'admin',3.58)
-   gallery(x,z+6.9,65,2.05)
-   for(let side of [-1,1]){
-    for(let i=0;i<6;i++)box(white,x+side*(7.41+i*4.98),7.07,z+7.87,.22,6.76,.38)
-    for(let j=0;j<3;j++)strip(steel,x+side*20,7.22+.22*j,z+7.88,25,.056,.053)
-    box(white,x+side*20,10.36,z+6.93,26.4,.24,2.89)
-    strip(trim,x+side*20,10.23,z+8.37,26.41,.17,.11)
-   }
-   for(let k=-3;k<=3;k++)strip(cream,x+k*1.72,3.51,z,.49,.08,1.23)
-   box(white,x,4.26,z+8.8,14,1.49,2.29)
-   box(0xbcae98,x,.016,z,14,.071,17)
-   box(0xd2bd9f,x,.009,z+13.87,13.93,.052,10.8)
-   for(let side of [-1,1])box(white,x+side*6.94,.087,z+13.21,.17,.22,9.24)
-   label(x,4.48,z+9.97,11.4,.76,'প্রশাসনিক ভবন')
-   label(x,3.91,z+9.97,9,.41,'ADMINISTRATION  •  IPE')
+   administration(kit,x,z,w,d)
    continue
   }
   if(type==='studio'&&name==='ARCHITECTURE'){
@@ -199,10 +189,10 @@ export function architecture(kit){
     }
    }
   }
-  if(type==='sand'||type==='raw'){
+  if(type==='sand'){
    for(let s of [-1,1]){
     const xx=x+s*(w/2-2.3)
-    box(type==='raw'?brick:0xd3c3ae,xx,n*1.69,front+1.4,4.6,n*3.38,3.4);block(xx,front+1.4,4.6,3.4,n*3.38)
+    box(0xd3c3ae,xx,n*1.69,front+1.4,4.6,n*3.38,3.4);block(xx,front+1.4,4.6,3.4,n*3.38)
     for(let j=0;j<n;j++)box(0x776958,xx,j*3.38+1.37,front+3.13,2.57,.95,.08)
    }
   }
@@ -215,6 +205,7 @@ export function architecture(kit){
    label(x,4.57,front+1.56,5,.68,'গেস্ট হাউস','white')
   }
   if(type==='blue'){
+   for(let i=1;i<=n;i++)box(0xb24b45,x,i*3.38+.06,z,w+1.05,.18,d+.96)
    box(0x275e9f,x,n*3.38+.48,z,w+1,1.05,d+1)
    for(let j=-2;j<=2;j++)box(brick,x+3*j,n*1.69,front+.19,1.83,n*3.38,.36)
   }

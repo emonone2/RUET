@@ -6,7 +6,7 @@ import {join} from 'node:path'
 
 const browser=await chromium.launch({
  executablePath:process.env.CHROMIUM||'/usr/bin/chromium',
- args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']
+ args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-gpu-rasterization']
 })
 try{
  const page=await browser.newPage({viewport:{width:960,height:565}})
@@ -16,7 +16,7 @@ try{
  await page.evaluate(()=>{window.requestAnimationFrame=handler=>window.renderNext=handler})
  await page.setContent(readFileSync('docs/index.html','utf8'),{timeout:120000})
  await page.waitForFunction(()=>window.renderNext||document.getElementById('load').textContent.includes('error'),null,{polling:200,timeout:120000})
- for(let n of [0,7,3,2,4,9,15]){
+ for(let n of [0,5,7,3,2,4,9,15,13,21,22,23,24,25,26,27,28]){
   if(errors.length)throw Error(errors.join('\n'))
   await page.evaluate(n=>{
    const ui=id=>document.getElementById(id)
@@ -32,5 +32,5 @@ try{
   if(errors.length)throw Error(errors.join('\n'))
   console.log('Rendered view',n)
  }
- console.log('Rendered the menu, architecture building, memorial, auditorium, avenue, pond and library without browser or shader errors.')
+ console.log('Rendered the menu, administration building, architecture building, memorial, auditorium, avenue, pond, library and new street-level stops without browser or shader errors.')
 }finally{await browser.close()}
