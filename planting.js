@@ -1,6 +1,7 @@
+import {courtTreeBase} from './low-cg.js'
 import {foliage} from './foliage.js'
 import * as T from 'three'
-import {buildings,roads,views} from './layout.js'
+import {court,buildings,roads,views} from './layout.js'
 const {PI,sin,cos,hypot}=Math
 
 export function plant(kit){
@@ -45,14 +46,17 @@ export function plant(kit){
  function tree(x,z,size=1,kind='shade'){
   const gold=kind==='gold',painted=gold||kind==='whitewash'
   const lean=kind==='whitewash'?2.42:gold?-.72:0
-  const far=kind==='far',flower=kind==='flower',marked=kind==='marked'||painted
+  const far=kind==='far',flower=kind==='flower',marked=kind==='marked'||kind==='court'||painted
   const h=(6.8+rand()*2.64)*size,dx=gold?-1.39:(rand()-.5)*1.45
   const bark=pick([0x897561,0x9c8064,0x857665,0x846951]),joints=far?4:7
   const hue=rand()*.065+(marked?.268:.226)
-  shadeSpots.push([x,z,1.65*h,1.53*h])
-  wood(bark,[x,0,z],[x+dx*.42,h*.47,z],h*(marked?.029:.041))
+  if(kind==='court')shadeSpots.push([x,z,4.86,5.27])
+  else shadeSpots.push([x,z,1.65*h,1.53*h])
+  if(kind!=='court')wood(bark,[x,0,z],[x+dx*.42,h*.47,z],h*(marked?.029:.041))
   wood(bark,[x+dx*.42,h*.46,z],[x+dx,h*.97,z],h*(marked?.019:.026))
-  if(marked){
+  if(kind==='court'){
+   courtTreeBase(kit,x,z,dx,h,bark)
+  }else if(marked){
    const foot=y=>[x+dx*.42*y/(h*.47),y,z]
    rod(0xede1d2,foot(.026),foot(.869),h*.035)
    rod(gold?0x93312c:0x3679b8,foot(.862),foot(.989),h*.0353)
@@ -64,8 +68,9 @@ export function plant(kit){
    }
   }
   if(!far){
-   block(x,z,h*(marked?.065:.082),h*(marked?.065:.082),h*.73)
-   for(let j=0;j<5;j++){
+   const width=kind==='court'?.84:h*(marked?.065:.082)
+   block(x,z,width,width,h*.73)
+   if(kind!=='court')for(let j=0;j<5;j++){
     const a=j*PI*.4+h
     wood(bark,[x+cos(a)*h*.08,-.03,z+sin(a)*h*.08],[x,h*(marked?.04:.091),z],h*.011)
    }
@@ -152,8 +157,9 @@ export function plant(kit){
   }
  }
  for(let side of [-1,1]){
-   grass(side*10.99,-4,49,0,-.73)
-   grass(side*12,-5,44,0,-.77)
+   // Keep the earth around the gate benches clear of grass.
+   grass(side*10.99,side>0?-18.6:-4,side>0?29:49,0,-.73)
+   grass(side*12,side>0?-18.86:-5,side>0?26:44,0,-.77)
    grass(58+side*6,-85,215,0,-.77)
    for(let i=0;i<204;i++){
     const z=-89-i*.78
@@ -171,11 +177,18 @@ export function plant(kit){
  // Entrance canopy, canteen lawn, auditorium garden.
  for(let [x,z,h] of [[-19,3,1.5],[22,2,1.34],[-26,-8,1.38],[-36,-5,1.27],[-38,-20,1.12],[-29,-43,1.43],[-34,-43,1.18],[54,-29,1],[57,-6,1.45],[90,-6,1.3],[-15,25,1.4],[25,28,1.35]])tree(x,z,h)
  for(let side of [-1,1]){
-  for(let z of [-8,-19,-31,-36])if(side===1||z!==-36)tree(side*(11.46+rand()),z,(z===-8?.98:1.24)+rand()*.16,'marked')
-  if(side===1)for(let z of [-6,-22,-34])hedge(side*11,side===1&&z===-34?-31:z,8,0,-.79)
+  for(let z of [-8,-19,-31,-36])if(side===1||z!==-36){
+   const x=side*(11.46+rand()),h=(z===-8?.98:1.24)+rand()*.16
+   if(side>0&&z===-8)tree(...court.trees[0],h,'court')
+   else tree(x,z,h,'marked')
+  }
+  if(side===1){
+   hedge(10.93,-4.28,8,.73,0)
+   for(let z of [-22,-31])hedge(11,z,8,0,-.79)
+  }
   hedge(side*16,1.34,77,side*.83,0)
  }
- for(let [x,z,h] of [[15,-5,12],[18,-8,9.6],[-16,-4,11.6],[22,-35.4,10.6],[52,-28,11],[52,-17,8],[93,-29,12],[5,-239,13],[5,-222,11],[-13,-218,12],[-27,-214,13],[-23,-205,12]])palm(x,z,h)
+ for(let [x,z,h] of [[17.2,-2.39,12],[22.1,-3.83,9.6],[-16,-4,11.6],[22,-35.4,10.6],[52,-28,11],[52,-17,8],[93,-29,12],[5,-239,13],[5,-222,11],[-13,-218,12],[-27,-214,13],[-23,-205,12]])palm(x,z,h)
  for(let a of [-1,1]){
   hedge(53,-51+1.1*a,2,0,a*.72,true)
   hedge(56,-51+7*a,5,0,.53*a,true)
@@ -272,10 +285,10 @@ export function plant(kit){
  for(const [x,z,h] of [[-6.34,-98.12,1.13],[-7.6,-92.41,1.38],[16.9,-53,1.26]])tree(x,z,h)
  grass(5.38,-52,14,0,-.59)
  // Blue-and-white tree bases, red ixora and the leafy edges of the walk.
- for(const [x,z,h] of [[65.44,-85.98,1.08],[71.2,-77.11,1.15],[77.12,-71.38,1.22],[96.28,-85.37,.97],
-   [41.92,-70.74,1.14],[34.2,-69.6,1.22],[52.1,-70.3,.99],[16.24,-11.25,1.28],
-   [21.3,-13.9,1.2],[-30.45,-19.38,1.04],[-38.42,-25.64,1.21],[-26.71,-28.45,.87],
-   [6.08,-77.85,1.1],[-1,-366.1,1.3],[-16,-363.38,1.23],[13.48,-367,1.06],[13.53,-382,1.24]])tree(x,z,h,'marked')
+ for(const [x,z,h,kind='marked'] of [[65.44,-85.98,1.08],[71.2,-77.11,1.15],[77.12,-71.38,1.22],[96.28,-85.37,.97],
+   [41.92,-70.74,1.14],[34.2,-69.6,1.22],[52.1,-70.3,.99],[...court.trees[1],1.28,'court'],
+   [21.3,-6.32,1.2],[-30.45,-19.38,1.04],[-38.42,-25.64,1.21],[-26.71,-28.45,.87],
+   [6.08,-77.85,1.1],[-1,-366.1,1.3],[-16,-363.38,1.23],[13.48,-367,1.06],[13.53,-382,1.24]])tree(x,z,h,kind)
  for(let [x,z] of [[65,-87.55],[74.18,-87.75],[68,-77.59],[70.95,-78.1],[67,-76.85],
                   [90.84,-88.93],[96.38,-87.64],[63.3,-78.67],[53,-69.9]]){
   hedge(x-1.2,z,4,.71,0,true)

@@ -188,7 +188,7 @@ export function campus(scene,lite){
   box(0xd0ae6f,x-4.927,1.443,z,.08,.408,2.44)
   label(x-4.98,1.47,z,.91,.23,'RUET','#453b35',-PI/2)
  }
- for(let s of [-1,1])for(let z of [-9,-36,-93,-140,-210,-235]){
+ for(let s of [-1,1])for(let z of [-4.85,-36,-93,-140,-210,-235]){
   if(s<0&&z>-60||z===-235||z===-140)continue
   let x=s*(z>-60?9.5:4.7);rod(metal,[x,0,z],[x,6.5,z],.082);rod(metal,[x,6,z],[x-s*1.66,6.78,z],.08)
   box(0x293745,x-1.8*s,6.74,z,.93,.14,.43)

@@ -1,7 +1,7 @@
 import {cafeteriaHeight} from './cafeteria.js'
 import {terraceHeight} from './gate-walk.js'
 import {memorialHeight} from './landmarks.js'
-import {views as demo,pond} from './layout.js'
+import {views as demo,pond,benches,court} from './layout.js'
 import {walks} from './walks.js'
 import {radarBackground,directory,area,overviewLabels} from './navigator.js'
 import * as T from 'three'
@@ -116,7 +116,45 @@ function clear(){
 }
 $('back').onclick=()=>{clear();ui('menu');hero.visible=true;flash.visible=false;zoom=recoil=0}
 function say(text,time=2){$('notice').textContent=text;notice=time}
+// Only offer a seat during manual exploration, within reach of the slab.
+let standingPosition=null
+const seat=$('seat')
+function nearestSeat(){
+ const {x,y,z}=worldCamera
+ if(!tour||walkTime!==null||y>2.24||Math.abs(x-court.x)>4||Math.abs(z-court.z)>4)return
+ let closest,distance=1.38
+ for(const b of benches){
+  const dx=Math.max(0,Math.abs(x-b.x)-(b.dx?b.width:b.length)/2)
+  const dz=Math.max(0,Math.abs(z-b.z)-(b.dx?b.length:b.width)/2)
+  const d=hypot(dx,dz)
+  if(d<distance){closest=b;distance=d}
+ }
+ return closest
+}
+function seatHint(){
+ const show=standingPosition||nearestSeat()
+ if(!show){if(!seat.hidden)seat.hidden=true;return}
+ const label=(touch?'':'E  ·  ')+(standingPosition?'STAND UP':'SIT DOWN')
+ if(seat.textContent!==label)seat.textContent=label
+ if(seat.hidden)seat.hidden=false
+}
+function toggleSeat(){
+ if(state!=='run'||!tour)return
+ if(standingPosition){
+  worldCamera.copy(standingPosition);standingPosition=null
+ }else{
+  const b=nearestSeat()
+  if(!b)return
+  standingPosition=worldCamera.clone()
+  worldCamera.set(b.x,1.29,b.z)
+  yaw=Math.atan2(b.dx,b.dz);pitch=-.045
+  say('',0)
+ }
+ seatHint()
+}
+seat.onclick=toggleSeat
 function start(explore,shot,auto=false){
+ standingPosition=null;seat.hidden=true
  if(!auto)unlock()
  walkTime=walk=null
  clear();tour=explore;hero.visible=false;flash.visible=false
@@ -163,8 +201,9 @@ document.addEventListener('keydown',e=>{
  down[e.code]=true
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()
  if(['KeyP','Escape'].includes(e.code))pause()
+ if(e.code==='KeyE')toggleSeat()
  if(e.code==='KeyR'){
-  if(tour&&walk)walkTime=0
+  if(tour&&walk){standingPosition=null;walkTime=0}
   else load()
  }
  if(e.code==='Space'&&!tour&&alt===0)vy=5.7
@@ -244,6 +283,10 @@ function move(dt){
  const k=c=>down[c]?1:0
  turn((k('ArrowRight')-k('ArrowLeft'))*dt*720,(k('ArrowDown')-k('ArrowUp'))*dt*600)
  let f=k('KeyW')-k('KeyS')+stick[1],r=k('KeyD')-k('KeyA')+stick[0]
+ if(standingPosition){
+  if(f||r||k('Space')||k('KeyC'))toggleSeat()
+  else {cam.rotation.set(pitch,yaw,0,'YXZ');return}
+ }
  if(walkTime!==null){
   if(f||r||k('Space')||k('KeyC'))walkTime=null
   else {
@@ -405,11 +448,11 @@ function radar(){
   c.fillStyle='#ff512c';c.beginPath();c.arc(x*r,z*r,9,0,7);c.fill()
  }
  c.restore();c.fillStyle='#fff';c.beginPath();c.moveTo(130,111);c.lineTo(143,145);c.lineTo(130,139);c.lineTo(117,145);c.fill()
- const [name,x,y,z]=demo[selected]
- $('zone').textContent=tour&&hypot(x-p.x,z-p.z)<9?name:area(p)
+ const [name,x,y,z]=demo[selected],zone=area(p)
+ $('zone').textContent=tour&&name!==court.name&&zone!==court.name&&hypot(x-p.x,z-p.z)<9?name:zone
  if(tour){
   const stamp=seconds=>Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
-  $('status').textContent=walkTime!==null?name+'  •  '+stamp(Math.floor(walkTime))+' / '+stamp(Math.ceil(walk.duration)):'FREE FLIGHT  •  '+Math.round(p.y)+' M'
+  $('status').textContent=standingPosition?'SEATED':walkTime!==null?name+'  •  '+stamp(Math.floor(walkTime))+' / '+stamp(Math.ceil(walk.duration)):'FREE FLIGHT  •  '+Math.round(p.y)+' M'
  }
 }
 function showcase(){
@@ -430,7 +473,7 @@ function step(dt){
   recoil*=Math.exp(-dt*21)
   move(dt)
   if(!tour)combat(dt)
-  else $('hurt').style.opacity=0
+  else {$('hurt').style.opacity=0;seatHint()}
   radar()
   const portrait=cam.aspect<.8?14:0
   let fov=72+portrait
@@ -438,9 +481,9 @@ function step(dt){
    // Ease back to the usual wide field of view as the player leaves a close-up.
    const [name,x,y,z,,,,entryFov]=demo[selected]
    const offset=walk?0:hypot(worldCamera.x-x,worldCamera.y-y,worldCamera.z-z)
-   // Fit the kiosk and both stair runs in the initial portrait view.
+   // Fit both sides of the cafeteria or the seating square on narrow screens.
    let entry=entryFov+portrait
-   if(name==='CAFETERIA')entry=clamp(2*T.MathUtils.radToDeg(Math.atan(.58/cam.aspect)),entry,105)
+   if(name==='CAFETERIA'||name===court.name)entry=clamp(2*T.MathUtils.radToDeg(Math.atan(.58/cam.aspect)),entry,105)
    fov=T.MathUtils.lerp(entry,69+portrait,T.MathUtils.smoothstep(offset,1,12))
   }
   cam.fov=fov-zoom*26

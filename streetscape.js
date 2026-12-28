@@ -1,4 +1,5 @@
 // Local details from the approach, the construction gate and the shaded walks.
+import {lowCG} from './low-cg.js'
 import {car,motorcycle} from './street.js'
 const {PI}=Math
 const grey=0xb5b3ab,white=0xf2f1e8,iron=0x413e3b,blue=0x246bbb
@@ -32,14 +33,14 @@ export function utility(kit,points){
 }
 
 export function streetscape(kit){
- const {box,rod,block,label,shadeSpots}=kit
+ const {box,rod,block,label}=kit
  utility(kit,[[55,-82.9],[66.6,-79.54],[84,-70.64],[97,-69]])
  utility(kit,[[34.7,-71.1],[48.4,-71.3],[54,-69.1]])
  rod(0x787572,[66.6,6.81,-79.54],[66.6,0,-73.7],.088)
  rod(iron,[66.6,6.81,-79.54],[68,7.08,-89.5],.02)
  // The parked pair next to the lawn sits clear of both entrance lanes.
- motorcycle(kit,11.84,-13.54,-.52,0x15538d)
- motorcycle(kit,14.64,-5.57,.84,0x323940)
+ motorcycle(kit,20.1,-3.99,-.52,0x15538d)
+ motorcycle(kit,14.64,-3.52,.84,0x323940)
  // A strip of raised bank and one continuous footway opposite the pond.
  for(let j=0;j<45;j++){
   const z=-127-1.35*j
@@ -54,12 +55,7 @@ export function streetscape(kit){
  label(18.232,2.17,-146,4.82,.74,'FLUID','#283551',-PI/2)
  label(18.232,1.41,-146,4.82,.61,'MECHANICS','#883623',-PI/2)
  for(let j=0;j<3;j++)box([0xb03521,0x476886,0xb57e58][j],18.241,2.62-j*.15,-147.53,.051,.19,1.34,.48)
- // Low seating, shaded by the trees just inside the main gate.
- for(let [x,z] of [[14.81,-10.4],[19.84,-13.3],[18.06,-7.33]]){
-  box(0xb5b3ab,x,.51,z,2.47,.16,.6)
-  for(let s of [-1,1])box(white,x+s*.77,.22,z,.34,.47,.54)
-  block(x,z,2.47,.62,.6);shadeSpots.push([x,z,3.31,1.45])
- }
+ lowCG(kit)
  // The blue shed south of the side lane, facing the painted trees.
  box(0xc8d9dc,-9,1.61,-361.6,9.57,3.22,5.82)
  block(-9,-361.6,9.57,5.82,3.22)

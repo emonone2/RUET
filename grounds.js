@@ -62,7 +62,7 @@ export function grounds(kit){
   for(let x=14;x<104;x++)box(0xd3ab8b,side*x,.06,4.44,.999,.14,2.19)
   for(let i=0;i<(side>0?34:36);i++){
    let z=-4-i
-   if(side<0&&z<=-7&&z>=-33||side>0&&z< -12&&z> -21)continue
+   if(side<0&&z<=-7&&z>=-33||side>0&&z< -5&&z> -21)continue
    box(0xbb866e,9.81*side,.055,z,1.61,.14,.994)
    box(i%2?white:0x465357,9*side,.12,z,.22,.22,.997)
   }

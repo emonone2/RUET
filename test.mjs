@@ -29,7 +29,7 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length>=51,'campus directory')
+  check(get().state==='map'&&el('stops').children.length>=52,'campus directory')
   const pins=[...el('plot').querySelectorAll('button')].map(btn=>btn.getBoundingClientRect())
   check(pins.length===el('stops').children.length,'one pin per stop')
   for(const [i,pin] of pins.entries()){
@@ -47,6 +47,35 @@ try{
    key('KeyM')
   }
   check(visited.size===el('stops').children.length,'distinct camera views')
+  // The four seats border an open court on the east side of the entrance.
+  el('stops').children[51].click();wait(1)
+  check(el('zone').textContent==='LOW CG CHOTTOR','named gate seating stop')
+  check(el('seat').hidden,'seat prompt outside reach')
+  key('KeyW');wait(8);key('KeyW',false)
+  check(!el('seat').hidden,'seat prompt after approaching on foot')
+  const viewer=get().worldCamera
+  for(const [x,z] of [[11.4,-10],[15.6,-10],[13.5,-12.1],[13.5,-7.9]]){
+   viewer.set(x+.5*(13.5-x),1.65,z+.5*(-10-z));wait(1)
+   const before=viewer.clone()
+   click('seat');wait(2)
+   check(Math.hypot(viewer.x-x,viewer.z-z)<.01&&viewer.y<1.32&&get().free(viewer,.37,true),'sit on '+[x,z])
+   key('ArrowLeft');wait(1);key('ArrowLeft',false)
+   check(el('status').textContent==='SEATED','look around while seated')
+   key('KeyE');key('KeyE',false);wait(1)
+   check(viewer.distanceTo(before)<.001,'stand safely '+[x,z])
+  }
+  key('KeyE');key('KeyE',false);wait(1)
+  key('KeyS');wait(1);key('KeyS',false)
+  check(viewer.y>=1.65&&el('status').textContent!=='SEATED','moving stands up')
+  key('KeyM')
+  // A walk interrupted for a seat can still be replayed.
+  el('stops').children[31].click()
+  key('ArrowLeft');wait(1);key('ArrowLeft',false)
+  viewer.set(13.5,1.65,-9);wait(1);click('seat');wait(1)
+  check(el('status').textContent==='SEATED','sit during manual tour')
+  key('KeyR');wait(1);key('KeyR',false)
+  check(get().walkTime>0&&el('seat').hidden&&viewer.x<0,'return to Gate Walk')
+  key('KeyM')
   // Approach the cafeteria from the lawn, follow the two exterior runs
   // around the middle guardrail, and return by the same route.
   el('stops').children[20].click()
@@ -139,7 +168,13 @@ try{
   check(p.z<z-10&&p.y>y+10,'flight movement')
   click('pause');click('back');click('play');wait(2)
   check(get().enemies.length===3&&get().ammo===24,'first wave')
+  check(el('seat').hidden,'no seat prompt during combat')
   const canWalk=(x,z)=>get().free({x,y:1.72,z},.37,false)
+  for(const [x,z] of [[11.4,-10],[15.6,-10],[13.5,-12.1],[13.5,-7.9],[11.6,-6.65],[11.36,-13.32]])
+   check(!canWalk(x,z),'missing Low CG Chottor seat or tree '+[x,z])
+  for(let t=0;t<=2.5;t+=.025)for(let s of [-1,1])for(let d of [-1,1])
+   check(canWalk(13.5+t*s,-10+t*d),'bench corner blocked '+[s,d,t])
+  for(let z=-5;z>=-17;z-=.25)check(canWalk(10,z),'gate footway blocked '+z)
   check(!canWalk(-21,-155)&&canWalk(41,-111),'pond relocated')
   check(!canWalk(-59,-110)&&!canWalk(80,-147),'academic wing collision')
   for(let x=58;x<=95;x++)check(canWalk(x,-82),'CSE forecourt blocked at '+x)
@@ -195,7 +230,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'Campus map, 51 viewpoints, 15308 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'Campus map, 52 viewpoints, Low CG Chottor benches and paths, 15308 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  },times))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

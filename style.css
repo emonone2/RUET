@@ -43,6 +43,8 @@ article button{width:100%;margin-top:10px;height:50px}
 #radar{display:block;width:clamp(90px,16vh,158px);border-radius:50%;border:2px solid #ffffffa6;margin:0 auto 7px}
 #status,#notice,#info{top:3vh;left:50%;transform:translateX(-50%);background:#071427bc;padding:10px 18px;border-radius:4px;text-align:center}
 #notice{top:24%;font:clamp(25px,4.6vh,52px) Display;white-space:nowrap;background:none}
+#seat{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);background:#081c2be6;border-color:#f2e4c686;font-size:12px;letter-spacing:.07em;padding:0 16px}
+#seat:not([hidden])+#notice{display:none}
 #pause{right:2.3vw;top:3vh}
 #reticle,#hit{top:50%;left:50%;transform:translate(-50%,-50%)}
 #reticle b{display:block;width:4px;height:4px;border-radius:50%;background:white;box-shadow:0 0 3px black}
@@ -96,6 +98,8 @@ nav{z-index:3}
 #stops{display:grid;gap:5px;overflow:auto;scrollbar-color:#526477 #192b3e;scrollbar-width:thin}
 #stops,#stops *{touch-action:pan-y}
 #stops button{justify-content:flex-start;font-size:12px;letter-spacing:1px;padding:10px;height:auto;min-height:38px;text-align:left;border-color:#ffffff24}
+#stops [lang=bn]{font:13px Bangla,sans-serif;color:#d3e0e9;letter-spacing:0;margin-left:auto}
+@media(max-width:650px){#stops button:has([lang=bn]){flex-wrap:wrap;min-height:56px;row-gap:2px}#stops [lang=bn]{margin-left:23px}}
 #stops b{color:var(--hot)}
 #stops button.guided{order:-1;background:#16354a}
 #stops .guided span{font-variant-emoji:text;color:#89ebdc;margin-left:auto;font-size:11px;white-space:nowrap}

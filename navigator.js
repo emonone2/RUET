@@ -1,7 +1,8 @@
-import {cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
+import {court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
 import {walks} from './walks.js'
 const $=id=>document.getElementById(id)
 export function area(p){
+ if(p.x>8.6&&p.x<18&&Math.abs(p.z-court.z)<4.44)return court.name
  if(p.z>-5&&Math.abs(p.x)<23)return 'MAIN GATE'
  if(p.z>-45&&Math.abs(p.x)<10)return 'CENTRAL AVENUE'
  let best='CAMPUS',min=Infinity
@@ -17,6 +18,13 @@ function draw(c){
  for(const [x,z,u,v,w] of roads){
   c.strokeStyle=w<4?'#b89776':'#a8b7ac';c.lineWidth=w
   c.beginPath();c.moveTo(x,z);c.lineTo(u,v);c.stroke()
+ }
+ // Mark the bare patch and the four benches by the main gate.
+ c.fillStyle='#b89776';c.beginPath();c.ellipse(court.x,court.z,4.6,4.1,0,0,2*Math.PI);c.fill()
+ c.fillStyle='#fff2d9'
+ for(const {x,z,dx,length,width} of benches){
+  const w=dx?width:length,d=dx?length:width
+  c.fillRect(x-w/2,z-d/2,w,d)
  }
  c.fillStyle='#2d8caa';c.beginPath();c.ellipse(pond.x,pond.z,pond.rx,pond.rz,0,0,7);c.fill()
  c.fillStyle='#63954c';c.fillRect(21,-420,51,60)
@@ -65,13 +73,14 @@ export function directory(visit){
  const pins=[]
  for(const [i,[name,x,,z]] of views.entries()){
   const match=landmarks.find(a=>a[0]===name)
-  const offsets={1:[-50,17],4:[-15,-24],5:[0,-80],6:[-20,-98],16:[57,-257],18:[-44,-373],21:[56,-79],23:[42,-100],22:[89,-75],24:[0,-56],25:[1,-147],26:[16,-24],27:[-41,-262],29:[0,-389],30:[0,-173],31:[-36,-11],
+  const offsets={0:[-3,4],1:[-50,17],2:[38,-9],4:[-15,-24],5:[0,-80],6:[-20,-98],16:[57,-257],18:[-44,-373],21:[56,-79],23:[42,-100],22:[89,-75],24:[0,-56],25:[1,-147],26:[15,-31],27:[-41,-262],29:[0,-389],30:[0,-173],31:[-36,-11],
    32:[11,-254],33:[10,-302],34:[0,-122],35:[48,-56],36:[-9,-341],37:[-45,-324],
-   38:[30,-274],39:[32,-315],50:[-91,16]}
+   38:[30,-274],39:[32,-315],50:[-91,16],51:[16,-5]}
   const [u,v]=offsets[i]||(match?match.slice(1,3):[x,z])
   const btn=document.createElement('button'),pin=document.createElement('button')
   const num=String(i+1).padStart(2,'0')
   btn.innerHTML='<b>'+num+'</b>'+name
+  if(name===court.name)btn.innerHTML+='<span lang="bn">লো সিজি চত্বর</span>'
   if(walks[name]){
    btn.className='guided'
    const sec=Math.ceil(walks[name].duration)

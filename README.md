@@ -6,13 +6,13 @@ A stylized Three.js first-person drone defense game and free-flight campus tour.
 
 [ভিডিওর পথ ধরে CSE Walk](https://emonone2.github.io/RUET/#cse-walk) · [টিনের গেট ও নতুন ভবন](https://emonone2.github.io/RUET/#new-block) · [প্রশাসনিক ভবন](https://emonone2.github.io/RUET/#administration) · [রুয়েট ক্যাফেটেরিয়া](https://emonone2.github.io/RUET/#cafeteria)
 
-[মাঠের পাশের রাস্তা](https://emonone2.github.io/RUET/#field-walk) · [পুকুর থেকে লাইব্রেরি](https://emonone2.github.io/RUET/#library-walk) · [গেট থেকে প্রশাসন ভবন](https://emonone2.github.io/RUET/#gate-walk)
+[মাঠের পাশের রাস্তা](https://emonone2.github.io/RUET/#field-walk) · [পুকুর থেকে লাইব্রেরি](https://emonone2.github.io/RUET/#library-walk) · [গেট থেকে প্রশাসন ভবন](https://emonone2.github.io/RUET/#gate-walk) · [লো সিজি চত্বর](https://emonone2.github.io/RUET/#low-cg-chottor)
 
 [পুরো ক্যাম্পাস ওপর থেকে](https://emonone2.github.io/RUET/#campus-overview) · [ফুড কোর্ট](https://emonone2.github.io/RUET/#food-court-walk) · [টিনশেড হলের রাস্তা](https://emonone2.github.io/RUET/#tinshed-walk) · [টাওয়ারের রাস্তা](https://emonone2.github.io/RUET/#tower-walk) · [অডিটোরিয়াম থেকে শহীদ মিনার](https://emonone2.github.io/RUET/#auditorium-walk)
 
 ## খেলার নিয়ম
 
-**M** চাপুন বা উপরের ম্যাপ আইকন খুলে ৫১টি ভিউয়ের যেকোনো একটি বাছুন। ▶ চিহ্ন দেওয়া পথগুলোতে ক্যামেরা নিজে থেকে চলে। চলার কী চাপলে বা স্ক্রিনে টানলে নিজে নিয়ন্ত্রণ নিতে পারবেন। **R** চাপলে বা ম্যাপ থেকে একই পথ বাছলে আবার শুরু হবে। [ক্যাম্পাসের বিন্যাস ও ভিডিও বিশ্লেষণ](CAMPUS.md)।
+**M** চাপুন বা উপরের ম্যাপ আইকন খুলে ৫২টি ভিউয়ের যেকোনো একটি বাছুন। ▶ চিহ্ন দেওয়া পথগুলোতে ক্যামেরা নিজে থেকে চলে। চলার কী চাপলে বা স্ক্রিনে টানলে নিজে নিয়ন্ত্রণ নিতে পারবেন। **R** চাপলে বা ম্যাপ থেকে একই পথ বাছলে আবার শুরু হবে। [ক্যাম্পাসের বিন্যাস ও ভিডিও বিশ্লেষণ](CAMPUS.md)।
 
 ব্রাউজারে গেমের HTML ফাইল খুলুন। WebGL 2 এবং হার্ডওয়্যার অ্যাক্সেলারেশন চালু থাকলে ভালো চলবে। **Play Now** দিয়ে তিন ওয়েভে ১২টি ড্রোন ধ্বংস করুন। লাল গোলাগুলো এড়িয়ে চলুন। **Explore** দিয়ে লড়াই ছাড়াই ক্যাম্পাসের ওপর দিয়ে উড়ুন। মেনুর ডানদিকের তীর দুটো বদলে বিভিন্ন জায়গা থেকে ঘোরা শুরু করতে পারবেন।
 
@@ -25,6 +25,7 @@ A stylized Three.js first-person drone defense game and free-flight campus tour.
 | রিলোড | R | R |
 | লাফ | Space | — |
 | ফ্লাই মোডে ওপরে / নিচে | Space / C | ↑ / ↓ |
+| Explore মোডে লো সিজি চত্বরে বসা বা উঠে দাঁড়ানো | বেঞ্চের কাছে গিয়ে E | SIT DOWN বা STAND UP |
 | পজ | Esc বা P | উপরের ডানদিকের পজ বাটন |
 
 ## Development

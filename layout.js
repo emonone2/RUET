@@ -1,5 +1,10 @@
 // Schematic local coordinates, with the main gate at the origin.
 // North is -Z. Geometry, map, radar and the tour all use this same frame.
+export const court={name:'LOW CG CHOTTOR',x:13.5,z:-10,trees:[[11.6,-6.65],[11.36,-13.32]]}
+// Local +Z points outwards. The models, map and seating positions share these axes.
+export const benches=[[0,1],[1,0],[0,-1],[-1,0]].map(([dx,dz])=>({
+ x:court.x+dx*2.1,z:court.z+dz*2.1,dx,dz,length:2.04,width:.475
+}))
 export const cafe={front:73.5,axis:-21.5}
 export const pond={x:-21,z:-155,rx:13,rz:30}
 // Office return above the two parking bays, measured from the bridge centre.
@@ -58,7 +63,7 @@ route(4,[45,-67],[48,-59],[50,-51],[49,-44])
 route(2,[50,-51],[58,-51])
 route(3,[48,-44],[41,-35],[36,-32])
 // The east lawn is crossed by narrow footpaths.
-route(2,[9,-11],[34,-32],[51,-32],[67,-37])
+route(2,[9,-14.8],[13,-15.1],[34,-32],[51,-32],[67,-37])
 route(1.8,[13,-41],[30,-23],[53,-23])
 route(3,[53,-23],[66.7,-21.5])
 route(2.1,[36,-32],[36,-14])
@@ -170,7 +175,8 @@ const shots=[
  ['ELECTRICAL MEASUREMENTS',78,2.1,-193,82,3.71,-208,61],
  ['ELECTRONICS LAB',77,2,-223,82,4.1,-239,61],
  ['GUEST HOUSE',-53,2,-33,-60,6,-49,62],
- ['CAMPUS OVERVIEW',7,214,-197,7,0,-218,108,108]
+ ['CAMPUS OVERVIEW',7,214,-197,7,0,-218,108,108],
+ [court.name,8.75,1.68,-7.34,court.x,1.01,court.z,59,59]
 ]
 export const views=shots.map(([name,x,y,z,u,v,w,f,tourFov=69])=>
  [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f,tourFov])
