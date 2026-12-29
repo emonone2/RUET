@@ -10,6 +10,10 @@ export const cafe={front:73.5,axis:-21.5}
 // West bank. The CE court opens east onto the avenue at x = -43.
 export const ceLab={gate:-48,z:-154,depth:25,span:22}
 export const civilLink={west:-70,east:-62,north:-101,south:-85.5}
+// Marked plots along the western end of the library road.
+export const ziaHall={x:-94,z:-281,w:54,d:17,front:-272.5}
+export const urp={x:-60.5,z:-210,w:20,d:25,front:-197.5,lane:-48.8}
+export const waterTower={x:-20,z:-241}
 export const pond={x:-21,z:-155,rx:14.5,rz:30,level:.065}
 export const treads=[.103,.181,.263,.263,.18,.099]
 export function pondHeight(u,v){
@@ -136,14 +140,16 @@ route(4,[-43,-93],[-75,-93])
 route(2.8,[-56,-93],[-56,-107],[-57,-112])
 route(2.7,[-43,-65],[-59,-63],[-59,-70])
 route(2.3,[-43,-227],[-75,-227])
-route(2.5,[-59,-184],[-59,-198])
+route(2.8,[-59,-184],[-59,urp.front-1])
+route(2.7,[urp.lane,-184],[urp.lane,-227])
 route(2.3,[0,-253],[0,-266])
 route(2.3,[-5.7,-266],[-5.7,-270])
 route(2.6,[82,-225],[82,-230])
 hallLane(2.4,[26,-305],[26,-311])
 hallLane(2.5,[15,-326],[30,-326])
 hallLane(2.8,[9,-390],[24,-390])
-hallLane(2.8,[-44,-391],[-44,-400])
+route(4.4,[ziaHall.x,-253],[ziaHall.x,ziaHall.front+1])
+route(2.2,[-43,-263],[ziaHall.x,-263],[ziaHall.x-26,-263])
 route(3,[0,-266],[-14,-266])
 hallLane(4,[9,-368],[-21,-368])
 hallLane(4,[9,-388],[-6,-388])
@@ -155,7 +161,7 @@ export const buildings=[
  ['ARCHITECTURE',-59,-77,22,17,4,'studio'],
  ['CIVIL ENGINEERING',-59,-110,22,18,4,'civil'],
  ['CE LAB',ceLab.gate-ceLab.depth/2,ceLab.z,ceLab.depth,ceLab.span,4,'civilCourt'],
- ['URP & CE LAB',-59,-210,21,26,4,'studio'],
+ ['URP',urp.x,urp.z,urp.w,urp.d,2,'urp'],
  ['ME & METROLOGY',19,-107,21,26,9,'sand'],
  ['FLUID MECHANICS',22,-141.9,17,7.6,2,'lab'],
  [cme.name,cme.front+cme.width/2,cme.z,cme.width,cme.depth,5,'cme'],
@@ -176,7 +182,7 @@ export const buildings=[
  ['NEW BLOCK',43,-92,21,21,8,'raw'],
  ['TRANSPORT',80.5,-269,33,17,2,'garage'],
  ['RESIDENCE',hallX(-42),-373,40,18,4,'hall'],
- ['ZIA HALL',hallX(-44),-409,46,19,5,'zia'],
+ ['ZIA HALL',ziaHall.x,ziaHall.z,ziaHall.w,ziaHall.d,5,'zia'],
  ['RESIDENCE',hallX(-2),-450,39,18,7,'tower'],
  ['RESIDENCE',hallX(-46),-450,33,17,8,'sand'],
  ['ACADEMIC BLOCK',44.5,-285,26,26,9,'sand'],
@@ -193,7 +199,7 @@ export const buildings=[
 ]
 export const landmarks=[
  ['MAIN GATE',0,1],['SHAHEED MINAR',36,-9],['AUDITORIUM',72,-51],
- ['CAFETERIA',82,-21],['POND',pond.x,pond.z],['WATER TOWER',-20,-215],
+ ['CAFETERIA',82,-21],['POND',pond.x,pond.z],['WATER TOWER',waterTower.x,waterTower.z],
  ['CENTRAL LIBRARY',-7,-282],['SPORTS FIELD',hallX(46),-391],
  ...buildings.map(([name,x,z])=>[name,x,z])
 ]
@@ -209,7 +215,7 @@ const shots=[
  ['ARCHITECTURE',-45,3.2,-57.4,-58,6,-71,60],
  ['CIVIL ENGINEERING',-49,1.86,-90,-59,4.6,-108,62],
  ['POND',-5.71,2.14,pond.z,-22,.21,-160,60,60],
- ['WATER TOWER',-16,5,-192,-20,9.5,-215,58],
+ ['WATER TOWER',-14.8,3,-217,waterTower.x,10,waterTower.z,58,58],
  ['ME & METROLOGY',14,3.6,-78.5,19,12,-107,64],
  ['LAB AVENUE',58,2,-158,57,5,-245,64],
  ['CSE & ETE',72.7,1.72,-81.86,80,5.9,-90,63,63],
@@ -240,7 +246,7 @@ const shots=[
  ['FOOD COURT',hallX(14.41),1.71,-271.85,hallX(24),1.82,-276,59],
  ['PHYSICAL EDUCATION',hallX(25.9),1.72,-304.3,hallX(26),2.08,-312,65],
  ['CE LAB',-40,1.82,ceLab.z,-65,5.8,ceLab.z,68,68],
- ['URP & CE LAB',-44,2.28,-182,-59,6.5,-203,61],
+ ['URP',-46,1.89,-185,-53.6,4.2,-199,61,61],
  ['FLUID MECHANICS',19,1.92,-131,22,3.6,-140,61],
  ['GCE & MTE',46,1.95,-164.3,43,7,-177,61],
  ['HEAT ENGINE LAB',8.4,1.8,-200.2,18.1,3.18,-206,56],
@@ -252,7 +258,7 @@ const shots=[
  ['CAMPUS OVERVIEW',7,214,-197,7,0,-218,108,108],
  [court.name,8.75,1.68,-7.34,court.x,1.01,court.z,59,59],
  [cme.name,-.37,1.735,-154,16,2.86,-157.23,60,60],
- ['ZIA HALL',hallX(-33),1.79,-383.75,hallX(-44),6.9,-402,61,61],
+ ['ZIA HALL',-73,2.13,-253,-98,7.2,-273,61,61],
  ['BLUE WING',hallX(10.36),1.87,-389.45,hallX(-7),5.7,-388,65,65],
  ['EAST TOWER',81,2.05,-279,72,13.7,-299,83,83],
  ['SERVICE BLOCK',53.91,1.85,-241,50.5,4.44,-260,60,60],
@@ -266,7 +272,8 @@ const shots=[
  ['GATE TOWER',-22,3.2,-35.9,-61,19.6,-24,68,68],
  ['BUS GARAGE',-42.25,2.07,-47.56,-60,2.67,-52.75,62,62],
  ['WEST APPROACH',11.88,78,-44,-44,0,-46,69,69],
- ['POND SIDE',-31.25,78,-96.59,-67.24,-7.5,-133.94,69,69]
+ ['POND SIDE',-31.25,78,-96.59,-67.24,-7.5,-133.94,69,69],
+ ['ZIA AND URP',7.88,78,-221.58,-55.99,3.27,-239.93,69,69]
 ]
 export const views=shots.map(([name,x,y,z,u,v,w,f,tourFov=69])=>
  [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f,tourFov])

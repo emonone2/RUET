@@ -2,7 +2,7 @@ import {hallX,westEdge} from './hall-district.js'
 import {courtTreeBase} from './low-cg.js'
 import {foliage} from './foliage.js'
 import * as T from 'three'
-import {ceLab,eee,pond,parkingTrees,court,buildings,roads,views} from './layout.js'
+import {ziaHall,ceLab,eee,pond,parkingTrees,court,buildings,roads,views} from './layout.js'
 const {PI,sin,cos,hypot}=Math
 
 export function plant(kit){
@@ -288,6 +288,8 @@ export function plant(kit){
  for(let x of [-36.54,-38.47])for(let z of [-131,-144,-158,-172,-181])hedge(x,z,4,0,-1.04)
  // Fill open verges while keeping the roads, lawns and camera approaches clear.
  function verge(x,z){
+  if(x>=-127&&x<=-63&&z< -248&&z> -295)return false
+  if(x< -43&&x> -72&&z< -179&&z> -201)return false
   if(x>31&&z< -84&&z> -261)return false
   if(x>hallX(-20)&&x<hallX(6)&&z< -357&&z> -404)return false
   if(x>hallX(-30)&&x<hallX(33)&&z< -254&&z> -357)return false
@@ -452,11 +454,21 @@ export function plant(kit){
   palm(-59+side*7.44,-64.93,11.31)
   palm(side<0?-60.8:-48.3,-89.6,12.77)
   hedge(hallX(26+side*1.84),-306.97,6,0,-.71)
-  hedge(hallX(-44+side*5.86),-395,7,.66*side,0,true)
-  shrub(hallX(-44+side*5.93),-395.7,1.67,1.19,0x97ae3a)
+  hedge(ziaHall.x+side*5.18,-266.1,9,.66*side,0,true)
+  shrub(ziaHall.x+side*5.42,-266.99,1.48,.97,0x97ae3a)
+  for(let i=0;i<10;i++)shrub(ziaHall.x+side*(4+i*2.24),-260.8,.6,.37,0x68823d)
+  palm(ziaHall.x+side*14.9,-264.9,11.68)
+  tree(ziaHall.x+side*31,-271,1.23,'shade')
+  hedge(-59+side*4.1,-193,5,side*.8,0,true)
   shrub(20+side*2.44,-198.98,1.67,.87,side===1?0xc18f2d:0x9d4c20)
   shrub(88+side*3.54,-290.34,1.57,.88,0x629138)
  }
  for(let j=0;j<4;j++)shrub(24,-155.61+j*.96,.91,.32,0x508348)
  tree(20.2,-198.45,1.13,'marked')
+ // Shade on the two sides of the URP footpath, clear of the screen and door.
+ tree(-65.48,-190.82,1.04)
+ for(const z of [-200.7,-213.4,-222])tree(-47.04,z,.85)
+ for(let i=0;i<9;i++)grass(-57.3+i*.67,-196.3,6,0,.41)
+ for(let i=0;i<6;i++)shrub(-56.4+i*.89,-195.5,.68,.46,0x688a36)
+ for(let i=0;i<10;i++)shrub(-47.17,-198-i*2.45,.47,.25,0x638442)
 }

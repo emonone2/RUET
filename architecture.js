@@ -206,14 +206,6 @@ export function architecture(kit,bus){
     for(let j=0;j<n;j++)box(0x776958,xx,j*3.38+1.37,front+3.13,2.57,.95,.08)
    }
   }
-  // Interlocking white fins on the four-storey brick elevation in part 1.
-  if(name==='URP & CE LAB'){
-   for(let j=1;j<n;j++)for(let i=0;i<18;i++){
-    const a=x+(i-8.5)*w/18,v=front+1.51,h=3.38*j
-    box(white,a,h+1.68,v,.184,3.38,.39)
-    box(white,a+w/36,h+(i%2?1.17:2.24),v,w/18,.17,.38)
-   }
-  }
   porch(x,front,name,Math.min(w-1,Math.max(8,name.length*.47)),1,type==='lab'?steel:trim)
  }
  // An external return stair on the east end of CE.

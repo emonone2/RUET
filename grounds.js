@@ -1,7 +1,7 @@
 import {hallX,hallKit,boundary} from './hall-district.js'
 import {pondBank} from './pond.js'
 import {memorial} from './landmarks.js'
-import {roads,pond} from './layout.js'
+import {roads,pond,waterTower} from './layout.js'
 import * as T from 'three'
 const white=0xf3f2e9,grey=0xb5b3ab,brick=0xa64532,steel=0x4a5451
 const {PI,cos,sin,hypot}=Math
@@ -99,26 +99,27 @@ export function grounds(kit){
  }
  memorial(kit)
  // Tall slender cross-braced columns under the cylindrical water tank.
+ const {x:tx,z:tz}=waterTower
  for(let i=0;i<10;i++){
-  const a=i*PI/5,x=-20+3.45*cos(a),z=-215+3.45*sin(a)
+  const a=i*PI/5,x=tx+3.45*cos(a),z=tz+3.45*sin(a)
   rod(white,[x,0,z],[x,15,z],.208);block(x,z,.45,.45,15)
   for(let j=0;j<4;j++){
-   let xx=-20+3.45*cos(a+PI/5),zz=-215+3.45*sin(a+PI/5)
+   let xx=tx+3.45*cos(a+PI/5),zz=tz+3.45*sin(a+PI/5)
    rod(grey,[x,j*3.65+.2,z],[xx,j*3.65+.2,zz],.102)
    rod(white,[x,j*3.65+.2,z],[xx,j*3.65+3.85,zz],.073)
   }
  }
- for(let [r,y,h,c] of [[4.28,14.75,.41,grey],[4.55,16.94,4.06,white],[4.69,19.03,.23,0x685b51]])add(round,c,-20,y,-215,r,h,r)
- for(let y of [15.42,17.67,18.84])add(round,0xc2c0b6,-20,y,-215,4.59,.128,4.59)
+ for(let [r,y,h,c] of [[4.28,14.75,.41,grey],[4.55,16.94,4.06,white],[4.69,19.03,.23,0x685b51]])add(round,c,tx,y,tz,r,h,r)
+ for(let y of [15.42,17.67,18.84])add(round,0xc2c0b6,tx,y,tz,4.59,.128,4.59)
  for(let j=0;j<32;j++){
   const a=j*PI/16,b=(j+1)*PI/16
-  const point=(t,h)=>[-20+4.41*cos(t),h,-215+4.41*sin(t)]
+  const point=(t,h)=>[tx+4.41*cos(t),h,tz+4.41*sin(t)]
   rod(steel,point(a,19.1),point(a,20.08),.029)
   for(let y of [19.55,20.08])rod(steel,point(a,y),point(b,y),.026)
  }
- for(let s of [-1,1])rod(steel,[-20+s*.39,0,-210.27],[-20+s*.39,20,-210.27],.043)
- for(let y=.35;y<20;y+=.329)rod(steel,[-20.39,y,-210.27],[-19.61,y,-210.27],.029)
- block(-20,-215,8.8,8.8,4.8,14.45)
+ for(let s of [-1,1])rod(steel,[tx+s*.39,0,tz+4.73],[tx+s*.39,20,tz+4.73],.043)
+ for(let y=.35;y<20;y+=.329)rod(steel,[tx-.39,y,tz+4.73],[tx+.39,y,tz+4.73],.029)
+ block(tx,tz,8.8,8.8,4.8,14.45)
  pondBank(kit)
  sportsField(hallKit(kit))
  // The western boundary steps out only around the residential district.

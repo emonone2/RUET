@@ -495,7 +495,7 @@ function step(dt){
    // Keep the landmarks and their foreground details together on phones.
    let entry=entryFov+portrait
    if(walk?.fov&&walkTime!==null)entry=walk.fov(walkTime)+portrait
-   if(name==='GATE TOWER'||name==='BUS GARAGE'||name==='WEST APPROACH'||name==='EEE'||name==='EEE COURTYARD'||name==='CAFETERIA'||name===court.name||name===cme.name)entry=clamp(2*T.MathUtils.radToDeg(Math.atan(.58/cam.aspect)),entry,105)
+   if(name==='ZIA HALL'||name==='URP'||name==='GATE TOWER'||name==='BUS GARAGE'||name==='WEST APPROACH'||name==='EEE'||name==='EEE COURTYARD'||name==='CAFETERIA'||name===court.name||name===cme.name)entry=clamp(2*T.MathUtils.radToDeg(Math.atan(.58/cam.aspect)),entry,105)
    fov=T.MathUtils.lerp(entry,69+portrait,T.MathUtils.smoothstep(offset,1,12))
   }
   cam.fov=fov-zoom*26
@@ -531,7 +531,7 @@ function frame(ms){
 async function init(){
  await Promise.all(['UI','Bangla','Display'].map(f=>document.fonts.load('24px '+f)))
  world=campus(scene,lite);change(0);ui('menu')
- const destination=location.hash==='#west-tower'?'#east-tower':location.hash
+ const destination=({'#west-tower':'#east-tower','#urp-ce-lab':'#urp'})[location.hash]||location.hash
  const initial=demo.findIndex(([name])=>'#'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')===destination)
  if(initial>=0){view=initial;change(0);start(true,demo[initial],true)}
  else if(destination==='#roads'||destination.startsWith('#roads/')){openMap();$('roadsTab').click()}

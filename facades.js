@@ -89,10 +89,10 @@ export function facades({box,add,cyl,rod,special,lite}){
    for(let j=-3;j<=3;j++)box(name==='GCE & MTE'?white:teak,xx+j*.61,h/2,front+1.06,.131,h+.44,.57)
    for(let j=0;j<n;j++)strip(steel,xx,1.4+j*3.38,front+1,3.91,.12,.1)
   }
-  if(name==='EEE'||name==='URP & CE LAB'){
-   const xx=x+(name==='EEE'?1:-1)*(w*.5-2)
+  if(name==='EEE'){
+   const xx=x+w*.5-2
    box(0x284550,xx,h/2,front+1.51,3.76,h,.43)
-   for(let i=-3;i<=3;i++)box(name==='EEE'?white:teak,xx+.61*i,h/2,front+1.89,.17,h,.72)
+   for(let i=-3;i<=3;i++)box(white,xx+.61*i,h/2,front+1.89,.17,h,.72)
    box(white,xx,h+.12,front+1.77,4.32,.22,1.98)
   }
   if(name==='ME & METROLOGY'||name==='ACADEMIC BLOCK'||name==='NEW BLOCK'){

@@ -19,8 +19,13 @@ for(const name of ['STUDENT SHOPS','TINSHED HALL','TINSHED ANNEX','SHAHID ABDUL 
 const [left,top,width,height]=atlasBounds
 for(const [name,x,z,w,d] of buildings)
  assert.ok(x-w/2>left&&x+w/2<left+width&&z-d/2>top&&z+d/2<top+height,name+' off map')
-for(const id of ['halls','zia'])
- assert.deepEqual(routes.find(r=>r.id===id).path.slice(0,3),[[0,-253],[-43,-253],[-43,-273]])
+assert.deepEqual(routes.find(r=>r.id==='halls').path.slice(0,3),[[0,-253],[-43,-253],[-43,-273]])
+const ziaRoute=routes.find(r=>r.id==='zia')
+assert.deepEqual(ziaRoute.path.slice(0,3),[[0,-253],[-43,-253],[-75,-253]])
+assert.deepEqual(ziaRoute.path.at(-1),[-94,-270.5])
+assert.deepEqual(buildings.filter(b=>b[0]==='ZIA HALL').map(b=>[b[1],b[2],b[5]]),[[-94,-281,5]])
+assert.deepEqual(buildings.find(b=>b[0]==='URP').slice(5),[2,'urp'])
+assert.deepEqual(landmarks.find(b=>b[0]==='WATER TOWER').slice(1),[-20,-241])
 
 const tower=buildings.find(([name])=>name==='GATE TOWER')
 const garage=buildings.find(([name])=>name==='BUS GARAGE')
@@ -63,7 +68,7 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length===68,'campus directory')
+  check(get().state==='map'&&el('stops').children.length===69,'campus directory')
   const pins=[...el('plot').querySelectorAll('button:not(#zoomRoad)')].map(btn=>btn.getBoundingClientRect())
   check(pins.length===el('stops').children.length,'one pin per stop')
   for(const [i,pin] of pins.entries()){
@@ -360,6 +365,13 @@ try{
   check(!canWalk(-30.2,-262.02)&&!canWalk(-7,-282),'library tree court and library retained')
   check(!canWalk(-28,-277)&&!canWalk(-57,-296),'food counters and student shops moved')
   check(canWalk(-43,-282)&&canWalk(-48,-282),'former residence cleared')
+  const flyAt=(x,y,z)=>get().free({x,y,z},.32,true)
+  check(flyAt(-20,17,-215)&&!flyAt(-20,17,-241),'water tank moved to library road')
+  check(canWalk(-16.55,-215)&&!canWalk(-16.55,-241),'water tower supports moved')
+  check(flyAt(-101,9,-409)&&!flyAt(-94,15,-281)&&flyAt(-94,18,-281),'only five floors at new hall site')
+  check(!flyAt(-60,6,-210)&&flyAt(-60,10,-210),'URP two-storey profile')
+  for(let z=-253;z>=-271.5;z-=.25)check(canWalk(-94,z),'Zia entry '+z)
+  for(let z=-184;z>=-227;z-=.25)check(canWalk(-48.8,z),'URP side path '+z)
   for(let z=-253;z>=-428;z-=.25){
    const x=-48+5*Math.max(0,Math.min(1,(299+z)/16))
    for(const dx of [-3,0,3])check(canWalk(x+dx,z),'residential road blocked at '+[x+dx,z])
@@ -405,7 +417,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 16 walking routes, 68 viewpoints, east-facing CE Lab gate and Civil link, 50-site distances, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 16 walking routes, 69 viewpoints, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 50-site distances, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  },times))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

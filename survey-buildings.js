@@ -1,4 +1,4 @@
-import {civilLink} from './layout.js'
+import {civilLink,urp as urpSite} from './layout.js'
 // Models from part1–3. Local north is -Z. The shared detail mesh is culled
 // independently of the silhouette, so a railing costs little at long range.
 const ivory=0xf2f1e8,blue=0xc8d9dc,steel=0x384953,brick=0xae4931,rust=0xb44832
@@ -7,12 +7,12 @@ export function surveyBuildings(kit,strip){
  const {add,box,rod,block,label,cyl,round,finish,shadeSpots}=kit
  const wall=(color,...args)=>add(finish.render,color,...args)
  const glass=(...args)=>add(finish.windowBox,0xffffff,...args)
- function screen(x,y,z,w,h,side=false,ink=bronze){
+ function screen(x,y,z,w,h,side=false,ink=bronze,pitch=.38){
   const slat=(a,b,width,height)=>{
    if(side)strip(ink,x,y+b,z+a,.055,height,width)
    else strip(ink,x+a,y+b,z,width,height,.055)
   }
-  const nx=Math.ceil(w/.38),ny=Math.ceil(h/.26)
+  const nx=Math.ceil(w/pitch),ny=Math.ceil(h/Math.min(.26,pitch))
   for(let i=0;i<=nx;i++)slat(w*(i/nx-.5),0,.035,h)
   for(let j=0;j<=ny;j++)slat(0,h*(j/ny-.5),w,.043)
  }
@@ -372,37 +372,162 @@ export function surveyBuildings(kit,strip){
   wall(ivory,x,7.18,face+.14,w+.91,.47,1.49)
   shadeSpots.push([x,z,w*1.7,d*1.83])
  }
+ // Five floors, paired openings under shallow elliptical hoods and twin
+ // stair lights above the projecting entrance in the two hall photographs.
  function zia(x,z,w,d,n){
-  const face=z+d/2
-  wall(0xf6f3e1,x,1.67*n,z,w,3.34*n,d)
-  block(x,z,w,d,n*3.34)
-  for(let f=0;f<n;f++)for(let s of [-1,1]){
-   const y=1.81+f*3.34,v=z+s*d/2
-   for(let j=-6;j<=6;j++){
-    const a=x+j*3.46
-    glass(a,y,v,2.57,1.54,.18)
-    for(let k=-3;k<=3;k++)strip(0x998c76,a+k*.361,y,v+.14*s,.047,1.55,.041)
-    strip(bronze,a,y+.41,v+.14*s,2.59,.047,.04)
-    wall(cream,a,y+.87,v+.24*s,2.86,.112,.58)
-    add(cyl,cream,a,y+.88,v+.47*s,1.435,.11,.23)
+  const face=z+d/2,lift=3.32,h=n*lift,plaster=0xf1deb1,ledge=0xb4b4ac,iron=0x4a4646
+  wall(plaster,x,h/2,z,w,h,d)
+  block(x,z,w,d,h)
+  box(iron,x,.24,z,w+.09,.48,d+.09)
+  const bay=(w-5.6)/10
+  for(let f=0;f<n;f++){
+   const y=1.79+f*lift
+   for(const s of [-1,1]){
+    const v=z+s*d/2
+    for(const dir of [-1,1])for(let j=0;j<5;j++){
+     if(f===0&&s===1&&j===0)continue
+     const a=x+dir*(2.8+(j+.5)*bay)
+     for(const side of [-1,1]){
+      const u=a+side*1.08
+      box(iron,u,y,v,1.78,1.68,.16)
+      glass(u,y,v+s*.084,1.66,1.56,.066)
+      for(let k=-2;k<=2;k++)strip(bronze,u+k*.288,y,v+s*.148,.048,1.57,.04)
+      strip(iron,u,y+.33,v+.148*s,1.67,.042,.042)
+     }
+     wall(ledge,a,y+.95,v+.3*s,bay-.36,.14,.6)
+     add(round,ledge,a,y+.95,v+.58*s,(bay-.36)/2,.146,.36)
+    }
+    for(let j=-2;j<=2;j++){
+     glass(x+s*w/2,y,z+j*3.07,.14,1.65,2.13)
+     strip(iron,x+s*(w/2+.12),y,z+j*3.07,.055,1.65,.069)
+     wall(ledge,x+s*(w/2+.23),y+.92,z+j*3.07,.65,.13,2.41)
+    }
+    if(f){
+     const a=x+1.05*s
+     glass(a,y-.13,face+.04,1.03,2.59,.14)
+     for(let k=-2;k<=2;k++)strip(iron,a+k*.184,y-.13,face+.14,.035,2.59,.05)
+     strip(iron,a,y-.26,face+.14,1.03,.064,.068)
+    }
+    glass(x+1.05*s,y,z-d/2-.05,1.04,2.6,.11)
    }
-   for(let j=-2;j<=2;j++)glass(x+s*w/2,y,z+j*3.59,.18,1.55,2.52)
   }
-  for(let s of [-1,1]){
-   wall(ivory,x+12.1*s,1.65*n,face+.26,1.57,3.36*n,.56)
-   for(let f=0;f<n;f++)glass(x+12.1*s,1.62+3.34*f,face+.54,.76,2.8,.09)
+  for(const s of [-1,1]){
+   wall(0xe2c99e,x+s*1.77,h/2,face+.072,.18,h,.28)
+   for(const a of [-1,1])rod(0x867968,[x+s*(w/2-.21),0,z+a*(d/2+.19)],[x+s*(w/2-.21),h,z+a*(d/2+.19)],.07)
   }
-  for(let i=-2;i<=2;i++)box(steel,x+i*2.6,1.46,face+.31,2.23,2.96,.37)
+  for(const [dy,col,over] of [[0,plaster,.37],[.26,0x837e71,.41],[.45,plaster,.34],[.62,iron,.4]])
+   wall(col,x,h+dy,z,w+over*2,.24,d+over*2)
+  for(let i=-2;i<=2;i++){
+   const a=x+i*2.42
+   box(iron,a,1.49,face+.11,2.4,3.01,.24)
+   glass(a,1.56,face+.26,2.19,2.72,.12)
+   screen(a,1.55,face+.38,2.19,2.69,false,iron)
+  }
   for(let i of [-3,-2,2,3]){
-   wall(cream,x+2.35*i,1.72,face+3.59,.55,3.44,.57)
-   block(x+2.35*i,face+3.59,.55,.57,3.44)
+   const a=x+i*2.67
+   add(round,ivory,a,1.74,face+4,.37,3.48,.37)
+   block(a,face+4,.72,.72,3.48)
   }
-  for(let i=0;i<3;i++)wall(ivory,x,3.44+i*.35,face+2.11,16+.31*i,.356,4.41+.27*i)
-  block(x,face+2.11,16.63,4.94,1.1,3.23)
-  label(x,3.8,face+4.643,12.4,.76,'শহীদ প্রেসিডেন্ট জিয়াউর রহমান হল','#292a27')
-  wall(cream,x,n*3.34+.18,z,w+.91,.42,d+.92)
-  box(0xada49b,x,.01,face+5.17,20,.084,10.33)
-  shadeSpots.push([x,z,w*1.38,d*1.51],[x,face+2,24,13])
+  wall(cream,x,3.51,face+2.45,19.36,.31,5.09)
+  wall(plaster,x,3.98,face+2.45,19.5,.72,5.22)
+  for(const y of [3.62,4.38])wall(0x847565,x,y,face+2.45,19.66,.096,5.32)
+  label(x,4,face+5.075,13.25,.84,'শহীদ প্রেসিডেন্ট জিয়াউর রহমান হল','#282420')
+  block(x,face+2.45,19.66,5.32,1.08,3.36)
+  box(0xb4a79a,x,.017,face+2.97,19.93,.099,5.98)
+  for(const s of [-1,1]){
+   const a=x+3.56*s
+   box(cream,a,.84,face+5.4,1.61,1.68,.42)
+   wall(ledge,a,1.73,face+5.4,1.79,.14,.56)
+   box(0x225c59,a,.92,face+5.63,1.45,1.11,.073)
+   label(a,.94,face+5.674,1.32,.32,'জিয়া হল','#ffefd2')
+   block(a,face+5.4,1.61,.5,1.74)
+  }
+  shadeSpots.push([x,z,w*1.32,d*1.62],[x,face+2,26,13])
  }
- return {civil,civilCourt,guest,eastTower,heat,service,zia}
+ // South frontage, screened verandas and east lane from the URP photos.
+ function urp(x,z,w,d){
+  const mint=0xc4dbd9,red=0xbf524a,mesh=0x937d5b,edge=x+w/2,front=z+d/2
+  const span=w/6,entry=x+span/2
+  wall(mint,x,4,z-1.2,w,8,d-2.4)
+  block(x,z-1.2,w,d-2.4,8)
+  wall(mint,x,4.34,front-.99,w,1.96,2.57)
+  wall(mint,x,7.77,front-.99,w,1.35,2.57)
+  wall(mint,x,8.22,z,w+.08,.51,d+.56)
+  block(x,front-1,w,2.69,5.04,3.39)
+  box(0x9eaba5,x,8.51,z,w+.17,.1,d+.66)
+  box(0xafaaa0,x,.015,front-.92,w,.115,3.39)
+  for(let j=0;j<=6;j++){
+   const a=x-w/2+j*span
+   wall(mint,a,3.67,front,.28,7.34,.55)
+   box(steel,a,.22,front,.29,.44,.56)
+   block(a,front,.29,.56,7.34)
+   if(j===6)continue
+   const u=a+span/2
+   for(const y of [1.8,6.13]){
+    glass(u,y,front-2.37,2.1,1.64,.13)
+    screen(u,y,front-2.28,2.09,1.64)
+   }
+   screen(u,6.22,front+.19,span-.24,1.91,false,mesh,.18)
+   if(j!==3){
+    screen(u,1.71,front+.14,span-.24,3.4,false,mesh,.18)
+    block(u,front+.14,span-.24,.09,3.38)
+   }
+   for(const y of [3.99,7.4])box(0x505953,u,y,front+.308,span-.37,.103,.046)
+  }
+  box(steel,entry,1.52,front-2.28,2.41,3.03,.19)
+  for(const a of [-1,1])glass(entry+.55*a,1.53,front-2.152,1.04,2.74,.082)
+  wall(red,x,3.53,front+.13,w+.74,.49,.98)
+  for(const s of [-1,1]){
+   const u=x+s*w/2
+   wall(red,u+.14*s,3.53,z,.52,.49,d+1.19)
+   for(const y of [4,7.41])for(let j=0;j<8;j++)
+    box(0x525e56,u+.06*s,y,front-1.57-3.1*j,.15,.102,2.58)
+   for(let j=0;j<5;j++){
+    const v=front-4.5-j*4.34
+    glass(u+s*.038,6.16,v,.13,1.72,2.78)
+    screen(u+s*.134,6.16,v,2.78,1.76,true,bronze)
+   }
+   screen(u,6.21,front-1.22,2.43,1.88,true,mesh,.18)
+   screen(u,1.71,front-1.22,2.43,3.42,true,mesh,.18)
+   block(u,front-1.22,.08,2.44,3.49)
+   for(let j=0;j<6;j++)glass(x+(j-2.5)*span,4.04+s*1.75,z-d/2,2.12,1.86,.18)
+  }
+  // Turquoise corner board with a red building skyline and the department name.
+  const signX=edge-2.41
+  box(ivory,signX,4.62,front+.354,4.82,1.29,.09)
+  kit.panel(signX,4.62,front+.409,4.76,1.24,(c,W,H)=>{
+   c.scale(W/760,H/200)
+   c.fillStyle='#50beb4';c.fillRect(0,0,760,200)
+   c.fillStyle='#195462';c.fillRect(0,150,760,50)
+   c.fillStyle='#b53436';c.beginPath();c.moveTo(0,151);c.lineTo(471,151);c.lineTo(557,0);c.lineTo(585,0);c.lineTo(486,182);c.lineTo(22,182);c.fill()
+   c.fillStyle='#152f39';c.textAlign='center'
+   c.font='bold 26px Bangla';c.fillText('নগর ও অঞ্চল পরিকল্পনা বিভাগ',264,68,486)
+   c.font='bold 25px UI';c.fillText('Department of Urban & Regional Planning',254,107,471)
+   c.fillStyle='#ffffff';c.font='bold 18px UI';c.fillText('RAJSHAHI UNIVERSITY OF ENGINEERING & TECHNOLOGY',244,173,419)
+   for(let i=0;i<8;i++){
+    const a=553+i*26,h=48+i*49%94
+    c.fillStyle='#25434f';c.fillRect(a,174-h,25,h)
+    c.fillStyle='#cae4de';c.fillRect(a,174-h,8,h)
+   }
+  })
+  const bin=edge+.35
+  add(round,0xc02430,bin,.51,front+.89,.31,1.02,.31)
+  add(round,0xe43b46,bin,1.06,front+.89,.33,.14,.33)
+  box(0x3d3030,bin,.9,front+1.195,.32,.14,.04)
+  block(bin,front+.89,.61,.61,1.15)
+  // Faded painted flowers along the narrow concrete walk on the east side.
+  const lane=urpSite.lane
+  box(0xc5b9a6,lane,.008,z+3.8,2.64,.036,32.5)
+  for(const v of [-193.2,-195.52,-197.84]){
+   add(round,0xe4dfcb,lane,.028,v,.98,.003,.98)
+   add(round,0x8caba8,lane,.031,v,.91,.003,.91)
+   for(let j=0;j<10;j++){
+    const a=j*Math.PI/5
+    add(cyl,j%2?0xd69e76:0xe4d8ae,lane+.57*Math.cos(a),.035,v+.57*Math.sin(a),.27,.004,.14,0,-a)
+   }
+   add(round,0xd8b170,lane,.039,v,.25,.005,.25)
+  }
+  shadeSpots.push([x,z,w*1.45,d*1.31],[x,front,w+4,7])
+ }
+ return {civil,civilCourt,guest,eastTower,heat,service,zia,urp}
 }
