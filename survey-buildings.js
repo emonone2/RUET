@@ -204,7 +204,7 @@ export function surveyBuildings(kit,strip){
   block(x,front-.83,w,2.66,y-3.16,3.16)
   shadeSpots.push([x,z,w*1.65,d*1.8])
  }
- function westTower(x,z,w,d,n){
+ function eastTower(x,z,w,d,n){
   const h=n*3.04,face=z+d/2
   wall(ivory,x,h/2,z-.55,w,h,d-1.1)
   block(x,z-.55,w,d-1.1,h)
@@ -357,5 +357,5 @@ export function surveyBuildings(kit,strip){
   box(0xada49b,x,.01,face+5.17,20,.084,10.33)
   shadeSpots.push([x,z,w*1.38,d*1.51],[x,face+2,24,13])
  }
- return {civil,civilCourt,guest,westTower,heat,service,zia}
+ return {civil,civilCourt,guest,eastTower,heat,service,zia}
 }

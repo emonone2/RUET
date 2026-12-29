@@ -124,7 +124,8 @@ function portal(kit,x,z,tin){
   for(let j=0;j<13;j++)box(iron,x-.28-j*.18,.98,b,.042,1.89,.045)
   for(let y of [.1,.36,1.5,1.91])box(iron,x-1.38,y,b,2.39,.047,.08)
   block(x-1.38,b,2.4,.08,1.94)
-  const bays=(tin?s===1:s===-1)?3:5
+  // Leave the cross streets at -305 and -353 open.
+  const bays=tin?(s===1?3:2):(s===-1?3:1)
   for(let j=0;j<bays;j++){
    const v=b+s*(1.54+j*3)
    box(tin?0x9dbdc2:0xae4931,x,.53,v,.29,1.06,3)

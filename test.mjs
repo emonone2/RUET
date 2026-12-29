@@ -5,7 +5,7 @@ import {build} from 'esbuild'
 import {readFileSync} from 'node:fs'
 const read=f=>readFileSync(f,'utf8')
 const bundle=await build({stdin:{contents:read('game.js')+`
- window.inspectGame=()=>({step,world,scene,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free,walkTime,pitch,limit})
+ window.inspectGame=()=>({step,world,scene,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free,walk,walkTime,pitch,limit})
 `,resolveDir:process.cwd()},bundle:true,write:false,minify:true})
 const times={}
 for(const line of read('analysis/walk-frames.csv').trimEnd().split('\n').slice(1)){
@@ -30,13 +30,44 @@ try{
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
   check(get().state==='map'&&el('stops').children.length===60,'campus directory')
-  const pins=[...el('plot').querySelectorAll('button')].map(btn=>btn.getBoundingClientRect())
+  const pins=[...el('plot').querySelectorAll('button:not(#zoomRoad)')].map(btn=>btn.getBoundingClientRect())
   check(pins.length===el('stops').children.length,'one pin per stop')
   for(const [i,pin] of pins.entries()){
    check(pin.width>5,'empty map pin')
    for(const other of pins.slice(0,i)){
     check(Math.hypot(pin.x-other.x,pin.y-other.y)>=pin.width-.1,'overlapping pin '+i)
    }
+  }
+  click('roadsTab')
+  const choice=el('routeChoice')
+  check(choice.options.length===13&&!el('roadsPanel').hidden,'walking guide')
+  click('zoomRoad')
+  check(el('atlasPanel').classList.contains('magnified'),'expand route map')
+  click('atlas')
+  check(!el('atlasPanel').classList.contains('magnified'),'restore route map')
+  for(const option of choice.options){
+   choice.value=option.value;choice.dispatchEvent(new Event('change'))
+   const id=choice.value
+   click('followRoad');wait(1)
+   const {walk,worldCamera:pos,free}=get()
+   check(get().tour&&walk.route.id===id&&get().walkTime>0,'start '+id)
+   const {path,steps,distances,total}=walk.route
+   check(steps.length===el('routeSteps').childElementCount&&total>0,'route steps '+id)
+   check(distances.every((d,i)=>!i||d>distances[i-1]),'positive lengths '+id)
+   for(let i=0;i<=Math.ceil(total*8);i++){
+    const [x,y,z,yaw,pitch]=walk.sample(Math.min(i/8/total,1)*walk.duration)
+    const point={x,y,z}
+    check([x,y,z,yaw,pitch].every(Number.isFinite)&&free(point,.38,true)&&free(point,.38),'obstacle on '+id+' at '+x+','+z)
+   }
+   key('ArrowLeft');wait(1);key('ArrowLeft',false)
+   check(get().walkTime===null,'stop '+id)
+   key('KeyR');wait(1);key('KeyR',false)
+   check(get().walkTime>0,'replay '+id)
+   // Check the actual final step without simulating every intervening tick.
+   get().step(walk.duration)
+   const [x,z]=path.at(-1)
+   check(get().walkTime===null&&Math.hypot(x-pos.x,z-pos.z)<.001,'arrival '+id)
+   key('KeyM');click('roadsTab')
   }
   click('compareTab')
   check(!el('measurePanel').hidden&&el('siteA').options.length===47&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
@@ -279,7 +310,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'Campus map, 60 viewpoints, 47-site distances, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 15308 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'Campus map, 13 walking routes, 60 viewpoints, 47-site distances, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 15308 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  },times))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

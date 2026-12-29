@@ -1,5 +1,6 @@
 import {cme,court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
 import {sites,measure} from './survey.js'
+import {guide} from './route-guide.js'
 import {walks} from './walks.js'
 const $=id=>document.getElementById(id)
 export function area(p,yaw=0){
@@ -68,7 +69,7 @@ export function radarBackground(){
  const c=m.getContext('2d');c.scale(4,4);c.translate(120,486);draw(c)
  return m
 }
-export function directory(visit){
+export function directory(visit,follow){
  const c=$('atlas').getContext('2d')
  c.scale(4,4);c.translate(120,486);draw(c)
  // Preview a guided route with the same camera samples used by the game.
@@ -118,17 +119,27 @@ export function directory(visit){
  $('reverse').onclick=()=>{
   const old=from.value;from.value=to.value;to.value=old;compare()
  }
- function switchMode(on){
-  comparing=on
-  $('atlasPanel').classList.toggle('measuring',on)
-  $('viewsTab').setAttribute('aria-pressed',!on)
-  $('compareTab').setAttribute('aria-pressed',on)
-  $('stops').hidden=on;panel.hidden=!on
-  if(on){panel.scrollTop=0;compare()}
+ const showRoad=guide(c,base,follow)
+ const zoom=$('zoomRoad')
+ function magnify(expanded){
+  $('atlasPanel').classList.toggle('magnified',expanded)
+  zoom.setAttribute('aria-expanded',expanded)
+  zoom.setAttribute('aria-label',expanded?'ছোট ম্যাপে ফিরুন':'পথের ম্যাপ বড় করুন')
+  zoom.textContent=expanded?'×':'⛶'
+ }
+ zoom.onclick=()=>magnify(zoom.getAttribute('aria-expanded')==='false')
+ $('atlas').onclick=()=>{if(!zoom.hidden)zoom.click()}
+ function switchMode(mode){
+  magnify(false);zoom.hidden=mode!=='roads'
+  comparing=mode!=='views'
+  $('atlasPanel').classList.toggle('measuring',comparing)
+  for(const tab of ['views','roads','compare'])$(tab+'Tab').setAttribute('aria-pressed',tab===mode)
+  $('stops').hidden=comparing;panel.hidden=mode!=='compare';$('roadsPanel').hidden=mode!=='roads'
+  if(mode==='roads')showRoad()
+  else if(mode==='compare'){panel.scrollTop=0;compare()}
   else highlight(focus)
  }
- $('viewsTab').onclick=()=>switchMode(false)
- $('compareTab').onclick=()=>switchMode(true)
+ for(const mode of ['views','roads','compare'])$(mode+'Tab').onclick=()=>switchMode(mode)
  function highlight(i){
   if(comparing)return
   const tour=walks[views[i]?.[0]]
@@ -148,9 +159,9 @@ export function directory(visit){
  const pins=[]
  for(const [i,[name,x,,z]] of views.entries()){
   const match=landmarks.find(a=>a[0]===name)
-  const offsets={0:[-3,4],1:[-50,17],2:[38,-9],4:[-15,-24],5:[0,-80],6:[-20,-98],16:[57,-257],18:[-44,-373],21:[56,-79],23:[42,-100],22:[89,-75],24:[0,-56],25:[1,-147],26:[15,-31],27:[-41,-262],29:[0,-389],30:[0,-173],31:[-36,-11],
+  const offsets={0:[-3,4],1:[-50,17],2:[38,-9],4:[-15,-24],5:[0,-80],6:[-20,-98],16:[61,-239],18:[-44,-373],21:[56,-79],23:[42,-100],22:[89,-75],24:[0,-56],25:[1,-147],26:[15,-31],27:[-41,-262],29:[0,-389],30:[0,-173],31:[-36,-11],
    32:[11,-254],33:[10,-302],34:[0,-122],35:[48,-56],36:[-9,-341],37:[-45,-324],
-   38:[30,-274],39:[32,-315],50:[-91,16],51:[16,-5],54:[-20,-383],55:[-81,-49],57:[18,-183],59:[-39,-106]}
+   38:[30,-274],39:[32,-315],50:[-91,16],51:[16,-5],54:[-20,-383],55:[67,-300],56:[48,-262],57:[18,-183],59:[-39,-106]}
   const [u,v]=offsets[i]||(match?match.slice(1,3):[x,z])
   const btn=document.createElement('button'),pin=document.createElement('button')
   const num=String(i+1).padStart(2,'0')
@@ -171,7 +182,7 @@ export function directory(visit){
   $('stops').append(btn);$('plot').append(pin);pins.push([btn,pin])
  }
  return index=>{
-  focus=index;switchMode(false)
+  focus=index;switchMode('views')
   pins.forEach(([btn,pin],i)=>{
    for(let el of [btn,pin])el.classList.toggle('selected',index===i)
   })

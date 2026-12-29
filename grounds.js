@@ -86,7 +86,7 @@ export function grounds(kit){
   for(let offset of [-6.2,6.2])box(0xd4ccaf,x,.019,18.5+offset,3,.011,.099)
  }
  // Driveway, seating and forecourt details.
- box(0xb0a397,-59,.018,-17,34,.074,20)
+ box(0xb0a397,80.5,.018,-266,34,.074,20)
  for(let [x,z] of [[-6,-141],[-9.9,-177],[-36,-140],[-37.4,-158],[51,-56],[-22,-260],[27,-37],[40,-37]]){
   for(let i=0;i<4;i++)box(0x88482d,x,.55,z+i*.16,3,.12,.145)
   for(let a of [-1,1])box(white,x+a,.23,z+.25,.29,.58,.62)

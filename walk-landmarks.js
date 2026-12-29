@@ -10,7 +10,7 @@ export function directions({box,panel,block},x,z,rows,angle=0){
  panel(x+.062*sin(angle),1.93,z+.062*cos(angle),3.62,h,(c,w,H)=>{
   const cell=H/rows.length
   rows.forEach(([line,arrow],i)=>{
-   c.fillStyle=i%2?'#302974':'#145c9e';c.fillRect(0,cell*i,w,cell+1)
+   c.fillStyle=(rows.length===6?arrow===2:i%2)?'#302974':'#145c9e';c.fillRect(0,cell*i,w,cell+1)
    c.font='45px Text';c.fillStyle='#fff';c.fillText(line,23,cell*(i+.68),w-147)
    c.save();c.translate(w-67,cell*(i+.5));c.rotate(arrow*PI/2)
    c.beginPath();c.moveTo(43,0);c.lineTo(9,-32);c.lineTo(9,-13);c.lineTo(-40,-13)
@@ -133,10 +133,14 @@ export function library(kit){
    seat(-30.2+r*cos(a),-262.02+r*sin(a),(r+.19)*2*PI/n,PI/2-a)
   }
  }
- seat(-21,-257.16,9);seat(-21.5,-258.79,8)
+ seat(-17.8,-257.16,9);seat(-18.25,-258.79,8)
  seat(-35.43,-271.56,6)
  add(cyl,0x755d42,-30.2,.027,-262.02,1.56,.056,1.56)
- directions(kit,-8.6,-256.74,[['Transportation Section',0],['Department of Architecture',2],['Ziaur Rahman Hall',2]],PI*.21)
+ // Match the two groups of destinations in the close-up, 3.mp4 at 01:06.
+ directions(kit,-8.6,-256.74,[
+  ['Guest House',0],['Transportation Section',0],['High Voltage Lab',0],
+  ['Department of Architecture',2],['Department of BECM',2],['Ziaur Rahman Hall',2]
+ ],PI*.21)
  notices(kit,4.17,-258.71,.43)
 }
 

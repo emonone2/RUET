@@ -165,3 +165,41 @@ nav{z-index:3}
  #destinations h2,#destinations .tag{display:none}
  #mapModes{margin:0 0 6px}
 }
+
+#roadsPanel{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#526477 #192b3e;padding-right:7px;font:15px/1.52 Text,Bangla,sans-serif}
+#roadsPanel,#roadsPanel *{touch-action:pan-y}
+#routeChoice{width:100%;color:#fff;background:#19364b;border:1px solid #577284;border-radius:4px;padding:8px 6px;font:16px UI,Bangla,sans-serif;touch-action:auto}
+#roadMeta{display:flex;align-items:center;flex-wrap:wrap;gap:0 7px;color:#bfd1da;font-size:14px;margin:8px 0}
+#roadLength{color:#fff;font:24px UI,Bangla,sans-serif;margin-right:5px}
+#followRoad{width:100%;height:41px;font:16px UI,Bangla,sans-serif;letter-spacing:0}
+#roadKey{margin:13px 0 8px;color:#e0e8ed;font-size:14px}
+#roadKey i{display:inline-block;width:21px;border-top:3px solid #8aead9;vertical-align:middle;margin-right:2px}
+#roadKey i+i{border-top:3px dashed #ffbc78;margin-left:6px}
+#routeSteps{list-style:none;padding:0;margin:0 0 8px}
+#routeSteps li{--cue:#8aead9;display:flex;align-items:flex-start;gap:10px;border-top:1px solid #ffffff26;padding:13px 0 10px}
+#routeSteps li.inferred{--cue:#ffbc78}
+#routeSteps b{flex:none;background:var(--cue);color:#091c2a;border-radius:50%;width:22px;text-align:center;font:14px/22px UI}
+#routeSteps strong{font:16px UI;color:var(--cue)}
+#routeSteps span{color:#d6e0eb;display:inline-block;font-size:13px;margin-left:9px}
+#routeSteps div div{margin:4px 0}
+#roadsPanel small{display:block;color:#afc5d8;font:13px/1.5 Text,Bangla,sans-serif}
+@media(max-width:650px){
+ #mapModes{gap:3px}
+ #mapModes button,#mapModes [lang=bn]{padding:0 4px;min-width:30px;letter-spacing:0}
+ #mapModes [lang=bn]{font-size:13px}
+ #roadsPanel{font-size:14px;padding-right:2px}
+ #routeChoice{font-size:14px;padding:9px 2px}
+ #routeSteps li{gap:6px}
+ #routeSteps strong{font-size:14px}
+ #roadLength{font-size:19px}
+ #roadMeta,#roadKey{font-size:12px}
+}
+@media(max-width:370px){
+ #mapModes [lang=bn]{font-size:12px}
+ #atlasPanel{gap:7px;padding:7px}
+}
+#plot #zoomRoad{display:flex;position:absolute;bottom:5px;right:5px;width:33px;height:33px;padding:0;border:1px solid #ffffff8c;font:21px sans-serif;background:#0a2033;transform:none;border-radius:6px}
+#plot:has(#zoomRoad:not([hidden])) #atlas{cursor:zoom-in}
+.magnified #plot:has(#zoomRoad:not([hidden])) #atlas{cursor:zoom-out}
+#atlasPanel.magnified #plot{z-index:4;position:absolute;inset:0;max-width:none;max-height:none;width:min(93vw,42dvh);height:auto;margin:auto;aspect-ratio:250/530;box-shadow:0 0 0 120vmax #071929f7}
+#atlasPanel.magnified #destinations,#atlasPanel.magnified #closeMap{visibility:hidden}

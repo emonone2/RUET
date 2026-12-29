@@ -57,13 +57,22 @@
 <div id="modal" hidden><article><div class="tag"><i></i>RUET SKYGUARD</div><h2></h2><div id="detail"></div><button class="primary" id="resume"></button><button id="back">MAIN MENU</button></article></div>
 <div id="directory" hidden>
 <div id="atlasPanel">
-<div id="plot"><canvas id="atlas" width="1000" height="2120"></canvas><span>↑ N</span></div>
+<div id="plot"><canvas id="atlas" width="1000" height="2120"></canvas><span>↑ N</span><button id="zoomRoad" aria-expanded="false" aria-label="পথের ম্যাপ বড় করুন" hidden>⛶</button></div>
 <div id="destinations">
 <div class="tag"><i></i>FREE FLIGHT</div>
 <h2>CAMPUS MAP</h2>
 <div id="mapModes">
 <button id="viewsTab" aria-pressed="true">VIEWS</button>
+<button id="roadsTab" lang="bn" aria-pressed="false">পথ</button>
 <button id="compareTab" lang="bn" aria-pressed="false">দিক ও দূরত্ব</button>
+</div>
+<div id="roadsPanel" lang="bn" hidden>
+ <select id="routeChoice" aria-label="হাঁটার পথ"></select>
+ <div id="roadMeta"><strong id="roadLength"></strong> <span id="roadCount"></span> · গেমের হিসাবে</div>
+ <button id="followRoad" class="primary">▶︎ পথ ধরে চলুন</button>
+ <div id="roadKey">A থেকে শুরু · উত্তর ওপরে<br><i></i> ভিডিওতে দেখা <i></i> আনুমানিক সংযোগ</div>
+ <ol id="routeSteps" aria-live="polite"></ol>
+ <small>দূরত্ব পথ ধরে মাপা। f দিয়ে ভিডিওর ফ্রেম নম্বর বোঝানো হয়েছে। চলার সময় স্ক্রিনে টানলে বা চলার কী চাপলে নিজে নিয়ন্ত্রণ নিতে পারবেন।</small>
 </div>
 <div id="measurePanel" lang="bn" hidden>
  <div id="choices">

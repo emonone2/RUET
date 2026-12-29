@@ -2,6 +2,8 @@ import {cafeteriaHeight} from './cafeteria.js'
 import {terraceHeight} from './gate-walk.js'
 import {memorialHeight} from './landmarks.js'
 import {views as demo,pond,pondHeight,cme,benches,court} from './layout.js'
+import {followRoute} from './routes.js'
+import {trace} from './route-guide.js'
 import {walks} from './walks.js'
 import {radarBackground,directory,area,overviewLabels} from './navigator.js'
 import * as T from 'three'
@@ -93,7 +95,7 @@ function change(n){view=(view+n+demo.length)%demo.length;$('place').textContent=
 $('prev').onclick=()=>change(-1);$('next').onclick=()=>change(1)
 let returnTo='menu'
 const showLabels=overviewLabels()
-const markView=directory(i=>{view=i;change(0);start(true,demo[i])})
+const markView=directory(i=>{view=i;change(0);start(true,demo[i])},route=>start(true,null,false,route))
 function openMap(){
  if(state!=='menu'&&!(state==='run'&&tour))return
  returnTo=state;markView(state==='run'?selected:view);ui('map')
@@ -153,18 +155,18 @@ function toggleSeat(){
  seatHint()
 }
 seat.onclick=toggleSeat
-function start(explore,shot,auto=false){
+function start(explore,shot,auto=false,route=null){
  standingPosition=null;seat.hidden=true
  if(!auto)unlock()
  walkTime=walk=null
  clear();tour=explore;hero.visible=false;flash.visible=false
  hp=100;ammo=24;delay=reload=damage=mark=wave=points=rest=notice=vy=alt=elapsed=zoom=recoil=bob=0
  if(tour){
-   selected=shot?view:view||1
-   let [,x,y,z,ry,rx]=demo[selected]
+   selected=route?0:shot?view:view||1
+   walk=route?followRoute(route):walks[demo[selected][0]]
+   const [x,y,z,ry,rx]=route?walk.sample(0):demo[selected].slice(1)
    worldCamera.set(x,y,z);yaw=ry;pitch=rx
-   walk=walks[demo[selected][0]]
-   if(walk)walkTime=0
+   if(walk){walkTime=0;say('',0)}
    $('status').textContent='FREE FLIGHT'
    if(walkTime===null)say(touch?'DRAG TO LOOK  •  ↑ ↓ ALTITUDE':'WASD TO FLY  •  SPACE / C ALTITUDE',4)
  }else{
@@ -444,16 +446,19 @@ function radar(){
  c.globalAlpha=.64
  c.drawImage(chart,(-120-p.x)*s,(-486-p.z)*s,250*s,530*s)
  c.globalAlpha=1
+ if(tour&&walk?.route){
+  c.save();c.scale(s,s);c.translate(-p.x,-p.z);trace(c,walk.route,1.75);c.restore()
+ }
  for(let e of enemies){
   let x=e.m.position.x-p.x,z=e.m.position.z-p.z,r=Math.min(s,115/hypot(x,z))
   c.fillStyle='#ff512c';c.beginPath();c.arc(x*r,z*r,9,0,7);c.fill()
  }
  c.restore();c.fillStyle='#fff';c.beginPath();c.moveTo(130,111);c.lineTo(143,145);c.lineTo(130,139);c.lineTo(117,145);c.fill()
  const [name,x,y,z]=demo[selected],zone=area(p,yaw)
- $('zone').textContent=tour&&name!==court.name&&zone!==court.name&&name!==cme.name&&name!=='POND'&&hypot(x-p.x,z-p.z)<9?name:zone
+ $('zone').textContent=tour&&!walk?.route&&name!==court.name&&zone!==court.name&&name!==cme.name&&name!=='POND'&&hypot(x-p.x,z-p.z)<9?name:zone
  if(tour){
   const stamp=seconds=>Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
-  $('status').textContent=standingPosition?'SEATED':walkTime!==null?name+'  •  '+stamp(Math.floor(walkTime))+' / '+stamp(Math.ceil(walk.duration)):'FREE FLIGHT  •  '+Math.round(p.y)+' M'
+  $('status').textContent=standingPosition?'SEATED':walkTime!==null?(walk.route?walk.stepAt(walkTime).place.toUpperCase():name)+'  •  '+stamp(Math.floor(walkTime))+' / '+stamp(Math.ceil(walk.duration)):'FREE FLIGHT  •  '+Math.round(p.y)+' M'
  }
 }
 function showcase(){
@@ -520,8 +525,10 @@ function frame(ms){
 async function init(){
  await Promise.all(['UI','Bangla','Display'].map(f=>document.fonts.load('24px '+f)))
  world=campus(scene,lite);change(0);ui('menu')
- const initial=demo.findIndex(([name])=>'#'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')===location.hash)
+ const destination=location.hash==='#west-tower'?'#east-tower':location.hash
+ const initial=demo.findIndex(([name])=>'#'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')===destination)
  if(initial>=0){view=initial;change(0);start(true,demo[initial],true)}
+ else if(destination==='#roads'||destination.startsWith('#roads/')){openMap();$('roadsTab').click()}
  else if(location.hash==='#distances'){openMap();$('compareTab').click()}
  $('load').hidden=true;requestAnimationFrame(frame)
 }

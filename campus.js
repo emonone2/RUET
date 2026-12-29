@@ -186,7 +186,7 @@ export function campus(scene,lite){
    }
    label(x,1.54,z+1.39,6,.42,'রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়')
  }
- bus(-57,-18);bus(-33,-16);bus(-65,-98.12,true)
+ bus(74,-265);bus(89,-265);bus(-65,-98.12,true)
  shadeSpots.push([-65,-98.12,13.17,5.19])
  for(const x of [15.85,26.63]){
   const z=-44.1
