@@ -1,5 +1,5 @@
 import {hallX,hallPoint} from './hall-district.js'
-import {waterTower,ziaHall,civilLink,gateTurn,busBays,atlasBounds,labSheds,eee,cme,court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
+import {studio,waterTower,ziaHall,civilLink,gateTurn,busBays,atlasBounds,labSheds,eee,cme,court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
 import {sites,measure} from './survey.js'
 import {guide} from './route-guide.js'
 import {walks} from './walks.js'
@@ -22,6 +22,8 @@ export function area(p,yaw=0){
  if(p.z>-5&&Math.abs(p.x)<23)return 'MAIN GATE'
  if(p.z>-45&&Math.abs(p.x)<10)return 'CENTRAL AVENUE'
  if(p.z<=-249&&p.z>=-432&&Math.abs(p.x-hallX(9+5*Math.max(0,Math.min(1,(p.z+299)/16))))<4.5)return 'HALL ROAD'
+ if(p.x>=-70&&p.x<=-39&&p.z>=-91&&p.z<=-61)return 'ARCHITECTURE'
+ if(p.x>=-62&&p.x< -47&&p.z>=-107&&p.z< -91)return 'ARCHITECTURE COURT'
  if(p.x>=-26&&p.x<=7&&p.z<=-249&&p.z>=-269)return 'CENTRAL LIBRARY'
  let best='CAMPUS',min=Infinity
  for(const [name,x,z] of landmarks){
@@ -65,6 +67,15 @@ function draw(c){
    continue
   }
   if(type==='cse')c.fillRect(x-w/2-2,z-d/2,2,d-7)
+  if(type==='architecture5'){
+   c.fillRect(x-w/2,z-d/2,studio.face-x+w/2,d)
+   c.fillRect(-61.63,z-d/2-5.2,3.88,5.2)
+   const [bx,bz]=studio.bus
+   c.save();c.translate(bx,bz);c.rotate(-studio.busYaw);c.scale(studio.busScale,studio.busScale)
+   c.fillStyle='#60b2a6';c.fillRect(-4.8,-1.35,9.6,2.7);c.restore()
+   c.fillStyle='#e5caa0'
+   continue
+  }
   if(type==='civil'){
    c.fillRect(x-w/2,z-d/2,w,8.4)
    const {west,east,north,south}=civilLink
@@ -196,7 +207,7 @@ export function directory(visit,follow){
   const offsets={0:[-3,4],1:[-50,17],2:[38,-9],4:[-15,-24],5:[0,-80],6:[-20,-98],16:[61,-239],18:hallPoint(-44,-373),21:[56,-79],23:[42,-100],22:[89,-75],24:[0,-56],25:[1,-147],26:[15,-31],27:[-24,-261],28:hallPoint(9,-275),29:hallPoint(0,-389),30:[0,-173],31:[-36,-11],
    32:hallPoint(10,-252),33:hallPoint(7,-302),34:[0,-122],35:[48,-56],36:hallPoint(-9,-341),37:hallPoint(-45,-324),
    38:hallPoint(28,-281),39:hallPoint(32,-315),50:[-91,16],51:[16,-5],54:hallPoint(-20,-383),55:[67,-300],56:[48,-262],57:[18,-183],59:[-39,-106],
-   14:[69,-140],60:[58,-115],61:[91,-146],62:[70,-202],63:[50,-219],66:gateTurn,67:[-39,-132],68:[-76,-245]}
+   14:[69,-140],60:[58,-115],61:[91,-146],62:[70,-202],63:[50,-219],66:gateTurn,67:[-39,-132],68:[-76,-245],69:[-77,-94],70:[-79,-65]}
   const [u,v]=offsets[i]||(match?match.slice(1,3):[x,z])
   const btn=document.createElement('button'),pin=document.createElement('button')
   const num=String(i+1).padStart(2,'0')

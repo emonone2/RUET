@@ -24,6 +24,8 @@ const ziaRoute=routes.find(r=>r.id==='zia')
 assert.deepEqual(ziaRoute.path.slice(0,3),[[0,-253],[-43,-253],[-75,-253]])
 assert.deepEqual(ziaRoute.path.at(-1),[-94,-270.5])
 assert.deepEqual(buildings.filter(b=>b[0]==='ZIA HALL').map(b=>[b[1],b[2],b[5]]),[[-94,-281,5]])
+assert.deepEqual(buildings.find(b=>b[0]==='ARCHITECTURE').slice(5),[2,'architecture5'])
+assert.deepEqual(routes.find(r=>r.id==='architecture').path.at(-1),[-54,-76])
 assert.deepEqual(buildings.find(b=>b[0]==='URP').slice(5),[2,'urp'])
 assert.deepEqual(landmarks.find(b=>b[0]==='WATER TOWER').slice(1),[-20,-241])
 
@@ -68,7 +70,7 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length===69,'campus directory')
+  check(get().state==='map'&&el('stops').children.length===71,'campus directory')
   const pins=[...el('plot').querySelectorAll('button:not(#zoomRoad)')].map(btn=>btn.getBoundingClientRect())
   check(pins.length===el('stops').children.length,'one pin per stop')
   for(const [i,pin] of pins.entries()){
@@ -338,7 +340,11 @@ try{
    check(canWalk(x,-154+dz),'pond-side CE gate blocked '+[x,dz])
   for(let x=-43;x>=-75;x-=.25)for(const dz of [-1.45,0,1.45])
    check(canWalk(x,-93+dz),'passage under Civil gallery '+[x,dz])
-  check(!canWalk(-66,-87)&&!canWalk(-65,-98.12),'south room and old bus')
+  check(!canWalk(-66,-87)&&!canWalk(-52.46,-88.58),'studio room and courtyard bus')
+  check(!canWalk(-59.69,-89)&&!canWalk(-48.98,-79.15),'return stair and brick tree pit')
+  for(let x=-43;x>=-59;x-=.25)check(canWalk(x,-76),'Architecture entrance '+x)
+  for(let z=-86;z>=-109;z-=.25)check(canWalk(-63.92,z),'west colonnade '+z)
+  check(!get().free({x:-54,y:5,z:-76},.36,true)&&get().free({x:-54,y:9,z:-76},.36,true),'two-storey Architecture portico')
   for(let z=-86;z>=-101;z-=.25)
    check(!get().free({x:-68,y:5,z},.36,true),'gap in Civil upper storey '+z)
   for(let x=58;x<=95;x++)check(canWalk(x,-82),'CSE forecourt blocked at '+x)
@@ -417,7 +423,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 16 walking routes, 69 viewpoints, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 50-site distances, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 16 walking routes, 71 viewpoints, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 50-site distances, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  },times))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

@@ -1,4 +1,4 @@
-import {civilLink,urp as urpSite} from './layout.js'
+import {urp as urpSite} from './layout.js'
 // Models from part1–3. Local north is -Z. The shared detail mesh is culled
 // independently of the silhouette, so a railing costs little at long range.
 const ivory=0xf2f1e8,blue=0xc8d9dc,steel=0x384953,brick=0xae4931,rust=0xb44832
@@ -24,106 +24,67 @@ export function surveyBuildings(kit,strip){
   }
   for(let i=-1;i<=1;i++)strip(steel,x+(alongZ?0:i*length/2),y+.49,z+(alongZ?i*length/2:0),.042,.98,.042)
  }
- // Part 2, 00:12–00:33 and 00:45. A two-level colonnade turns into
- // the taller block across the court. The east return stair is in architecture.js.
+ // The courtyard side is three bays high, with the fourth CE level
+ // set back behind the parapet. The gallery itself is in academic-five.js.
  function civil(x,z,w,d,n){
-  const rear=z-d/2,front=z+d/2,span=w/7
-  wall(cream,x,n*1.69,rear+3.32,w,n*3.38,6.64)
-  block(x,rear+3.32,w,6.64,n*3.38)
-  const port=rear+6.7
+  const rear=z-d/2,front=rear+8.57,left=x-w/2,span=w/5
   for(let f=0;f<n;f++){
-   const base=f*3.38
-   for(let i=-3;i<=3;i++){
-    const a=x+i*span
-    for(const s of [1,-1]){
-     const zz=s===1?port:rear-.035
-     glass(a,base+1.59,zz,2.39,2.08,.12)
-     strip(bronze,a,base+1.6,zz+.079*s,.067,2.11,.04)
-     strip(ivory,a,base+2.14,zz+.079*s,2.42,.062,.05)
-     strip(ivory,a,base+.48,zz+.15*s,2.65,.1,.43)
-    }
-    box(brick,a,base+2.93,port+.07,span,.74,.22)
-    if(f>0)rail(a,base,port+1.42,span)
-    else box(steel,a,1.4,port+.13,1.52,2.8,.22)
-   }
-   for(let i=0;i<=7;i++)wall(ivory,x+(i-3.5)*span,base+1.7,port+1.1,.31,3.4,1.02)
-   wall(ivory,x,base+3.26,port+.87,w+.2,.3,1.98)
-   for(const s of [-1,1]){
+   const top=f===n-1,base=f*3.9,depth=top?3.51:6.42
+   wall(ivory,x,base+1.95,rear+depth/2,w,3.9,depth)
+   block(x,rear+depth/2,w,depth,3.9,base)
+   for(let s of [-1,1]){
     const end=x+s*(w/2+.05)
-    for(let j=0;j<2;j++){
-     glass(end,base+1.7,rear+1.76+3*j,.16,1.85,2.23)
-     screen(end+s*.12,base+1.7,rear+1.76+3*j,2.21,1.84,true)
+    for(let j=0;j<(top?1:2);j++){
+     glass(end,base+1.86,rear+1.76+3*j,.16,2.35,2.23)
+     screen(end+s*.12,base+1.86,rear+1.76+3*j,2.21,2.32,true)
     }
    }
-  }
-  block(x,port+1.1,w,1.71,n*3.38-3,3)
-  for(let i=0;i<=7;i++)block(x+(i-3.5)*span,port+1.1,.31,1.02,3.4)
-  wall(ivory,x,n*3.38+.14,rear+4.2,w+.5,.34,8.66)
-  // Deep brick fins and a shaded walkway behind the row of round columns.
-  const left=x-w/2,mid=front-5.27
-  wall(blue,left+2.53,3.36,mid,5.06,6.72,10.54)
-  block(left+2.53,mid,5.06,10.54,6.72)
-  for(let f=0;f<2;f++){
-   const y=f*3.36
-   for(let j=0;j<4;j++){
-    const a=front-1.36-j*2.62
-    glass(left+5.08,y+1.59,a,.16,2.25,2.03)
-    strip(steel,left+5.19,y+1.59,a,.085,2.29,.071)
-    if(f)rail(left+7.85,y,a,2.62,true)
+   for(let i=0;i<5;i++){
+    const a=left+(i+.5)*span
+    glass(a,base+1.89,rear-.04,3.88,2.17,.14)
+    strip(bronze,a,base+1.89,rear-.13,.058,2.2,.061)
+    if(top){
+     glass(a,base+1.85,rear+depth+.04,3.87,2.19,.14)
+     continue
+    }
+    const p=f===2?front-.49:rear+depth+.14
+    glass(a,base+1.87,p,span-.32,3.35,.14)
+    for(let j=-2;j<=2;j++)strip(steel,a+j,base+1.91,p+.11,.08,3.39,.075)
+    strip(steel,a,base+2.73,p+.11,span-.25,.073,.086)
+    if(f===2){
+     for(let side of [-1,1]){
+      box(brick,a+side*1.4,base+.47,p+.14,1.35,.78,.21)
+      box(brick,a+side*.73,base+1.49,p+.17,.14,2.74,.37)
+     }
+     rail(a,base+.13,front,1.45)
+     wall(ivory,a,base+2.85,front-.12,span,.17,.66)
+     block(a,front-1.07,span,2.15,3.89,base)
+    }else if(f===1&&i>=3){
+     for(let j=-3;j<=3;j++)box(brick,a+j*.565,base+1.96,front-.47,.18,3.54,1.01,0,.19)
+     block(a,front-.47,span,1.1,3.55,base+.16)
+    }else if(f)rail(a,base+.15,front-.14,span-.22)
+    else{
+     box(bronze,a,1.48,p+.12,1.76,2.92,.13)
+     for(const side of [-1,1])glass(a+side*.411,1.58,p+.22,.743,2.39,.12)
+    }
    }
-   wall(cream,left+4.02,y+3.25,mid,8.37,.29,11.02)
-   block(left+6.51,mid,3.09,10.54,.31,y+3.09)
-   for(let j=0;j<10;j++)box(brick,left-.17,y+1.73,front-.67-j,1.03,2.75,.38,0,.27)
-  }
-  for(let j=0;j<5;j++){
-   const a=front-.16-2.55*j
-   add(round,ivory,left+7.49,3.26,a,.23,6.54,.23)
-   block(left+7.49,a,.46,.46,6.58)
-  }
-  extendCivil()
-  box(0xafa39a,x+3,.004,front-8.6,15,.074,3.4)
-  shadeSpots.push([x,port,w*1.47,18],[left+5,mid,15,22])
- }
- // Continue the west gallery to Architecture. The transverse road and
- // the parked bus both fit under the column-supported first floor.
- function extendCivil(){
-  const {west:back,east:front,north,south}=civilLink
-  const w=front-back,d=south-north,x=(back+front)/2,z=(north+south)/2
-  const slab=3.64
-  wall(cream,x,slab,z,w+.22,.3,d)
-  block(x,z,w,d,.3,slab-.15)
-  wall(blue,back+2.53,5.18,z,5.06,2.86,d)
-  block(back+2.53,z,5.06,d,2.86,3.75)
-  wall(cream,x,6.61,z,w+.37,.29,d)
-  block(x,z,w+.37,d,.29,6.465)
-  wall(blue,x,1.73,south-2.21,w,3.46,4.42)
-  block(x,south-2.21,w,4.42,3.46)
-  for(const a of [back+.34,front-.49]){
-   for(const b of [north+.52,-95.97,-90.14]){
-    add(round,ivory,a,1.75,b,.24,3.5,.24)
-    block(a,b,.48,.48,3.5)
+   if(top)continue
+   wall(ivory,x,base+3.9,front-1.02,w+.6,.33,2.72)
+   block(x,front-1.02,w,2.72,.33,base+3.735)
+   for(let j=0;j<=5;j++){
+    const a=left+j*span
+    wall(ivory,a,base+1.95,front-.17,.34,3.91,.45)
+    if(!f)block(a,front-.17,.34,.45,11.7)
+    if(f===2)for(let k=-1;k<=1;k++)strip(bronze,a+k*.095,12.05,front-.17,.035,.61,.043)
    }
   }
-  for(let i=0;i<6;i++){
-   const q=north+(i+.5)*d/6
-   for(const a of [back-.04,back+5.11]){
-    glass(a,5.12,q,.14,1.98,2.02)
-    strip(steel,a+(a<back?-.1:.1),5.12,q,.078,2,.065)
-   }
-   rail(front-.12,3.78,q,d/6,true)
-   add(round,ivory,front-.49,5.12,north+(i+1)*d/6,.22,2.93,.22)
-   for(const j of [-1,1])box(brick,back-.17,5.12,q+j*.58,1.03,2.52,.38,0,.27)
-  }
-  for(const a of [front+.04,back-.04]){
-   glass(a,1.76,south-2.2,.15,2.03,3.12)
-   screen(a+(a<back?-.16:.16),1.76,south-2.2,3.09,2.02,true)
-  }
-  // The old south end is now an internal junction. Move its plaque to the courtyard.
-  wall(blue,front,4.89,-98, .27,2.04,7.94)
-  wall(rust,front+.18,3.8,-98,.61,.19,8.08)
+  wall(ivory,x,n*3.9+.13,rear+1.82,w+.44,.31,4.01)
+  wall(ivory,x,12.01,rear+4.37,w+.49,.41,8.96)
+  wall(ivory,x,6.5,front-.01,4.05,1.81,.16)
   for(const [j,txt] of ['একাডেমিক ভবন - ৪','Academic Building - 4','পুরকৌশল বিভাগ','Department of Civil Engineering'].entries())
-   label(front+.15,5.51-j*.425,-98,7.26,.436,txt,'#422c20',Math.PI/2)
-  shadeSpots.push([x,z,13,22])
+   label(x,7.1-j*.393,front+.09,3.93,.37,txt,'#422c20')
+  box(0xb0a397,x,.02,front-.66,w,.071,3.82)
+  shadeSpots.push([x,front,w*1.47,16])
  }
  // Part 2, 00:33–00:41. The main galleries now run north-south on
  // the west of the court. Its open double gate faces the pond (+X).

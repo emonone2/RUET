@@ -9,6 +9,7 @@ export const benches=[[0,1],[1,0],[0,-1],[-1,0]].map(([dx,dz])=>({
 export const cafe={front:73.5,axis:-21.5}
 // West bank. The CE court opens east onto the avenue at x = -43.
 export const ceLab={gate:-48,z:-154,depth:25,span:22}
+export const studio={face:-51.7,palmX:-48.98,planters:[-73.9,-79.15,-83.74],bus:[-51.87,-88.5],busScale:.8,busYaw:Math.PI-.42}
 export const civilLink={west:-70,east:-62,north:-101,south:-85.5}
 // Marked plots along the western end of the library road.
 export const ziaHall={x:-94,z:-281,w:54,d:17,front:-272.5}
@@ -99,7 +100,7 @@ route(4,[-75,-65],[-75,-253])
 hallLane(4,[-75,-253],[-75,-427])
 route(3,gateTurn,[-49,-33.6],[-49,-24],[-53,-24])
 route(13.7,[-46,-52.75],[-56,-52.75])
-route(3,[-75,-65],[-59,-63])
+route(3,[-75,-65],[-59,-63],[-43,-65])
 route(6,[0,-41],[0,-84])
 route(3,[19,-82],[19,-94])
 route(3,[80,-82],[80,-90])
@@ -136,9 +137,9 @@ route(3,[-43,ceLab.z],[ceLab.gate-ceLab.depth+8.4,ceLab.z])
 route(2,[-43,-176],[-63,-176])
 
 // West academic side. The three approaches end in different courtyards.
-route(4,[-43,-93],[-75,-93])
-route(2.8,[-56,-93],[-56,-107],[-57,-112])
-route(2.7,[-43,-65],[-59,-63],[-59,-70])
+route(4,[-62,-93],[-75,-93])
+route(2.8,[-43,-108],[-57,-108],[-57,-112])
+route(2.7,[-43,-76],[-47,-76])
 route(2.3,[-43,-227],[-75,-227])
 route(2.8,[-59,-184],[-59,urp.front-1])
 route(2.7,[urp.lane,-184],[urp.lane,-227])
@@ -158,7 +159,7 @@ hallLane(3,[-21,-391],[-21,-368])
 // [name, x, z, width, depth, storeys, exterior family]
 export const buildings=[
  ['ADMINISTRATION · IPE',0,-68,67,12,2,'admin'],
- ['ARCHITECTURE',-59,-77,22,17,4,'studio'],
+ ['ARCHITECTURE',-59,-77,22,17,2,'architecture5'],
  ['CIVIL ENGINEERING',-59,-110,22,18,4,'civil'],
  ['CE LAB',ceLab.gate-ceLab.depth/2,ceLab.z,ceLab.depth,ceLab.span,4,'civilCourt'],
  ['URP',urp.x,urp.z,urp.w,urp.d,2,'urp'],
@@ -212,8 +213,8 @@ const shots=[
  ['CENTRAL AVENUE',0,1.8,-13,0,4.8,-57,62],
  ['ADMINISTRATION',-1.55,1.89,-106.2,-3,4.02,-74,49,49],
  ['ACADEMIC TOWERS',3,41,-40,0,14,-92,58],
- ['ARCHITECTURE',-45,3.2,-57.4,-58,6,-71,60],
- ['CIVIL ENGINEERING',-49,1.86,-90,-59,4.6,-108,62],
+ ['ARCHITECTURE',-41.8,1.72,-62.92,-52.6,4.16,-78.25,54,54],
+ ['CIVIL ENGINEERING',-49,1.86,-92,-59,4.6,-108,62],
  ['POND',-5.71,2.14,pond.z,-22,.21,-160,60,60],
  ['WATER TOWER',-14.8,3,-217,waterTower.x,10,waterTower.z,58,58],
  ['ME & METROLOGY',14,3.6,-78.5,19,12,-107,64],
@@ -273,7 +274,9 @@ const shots=[
  ['BUS GARAGE',-42.25,2.07,-47.56,-60,2.67,-52.75,62,62],
  ['WEST APPROACH',11.88,78,-44,-44,0,-46,69,69],
  ['POND SIDE',-31.25,78,-96.59,-67.24,-7.5,-133.94,69,69],
- ['ZIA AND URP',7.88,78,-221.58,-55.99,3.27,-239.93,69,69]
+ ['ZIA AND URP',7.88,78,-221.58,-55.99,3.27,-239.93,69,69],
+ ['ARCHITECTURE COURT',-50.85,1.74,-106.1,-66.35,3.86,-85,55,55],
+ ['STUDIO STAIR',-53.2,1.75,-99,-59.42,4.53,-86,60,60]
 ]
 export const views=shots.map(([name,x,y,z,u,v,w,f,tourFov=69])=>
  [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f,tourFov])

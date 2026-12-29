@@ -2,7 +2,7 @@ import {hallX,westEdge} from './hall-district.js'
 import {courtTreeBase} from './low-cg.js'
 import {foliage} from './foliage.js'
 import * as T from 'three'
-import {ziaHall,ceLab,eee,pond,parkingTrees,court,buildings,roads,views} from './layout.js'
+import {studio,ziaHall,ceLab,eee,pond,parkingTrees,court,buildings,roads,views} from './layout.js'
 const {PI,sin,cos,hypot}=Math
 
 export function plant(kit){
@@ -141,16 +141,16 @@ export function plant(kit){
    }
   }
  }
- function palm(x,z,h){
+ function palm(x,z,h,scale=1){
   const lean=rand()-.5
-  wood(0x947859,[x,0,z],[x+lean,h,z],.185);block(x,z,.39,.39,h)
+  wood(0x947859,[x,0,z],[x+lean,h,z],.185*scale);block(x,z,.39,.39,h)
   shadeSpots.push([x,z,4,4])
   for(let j=0;j<15;j++){
    const a=j*2.4,span=3.1+rand()*1.82,c=pick([0x458338,0x649034,0x84a935,0x3e7739])
    const q=new T.Quaternion().setFromEuler(new T.Euler(.15*sin(a),-a,.35-.042*j,'YXZ'))
    add(frond,c,x+lean,h,z,span,span*(.6+rand()*.4),1.6,q)
   }
-  for(let i=1;i<15;i++)add(kit.cyl,0x967952,x+lean*i/15,h*i/15,z,.236-i*.004,.059,.236-i*.004)
+  for(let i=1;i<15;i++)add(kit.cyl,0x967952,x+lean*i/15,h*i/15,z,(.236-i*.004)*scale,.059*scale,(.236-i*.004)*scale)
   for(let i=0;i<4;i++)add(leaf,0x997732,x+lean+.32*cos(i*2),h-.4,z+.32*sin(i*2),.21,.25,.2)
  }
  function pine(x,z,h){
@@ -243,7 +243,7 @@ export function plant(kit){
    hedge(-51,-12-i*25,5,0,-.71,true)
    hedge(13+13*i,-86,6,0,-.81)
    hedge(i?15:-18,-52,9,0,-.67,true)
-   hedge(i?-49:-60.8,-86.7,6,0,-.61,true)
+   hedge(-60.35+i*1.25,-105.56,6,0,-.61,true)
 
  }
  for(let j=0;j<52;j++){
@@ -448,11 +448,26 @@ export function plant(kit){
  for(let z of [-139.36,-149.25,-161.5,-168.14,-176.42]){
   shrub(-5.59,z,.91,.37,0x93a264)
  }
+ // Three brick tree pits at the portico, then the palms on the lawn.
+ for(const [i,z] of studio.planters.entries())palm(studio.palmX,z,12.43+i*.88,.77)
+ for(const [i,z] of [-90.49,-96.55,-101.96,-105.75].entries())palm(-48.41,z,11.5+i%3,.79)
+ for(let i=0;i<16;i++){
+  const x=-57.72+i*.267
+  for(let j=0;j<6;j++){
+   const a=j*2.4+i
+   add(spray,j%2?0x47762e:0x628f38,x+.12*cos(a),.34,-84.63+.18*sin(a),.33,.65,.38,.37,a)
+  }
+ }
+ for(const [x,z] of [[-60.7,-102.6],[-60.43,-99.6],[-60.35,-96.6],[-52.7,-106.1]]){
+  shrub(x,z,1.11,.66,0x578437)
+ }
+ grass(-61.22,-97.3,13,0,-.68)
+ grass(-56.69,-68.13,4,-.68,0)
+ grass(-57.66,-85.69,6,.67,0)
+ grass(-50.21,-90.04,4,-.57,-.18)
  // Paired trees frame the red gate and the approaches in part 2.
  for(let side of [-1,1]){
   pine(ceLab.gate-6.25,ceLab.z+side*4.52,8.71)
-  palm(-59+side*7.44,-64.93,11.31)
-  palm(side<0?-60.8:-48.3,-89.6,12.77)
   hedge(hallX(26+side*1.84),-306.97,6,0,-.71)
   hedge(ziaHall.x+side*5.18,-266.1,9,.66*side,0,true)
   shrub(ziaHall.x+side*5.42,-266.99,1.48,.97,0x97ae3a)

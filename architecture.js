@@ -1,3 +1,4 @@
+import {academicFive} from './academic-five.js'
 import {westTower,busGarage} from './west-approach.js'
 import {hallOffset,hallKit} from './hall-district.js'
 import {surveyBuildings} from './survey-buildings.js'
@@ -112,6 +113,7 @@ export function architecture(kit,bus){
  for(const [name,x,z,w,d,n,type] of buildings){
   if(type==='westTower'){westTower(kit,strip,x,z,w,d,n);continue}
   if(type==='busGarage'){busGarage(kit,bus,x,z,w,d);continue}
+  if(type==='architecture5'){academicFive(kit,strip);continue}
   const custom=models[type]
   if(custom){custom(x,z,w,d,n);continue}
   if(['shops','tin','food','sports'].includes(type)){roadsideBuilding(district,x-hallOffset,z,w,d,type);continue}
@@ -156,22 +158,6 @@ export function architecture(kit,bus){
    administration(kit,x,z,w,d)
    continue
   }
-  if(type==='studio'&&name==='ARCHITECTURE'){
-   wing(x,z,w,d,n-1,type,3.46)
-   for(let i=-2;i<=2;i++)for(let j of [-1,1]){
-    if(i===0)continue
-    add(cyl,white,x+5*i,1.74,z+j*7,.32,3.53,.32);block(x+5*i,z+j*7,.6,.6,3.54)
-   }
-   box(brick,x,5.38,z+d/2+1.34,w,3.89,.4)
-   box(0xb0a397,x,.013,z,w,.092,d)
-   for(let i=-5;i<=5;i++)strip(white,x+1.85*i,8.76,z+d/2+1.45,.108,3.08,.48)
-   for(let side of [-1,1])box(white,x+side*(w/2-.17),5.38,z+d/2+1.5,.34,3.97,.62)
-   // Open deck above the brick sign, with the blue construction canopy.
-   box(0x205785,x,3.38*n+.63,z+d/2+.56,w+.54,.18,3.02)
-   for(let j=-6;j<=6;j++)strip(steel,x+1.65*j,3.38*n+.2,z+d/2+1.18,.081,1.94,.093)
-   for(let [j,line] of ['Academic Building 5','স্থাপত্য বিভাগ','Department of Architecture'].entries())label(x,6.06-.65*j,z+d/2+1.56,9,.61,line,'white')
-   continue
-  }
   if(type==='hall'){
    wing(x,z,w,d,n,type)
    hall(x,z+d/2,w,n)
@@ -210,20 +196,20 @@ export function architecture(kit,bus){
  }
  // An external return stair on the east end of CE.
  for(let k=0;k<3;k++){
-  const s=k%2?-1:1,xx=-46.46
-  for(let i=0;i<15;i++)box(steel,xx,k*3.38+.19+i*.225,-110+s*(i-7)*.42,1.84,.135,.44)
-  box(steel,xx-.42,(k+1)*3.38,-110+s*3.65,2.91,.16,1.45)
+  const s=k%2?-1:1,xx=-47.03
+  for(let i=0;i<15;i++)box(steel,xx,k*3.9+.24+i*.26,-114.4+s*(i-7)*.42,1.84,.135,.44)
+  box(steel,xx-.42,(k+1)*3.9,-114.4+s*3.65,2.91,.16,1.45)
   for(let side of [-1,1]){
-   rod(steel,[xx+side*.84,k*3.38,-110-3*s],[xx+side*.84,(k+1)*3.38,-110+3*s],.084)
+   rod(steel,[xx+side*.84,k*3.9,-114.4-3*s],[xx+side*.84,(k+1)*3.9,-114.4+3*s],.084)
    for(let j=0;j<=4;j++){
-    const h=k*3.38+.18+j*.81,b=-110+(j-2)*1.49*s
+    const h=k*3.9+.18+j*.935,b=-114.4+(j-2)*1.49*s
     rod(steel,[xx+side*.91,h,b],[xx+side*.91,h+.89,b],.038)
    }
   }
-  box(steel,xx+.9,5.05,-110+s*3.98,.136,10.1,.136)
-  for(let side of [-1,1])for(let j=0;j<3;j++)rod(steel,[xx+side*.91,k*3.38+.38+j*.34,-110-3*s],[xx+side*.91,(k+1)*3.38+.38+j*.34,-110+3*s],.036)
+  box(steel,xx+.9,5.85,-114.4+s*3.98,.136,11.7,.136)
+  for(let side of [-1,1])for(let j=0;j<3;j++)rod(steel,[xx+side*.91,k*3.9+.38+j*.34,-114.4-3*s],[xx+side*.91,(k+1)*3.9+.38+j*.34,-114.4+3*s],.036)
  }
- block(-46.46,-110,2,8.7,10.8)
+ block(-47.03,-114.4,2,8.7,12.3)
  auditorium(kit)
  hallRoad(district)
  cafeteria(kit)

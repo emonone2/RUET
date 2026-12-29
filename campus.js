@@ -1,3 +1,4 @@
+import {studio} from './layout.js'
 import {boundary,hallX} from './hall-district.js'
 import {labRoad} from './lab-road.js'
 import {towerRoad} from './tower-road.js'
@@ -155,7 +156,10 @@ export function campus(scene,lite){
  gateWalk(kit)
  roadside(kit)
  plant(kit)
- function bus(x,z,old=false){
+ function bus(x,z){
+  busBody(kit,x,z,false)
+ }
+ function busBody({box,block,add,rod,label,vehicleWindow},x,z,old){
    block(x,z,9.6,2.7,3.15)
    box(old?0xd9d4bd:0xffedd1,x,1.79,z,9.6,2.7,2.7)
    box(old?0x3e8c82:0xa73229,x,.74,z,9.68,.55,2.79)
@@ -186,7 +190,7 @@ export function campus(scene,lite){
    for(let s of [-1,1]){
     for(let j=-4;j<=4;j++)box(metal,x+j,2.52,z+s*1.389,.91,.041,.035)
     box(0x433d3a,x,1.819,z+s*1.377,9.51,.076,.058)
-    if(s===1)box(0xd1bba1,x,3.18,z,9.48,.15,2.54)
+    if(s===1&&!old)box(0xd1bba1,x,3.18,z,9.48,.15,2.54)
     box(metal,x+4.41,2.53,z+s*1.57,.137,.48,.16)
     box(metal,x+4.41,2.69,z+s*1.43,.11,.103,.36)
     box(0x253139,x+s*4.86,.572,z,.17,.22,2.74)
@@ -211,18 +215,25 @@ export function campus(scene,lite){
     for(let i of [-1,1])vehicleWindow(x+4+.236*i,1.267,z+s*1.44,.364,.89,.037)
    }
    if(old){
-    for(let j=0;j<25;j++){
-     const a=x+4.47*Math.sin(j*4.04),h=.08+.42*(.5+.5*Math.cos(5*j))
-     box(0x87472f,a,.66+h,z+1.401,.04+j%4*.045,h,.018)
+    // The weathered campus bus is visible from both the porch and the lawn.
+    add(round,0xbfb8a5,x,3.1,z,.288,9.56,1.32,0,0,PI/2)
+    for(let s of [-1,1]){
+     for(let j=0;j<30;j++){
+      const a=x+4.47*Math.sin(j*4.04),h=.03+.27*(.5+.5*Math.cos(5*j))
+      box(0x87472f,a,.66+h,z+s*1.401,.023+j%4*.031,h,.018)
+      box(0x92705c,a,3.07,z+s*1.353,.046,h*.46,.011)
+     }
+     box(0x308b81,x,1.808,z+s*1.406,9.58,.24,.048)
+     box(0x308b81,x+s*4.86,1.766,z,.07,.24,2.71)
     }
-    box(0x395150,x,1.85,z+1.406,9.58,.24,.048)
-    box(0x303d38,x+4.9,1.11,z,.081,1.26,1.15)
-    box(0x696258,x,3.22,z,9.53,.15,2.62)
+    for(let j=-4;j<=4;j++)add(round,0x81766c,x+j,3.1,z,.299,.038,1.332,0,0,PI/2)
+    label(x,1.464,z-1.411,5.94,.38,'রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়','#5a362a',PI)
    }
    label(x,1.54,z+1.39,6,.42,'রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়')
  }
- bus(74,-265);bus(89,-265);bus(-65,-98.12,true)
- shadeSpots.push([-65,-98.12,13.17,5.19])
+ bus(74,-265);bus(89,-265)
+ busBody(studioBus(kit),0,0,true)
+ shadeSpots.push([...studio.bus,11.8,6.07])
  for(const x of [15.85,26.63]){
   const z=-44.1
   bus(x,z)
@@ -330,4 +341,33 @@ export function campus(scene,lite){
   }
  }
  return {blockers,solid,sky,sunlight,cull}
+}
+
+// The older bus is shorter and parked at an angle. Keep the fleet's glass,
+// lettering, fittings and collision volumes in the same local frame.
+function studioBus(kit){
+ const {bus:[x,z],busScale:s,busYaw:yaw}=studio
+ const q=new T.Quaternion().setFromAxisAngle(new V(0,1,0),yaw)
+ const point=(a,b,c)=>[x+s*(a*cos(yaw)+c*sin(yaw)),b*s-.05,z+s*(c*cos(yaw)-a*sin(yaw))]
+ for(let side of [-1,1])for(let end of [-1,1]){
+  const [u,,v]=point(3.1*end,0,1.28*side)
+  kit.shadeSpots.push([u,v,1.67,1.36,.008])
+ }
+ const mesh=fn=>(a,b,c,w,h,d,rx=0,ry=0,rz=0)=>fn(...point(a,b,c),s*w,s*h,s*d,
+  q.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz))))
+ return {
+  add:(g,color,...args)=>mesh(kit.add.bind(null,g,color))(...args),
+  box:(color,...args)=>mesh(kit.box.bind(null,color))(...args),
+  vehicleWindow:mesh(kit.vehicleWindow),
+  rod:(color,a,b,r)=>kit.rod(color,point(...a),point(...b),s*r),
+  label:(a,b,c,w,h,text,color,angle=0)=>kit.label(...point(a,b,c),s*w,s*h,text,color,yaw+angle),
+  block(a,c,w,d,h){
+   // Slice the rotated footprint to leave room to walk past both ends.
+   for(let i=0;i<12;i++){
+    const [u,,v]=point(a+w*((i+.5)/12-.5),0,c)
+    kit.block(u,v,s*(w/12*Math.abs(cos(yaw))+d*Math.abs(sin(yaw))),
+     s*(d*Math.abs(cos(yaw))+w/12*Math.abs(sin(yaw))),s*h)
+   }
+  }
+ }
 }
