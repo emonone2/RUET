@@ -1,7 +1,9 @@
-import {labSheds,eee,cme,court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
+import {hallX,hallPoint} from './hall-district.js'
+import {atlasBounds,labSheds,eee,cme,court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
 import {sites,measure} from './survey.js'
 import {guide} from './route-guide.js'
 import {walks} from './walks.js'
+const [left,top,width,height]=atlasBounds
 const $=id=>document.getElementById(id)
 export function area(p,yaw=0){
  if(p.x>=55&&p.x<97&&Math.abs(p.z-eee.z)<14)return p.x>eee.gate&&Math.abs(p.z-eee.z)<9?'EEE COURTYARD':'EEE'
@@ -16,6 +18,8 @@ export function area(p,yaw=0){
  if(p.x>8.6&&p.x<18&&Math.abs(p.z-court.z)<4.44)return court.name
  if(p.z>-5&&Math.abs(p.x)<23)return 'MAIN GATE'
  if(p.z>-45&&Math.abs(p.x)<10)return 'CENTRAL AVENUE'
+ if(p.z<=-249&&p.z>=-432&&Math.abs(p.x-hallX(9+5*Math.max(0,Math.min(1,(p.z+299)/16))))<4.5)return 'HALL ROAD'
+ if(p.x>=-26&&p.x<=7&&p.z<=-249&&p.z>=-269)return 'CENTRAL LIBRARY'
  let best='CAMPUS',min=Infinity
  for(const [name,x,z] of landmarks){
   const dist=(p.x-x)**2+(p.z-z)**2
@@ -24,7 +28,7 @@ export function area(p,yaw=0){
  return best
 }
 function draw(c){
- c.fillStyle='#164136';c.fillRect(-120,-486,250,530)
+ c.fillStyle='#164136';c.fillRect(...atlasBounds)
  c.lineCap='round'
  for(const [x,z,u,v,w] of roads){
   c.strokeStyle=w<4?'#b89776':'#a8b7ac';c.lineWidth=w
@@ -39,7 +43,7 @@ function draw(c){
  }
  c.fillStyle='#2d8caa';c.beginPath();c.ellipse(pond.x,pond.z,pond.rx,pond.rz,0,0,7);c.fill()
  c.fillStyle='#f4efe0';c.fillRect(cme.lettersX,cme.z-2.9,1.9,5.8)
- c.fillStyle='#63954c';c.fillRect(21,-420,51,60)
+ c.fillStyle='#63954c';c.fillRect(hallX(21),-420,51,60)
  c.fillStyle='#e5caa0'
  for(const [x,z,w,d] of labSheds)c.fillRect(x-w/2,z-d/2,w,d)
  for(const [,x,z,w,d,,type] of buildings){
@@ -76,13 +80,13 @@ function draw(c){
  c.fillRect(-20,-33,12,26);c.fillRect(25,-13,22,8);c.fillRect(-24,-219,8,8);c.fillRect(-13,-2,26,4)
 }
 export function radarBackground(){
- const m=document.createElement('canvas');m.width=1000;m.height=2120
- const c=m.getContext('2d');c.scale(4,4);c.translate(120,486);draw(c)
+ const m=document.createElement('canvas');m.width=4*width;m.height=4*height
+ const c=m.getContext('2d');c.scale(4,4);c.translate(-left,-top);draw(c)
  return m
 }
 export function directory(visit,follow){
  const c=$('atlas').getContext('2d')
- c.scale(4,4);c.translate(120,486);draw(c)
+ c.scale(4,4);c.translate(-left,-top);draw(c)
  // Preview a guided route with the same camera samples used by the game.
  const base=radarBackground()
  let focus=-1,comparing=false
@@ -95,7 +99,7 @@ export function directory(visit,follow){
  function compare(){
   const a=sites.find(s=>s.name===from.value),b=sites.find(s=>s.name===to.value)
   const {direction,bearing,distance}=measure(a,b)
-  c.drawImage(base,-120,-486,250,530)
+  c.drawImage(base,...atlasBounds)
   c.beginPath();c.moveTo(a.x,a.z);c.lineTo(b.x,b.z)
   c.strokeStyle='#06162b';c.lineWidth=5;c.stroke()
   c.strokeStyle='#ffd69f';c.lineWidth=2.6;c.stroke()
@@ -154,7 +158,7 @@ export function directory(visit,follow){
  function highlight(i){
   if(comparing)return
   const tour=walks[views[i]?.[0]]
-  c.drawImage(base,-120,-486,250,530)
+  c.drawImage(base,...atlasBounds)
   if(!tour)return
   c.beginPath()
   for(let t=0;t<=tour.duration;t+=.25){
@@ -170,9 +174,9 @@ export function directory(visit,follow){
  const pins=[]
  for(const [i,[name,x,,z]] of views.entries()){
   const match=landmarks.find(a=>a[0]===name)
-  const offsets={0:[-3,4],1:[-50,17],2:[38,-9],4:[-15,-24],5:[0,-80],6:[-20,-98],16:[61,-239],18:[-44,-373],21:[56,-79],23:[42,-100],22:[89,-75],24:[0,-56],25:[1,-147],26:[15,-31],27:[-41,-262],29:[0,-389],30:[0,-173],31:[-36,-11],
-   32:[11,-254],33:[10,-302],34:[0,-122],35:[48,-56],36:[-9,-341],37:[-45,-324],
-   38:[30,-274],39:[32,-315],50:[-91,16],51:[16,-5],54:[-20,-383],55:[67,-300],56:[48,-262],57:[18,-183],59:[-39,-106],
+  const offsets={0:[-3,4],1:[-50,17],2:[38,-9],4:[-15,-24],5:[0,-80],6:[-20,-98],16:[61,-239],18:hallPoint(-44,-373),21:[56,-79],23:[42,-100],22:[89,-75],24:[0,-56],25:[1,-147],26:[15,-31],27:[-24,-261],28:hallPoint(9,-275),29:hallPoint(0,-389),30:[0,-173],31:[-36,-11],
+   32:hallPoint(10,-252),33:hallPoint(7,-302),34:[0,-122],35:[48,-56],36:hallPoint(-9,-341),37:hallPoint(-45,-324),
+   38:hallPoint(28,-281),39:hallPoint(32,-315),50:[-91,16],51:[16,-5],54:hallPoint(-20,-383),55:[67,-300],56:[48,-262],57:[18,-183],59:[-39,-106],
    14:[69,-140],60:[58,-115],61:[91,-146],62:[70,-202],63:[50,-219]}
   const [u,v]=offsets[i]||(match?match.slice(1,3):[x,z])
   const btn=document.createElement('button'),pin=document.createElement('button')
@@ -185,7 +189,7 @@ export function directory(visit,follow){
    btn.innerHTML+='<span>▶ '+Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0')+'</span>'
   }
   pin.textContent=num;pin.title=pin.ariaLabel=name
-  pin.style.left=(u+120)/2.5+'%';pin.style.top=(v+486)/5.3+'%'
+  pin.style.left=(u-left)*100/width+'%';pin.style.top=(v-top)*100/height+'%'
   btn.onclick=pin.onclick=()=>visit(i)
   for(const [a,b] of [[btn,pin],[pin,btn]]){
    a.onmouseenter=a.onfocus=()=>{b.classList.add('lit');highlight(i)}
@@ -206,8 +210,8 @@ export function directory(visit,follow){
 export function overviewLabels(){
  const layer=$('overview'),marks=[]
  for(const [side,names] of [
-  [-1,['SHAHID ABDUL HAMID HALL','CENTRAL LIBRARY','WATER TOWER','POND','CIVIL ENGINEERING','ADMINISTRATION · IPE','MAIN GATE']],
-  [1,['SPORTS FIELD','PHYSICAL EDUCATION','FOOD COURT','ELECTRONICS LAB','CME','CSE & ETE','AUDITORIUM','SHAHEED MINAR']]
+  [-1,['SHAHID ABDUL HAMID HALL','FOOD COURT','WATER TOWER','POND','CIVIL ENGINEERING','ADMINISTRATION · IPE','MAIN GATE']],
+  [1,['SPORTS FIELD','PHYSICAL EDUCATION','CENTRAL LIBRARY','ELECTRONICS LAB','CME','CSE & ETE','AUDITORIUM','SHAHEED MINAR']]
  ]){
   for(const name of names){
    const [,x,z]=landmarks.find(l=>l[0]===name)

@@ -1,3 +1,4 @@
+import {hallX} from './hall-district.js'
 import {rickshaw,motorcycle} from './street.js'
 const {sin,cos,PI,hypot}=Math
 const pale=0xeee9cb,white=0xf2f1e8,black=0x323337,steel=0x5a5b5e,glass=0x284550,red=0xb53949
@@ -10,7 +11,7 @@ export function directions({box,panel,block},x,z,rows,angle=0){
  panel(x+.062*sin(angle),1.93,z+.062*cos(angle),3.62,h,(c,w,H)=>{
   const cell=H/rows.length
   rows.forEach(([line,arrow],i)=>{
-   c.fillStyle=(rows.length===6?arrow===2:i%2)?'#302974':'#145c9e';c.fillRect(0,cell*i,w,cell+1)
+   c.fillStyle=(rows.length>=6?arrow===2:i%2)?'#302974':'#145c9e';c.fillRect(0,cell*i,w,cell+1)
    c.font='45px Text';c.fillStyle='#fff';c.fillText(line,23,cell*(i+.68),w-147)
    c.save();c.translate(w-67,cell*(i+.5));c.rotate(arrow*PI/2)
    c.beginPath();c.moveTo(43,0);c.lineTo(9,-32);c.lineTo(9,-13);c.lineTo(-40,-13)
@@ -134,12 +135,12 @@ export function library(kit){
   }
  }
  seat(-17.8,-257.16,9);seat(-18.25,-258.79,8)
- seat(-35.43,-271.56,6)
+ seat(-28.75,-256.93,4.2)
  add(cyl,0x755d42,-30.2,.027,-262.02,1.56,.056,1.56)
  // Match the two groups of destinations in the close-up, 3.mp4 at 01:06.
  directions(kit,-8.6,-256.74,[
   ['Guest House',0],['Transportation Section',0],['High Voltage Lab',0],
-  ['Department of Architecture',2],['Department of BECM',2],['Ziaur Rahman Hall',2]
+  ['Department of Architecture',2],['Department of BECM',2],['Food Court & Halls',2],['Ziaur Rahman Hall',2]
  ],PI*.21)
  notices(kit,4.17,-258.71,.43)
 }
@@ -236,7 +237,7 @@ export function blueWing(kit,x,z,w,d,n){
 export function roadside(kit){
  directions(kit,10.4,-52.67,[['Central Library',-1],['Auditorium',0],['Cafeteria',0]])
  notices(kit,14.11,-52.31)
- for(const [x,z,a] of [[5.9,-171.88,-.49],[-5.11,-171,.8],[-4.46,-217,1.02],[5.5,-207,-.83],[8.24,-26,-.62],[4.29,-395,1.19]]){
+ for(const [x,z,a] of [[5.9,-171.88,-.49],[-5.11,-171,.8],[-4.46,-217,1.02],[5.5,-207,-.83],[8.24,-26,-.62],[hallX(4.29),-395,1.19]]){
   kit.box(0x534a45,x,1.38,z,.069,2.74,.072)
   kit.box(0x453473,x,2.24,z,.831,.831,.072,0,a,.785)
   kit.label(x+.044*sin(a),2.26,z+.044*cos(a),.63,.186,'RUET','#fcf3e6',a)

@@ -1,3 +1,4 @@
+import {boundary,hallX} from './hall-district.js'
 import {labRoad} from './lab-road.js'
 import {towerRoad} from './tower-road.js'
 import {gateWalk} from './gate-walk.js'
@@ -246,6 +247,7 @@ export function campus(scene,lite){
    let x=(j%2?-1:1)*(131+rand()*92),z=rand()*500-415
    if(j<60){x=rand()*365-170;z=60+rand()*78}
    if(z<-300&&x>0)x+=46
+   if(z<boundary.turn&&x<0)x=hallX(x)
    const h=5+rand()*19,w=9+rand()*8
    box(pick([0xffefd9,0xcfab97,0xb0cfda,0xd8d4cd]),x,h/2,z,w,h,12)
    for(let f=3;f<h;f+=3)box(0x638090,x,f,z,w+.12,1.35,12.1)
@@ -260,7 +262,7 @@ export function campus(scene,lite){
      rod(0x464746,[x+side*11,8.14,v],[x+side*22,8.5,v],.021)
     }
  }
- for(let [x,z,name] of [[-5,-125,'← POND'],[5,-213,'↑ LIBRARY'],[14.87,-323,'FIELD →']]){
+ for(let [x,z,name] of [[-5,-125,'← POND'],[5,-213,'↑ LIBRARY'],[hallX(14.87),-323,'FIELD →']]){
    for(let a of [-1,1])rod(metal,[x+a,0,z],[x+a,2,z],.056)
    box(0x16688b,x,1.65,z,3.5,1.13,.15)
    label(x,1.65,z+.082,3.2,.38,name,'white')

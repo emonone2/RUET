@@ -1,3 +1,4 @@
+import {hallX} from './hall-district.js'
 // The map measures model centres in the same x, z frame used to place meshes.
 // A clip reference identifies a visual cue, not a surveyed bearing or scale.
 import {landmarks,buildings,views,court} from './layout.js'
@@ -36,6 +37,7 @@ const notes={
  'SERVICE BLOCK':[south,'নীল ঢালু ছাদ, ইটের প্যানেল, লম্বা কাচ ও দুটি বড় শাটার। নাম অনুমিত। ল্যাব রোডের মাথায় টি মোড়ের ওপারে।','video2 · f800–1250'],
  'NEW BLOCK':[south,'নির্মাণাধীন কংক্রিটের কাঠামো। ক্রস দেওয়া টিনের গেট, সামনে ছোট লাল দেয়াল। সমাপ্ত তলা অজানা।','3 · 01:05'],
  TRANSPORT:[south,'লাইব্রেরির বোর্ডে ডান দিকে পরিবহন শাখা। কমলা ক্রসযুক্ত গ্যারাজকে এই শাখা ধরা হয়েছে। পরিচয় ও শেষ মোড় অনুমিত।','1 · 00:30'],
+ 'HALL ROAD':[south,'লাইব্রেরির পশ্চিমে গোল বেঞ্চ পেরিয়ে উত্তরমুখী রাস্তা। ডানে ফুড কোর্ট, সামনে হল ও মাঠ।'],
  RESIDENCE:[south,'আবাসিক এলাকার আনুমানিক ব্লক। নির্দিষ্ট হলের পরিচয় মেলেনি।'],
  'ZIA HALL':[south,'শহীদ প্রেসিডেন্ট জিয়াউর রহমান হল। সাদা ছাউনি, গ্রিল গেট ও ঝোপ। লম্বা পাশটির সঙ্গে মিল ধরে তলা অনুমান।','3 · 00:26 / 00:59'],
  'ACADEMIC BLOCK':[south,'পূর্বের বহুতল ব্লক। জানালার দুই উঁচু সারি, পরিচয় অনিশ্চিত।'],
@@ -49,7 +51,7 @@ const notes={
  'FIELD GATE':[west,'অসমান খুঁটি, ওপরের সাদা বিম ও ধাতব ফটক।','2 · 01:01']
 }
 const aliases={'ADMINISTRATION · IPE':'ADMINISTRATION','ACADEMIC TOWER':'ACADEMIC TOWERS'}
-const points=[...landmarks,[court.name,court.x,court.z],['FIELD GATE',15.32,-326]]
+const points=[...landmarks,[court.name,court.x,court.z],['FIELD GATE',hallX(15.32),-326],['HALL ROAD',hallX(14),-253]]
 let residence=0
 export const sites=points.map(([key,x,z])=>{
  const name=key==='RESIDENCE'?key+' '+(++residence):key

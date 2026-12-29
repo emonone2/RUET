@@ -2,6 +2,10 @@
 
 [Play RUET Skyguard](https://emonone2.github.io/RUET/)
 
+[লাইব্রেরির পাশের হল রোড](https://emonone2.github.io/RUET/#hall-road) · [গোল বেঞ্চ থেকে মোড়](https://emonone2.github.io/RUET/#tree-court) · [হলের হাঁটার পথ](https://emonone2.github.io/RUET/#roads/halls)
+
+লাইব্রেরির দিকে মুখ করে বাঁয়ে যান। গোল বেঞ্চ পেরিয়ে নীল **HALL ROAD** সাইন দেখে ডানে ঘুরুন। ডানে ফুড কোর্ট, এরপর বাঁয়ে দোকান আর হামিদ হলের গেট। সোজা গেলে ডানে মাঠ আর বাঁয়ে টিনশেড হল।
+
 [CSE থেকে EEE-র পাশ দিয়ে হাঁটুন](https://emonone2.github.io/RUET/#cse-to-eee) · [EEE গেট](https://emonone2.github.io/RUET/#eee) · [ভেতরের উঠান](https://emonone2.github.io/RUET/#eee-courtyard) · [সাদা ভবন থেকে টি মোড়](https://emonone2.github.io/RUET/#east-road-walk)
 
 [প্রথম ফটক দিয়ে উঠানে যাওয়ার পথ](https://emonone2.github.io/RUET/#roads/eee) · [EEE থেকে লাইব্রেরি](https://emonone2.github.io/RUET/#roads/lab-library) · [চার ভিডিওর ৪,৯১৬ ফ্রেমের বিশ্লেষণ](analysis/east.md)
@@ -69,6 +73,7 @@ Run `node render-test.mjs` after building to check WebGL shader compilation in C
 - `grounds.js`, `planting.js` and `foliage.js` model roads, paving, trees, shrubs and wind.
 - `walks.js` with `east-walk.js` and `analysis/pans.json` drive ten automatic tours, including the earlier CSE walk. Tests read timestamps from the frame table. The game bundle only needs the camera tracks.
 - `electrical.js`, `cse.js` and `lab-road.js` cover the EEE courtyard, CSE elevations and the walk to the transport junction.
+- `hall-district.js` aligns the walking clips, actors, props and road geometry with the west junction at the library.
 - `hall-road.js` and `tower-road.js` model the hall entrances, stalls, food court, sports office and construction corridor.
 - `gate-walk.js` and `walk-landmarks.js` model the gate terrace, south passage, field frontage, library and courtyard.
 - `cme.js` builds the five-storey academic building and adjacent two-storey wing. `pond.js` renders the opposite bank in the water and builds the steps to the shore.

@@ -1,3 +1,4 @@
+import {hallX,hallPoint} from './hall-district.js'
 // Schematic local coordinates, with the main gate at the origin.
 // North is -Z. Geometry, map, radar and the tour all use this same frame.
 export const court={name:'LOW CG CHOTTOR',x:13.5,z:-10,trees:[[11.6,-6.65],[11.36,-13.32]]}
@@ -28,6 +29,8 @@ export const labSheds=[
  [46.98,-228.5,3.17,3.66,3.48],
  [35.31,-262.51,10.19,6.85,3.43,true]
 ]
+// Map rectangle in world coordinates, including the west hall district.
+export const atlasBounds=[-150,-486,280,530]
 export const roads=[]
 function route(width,...points){
  for(let i=1;i<points.length;i++)roads.push([...points[i-1],...points[i],width])
@@ -57,28 +60,30 @@ route(4,[0,-189],[17,-189])
 route(5,[-43,-193],[0,-193])
 // Library junction. The sign in 3.mp4 (frame 1989) points east to
 // Transport and the Guest House, west to Architecture, BECM and Zia Hall.
-route(7,[-75,-253],[95,-253])
-// The bend behind the library is a model connection, not a surveyed road.
-route(2.8,[-24.2,-253],[-24.2,-266],[-26,-272],[-26,-300],[-28,-305],[9,-305])
-route(7,[14,-253],[14,-283],[9,-299],[9,-432])
-route(4,[9,-305],[42,-305],[42,-311])
-route(3,[-28,-305],[-28,-315])
-route(4,[9,-315],[-28,-315],[-28,-353])
-route(4,[9,-341],[-16,-341])
-route(3,[9,-326],[21,-326],[21,-357])
-route(3,[14,-264],[27,-264])
-route(3,[14,-279],[28,-279])
-route(6,[-78,-353],[79,-353])
-route(5,[-76,-427],[84,-427])
+route(7,hallPoint(-75,-253),[95,-253])
+// The library and the circular tree court stay east of the turn.
+function hallLane(w,...points){route(w,...points.map(([x,z])=>hallPoint(x,z)))}
+route(2.6,[-24.2,-253],[-24.2,-287],[-23,-296],[-23,-305])
+hallLane(7,[14,-253],[14,-283],[9,-299],[9,-432])
+hallLane(4,[-28,-305],[9,-305],[42,-305],[42,-311])
+hallLane(3,[-28,-305],[-28,-315])
+hallLane(4,[9,-315],[-28,-315],[-28,-353])
+hallLane(4,[9,-341],[-16,-341])
+hallLane(3,[9,-326],[21,-326],[21,-357])
+hallLane(3,[14,-264],[21,-264])
+hallLane(3,[14,-279],[19,-279])
+route(6,hallPoint(-78,-353),[79,-353])
+route(5,hallPoint(-76,-427),[84,-427])
 // The blue roof, shutters and guest-house approach form a single group
-// south of the field in the drone view and the 11–16 min walking tour.
+// southeast of the field in the drone view and the 11–16 min walking tour.
 route(5,[61,-253],[61,-302],[84,-353],[84,-440])
 route(4,[61,-284],[88,-284],[88,-292])
 route(2.5,[71,-284],[71,-292])
 route(3,[81,-253],[81,-260])
 route(2.5,[45.4,-253],[45.4,-258])
-route(4,[61,-302],[42,-305])
-route(4,[-75,-65],[-75,-427])
+route(4,[61,-302],[42,-305],hallPoint(42,-305))
+route(4,[-75,-65],[-75,-253])
+hallLane(4,[-75,-253],[-75,-427])
 route(5,[-40,-65],[-40,-30],[-12,-30])
 route(4,[-40,-30],[-40,-10],[-59,-10])
 route(3,[-75,-65],[-59,-63])
@@ -93,8 +98,8 @@ route(3,[14,-225],[33,-225],[33,-230])
 route(3,[-21,-82],[-21,-91])
 route(3,[-43,-184],[-59,-184])
 
-route(3,[-42,-353],[-42,-365])
-route(3,[9,-310],[27,-310])
+hallLane(3,[-42,-353],[-42,-365])
+hallLane(3,[9,-310],[27,-310])
 route(5,[9,-44],[24,-44],[49,-44],[54,-40],[57,-36],[88,-37])
 route(4,[45,-67],[48,-59],[50,-51],[49,-44])
 route(2,[50,-51],[58,-51])
@@ -126,15 +131,15 @@ route(2.5,[-59,-184],[-59,-198])
 route(2.3,[0,-253],[0,-266])
 route(2.3,[-5.7,-266],[-5.7,-270])
 route(2.6,[82,-225],[82,-230])
-route(2.4,[26,-305],[26,-311])
-route(2.5,[15,-326],[30,-326])
-route(2.8,[9,-390],[24,-390])
-route(2.8,[-44,-391],[-44,-400])
-route(3,[9,-266],[-14,-266])
-route(4,[9,-368],[-21,-368])
-route(4,[9,-388],[-6,-388])
-route(3,[-75,-391],[-44,-391])
-route(3,[-21,-391],[-21,-368])
+hallLane(2.4,[26,-305],[26,-311])
+hallLane(2.5,[15,-326],[30,-326])
+hallLane(2.8,[9,-390],[24,-390])
+hallLane(2.8,[-44,-391],[-44,-400])
+route(3,[0,-266],[-14,-266])
+hallLane(4,[9,-368],[-21,-368])
+hallLane(4,[9,-388],[-6,-388])
+hallLane(3,[-75,-391],[-44,-391])
+hallLane(3,[-21,-391],[-21,-368])
 // [name, x, z, width, depth, storeys, exterior family]
 export const buildings=[
  ['ADMINISTRATION · IPE',0,-68,67,12,2,'admin'],
@@ -156,30 +161,29 @@ export const buildings=[
  ['ELECTRONICS LAB',82,-239,23,16,2,'lab'],
  ['ACADEMIC TOWER',-21,-98,23,19,9,'tower'],
  ['GUEST HOUSE',88,-300,18,13,4,'guest'],
- ['PHYSICAL EDUCATION',26,-316,17,9,1,'sports'],
- ['BLUE WING',-13,-388,13,30,4,'field'],
+ ['PHYSICAL EDUCATION',hallX(26),-316,17,9,1,'sports'],
+ ['BLUE WING',hallX(-13),-388,13,30,4,'field'],
  ['SERVICE BLOCK',50.5,-264,18,11,2,'service'],
  ['NEW BLOCK',43,-92,21,21,8,'raw'],
  ['TRANSPORT',80.5,-269,33,17,2,'garage'],
- ['RESIDENCE',-48,-282,36,29,4,'court'],
- ['RESIDENCE',-42,-373,40,18,4,'hall'],
- ['ZIA HALL',-44,-409,46,19,5,'zia'],
- ['RESIDENCE',-2,-450,39,18,7,'tower'],
- ['RESIDENCE',-46,-450,33,17,8,'sand'],
+ ['RESIDENCE',hallX(-42),-373,40,18,4,'hall'],
+ ['ZIA HALL',hallX(-44),-409,46,19,5,'zia'],
+ ['RESIDENCE',hallX(-2),-450,39,18,7,'tower'],
+ ['RESIDENCE',hallX(-46),-450,33,17,8,'sand'],
  ['ACADEMIC BLOCK',44.5,-285,26,26,9,'sand'],
- ['RESIDENCE',65,-446,29,16,5,'hall'],
- ['SHAHID ABDUL HAMID HALL',-48,-325,34,27,4,'hall'],
- ['TINSHED HALL',-12,-330,20,12,1,'tin'],
- ['TINSHED ANNEX',-12,-348,20,8,1,'tin'],
- ['FOOD COURT',25,-273,11,13,1,'food'],
- ['STUDENT SHOPS',0,-296,12,6,1,'shops'],
+ ['RESIDENCE',hallX(65),-446,29,16,5,'hall'],
+ ['SHAHID ABDUL HAMID HALL',hallX(-48),-325,34,27,4,'hall'],
+ ['TINSHED HALL',hallX(-12),-330,20,12,1,'tin'],
+ ['TINSHED ANNEX',hallX(-12),-348,20,8,1,'tin'],
+ ['FOOD COURT',hallX(25),-277,11,13,1,'food'],
+ ['STUDENT SHOPS',hallX(-2.1),-296,12,6,1,'shops'],
  ['EAST TOWER',71.5,-300,10.6,13,10,'eastTower'],
  ['EAST CONSTRUCTION',73.5,-202,17,34,10,'eastSite']
 ]
 export const landmarks=[
  ['MAIN GATE',0,1],['SHAHEED MINAR',36,-9],['AUDITORIUM',72,-51],
  ['CAFETERIA',82,-21],['POND',pond.x,pond.z],['WATER TOWER',-20,-215],
- ['CENTRAL LIBRARY',-7,-282],['SPORTS FIELD',46,-391],
+ ['CENTRAL LIBRARY',-7,-282],['SPORTS FIELD',hallX(46),-391],
  ...buildings.map(([name,x,z])=>[name,x,z])
 ]
 // Name, camera position, focus point, menu FOV and optional close-up tour FOV.
@@ -200,9 +204,9 @@ const shots=[
  ['CSE & ETE',72.7,1.72,-81.86,80,5.9,-90,63,63],
  ['EEE',57.08,1.71,-141.19,85,4.52,-148.9,58,58],
  ['CENTRAL LIBRARY',-12,3,-250,-7,8,-282,58],
- ['NORTH CAMPUS',-5,65,-234,-9,3,-363,59],
- ['SPORTS FIELD',44,4,-358,43,4,-418,62],
- ['RESIDENTIAL HALLS',-34,6,-351,-45,6,-374,63],
+ ['NORTH CAMPUS',-22,65,-234,-23,3,-363,59],
+ ['SPORTS FIELD',hallX(44),4,-358,hallX(43),4,-418,62],
+ ['RESIDENTIAL HALLS',hallX(-34),6,-351,hallX(-45),6,-374,63],
  ['TRANSPORT',62.8,2,-251,79,3,-266,65],
  ['CAFETERIA',53.1,1.82,-21.5,73.5,4.24,-21.5,55,55],
  ['CSE WALK',60.1,1.72,-81.95,90,4.79,-82.96,58,58],
@@ -211,19 +215,19 @@ const shots=[
  ['ADMIN PASSAGE',-.86,1.76,-35.2,0,3.69,-62,54,54],
  ['POND WALK',.11,1.76,-123,0,3.17,-168,58,58],
  ['GATE LAWN',26.5,1.78,-23,6,2.08,-4,56,56],
- ['TREE COURT',-21.76,1.76,-265.21,-32,1.5,-261,61,61],
- ['HALL ROAD',9,1.72,-358.4,6.7,3.38,-383,61,61],
- ['FIELD WALK',10.82,1.735,-355.9,4, .63,-375,56,56],
+ ['TREE COURT',-22,1.68,-253,-39,3.45,-268,68,68],
+ ['HALL ROAD',hallX(15.7),1.75,-248.9,hallX(14),2.92,-278,67,67],
+ ['FIELD WALK',hallX(10.82),1.735,-355.9,hallX(4), .63,-375,56,56],
  ['LIBRARY WALK',-.72,1.735,-129,1.78,2.1,-149,55,55],
  ['GATE WALK',-3.68,1.735,-11.61,.98,3.31,-1.61,59,59],
- ['FOOD COURT WALK',13.46,1.735,-253.7,14,1.81,-270,59,59],
- ['TINSHED WALK',9.81,1.735,-299.1,9.2,1.38,-315,58,58],
+ ['FOOD COURT WALK',hallX(13.46),1.735,-253.7,hallX(14),1.81,-270,59,59],
+ ['TINSHED WALK',hallX(9.81),1.735,-299.1,hallX(9.2),1.38,-315,58,58],
  ['TOWER WALK',.17,1.735,-65.12,0,1.72,-83,60,60],
  ['AUDITORIUM WALK',42.72,1.735,-61.03,43,3.51,-79,60,60],
- ['TINSHED HALL',8.9,1.71,-340.94,-8,2.23,-341,56],
- ['SHAHID ABDUL HAMID HALL',7.99,1.85,-313.36,-5,2.62,-315,58],
- ['FOOD COURT',14.41,1.71,-267.85,24,1.82,-272,59],
- ['PHYSICAL EDUCATION',25.9,1.72,-304.3,26,2.08,-312,65],
+ ['TINSHED HALL',hallX(8.9),1.71,-340.94,hallX(-8),2.23,-341,56],
+ ['SHAHID ABDUL HAMID HALL',hallX(7.99),1.85,-313.36,hallX(-5),2.62,-315,58],
+ ['FOOD COURT',hallX(14.41),1.71,-271.85,hallX(24),1.82,-276,59],
+ ['PHYSICAL EDUCATION',hallX(25.9),1.72,-304.3,hallX(26),2.08,-312,65],
  ['CE LAB',-58.5,1.76,-134,-59,4.42,-157,57],
  ['URP & CE LAB',-44,2.28,-182,-59,6.5,-203,61],
  ['FLUID MECHANICS',19,1.92,-131,22,3.6,-140,61],
@@ -237,12 +241,12 @@ const shots=[
  ['CAMPUS OVERVIEW',7,214,-197,7,0,-218,108,108],
  [court.name,8.75,1.68,-7.34,court.x,1.01,court.z,59,59],
  [cme.name,-.37,1.735,-154,16,2.86,-157.23,60,60],
- ['ZIA HALL',-33,1.79,-383.75,-44,6.9,-402,61,61],
- ['BLUE WING',10.36,1.87,-389.45,-7,5.7,-388,65,65],
+ ['ZIA HALL',hallX(-33),1.79,-383.75,hallX(-44),6.9,-402,61,61],
+ ['BLUE WING',hallX(10.36),1.87,-389.45,hallX(-7),5.7,-388,65,65],
  ['EAST TOWER',81,2.05,-279,72,13.7,-299,83,83],
  ['SERVICE BLOCK',53.91,1.85,-241,50.5,4.44,-260,60,60],
  ['LAB ANNEX',2.12,1.74,-164.25,17,3,-180,64],
- ['FIELD GATE',6.3,1.79,-326.25,15.32,1.9,-326,58],
+ ['FIELD GATE',hallX(6.3),1.79,-326.25,hallX(15.32),1.9,-326,58],
  ['CIVIL GALLERY',-53.6,1.71,-103.3,-66,3.87,-108,68,68],
  ['CSE TO EEE',58.3,1.735,-70.21,35,3.05,-71.48,59,59],
  ['EEE COURTYARD',68.7,1.74,-150.04,90,5.36,-146.7,56,56],

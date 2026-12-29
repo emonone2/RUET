@@ -1,3 +1,4 @@
+import {hallX,westEdge} from './hall-district.js'
 import {courtTreeBase} from './low-cg.js'
 import {foliage} from './foliage.js'
 import * as T from 'three'
@@ -254,13 +255,13 @@ export function plant(kit){
   if(j===0||j===2||j===5||j===8||j===12||j===15)continue
   tree(pond.x+16*cos(a),pond.z+33*sin(a),1.15)
  }
- for(let i=0;i<2;i++)hedge(23+8*i,-434,8,0,-.75)
- for(let z of [-361,-374,-397,-407,-416,-424])tree(2.83,z,1.21,'marked')
- for(let z of [-358,-377,-383,-402,-412,-423])tree(13.74,z,1.26,'marked')
- for(let x=0;x>=-30;x-=1.65)for(let s of [-1,1])hedge(x,-368+2.69*s,1,0,0)
- for(let z=-360;z>=-422;z-=4.75)hedge(13.4,z,1,0,0)
- for(let z of [-354,-365,-405,-416])palm(19.2,z,9.8)
- for(const [x,z,h] of [[-2.4,-375,1.42],[-2.2,-395,1.31],[6.98,-247,1.73],[-30.2,-262.02,1.41],[-37.5,-257.62,1.32],[-35.6,-267.26,1.22],[7.3,-52.4,1.28],[8.7,-57,1.13],[-6.22,-8.36,1.24]])tree(x,z,h,'marked')
+ for(let i=0;i<2;i++)hedge(hallX(23+8*i),-434,8,0,-.75)
+ for(let z of [-361,-374,-397,-407,-416,-424])tree(hallX(2.83),z,1.21,'marked')
+ for(let z of [-358,-377,-383,-402,-412,-423])tree(hallX(13.74),z,1.26,'marked')
+ for(let x=0;x>=-30;x-=1.65)for(let s of [-1,1])hedge(hallX(x),-368+2.69*s,1,0,0)
+ for(let z=-360;z>=-422;z-=4.75)hedge(hallX(13.4),z,1,0,0)
+ for(let z of [-354,-365,-405,-416])palm(hallX(19.2),z,9.8)
+ for(const [x,z,h] of [[hallX(-2.4),-375,1.42],[hallX(-2.2),-395,1.31],[6.98,-247,1.73],[-30.2,-262.02,1.41],[-50.4,-257.82,1.32],[-52.63,-272.26,1.22],[7.3,-52.4,1.28],[8.7,-57,1.13],[-6.22,-8.36,1.24]])tree(x,z,h,'marked')
  for(let x=14;x<37;x+=4.6){tree(x,-39.26,1.02,'marked');palm(x,-49.14,9)}
  for(let x of [9,17,24,31,39,47,58.2]){
   palm(x,-248.42,10.2+rand()*3)
@@ -268,11 +269,11 @@ export function plant(kit){
  }
  for(let z of [-200,-213,-228,-242,-249])palm(-6.2,z,11.2)
  pine(-11,-267,6.35);pine(1,-266,5.72)
- for(let x of [-28,-35,-37,-39])hedge(x,-269,2,0,.77)
+ for(let x of [-56,-58,-60,-62])hedge(x,-269,2,0,.77)
  // Narrow saplings with slender spreading branches under taller crowns.
  for(let [x,z,h] of [[-5.72,-160,2.03],[-6.17,-163.84,2.7],[-7.93,-141,3.9],[-6.21,-147,2.85],
-  [-21.72,-262.9,2.84],[-27.91,-268.2,3.12],[-35.46,-265.17,2.33],[-27,-260.64,2.68],
-  [5.37,-199,2.42],[6,-205,2.89],[13.72,-372.41,1.75],[2.22,-403,2.6]]){
+  [-21.72,-262.9,2.84],[-22.1,-266.62,2.37],[-51.23,-260.42,2.33],[-27,-260.64,2.68],
+  [5.37,-199,2.42],[6,-205,2.89],[hallX(13.72),-372.41,1.75],[hallX(2.22),-403,2.6]]){
   wood(0x836143,[x,0,z],[x,h*.72,z],.048)
   for(let i=0;i<9;i++){
    const a=i*2.4,r=.51+.16*sin(i*1.82),end=[x+r*cos(a),h*(.83+.167*cos(i)),z+r*sin(a)]
@@ -288,15 +289,15 @@ export function plant(kit){
  // Fill open verges while keeping the roads, lawns and camera approaches clear.
  function verge(x,z){
   if(x>31&&z< -84&&z> -261)return false
-  if(x> -20&&x<6&&z< -357&&z> -404)return false
-  if(x> -30&&x<33&&z< -254&&z> -357)return false
+  if(x>hallX(-20)&&x<hallX(6)&&z< -357&&z> -404)return false
+  if(x>hallX(-30)&&x<hallX(33)&&z< -254&&z> -357)return false
   if(x>0&&x<29&&z<-132&&z>-190)return false
   if(x> -9&&x<12&&z> -169)return false
-  if(x>14&&x<80&&z<-352&&z>-430)return false
+  if(x>hallX(14)&&x<hallX(80)&&z<-352&&z>-430)return false
   if(x>64&&x<93&&(z>-130||z<-162&&z>-180))return false
   if(x<-40&&z>-102||x<-44&&z<-221&&z>-249||x< -44&&z> -156&&z< -127||x>5&&x<30&&z< -190&&z>-211)return false
   if(x>-40&&x<1&&z<-117&&z>-252)return false
-  if(x>-41&&x<10&&z<-255&&z>-303)return false
+  if(x>-41&&z<-255&&((x<28&&z>-265)||(x<10&&z>-303)))return false
   if(buildings.some(([,u,v,w,d])=>Math.abs(x-u)<w/2+3&&Math.abs(z-v-1.5)<d/2+4.8))return false
   if(views.some(([,u,,v])=>hypot(x-u,z-v)<6))return false
   return !roads.some(([a,b,u,v,w])=>{
@@ -304,7 +305,7 @@ export function plant(kit){
    return hypot(a+dx*t-x,b+dz*t-z)<w/2+2
   })
  }
- for(let x=-77;x<98;x+=9)for(let z=-91;z>-463;z-=9){
+ for(let x=-131;x<98;x+=9)for(let z=x< -82?-262:-91;z>-463;z-=9){
   const xx=x+rand()*5,zz=z+rand()*4
   if(verge(xx,zz)&&rand()<.8)tree(xx,zz,.81+rand()*.55,rand()<.17?'flower':'shade')
  }
@@ -316,7 +317,7 @@ export function plant(kit){
  for(const [x,z,h,kind='marked'] of [[65.44,-85.98,1.08],[71.2,-77.11,1.15],[77.12,-71.38,1.22],[96.28,-85.37,.97],
    [41.92,-70.74,1.14],[34.2,-69.6,1.22],[52.1,-70.3,.99],[...court.trees[1],1.28,'court'],
    [21.3,-6.32,1.2],[-30.45,-19.38,1.04],[-38.42,-25.64,1.21],[-26.71,-28.45,.87],
-   [6.08,-77.85,1.1],[-1,-366.1,1.3],[-16,-363.38,1.23],[13.48,-367,1.06],[13.53,-382,1.24]])tree(x,z,h,kind)
+   [6.08,-77.85,1.1],[hallX(-1),-366.1,1.3],[hallX(-16),-363.38,1.23],[hallX(13.48),-367,1.06],[hallX(13.53),-382,1.24]])tree(x,z,h,kind)
  for(let [x,z] of [[65,-87.55],[74.18,-87.75],[68,-77.59],[70.95,-78.1],[67,-76.85],
                   [90.84,-88.93],[96.38,-87.64],[63.3,-78.67],[52.06,-70.25]]){
   hedge(x-1.2,z,4,.71,0,true)
@@ -335,25 +336,25 @@ export function plant(kit){
  for(let x of [45.5,50.5])hedge(x-.72,-35.33,3,.72,0,true)
  for(let z of [-128,-145,-161.51,-172,-188])palm(z===-161.51?6.47:6.1,z,10.27+rand()*3)
  for(let z of [-136,-147,-174,-184])hedge(6.13,z,5,0,-.82)
- hedge(1.8,-359,9,0,-.82);hedge(-35.8,-18.69,5,.71,0);hedge(-30.1,-20.5,4,.69,0)
+ hedge(hallX(1.8),-359,9,0,-.82);hedge(-35.8,-18.69,5,.71,0);hedge(-30.1,-20.5,4,.69,0)
  hedge(6.12,-217,10,0,-.82)
  // Painted trunks and small clipped shrubs frame the two hall entrances.
  for(const [x,z] of [[8.4,-262],[8.21,-271],[8.18,-280],[7.52,-288],[4.52,-298],
-  [19.33,-259],[18.78,-267],[18.9,-281],[16.19,-290],[15.39,-297],
+  [19.33,-259],[18.78,-267],[18.9,-285.1],[16.19,-290],[15.39,-297],
   [3.28,-307],[3.77,-318.7],[2.82,-327],[3.74,-335.91],[2.53,-345],[1.7,-351],
   [14.61,-302],[14.45,-313.3],[14.42,-320.37],[14.5,-330.7],[14.39,-338],[14.02,-349],
-  [-7.8,-311.74],[-10,-319.7],[-13,-337.77],[-18,-344.62],[-26,-331.3]])tree(x,z,1.24,'marked')
- for(const z of [-317,-313,-339,-343])for(let x=-12;x<3;x+=2.4)hedge(x,z,1,0,0)
- for(const z of [-293,-297,-320,-332,-343,-351])hedge(13.96,z,2,0,-.84)
+  [-7.8,-311.74],[-10,-319.7],[-13,-337.77],[-18,-344.62],[-26,-331.3]])tree(hallX(x),z,1.24,'marked')
+ for(const z of [-317,-313,-339,-343])for(let x=-12;x<3;x+=2.4)hedge(hallX(x),z,1,0,0)
+ for(const z of [-293,-297,-320,-332,-343,-351])hedge(hallX(13.96),z,2,0,-.84)
  for(const z of [-96,-104,-127,-138,-148])pine(-6.29,z,9.9)
  for(const z of [-98,-112,-141,-149])hedge(5.37,z,3,0,-1.2,true)
  for(const x of [15,20,25,30,35,40])pine(x,-41,9.6)
  for(let x=-92;x<106;x+=8)tree(x,34+rand()*9,1.22,'far')
  for(let z=-6;z>-464;z-=6){
-  tree(-86-rand()*4,z,1.3,'far')
+  tree(westEdge(z)-4-rand()*4,z,1.3,'far')
   tree(101+rand()*2,z,1.1,'far')
  }
- for(let x=-94;x<99;x+=8)tree(x+rand()*4,-465,1.1,'far')
+ for(let x=-142;x<99;x+=8)tree(x+rand()*4,-465,1.1,'far')
  for(let k=0;k<1250;k++){
   const x=rand()*58-29,z=k<470?rand()*13+4:rand()*-210
   if(z<0&&Math.abs(x)<3)continue
@@ -447,9 +448,9 @@ export function plant(kit){
   pine(-59+side*4.52,-147.75,8.71)
   palm(-59+side*7.44,-64.93,11.31)
   palm(-58+side*10.88,-89.6,12.77)
-  hedge(26+side*1.84,-306.97,6,0,-.71)
-  hedge(-44+side*5.86,-395,7,.66*side,0,true)
-  shrub(-44+side*5.93,-395.7,1.67,1.19,0x97ae3a)
+  hedge(hallX(26+side*1.84),-306.97,6,0,-.71)
+  hedge(hallX(-44+side*5.86),-395,7,.66*side,0,true)
+  shrub(hallX(-44+side*5.93),-395.7,1.67,1.19,0x97ae3a)
   shrub(20+side*2.44,-198.98,1.67,.87,side===1?0xc18f2d:0x9d4c20)
   shrub(88+side*3.54,-290.34,1.57,.88,0x629138)
  }

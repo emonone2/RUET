@@ -1,3 +1,4 @@
+import {atlasBounds} from './layout.js'
 import {routes} from './routes.js'
 
 const $=id=>document.getElementById(id)
@@ -24,12 +25,13 @@ function drawRoute(c,base,route){
  const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...zs),b=Math.max(...zs)
  const scale=Math.min(2.6,196/(r-l||1),452/(b-t||1))
  c.save()
- c.fillStyle='#133b33';c.fillRect(-120,-486,250,530)
- const cx=Math.max(-120+125/scale,Math.min(130-125/scale,(l+r)/2))
- const cz=Math.max(-486+265/scale,Math.min(44-265/scale,(t+b)/2))
- c.translate(5,-221);c.scale(scale,scale);c.translate(-cx,-cz)
- c.drawImage(base,-120,-486,250,530)
- c.fillStyle='#021b2c54';c.fillRect(-120,-486,250,530)
+ c.fillStyle='#133b33';c.fillRect(...atlasBounds)
+ const [x,z,w,h]=atlasBounds
+ const cx=Math.max(x+w/2/scale,Math.min(x+w-w/2/scale,(l+r)/2))
+ const cz=Math.max(z+h/2/scale,Math.min(z+h-h/2/scale,(t+b)/2))
+ c.translate(x+w/2,z+h/2);c.scale(scale,scale);c.translate(-cx,-cz)
+ c.drawImage(base,...atlasBounds)
+ c.fillStyle='#021b2c54';c.fillRect(...atlasBounds)
  const unit=1/scale
  trace(c,route,unit*1.42)
  c.textAlign='center';c.textBaseline='middle';c.font=(16*unit)+'px UI'

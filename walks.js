@@ -1,3 +1,4 @@
+import {hallX} from './hall-district.js'
 import {eastWalks} from './east-walk.js'
 // Frames along the seven phone clips in presentation order.
 // Distances are fitted to the schematic campus. Angles in degrees are unwrapped
@@ -32,7 +33,7 @@ function walk(id,frames,positions,angles){
   // Low-amplitude residual motion from the image tracks, every five frames.
   const i=Math.floor(f/5),a=pans[id][i],b=pans[id][i+1]||a
   const residual=k=>(a[k]+(b[k]-a[k])*(f/5-i))*.01
-  return [x,1.735+.014*Math.sin(f*.346),z,(yaw+residual(0))*deg,(pitch+residual(1))*deg]
+  return [id===1||id===21||id===22?hallX(x):x,1.735+.014*Math.sin(f*.346),z,(yaw+residual(0))*deg,(pitch+residual(1))*deg]
  }}
 }
 export const walks={

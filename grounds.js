@@ -1,3 +1,4 @@
+import {hallX,hallKit,boundary} from './hall-district.js'
 import {pondBank} from './pond.js'
 import {memorial} from './landmarks.js'
 import {roads,pond} from './layout.js'
@@ -27,7 +28,7 @@ export function grounds(kit){
    if(dx< -3.3&&dx> -14.2&&dz<-77&&dz>-87)continue
    if(dx>8&&dx<33&&dz> -49&&dz< -39)continue
    if(dx> -17&&dx<5&&dz< -39&&dz> -63)continue
-   if(dx>1&&dx<9&&dz< -376&&dz> -392)continue
+   if(dx>hallX(1)&&dx<hallX(9)&&dz< -376&&dz> -392)continue
    if(roads.some(([x1,z1,x2,z2,width])=>{
     if(x1===x&&z1===z&&u===x2&&v===z2)return false
     const q=T.MathUtils.clamp(((dx-x1)*(x2-x1)+(dz-z1)*(z2-z1))/((x2-x1)**2+(z2-z1)**2),0,1)
@@ -118,6 +119,25 @@ export function grounds(kit){
  for(let y=.35;y<20;y+=.329)rod(steel,[-20.39,y,-210.27],[-19.61,y,-210.27],.029)
  block(-20,-215,8.8,8.8,4.8,14.45)
  pondBank(kit)
+ sportsField(hallKit(kit))
+ // The western boundary steps out only around the residential district.
+ function wall(xx,a,b){
+  const len=a-b,z=(a+b)/2
+  box(0xa45b45,xx,.8,z,.49,1.6,len);block(xx,z,.49,len,1.65)
+  for(let k=a-4;k>b;k-=8)box(white,xx,.95,k,.67,1.95,.56)
+ }
+ wall(99,0,-460)
+ const {academic,residential,turn}=boundary
+ wall(academic,0,turn)
+ wall(residential,turn,-460)
+ const width=academic-residential,mid=academic-width/2
+ box(0xa45b45,mid,.8,turn,width,1.6,.49);block(mid,turn,width,.49,1.65)
+ for(let x=residential;x<=academic;x+=8)box(white,x,.95,turn,.56,1.95,.67)
+ for(let s of [-1,1])box(steel,-20,.19,-473+s*.82,270,.1,.11)
+ for(let i=-155;i<=115;i++)box(0x62473d,i,.076,-473,.25,.15,2.65)
+}
+
+function sportsField({box,block,rod,label}){
  // North sports field, gates and a steel canopy over the bleachers.
  const lawn=0x89ac4b
  for(let i=0;i<10;i++)box(i%2?lawn:0x87a749,46,.004,-418+i*6,42,.03,6)
@@ -158,14 +178,6 @@ export function grounds(kit){
  }
  for(let side of [-1,1]){box(white,15,2,-390+side*4,1,4,.99);block(15,-390+side*4,1,1,4)}
  box(white,15,4.19,-390,1.41,.57,9.79);label(14.27,4.17,-390,6,.45,'RUET SPORTS FIELD','#3a4853',-PI/2)
- // East and west boundary and railway at the edge of the academic zone.
- for(let s of [-1,1]){
-   const xx=s===1?99:-82
-   box(0xa45b45,xx,.8,-230,.49,1.6,460);block(xx,-230,.49,460,1.65)
-   for(let k=0;k<57;k++)box(white,xx,.95,-4-k*8,.67,1.95,.56)
-   box(steel,0,.19,-473+s*.82,230,.1,.11)
- }
- for(let i=-115;i<=115;i++)box(0x62473d,i,.076,-473,.25,.15,2.65)
 }
 
 // Scatter along actual road segments so diagonal lanes get the same treatment.

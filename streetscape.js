@@ -1,3 +1,4 @@
+import {hallX,hallKit} from './hall-district.js'
 // Local details from the approach, the construction gate and the shaded walks.
 import {lowCG} from './low-cg.js'
 import {car,motorcycle} from './street.js'
@@ -57,11 +58,11 @@ export function streetscape(kit){
  for(let j=0;j<3;j++)box([0xb03521,0x476886,0xb57e58][j],12.92,2.62-j*.15,-143.43,.051,.19,1.34,.48)
  lowCG(kit)
  // The blue shed south of the side lane, facing the painted trees.
- box(0xc8d9dc,-9,1.61,-361.6,9.57,3.22,5.82)
- block(-9,-361.6,9.57,5.82,3.22)
- for(let s of [-1,1])box(0x597974,-9,3.69,-361.6+s*1.57,10.1,.14,3.39,s*.29)
- box(0x446675,-4.18,1.56,-361.65,.115,2.8,1.67)
- utility(kit,[[4,-364.93],[3.54,-374],[3.39,-392.56],[3.64,-407]])
+ box(0xc8d9dc,hallX(-9),1.61,-361.6,9.57,3.22,5.82)
+ block(hallX(-9),-361.6,9.57,5.82,3.22)
+ for(let s of [-1,1])box(0x597974,hallX(-9),3.69,-361.6+s*1.57,10.1,.14,3.39,s*.29)
+ box(0x446675,hallX(-4.18),1.56,-361.65,.115,2.8,1.67)
+ utility(hallKit(kit),[[4,-364.93],[3.54,-374],[3.39,-392.56],[3.64,-407]])
  utility(kit,[[5.22,-197],[5.4,-216],[5.66,-234],[6,-249]])
  car(kit,10.27,-206,.16,0xacae9f)
 }

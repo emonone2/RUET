@@ -1,8 +1,26 @@
 // Run the real simulation with a fixed time step, without waiting for a GPU
 // presentation on every tick. No test hooks are included in the shipping HTML.
+import assert from 'node:assert/strict'
+import {buildings,roads,landmarks,atlasBounds} from './layout.js'
+import {routes} from './routes.js'
 import {chromium} from 'playwright-core'
 import {build} from 'esbuild'
 import {readFileSync} from 'node:fs'
+// The west academic road must continue through the removed residence.
+const hasLane=(x,z,u,v)=>roads.some(([a,b,c,d,w])=>a===x&&b===z&&c===u&&d===v&&w>=7)
+assert.ok(hasLane(-43,-253,-43,-283)&&!hasLane(14,-253,14,-283))
+assert.ok(!buildings.some(([,x,z,w,d])=>Math.abs(x+43)<w/2&&Math.abs(z+282)<d/2))
+const siteX=name=>landmarks.find(([n])=>n===name)[1]
+assert.equal(siteX('CENTRAL LIBRARY'),-7)
+assert.ok(-43<siteX('FOOD COURT')&&siteX('FOOD COURT')<siteX('CENTRAL LIBRARY'))
+for(const name of ['STUDENT SHOPS','TINSHED HALL','TINSHED ANNEX','SHAHID ABDUL HAMID HALL','ZIA HALL'])
+ assert.ok(siteX(name)<-48,name+' should be west of Hall Road')
+const [left,top,width,height]=atlasBounds
+for(const [name,x,z,w,d] of buildings)
+ assert.ok(x-w/2>left&&x+w/2<left+width&&z-d/2>top&&z+d/2<top+height,name+' off map')
+for(const id of ['halls','zia'])
+ assert.deepEqual(routes.find(r=>r.id===id).path.slice(0,3),[[0,-253],[-43,-253],[-43,-273]])
+
 const read=f=>readFileSync(f,'utf8')
 const bundle=await build({stdin:{contents:read('game.js')+`
  window.inspectGame=()=>({step,world,scene,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free,walk,walkTime,pitch,limit})
@@ -40,7 +58,7 @@ try{
   for(const [i,pin] of pins.entries()){
    check(pin.width>5,'empty map pin')
    for(const other of pins.slice(0,i)){
-    check(Math.hypot(pin.x-other.x,pin.y-other.y)>=pin.width-.1,'overlapping pin '+i)
+    check(Math.hypot(pin.x-other.x,pin.y-other.y)>=pin.width-.1,'overlapping pins '+i+' and '+pins.indexOf(other))
    }
   }
   click('roadsTab')
@@ -175,6 +193,7 @@ try{
    check(mini.visible===(id===3),'minibus follows the library clip')
    world.cull(worldCamera,0,true,id,id===1?36:id===22?35:id===21?26:id===4?2:8)
    check(auto.visible===(id!==6),'timed auto on walk '+stop)
+   if([1,21,22].includes(id))check(auto.position.x< -40&&auto.position.x> -52,'hall traffic '+id)
    if(id===4){
     world.cull(worldCamera,0,true,id,56.4)
     check(auto.visible,'second passing auto')
@@ -257,7 +276,7 @@ try{
   const shared=panes(shuttle)[0]?.material
   check(shared&&panes(scene.getObjectByName('Library minibus'))[0]?.material===shared,'moving vehicle glass')
   check(panes(scene).some(m=>m.isInstancedMesh&&m.count>=20&&m.material===shared),'parked vehicle glass')
-  for(const [x,z] of [[70,-82],[58,-143],[5,-16],[0,-154],[10,-367]]){
+  for(const [x,z] of [[70,-82],[58,-143],[5,-16],[0,-154],[-47,-367]]){
    for(let i=0;i<=12;i++){
     world.cull(walk.clone().set(x,1.72,z),i*2.51,true)
     for(const m of life.children)check(m.count<=m.instanceMatrix.count,'campus life buffer capacity')
@@ -307,11 +326,14 @@ try{
   for(let x=-16;x<0;x+=.25)check(canWalk(x,-76.2),'foot passage behind buses at '+x)
   for(let z=-87;z>=-250;z--)check(canWalk(0,z),'central road blocked at '+z)
   for(let z=-87;z>=-249;z--)check(canWalk(58+Math.min(0,z+211)*4/42,z),'lab road blocked at '+z)
-  for(let z=-255;z>=-428;z--){
-   const x=9+5*Math.max(0,Math.min(1,(299+z)/16))
-   check(canWalk(x,z),'residential road blocked at '+z)
+  check(!canWalk(-30.2,-262.02)&&!canWalk(-7,-282),'library tree court and library retained')
+  check(!canWalk(-28,-277)&&!canWalk(-57,-296),'food counters and student shops moved')
+  check(canWalk(-43,-282)&&canWalk(-48,-282),'former residence cleared')
+  for(let z=-253;z>=-428;z-=.25){
+   const x=-48+5*Math.max(0,Math.min(1,(299+z)/16))
+   for(const dx of [-3,0,3])check(canWalk(x+dx,z),'residential road blocked at '+[x+dx,z])
   }
-  for(let x=9;x>=-15;x-=.25){
+  for(let x=-48;x>=-72;x-=.25){
    check(canWalk(x,-341),'tinshed entrance '+x)
    check(canWalk(x,-315),'hall entrance '+x)
   }
@@ -352,7 +374,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'Campus map, 15 walking routes, 64 viewpoints, 48-site distances, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'West Hall Road, food court, campus map, 15 walking routes, 64 viewpoints, 48-site distances, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  },times))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

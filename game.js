@@ -1,8 +1,9 @@
+import {boundary,westEdge} from './hall-district.js'
 import {daylight} from './daylight.js'
 import {cafeteriaHeight} from './cafeteria.js'
 import {terraceHeight} from './gate-walk.js'
 import {memorialHeight} from './landmarks.js'
-import {views as demo,pond,pondHeight,cme,benches,court} from './layout.js'
+import {views as demo,atlasBounds,pond,pondHeight,cme,benches,court} from './layout.js'
 import {followRoute} from './routes.js'
 import {trace} from './route-guide.js'
 import {walks} from './walks.js'
@@ -279,7 +280,7 @@ function limit(origin,dir,max){
  return max
 }
 function free(v,r=.38,fly=false){
- if(fly?(v.x>113||v.x< -95||v.z>82||v.z< -477):(v.x>98||v.x< -81||v.z>28||v.z< -459))return false
+ if(fly?(v.x>113||v.x<boundary.residential-13||v.z>82||v.z< -477):(v.x>98||v.x<westEdge(v.z)+1||v.z>28||v.z< -459))return false
  if(!fly&&(((v.x-pond.x)/pond.rx)**2+((v.z-pond.z)/pond.rz)**2<1||v.x**2/41+(v.z-1.45)**2/14<1))return false
  return !(fly?world.solid:world.blockers).some(b=>b.min.x-r<v.x&&b.max.x+r>v.x&&b.min.z-r<v.z&&b.max.z+r>v.z&&(!fly||v.y+r>b.min.y&&v.y-r<b.max.y))
 }
@@ -446,7 +447,8 @@ function radar(){
  c.rotate(yaw)
  let s=tour?1.32:3.5
  c.globalAlpha=.64
- c.drawImage(chart,(-120-p.x)*s,(-486-p.z)*s,250*s,530*s)
+ const [left,top,w,h]=atlasBounds
+ c.drawImage(chart,(left-p.x)*s,(top-p.z)*s,w*s,h*s)
  c.globalAlpha=1
  if(tour&&walk?.route){
   c.save();c.scale(s,s);c.translate(-p.x,-p.z);trace(c,walk.route,1.75);c.restore()

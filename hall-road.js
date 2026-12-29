@@ -31,6 +31,7 @@ export function roadsideBuilding(kit,x,z,w,d,type){
  shadeSpots.push([x,z,w*1.56,d*1.61])
  if(type==='food'){
   add(finish.pavers,0xcabcae,x,.024,z,w+.87,.098,d+.6)
+  add(finish.pavers,0xcabcae,x-.94,.018,z+d/2+1.38,9.54,.092,2.51)
   tinRoof(kit,x,z,w+1.1,d+1.46,3.85,0x626c74)
   for(let i=-2;i<=2;i++){
    const a=z+i*d*.236
@@ -60,6 +61,18 @@ export function roadsideBuilding(kit,x,z,w,d,type){
    for(let j=0;j<8;j++)add(cyl,j%3?0xc2b377:teal,27.13,1.23,a-1.62+.173*j,.069,.27,.069)
   }
   block(28.76,z,3.6,d,3.6)
+  // End of the tea counter facing the library courtyard.
+  const front=z+6.36
+  box(0x903e2b,29,.32,front,3.04,.64,.08)
+  box(0x28464a,29,2.45,front,2.77,1.12,.11)
+  label(29,2.62,front+.064,2.51,.52,'ফুড কোর্ট','#fff2d6')
+  label(29,2.17,front+.064,2.23,.27,'RUET  •  FOOD COURT','#ffcf87')
+  for(let i=-5;i<=5;i++){
+   const xx=29+i*.26,c=i%2?0xab4633:0xf4ddaf
+   box(c,xx,3.19,front+.31,.26,.07,.82,.21)
+   box(c,xx,3.02,front+.71,.26,.19,.072)
+  }
+  for(let i=-2;i<=2;i++)box(iron,29,1.31+i*.088,front,1.96,.042,.12,.16)
   return
  }
  if(type==='sports'){
@@ -195,11 +208,32 @@ function seating({box,round,add,block,shadeSpots},x,z,chairs){
  block(x,z,chairs?2.13:.43,chairs?2.13:2.51,chairs?.92:.49)
  shadeSpots.push([x,z,chairs?3.48:1.26,4])
 }
+// Face westbound players coming from Central Library. The arrow points
+// to their right, up the lane, leaving the corner and the seat ring clear.
+function junctionSign({box,block,panel}){
+ const x=19.61,z=-258.36,a=1.15
+ for(const side of [-1,1]){
+  const u=x+side*1.21*cos(a),v=z-side*1.21*sin(a)
+  box(iron,u,1.16,v,.087,2.32,.087,0,a)
+  box(0xa8a499,u,.21,v,.24,.42,.24,0,a)
+  block(u,v,.24,.24,2.36)
+ }
+ box(iron,x,2.19,z,3.34,1.05,.11,0,a)
+ panel(x+.061*sin(a),2.19,z+.061*cos(a),3.27,.98,(c,w,h)=>{
+  c.fillStyle='#15517c';c.fillRect(0,0,w,h)
+  c.strokeStyle='#e9efe5';c.lineWidth=5;c.strokeRect(6,6,w-12,h-12)
+  c.fillStyle='#fff';c.font='bold 83px UI';c.fillText('HALL ROAD',35,105,518)
+  c.font='51px Bangla';c.fillText('হল রোড ও ফুড কোর্ট',36,185,514)
+  c.lineWidth=22;c.beginPath();c.moveTo(578,168);c.lineTo(685,61)
+  c.moveTo(596,65);c.lineTo(682,64);c.lineTo(682,151);c.stroke()
+ },a)
+}
 export function hallRoad(kit){
  const {box,add,cyl,block,rod,shadeSpots}=kit
+ junctionSign(kit)
  portal(kit,-.89,-315,false)
  portal(kit,-.94,-341,true)
- utility(kit,[[19.1,-261],[18.97,-278.73],[14.6,-296],[14.21,-311],[14.23,-329],[14.06,-347],[13.87,-355]])
+ utility(kit,[[19.1,-263.3],[18.7,-281.06],[14.6,-296],[14.21,-311],[14.23,-329],[14.06,-347],[13.87,-355]])
  notices(kit,3.47,-312.08,east)
  notices(kit,2.74,-344.37,east)
  stall(kit,20.91,-261.6,0x99442a)
@@ -208,12 +242,11 @@ export function hallRoad(kit){
  stall(kit,3.14,-331.51,0x707887)
  for(let i=0;i<4;i++)stall(kit,18.6+i*3.17,-302.2,i%2?0x24689c:0x28528a)
  for(let i=0;i<7;i++)motorcycle(kit,16.16+i*1.12,-307.85,-.46, i%2?red:ink)
- for(let i=0;i<3;i++)for(let j=0;j<2;j++)seating(kit,21.4+2.94*j,-276.7+i*3.67,true)
- for(let x of [21.64,24.47])seating(kit,x,-264.97,true)
- seating(kit,8.98,-285.48,false)
- car(kit,33,-299,.1,0x313339)
- for(let z of [-260,-290.61,-300,-322,-347]){
-  const x=z===-260?19:14.35
+ for(let i=0;i<3;i++)for(let j=0;j<2;j++)seating(kit,21.4+2.94*j,-280.7+i*3.67,true)
+ for(let x of [21.64,24.47])seating(kit,x,-269,true)
+ seating(kit,6.08,-285.48,false)
+ car(kit,29,-297.15,.1,0x313339)
+ for(const [x,z] of [[8.6,-270],[18.36,-290.61],[14.35,-300],[14.35,-322],[14.35,-347]]){
   box(0xaf9680,x,.53,z,.61,.14,2.52)
   for(let s of [-1,1])box(ivory,x,.24,z+s*.84,.47,.48,.29)
   block(x,z,.61,2.52,.64);shadeSpots.push([x,z,2.12,4.75])

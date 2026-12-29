@@ -1,3 +1,4 @@
+import {hallOffset,hallKit} from './hall-district.js'
 import {surveyBuildings} from './survey-buildings.js'
 import {academicBlock,labAnnex} from './cme.js'
 import {cafeteria} from './cafeteria.js'
@@ -19,7 +20,7 @@ export function architecture(kit){
  const {strip,windowFrame,sideWindow,exterior,doorway,department,hall}=facades(kit)
  // A wing can be part of an open quadrangle, or a complete block.
  function wing(x,z,w,d,n,type,base=0){
-  const h=n*3.38,brickwork=['studio','brick','court'].includes(type)
+  const h=n*3.38,brickwork=['studio','brick'].includes(type)
   const wall=brickwork?brick:type==='lab'?sky:type==='sand'?0xd9cbb4:cream
   const isTall=['tower','sand'].includes(type)
   const band=white
@@ -105,45 +106,20 @@ export function architecture(kit){
   if(name)label(x,3.71,z+3.38*facing,w-.4,.61,name,'#fff9e8',angle)
   for(let j=0;j<3;j++)box(0xc8b5a2,x,.08+j*.114,z+(1.83-j*.29)*facing,w,.14,3.71-j*.59)
  }
- // Pillared gallery, with a clear walkable ground level.
- function gallery(x,z,w,d,high=3.3){
-  box(cream,x,high+.14,z,w,.33,d);block(x,z,w,d,.34,high)
-  box(white,x,high+3,z,w+.45,.28,d+.48);block(x,z,w,d,.28,high+2.85)
-  for(let s of [-1,1]){
-   const count=Math.ceil(w/3.55)|1
-   for(let i=0;i<=count;i++){
-    const xx=x-w/2+i*w/count,zz=z+s*(d/2-.21)
-    add(cyl,white,xx,high/2+1.5,zz,.2,high+3,.2);block(xx,zz,.36,.36,high+3)
-   }
-   for(let j=0;j<4;j++)box(0x544038,x,high+.39+j*.26,z+s*d/2,w,.049,.043)
-  }
- }
+ const district=hallKit(kit)
  const models=surveyBuildings(kit,strip)
  for(const [name,x,z,w,d,n,type] of buildings){
   const custom=models[type]
   if(custom){custom(x,z,w,d,n);continue}
-  if(['shops','tin','food','sports'].includes(type)){roadsideBuilding(kit,x,z,w,d,type);continue}
+  if(['shops','tin','food','sports'].includes(type)){roadsideBuilding(district,x-hallOffset,z,w,d,type);continue}
   if(type==='cme'){academicBlock(kit,strip,n);continue}
   if(type==='annex'){labAnnex(kit,strip,x,z,w,d);continue}
-  if(type==='field'){blueWing(kit,x,z,w,d,n);continue}
+  if(type==='field'){blueWing(district,x-hallOffset,z,w,d,n);continue}
   if(type==='eee'){electrical(kit,x,z,w,d,n,strip);continue}
   if(type==='eastSite'){eastSite(kit,x,z,w,d,n,strip);continue}
   if(type==='cse'){cse(kit,x,z,w,d,strip);continue}
   if(type==='raw'){construction(kit,x,z,w,d,n);continue}
   department(name,x,z,w,d,n)
-  if(type==='court'){
-   for(let s of [-1,1])wing(x+s*(w/2-3.3),z,6.6,d,n,'court')
-   wing(x,z-d/2+3.4,w-13.2,6.8,n,'brick')
-   gallery(x,z+d/2-2,w-13.2,4)
-   box(0xbcae98,x,.006,z,3,.054,d)
-   for(let side of [-1,1]){
-    const xx=x+side*(w/2-4.71)
-    for(let j=0;j<5;j++)box(white,xx+.61*j,1.69*n,z+d/2+1.36,.138,3.38*n,.43)
-    box(trim,xx+1.18,3.35,z+d/2+1.43,4.75,.33,.55)
-   }
-   label(x,3.45,z+d/2+.02,w-14,.36,name)
-   continue
-  }
   if(type==='garage'){
    wing(x,z,w,d,1,'lab',3.86)
    for(let j=0;j<6;j++)for(let a of [-1,1]){
@@ -254,7 +230,7 @@ export function architecture(kit){
  }
  block(-46.46,-110,2,8.7,10.8)
  auditorium(kit)
- hallRoad(kit)
+ hallRoad(district)
  cafeteria(kit)
  library(kit)
 }
