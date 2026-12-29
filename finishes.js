@@ -1,3 +1,4 @@
+import {glazing} from './glazing.js'
 import * as T from 'three'
 
 // Tileable grain at several scales. Generate it once at startup so neither
@@ -8,7 +9,7 @@ export function finishes(texture,special,lite,clock){
  function tile(size,draw){
   const m=texture(size,size,draw)
   m.wrapS=m.wrapT=T.RepeatWrapping
-  m.anisotropy=lite?1:4
+  m.anisotropy=lite?2:8
   return m
  }
  function cloudy(c,n,amount,freq=4){
@@ -46,8 +47,8 @@ export function finishes(texture,special,lite,clock){
     const x=j+(stagger&&(y/h)%2?w/2:0)
     c.fillStyle=colors[Math.floor(random()*colors.length)]
     c.fillRect(x,y,w-1.2,h-1.2)
-    c.fillStyle='#fff2d548';c.fillRect(x,y,w-2,1.3)
-    c.fillStyle='#190e0a39';c.fillRect(x,y+h-3,w-1,1.5)
+    c.fillStyle='#fff2d548';c.fillRect(x,y,w-2,1.3);c.fillRect(x,y+1,1,h-3)
+    c.fillStyle='#190e0a39';c.fillRect(x,y+h-3,w-1,1.5);c.fillRect(x+w-3,y+2,1.4,h-4)
    }
    for(let f of [4,21,128,432])cloudy(c,n,.077,f)
    grit(c,n,20000)
@@ -90,11 +91,25 @@ export function finishes(texture,special,lite,clock){
   const geo=new T.BoxGeometry(),mat=new T.MeshLambertMaterial({map})
   mat.customProgramCacheKey=()=> 'world-scale-'+scale
   mat.onBeforeCompile=s=>{
-   s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`
+   const vary='varying vec3 wall; varying float vertical;\n'
+   s.vertexShader=vary+s.vertexShader.replace('#include <uv_vertex>',`
     #include <uv_vertex>
     vec3 p=(instanceMatrix*vec4(position,1.)).xyz;
     vec3 a=abs(normalize(mat3(instanceMatrix)*normal));
     vMapUv=(a.y>.707?p.xz:(a.x>a.z?p.zy:p.xy))/${scale.toFixed(2)};
+    wall=p; vertical=1.-a.y;
+   `)
+   s.uniforms.weather={value:stoneMap}
+   s.fragmentShader=vary+'uniform sampler2D weather;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+    #include <map_fragment>
+    float h=wall.y;
+    float distanceFromBase=1.-smoothstep(.05,1.14,h);
+    float streak=texture2D(weather,vec2((wall.x+wall.z)*.57,h*.037)).r;
+    float pores=texture2D(weather,vMapUv*4.91).r;
+    float moss=distanceFromBase*smoothstep(.03,.55,.94-streak)*vertical;
+    diffuseColor.rgb*=vec3(1.17,1.17,1.17)*(.84+.23*pores);
+    diffuseColor.rgb*=1.-.19*vertical*(1.-smoothstep(.31,.8,streak));
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.63,.66,.54),moss);
    `)
   }
   special.set(geo,mat)
@@ -110,9 +125,32 @@ export function finishes(texture,special,lite,clock){
    c.beginPath();c.moveTo(x,y);c.lineTo(x+random()*7-3,y+random()*36);c.lineTo(x+random()*5,y+45);c.stroke()
   }
   cloudy(c,n,.19,80);grit(c,n,27000)
+  // Split bark and the fine pale lip on either side of a fissure.
+  for(let i=0;i<840;i++){
+   let x=random()*n,y=random()*n-61
+   c.beginPath();c.moveTo(x,y)
+   for(let k=0;k<8;k++){
+    x+=random()*4-2;y+=1+random()*8;c.lineTo(x,y)
+   }
+   c.lineWidth=.4+random()*1.61;c.strokeStyle='#341f15a3';c.stroke()
+   c.save();c.translate(1.6,0);c.strokeStyle='#fcead95a';c.stroke();c.restore()
+  }
+  for(let j=0;j<28;j++){
+   const x=random()*n,y=random()*n,r=2+random()*5
+   c.strokeStyle='#634230a4'
+   for(let k=0;k<3;k++){c.beginPath();c.ellipse(x,y,r+k*2,r*2+k*3,.11,0,2*Math.PI);c.stroke()}
+  }
  })
  const trunk=new T.CylinderGeometry(.78,1.2,1,9)
- special.set(trunk,new T.MeshLambertMaterial({map:bark}))
+ const wood=new T.MeshLambertMaterial({map:bark})
+ wood.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`
+   #include <uv_vertex>
+   vMapUv.y*=max(1.,length(instanceMatrix[1].xyz)*.68);
+   vMapUv.x+=fract(instanceMatrix[3].x*.169);
+  `)
+ }
+ special.set(trunk,wood)
  // A distant skyline reflected in the tinted panes. Shading uses the actual
  // reflected sight line, including curved windows, without per-window cameras.
  const panorama=texture(2048,512,(c,w,h)=>{
@@ -126,7 +164,7 @@ export function finishes(texture,special,lite,clock){
    let x=random()*w,y=162+random()*57,b=56+random()*84
    c.fillStyle=i%2?'#a99580':'#b8c0bd';c.fillRect(x,y,b,300-y)
    for(let yy=y+5;yy<300;yy+=15)for(let xx=x+6;xx<x+b-10;xx+=11){
-    c.fillStyle='#526566';c.fillRect(xx,yy,7,8)
+    c.fillStyle='#526566';c.fillRect(xx,yy,7,8);c.fillStyle='#c1bcab';c.fillRect(xx+3,yy,.65,8);c.fillRect(xx-1,yy+8,9,1.25)
    }
   }
   for(let i=0;i<74;i++){
@@ -135,52 +173,46 @@ export function finishes(texture,special,lite,clock){
    for(let j=0;j<128;j++){
     c.fillStyle=['#344534','#466048','#273831','#546842','#67824a'][j%5]
     const u=x+random()*93-46,v=y+random()*53-26
-    c.beginPath();c.arc(u,v,2+random()*4,0,Math.PI*2);c.fill()
-    for(let k=0;k<7;k++)c.fillRect(u+random()*17-8,v+random()*17-8,.87+random()*2,1.51)
+    c.beginPath();c.arc(u,v,1+random()*3,0,Math.PI*2);c.fill()
+    for(let k=0;k<11;k++)c.fillRect(u+random()*17-8,v+random()*17-8,.87+random()*2,1.51)
    }
   }
  })
  panorama.wrapS=T.RepeatWrapping
- const glass=new T.MeshBasicMaterial()
- glass.onBeforeCompile=s=>{
-  s.uniforms.horizon={value:panorama};s.uniforms.glazing={value:stoneMap}
-  s.vertexShader='varying vec3 windowPosition,windowNormal; varying vec2 pane; varying float tint;\n'+s.vertexShader.replace('#include <begin_vertex>',`
-    #include <begin_vertex>
-    windowPosition=(instanceMatrix*vec4(position,1.)).xyz;
-    windowNormal=normalize(mat3(instanceMatrix)*normal);
-    pane=uv;
-    tint=fract(sin(dot(instanceMatrix[3].xyz,vec3(13.1,27.3,5.2)))*345.87);
-  `)
-  s.fragmentShader='uniform sampler2D horizon,glazing; varying vec3 windowPosition,windowNormal; varying vec2 pane; varying float tint;\n'+s.fragmentShader.replace('#include <color_fragment>',`
-    #include <color_fragment>
-    vec3 V=normalize(cameraPosition-windowPosition);
-    vec3 N=normalize(windowNormal);
-    vec3 dir=reflect(-V,N);
-    vec2 sampleUV=vec2(atan(dir.x,dir.z)*.159155+.5+dot(windowPosition.xz,vec2(.007,.009)),
-                       .50+dir.y*.66+windowPosition.y*.009);
-    sampleUV.x+=(tint-.5)*.003;
-    float patina=texture2D(glazing,windowPosition.xy*.82+windowPosition.zy*.14).r;
-    vec3 reflection=texture2D(horizon,sampleUV).rgb;
-    reflection*=.71+.38*patina;
-    reflection+=vec3(.19,.18,.16)*smoothstep(.74,.89,texture2D(glazing,sampleUV*5.).r)*smoothstep(.63,.82,sampleUV.y);
-    vec2 dist=min(pane,1.-pane);
-    float edge=smoothstep(0.,.048,min(dist.x,dist.y));
-    float facing=1.-abs(dot(N,V));
-    float blind=(1.-smoothstep(.58,.87,tint))*smoothstep(.52+tint*.35,.54+tint*.35,pane.y);
-    float band=.75+.25*cos(pane.y*128.);
-    vec3 inside=vec3(.013,.033,.044)+blind*band*vec3(.092,.076,.06);
-    vec3 finish=mix(inside,reflection*vec3(.58,.78,.88),.36+.22*tint+.33*facing*facing);
-    diffuseColor.rgb*=mix(vec3(.012,.018,.022),finish,edge);
-  `)
- }
+ const glass=glazing(panorama,stoneMap)
+ const vehicleGlass=glazing(panorama,stoneMap,true)
+ const busWindow=new T.BoxGeometry()
+ special.set(busWindow,vehicleGlass)
  const windowBox=new T.BoxGeometry(),bowWindow=new T.CylinderGeometry(1,1,1,64)
  special.set(windowBox,glass);special.set(bowWindow,glass)
  const clayColors=new Set([0xad543b,0xae4931,0xa45b45,0xa64532])
  const tileColors=new Set([0xbd8c70,0xad7860,0xc89779,0xbb866e,0xd3ab8b,0xc7a480,0xb9896d,0xc8b5a2,0xd2bd9f])
  const paneColors=new Set([0x2c4450,0x41565c,0x45565a,0x354953,0x32424b,0x284550,0x284757])
  const plaster=new Set([0xf3ecda,0xebece5,0xc8d9dc,0xe6e7e1,0xd9cbb4,0xf2f1e8,0xd7d9d4,0xe3e2dd,0xd4d5cb,0xf3f2e9,0xaba69b,0x879188,0xb5b3ab,0xe7dccb,0xb3a99a,0xccbfae,0xd3c3ae])
- const generic=new T.BoxGeometry()
+ // Surrounding blocks are seen above and through the boundary trees.
+ // Keep their repetitive shaded windows in one small, instanced print.
+ const skyline=new T.BoxGeometry()
+ const blocks=tile(512,(c,n)=>{
+  c.fillStyle='#ddd6c8';c.fillRect(0,0,n,n)
+  for(let j=0;j<5;j++){
+   const x=13+100*j
+   c.fillStyle='#77746d';c.fillRect(x,11,84,479)
+   const sky=c.createLinearGradient(0,12,0,490)
+   sky.addColorStop(0,j%2?'#3b515f':'#2e424a')
+   sky.addColorStop(.48,j%2?'#829dad':'#728682')
+   sky.addColorStop(1,'#445559')
+   c.fillStyle=sky;c.fillRect(x+2,20,78,461)
+   c.fillStyle='#baafa4';c.fillRect(x+41,11,3,483);c.fillRect(x,128,83,11)
+   c.fillStyle='#efdfc9';c.fillRect(x-5,489,91,16)
+  }
+ })
+ special.set(skyline,new T.MeshLambertMaterial({map:blocks}))
+ const generic=new T.BoxGeometry(),fittings=new T.BoxGeometry()
+ const detail=new T.MeshLambertMaterial()
+ detail.userData.range=lite?48:80
+ special.set(fittings,detail)
  function surface(c,w,h,d){
+  if(c===0x638090)return skyline
   if(paneColors.has(c))return windowBox
   if(clayColors.has(c))return masonry
   if(tileColors.has(c))return pavers
@@ -211,6 +243,12 @@ export function finishes(texture,special,lite,clock){
   mat.customProgramCacheKey=()=>street?'avenue':'grass'
   mat.onBeforeCompile=s=>{
    s.uniforms.uTime=clock;s.uniforms.stone={value:stoneMap};s.uniforms.gaps={value:gaps}
+   if(street){
+    s.vertexShader='attribute vec4 laneData; varying vec4 roadCoord;\n'+s.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+     roadCoord=laneData;`)
+    s.uniforms.asphaltDetail={value:asphalt}
+    s.fragmentShader='uniform sampler2D asphaltDetail; varying vec4 roadCoord;\n'+s.fragmentShader
+   }
    s.vertexShader='varying vec3 ground;\n'+s.vertexShader.replace('#include <begin_vertex>',`
     #include <begin_vertex>
     ground=(modelMatrix*vec4(position,1.)).xyz;
@@ -263,8 +301,24 @@ export function finishes(texture,special,lite,clock){
      float shade=max(treeLine,fieldLane)*smoothstep(.62,.79,canopy);
      diffuseColor.rgb*=1.-shade*(.37-.56*lightGap);
      diffuseColor.rgb+=vec3(.054,.044,.022)*shade*lightGap;
+     // Local coordinates turn with each lane. Fade ruts out before the
+     // intersection so the world-aligned aggregate crosses it continuously.
+     float lengthMask=smoothstep(.15,2.7,roadCoord.w-abs(roadCoord.z));
+     float lateral=abs(roadCoord.x)+.18*(variation-.69);
+     float border=roadCoord.y-lateral;
+     float tyre=min(abs(lateral-.84),abs(lateral-2.22));
+     float coarse=texture2D(stone,g*1.48).r;
+     float gravel=texture2D(asphaltDetail,g*.414).r;
+     float verge=1.-smoothstep(.01,.97,border+.46*(coarse-.7));
+     float rut=1.-smoothstep(.06,.46,tyre+grit*.18);
+     diffuseColor.rgb*=.73+.26*coarse+.48*gravel;
+     diffuseColor.rgb*=1.-rut*lengthMask*.094;
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.39,.28,.18)*(.46+coarse*.61),verge*lengthMask*.49);
+     diffuseColor.rgb*=1.-.24*lengthMask*(1.-smoothstep(0.,.169,border));
     `:`
-     diffuseColor.rgb*=.51+.75*texture2D(stone,g.yx*.084).r;
+     vec3 grassDetail=texture2D(map,g.yx*.67).rgb;
+     diffuseColor.rgb*=mix(vec3(.87,1.,.94),grassDetail*vec3(6.,4.,12.),.34);
+     diffuseColor.rgb*=.37+.87*texture2D(stone,g.yx*.084).r;
      diffuseColor.rgb+=vec3(.026,.015,.003)*smoothstep(.62,.85,variation);
      float verge=1.-smoothstep(3.,5.4,lane+2.*(shoulder-.53)+1.7*(variation-.62));
      float apron=(1.-smoothstep(8.,10.,abs(g.y+146.5)))*smoothstep(59.,62.,g.x)*(1.-smoothstep(72.,75.,g.x));
@@ -274,7 +328,7 @@ export function finishes(texture,special,lite,clock){
   }
  }
  groundShading(road,true);groundShading(lawn,false)
- return {panorama,surface,mosaic,marble,pavers,terrace,render,trunk,road,lawn,bowWindow,windowBox,
+ return {panorama,generic,fittings,busWindow,vehicleGlass,surface,mosaic,marble,pavers,terrace,render,trunk,road,lawn,bowWindow,windowBox,
   walkway:new T.MeshLambertMaterial({map:path}),stoneMap,
   textured:g=>g!==generic&&g!==render}
 }

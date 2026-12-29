@@ -1,3 +1,4 @@
+import {doorHardware} from './facades.js'
 // South elevation of the CSE wing. The lane runs east, with the portico on
 // the left and the cycle stands on the right when approaching from the west.
 import * as T from 'three'
@@ -87,9 +88,10 @@ export function cse(kit,x,z,w,d,strip){
  for(let j=-3;j<=3;j++)for(let f=0;f<4;f++)for(let side of [-1,1]){
   const a=x+j*span,y=f*floor+1.79,b=side===1?wall:z-d/2
   const door=side===1&&!f&&Math.abs(j)<2
-  box(door?0x282321:glass,a,door?1.52:y,b+.058*side,2.62,door?3:1.81,.16)
+  box(glass,a,door?1.52:y,b+.058*side,2.62,door?3:1.81,.16)
   box(iron,a,y+.44,b+.16*side,2.62,.089,.075)
   for(let k=-1;k<=1;k++)box(iron,a+k*.81,door?1.52:y,b+.17*side,.055,door?3:1.8,.07)
+  if(door)doorHardware(strip,a,.29,b+.294,2.56,2.65)
   if(door)for(let i=-7;i<=7;i++)box(0x171d23,a+i*.17,1.5,b+.235,.026,2.96,.058)
   if(side<0)box(mint,a,y+1.1,b-.17,3.32,.135,.76)
  }

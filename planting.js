@@ -8,7 +8,7 @@ export function plant(kit){
  const {add,leaf,stone,rod,block,shadeSpots,rand,pick,texture,special,lite,finish}=kit
  const {tuft:spray,frond,grass}=foliage(kit)
  const wood=(color,a,b,r)=>rod(color,a,b,r,finish.trunk)
- const crown=new T.SphereGeometry(1,10,8)
+ const crown=new T.SphereGeometry(1,9,7)
  const v=crown.attributes.position
  for(let i=0;i<v.count;i++){
   const a=v.getX(i),b=v.getY(i),c=v.getZ(i)
@@ -16,15 +16,35 @@ export function plant(kit){
   v.setXYZ(i,d*a,b*d,c*d)
  }
  crown.computeVertexNormals()
- const leafTexture=texture(256,256,c=>{
-   c.fillStyle='#8c9b86';c.fillRect(0,0,256,256)
+ // Small leaf clusters break the silhouette at the edge of the canopy.
+ // Keep six seeded draws per leaf so later tree locations stay fixed.
+ const leafTexture=texture(512,512,c=>{
    for(let i=0;i<4800;i++){
-    const x=rand()*256,y=rand()*256
-    c.fillStyle=pick(['#84916f','#ccddb0','#c7cebc','#b1bf99','#9caf8b','#edf5c6'])
-    c.beginPath();c.ellipse(x,y,1+rand()*4,1+rand()*2,rand()*PI,0,PI*2);c.fill()
+    const x=rand()*512,y=rand()*512
+    const shade=pick(['#7a886d','#c7d3b5','#b7c3aa','#a6b28d','#959f80','#e7f2ca'])
+    const l=3+rand()*10,w=1.4+rand()*3.3,angle=rand()*PI
+    c.save();c.translate(x,y);c.rotate(angle)
+    c.fillStyle=shade
+    c.beginPath();c.moveTo(-l,0);c.quadraticCurveTo(.6*l,-2*w,l,0)
+    c.quadraticCurveTo(-.6*l,2*w,-l,0);c.fill()
+    c.fillStyle='#2e443455';c.beginPath();c.moveTo(-l,0)
+    c.quadraticCurveTo(-.6*l,2*w,l,0);c.fill()
+    c.restore()
    }
  })
- special.set(crown,new T.MeshLambertMaterial({map:leafTexture}))
+ const canopy=new T.MeshLambertMaterial({map:leafTexture,alphaTest:.42})
+ canopy.userData.canopy=true
+ canopy.onBeforeCompile=s=>{
+  s.vertexShader='varying float leafLight;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   leafLight=smoothstep(-.87,.87,position.y);
+  `)
+  s.fragmentShader='varying float leafLight;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   #include <map_fragment>
+   diffuseColor.rgb*=mix(vec3(.59,.71,.78),vec3(1.38,1.34,1.07),leafLight);
+  `)
+ }
+ special.set(crown,canopy)
  // A cupped five-petal blossom for beds and flowering shrubs.
  const petals=[],indices=[]
  for(let j=0;j<5;j++){
@@ -79,7 +99,7 @@ export function plant(kit){
    const a=j*2.4,r=j*h*.53/joints,xx=x+dx+r*cos(a)
    const zz=z+r*sin(a)+lean,yy=h*(1.14-.34*j/joints)
    const scale=h*(.266+.087*rand())*(marked?.71:1),l=.23+.092*rand()+.066*(1-j/joints)
-   const color=new T.Color().setHSL(hue,marked?.31:.46,l,T.SRGBColorSpace)
+   const color=new T.Color().setHSL(hue,marked?.335:.4,l,T.SRGBColorSpace)
    if(!far){
     const elbow=[x+dx*.65+r*.54*cos(a),yy*.68,z+r*.54*sin(a)+lean*.72]
     wood(bark,[x+dx*.33,h*.34,z],elbow,h*(marked?.014:.02))
@@ -100,7 +120,7 @@ export function plant(kit){
      }
     }
    }
-   add(crown,color.multiplyScalar(far?1.34:1.53),xx,yy,zz,scale*1.03,scale*.72,scale*.97,rand()*.25,a)
+   add(crown,color.multiplyScalar(far?1.55:1.78),xx,yy,zz,scale*.96,scale*.69,scale*.91,rand()*.25,a)
    if(far){
     wood(bark,[x+dx*.29,h*.36,z],[xx,yy,zz],h*.018)
     for(let k=0;k<5;k++){
@@ -109,7 +129,7 @@ export function plant(kit){
     }
    }else for(let k=0;k<(lite?9:14);k++){
     const angle=k*2.4+a,dy=rand()*1.46-.76
-    const tint=new T.Color().setHSL(hue-.02,marked?.33:.48,.395+dy*.132,T.SRGBColorSpace)
+    const tint=new T.Color().setHSL(hue-.02,marked?.35:.41,.421+dy*.148,T.SRGBColorSpace)
     add(spray,tint,xx+scale*.89*cos(angle),yy+scale*dy,zz+scale*.89*sin(angle),scale*1.62,scale*1.28,scale*.97,-dy,PI/2-angle,rand()*3)
     if(gold&&k%2===0)for(let bud=0;bud<6;bud++){
      const bx=xx+scale*cos(angle)+.13*sin(bud*4),bz=zz+scale*sin(angle)+.17*cos(bud*4)

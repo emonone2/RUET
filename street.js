@@ -3,11 +3,15 @@ const {cos,sin,PI,abs}=Math
 const tire=0x23242a,iron=0x373638,grey=0xb7b4a8,glass=0x284550,white=0xeeeade,red=0xad2a28
 // Parked vehicles use the same instanced parts as the campus. Local +Z is forward.
 const rim=new T.TorusGeometry(.262,.055,6,20)
-function vehicle({box,add,rod,block,shadeSpots},x,z,angle,w,d,h){
+function vehicle({box,add,rod,block,shadeSpots,vehicleWindow},x,z,angle,w,d,h){
  const u=cos(angle),v=sin(angle)
  const point=(a,b,c)=>[x+u*a+v*c,b,z-v*a+u*c]
  const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),angle)
- const part=(color,a,b,c,l,m,n,tilt=0)=>box(color,...point(a,b,c),l,m,n,new T.Quaternion().setFromEuler(new T.Euler(tilt,angle,0,"YXZ")))
+ function part(color,a,b,c,l,m,n,tilt=0){
+  const rotation=new T.Quaternion().setFromEuler(new T.Euler(tilt,angle,0,'YXZ'))
+  if(color===glass)vehicleWindow(...point(a,b,c),l,m,n,rotation)
+  else box(color,...point(a,b,c),l,m,n,rotation)
+ }
  const bar=(a,b,r=.027,color=grey)=>rod(color,point(...a),point(...b),r)
  const shape=(g,color,a,b,c,l,m,n,rx=0,ry=0,rz=0)=>add(g,color,...point(a,b,c),l,m,n,q.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz))))
  const wide=w*abs(u)+d*abs(v),deep=d*abs(u)+w*abs(v)
@@ -154,12 +158,23 @@ export function rickshaw(kit,x,z,angle,paint,driver=false){
  }
  for(let y of [.411,.519,1.361])bar([-.72,y,-1.248],[.72,y,-1.248],.024)
  if(driver){
-  shape(cyl,0x245581,0,1.14,.387,.214,.592,.203)
-  shape(kit.leaf,0xa6734d,0,1.61,.442,.136,.181,.153)
-  shape(kit.leaf,0x261e1d,0,1.706,.426,.147,.122,.162)
+  // Merged into the moving three-wheeler. Hands follow its handlebar.
+  const sphere=new T.SphereGeometry(1,12,8),skin=0xb2764f
+  shape(sphere,0x245581,0,1.116,.388,.222,.343,.148,.071)
+  shape(cyl,skin,0,1.445,.42,.067,.126,.069)
+  shape(sphere,skin,0,1.597,.442,.11,.141,.12)
+  shape(sphere,0x282324,0,1.662,.42,.119,.107,.128)
+  shape(sphere,0x553d34,0,1.505,.498,.079,.052,.064)
+  shape(sphere,skin,0,1.573,.558,.022,.03,.017)
   for(let s of [-1,1]){
-   bar([s*.174,1.344,.41],[s*.28,1.145,.81],.061,0x276b94)
-   bar([s*.114,.879,.43],[s*.21,.738,.782],.1,0x4c453e)
+   shape(sphere,skin,s*.103,1.589,.447,.019,.031,.022)
+   shape(sphere,0x262222,s*.041,1.616,.553,.013,.008,.008)
+   shape(sphere,0x245581,s*.166,1.309,.411,.078,.103,.088)
+   bar([s*.166,1.31,.41],[s*.252,1.128,.572],.07,0x276b94)
+   bar([s*.252,1.128,.57],[s*.28,1.145,.81],.048,skin)
+   shape(sphere,skin,s*.28,1.145,.81,.052,.052,.062)
+   bar([s*.114,.879,.43],[s*.21,.738,.782],.091,0x4c453e)
+   bar([s*.21,.738,.782],[s*.22,.511,.659],.067,0x4c453e)
   }
  }
 }

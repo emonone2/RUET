@@ -35,8 +35,8 @@ function fallingLeaves({scene,lite,rand,pick}){
 
 // A campus shuttle passing on the far lane of the highway, outside the playable
 // bounds. Merge the chassis into a single draw and rotate the wheels separately.
-function shuttle({scene,texture},mini=false){
- const bus=new T.Group(),parts=[],wheels=[]
+function shuttle({scene,texture,finish},mini=false){
+ const bus=new T.Group(),parts=[],panes=[],wheels=[]
  const paint=mini?0xe2e5e4:0xffeac9,belt=mini?0xafb3b1:0x922824,trim=0x373f46,rubber=0x191f25
  function piece(g,c,x,y,z){
   g.translate(x,y,z)
@@ -47,6 +47,7 @@ function shuttle({scene,texture},mini=false){
   g.setAttribute('color',colors)
   parts.push(g)
  }
+ function pane(x,y,z,w,h,d){panes.push(new T.BoxGeometry(w,h,d).translate(x,y,z))}
  function body(c,x,y,z,w,h,d){piece(new T.BoxGeometry(w,h,d),c,x,y,z)}
  body(paint,0,1.72,0,9.42,2.51,2.49)
  body(belt,0,.83,0,9.48,.56,2.54)
@@ -56,13 +57,14 @@ function shuttle({scene,texture},mini=false){
  for(let s of [-1,1]){
   for(let j=-4;j<=4;j++){
    body(trim,j,2.33,s*1.266,.945,1.06,.065)
-   body(0x416377,j,2.34,s*1.305,.86,.96,.032)
+   pane(j,2.34,s*1.305,.86,.96,.032)
    body(0x8f9c9d,j,2.51,s*1.327,.88,.046,.045)
   }
-  body(0x294354,s*4.73,2.22,0,.102,1.3,2.27)
+  pane(s*4.73,2.22,0,.102,1.3,2.27)
   body(trim,s*4.73,.63,0,.238,.22,2.59)
   body(trim,s*4.74,1.23,0,.13,.44,1.41)
   for(let a of [-1,1]){
+   piece(new T.BoxGeometry(.04,.047,.88).rotateX(.186),trim,s*4.812,1.795,a*.55)
    body(s>0?0xffec9c:0xff5536,s*4.77,1.12,a*.96,.069,.32,.34)
    body(trim,4.58,2.24,a*1.52,.12,.46,.14)
    body(trim,4.53,2.43,a*1.33,.12,.074,.53)
@@ -79,7 +81,8 @@ function shuttle({scene,texture},mini=false){
   }
  }
  const shell=new T.Mesh(mergeGeometries(parts),new T.MeshLambertMaterial({vertexColors:true}))
- shell.receiveShadow=true;bus.add(shell)
+ const windows=new T.Mesh(mergeGeometries(panes),finish.vehicleGlass)
+ shell.receiveShadow=true;bus.add(shell,windows)
  const logo=texture(640,48,(c,w,h)=>{
   c.fillStyle='#923027';c.font='36px Bangla';c.textAlign='center';c.textBaseline='middle'
   c.fillText('রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়',w*.5,h*.5,w-8)
@@ -96,16 +99,6 @@ function shuttle({scene,texture},mini=false){
  shadow.rotation.x=-PI/2;shadow.position.y=.057;bus.add(shadow)
  scene.add(bus)
  if(mini){
-  const windshield=new T.Mesh(new T.PlaneGeometry(2.25,1.053),
-   new T.MeshLambertMaterial({map:kitGlass(),color:0x617a80}))
-  function kitGlass(){return texture(512,256,(c,w,h)=>{
-   const tint=c.createLinearGradient(0,0,0,h)
-   tint.addColorStop(0,'#9bb5bd');tint.addColorStop(1,'#46515f')
-   c.fillStyle=tint;c.fillRect(0,0,w,h)
-   c.strokeStyle='#212c39';c.lineWidth=5
-   for(let x of [9,258]){c.beginPath();c.moveTo(x,245);c.lineTo(x+202,213);c.stroke()}
-  })}
-  windshield.rotation.y=PI/2;windshield.position.set(4.79,2.268,0);bus.add(windshield)
   const plate=texture(256,64,c=>{
    c.fillStyle='#293843';c.font='58px UI';c.textAlign='center';c.fillText('RUET',128,54)
   })

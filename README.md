@@ -15,6 +15,10 @@
 
 গেমের ম্যাপে **দিক ও দূরত্ব** চাপলে যেকোনো দুটি জায়গার মধ্যকার সরল দূরত্ব, দিক, তলা ও প্রবেশমুখ দেখাবে। হিসাবটি গেমের স্কেলে।
 
+[পুকুর](https://emonone2.github.io/RUET/#pond) · [CSE ভবন](https://emonone2.github.io/RUET/#cse-ete) · [গাছঘেরা রাস্তা](https://emonone2.github.io/RUET/#lab-avenue)
+
+Explore মোডে কাছ থেকে জানালার পর্দা, বাসের কাচ, গাছের বাকল আর পথচারীদের পোশাক দেখুন। পুকুরে বিপরীত পাড়ের চলমান প্রতিফলন দেখা যায়। ভবন ও গাড়ির কাচে দেখার কোণ অনুযায়ী আঁকা আকাশ আর গাছের প্রতিফলন বদলায়।
+
 A stylized Three.js first-person drone defense game and free-flight campus tour. The scene is inspired by the supplied RUET map, photos and drone footage. Exterior geometry, the skyline and distances are approximate. The game bundles local geometry, fonts, procedural textures and synthesized effects. No external requests are needed to play.
 
 [ভিডিওর পথ ধরে CSE Walk](https://emonone2.github.io/RUET/#cse-walk) · [টিনের গেট ও নতুন ভবন](https://emonone2.github.io/RUET/#new-block) · [প্রশাসনিক ভবন](https://emonone2.github.io/RUET/#administration) · [রুয়েট ক্যাফেটেরিয়া](https://emonone2.github.io/RUET/#cafeteria)
@@ -59,7 +63,9 @@ Run `node render-test.mjs` after building to check WebGL shader compilation in C
 
 - `layout.js` records roads, landmarks and cameras shared by the scene and the map in `navigator.js`.
 - `architecture.js`, `facades.js` and `landmarks.js` model the buildings and memorial steps.
-- `finishes.js` generates textures, tinted glass and projected canopy shading.
+- `finishes.js` generates surface textures, road wear and projected canopy shading. `glazing.js` shades both static and moving glass using a shared synthetic skyline.
+- `daylight.js` samples depth at half resolution and reconstructs contact shadows before applying colour correction. Desktop uses multisampling and touch or software rendering uses edge smoothing.
+- `campus-life.js` animates walkers and riders with instanced parts. Fine details are culled by distance.
 - `grounds.js`, `planting.js` and `foliage.js` model roads, paving, trees, shrubs and wind.
 - `walks.js` with `east-walk.js` and `analysis/pans.json` drive ten automatic tours, including the earlier CSE walk. Tests read timestamps from the frame table. The game bundle only needs the camera tracks.
 - `electrical.js`, `cse.js` and `lab-road.js` cover the EEE courtyard, CSE elevations and the walk to the transport junction.

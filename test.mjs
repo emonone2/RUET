@@ -101,6 +101,7 @@ try{
   check(el('zone').textContent==='CME','CME road view')
   const pond=get().scene.getObjectByName('Campus pond')
   check(pond?.isReflector && pond.scale.x===14.5 && pond.position.z===-155,'pond surface')
+  check(pond.material.uniforms.slopeMap.value?.isDataTexture,'water surface slope field')
   const time=pond.material.uniforms.time
   get().world.cull(get().worldCamera,8)
   check(time.value===8,'water animation clock')
@@ -252,6 +253,16 @@ try{
   key('KeyS');wait(71);key('KeyS',false)
   check(Math.abs(walk.y-1.65)<.02,'memorial descent')
   const shuttle=scene.getObjectByName('Highway shuttle')
+  const panes=object=>object.children.filter(m=>m.material?.name==='Vehicle glazing')
+  const shared=panes(shuttle)[0]?.material
+  check(shared&&panes(scene.getObjectByName('Library minibus'))[0]?.material===shared,'moving vehicle glass')
+  check(panes(scene).some(m=>m.isInstancedMesh&&m.count>=20&&m.material===shared),'parked vehicle glass')
+  for(const [x,z] of [[70,-82],[58,-143],[5,-16],[0,-154],[10,-367]]){
+   for(let i=0;i<=12;i++){
+    world.cull(walk.clone().set(x,1.72,z),i*2.51,true)
+    for(const m of life.children)check(m.count<=m.instanceMatrix.count,'campus life buffer capacity')
+   }
+  }
   const leaves=scene.getObjectByName('Falling leaves')
   world.cull(walk,1)
   const busX=shuttle.position.x,leafY=leaves.instanceMatrix.array[13]

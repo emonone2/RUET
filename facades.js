@@ -46,14 +46,12 @@ export function facades({box,add,cyl,rod,special,lite}){
  }
  function doorway(x,z,w,facing){
   const zz=z+facing*.35
+  doorHardware(strip,x,.401,zz,1.78,2.48,facing===1?0:PI)
   for(const s of [-1,1]){
-   strip(white,x+s*1.91,1.48,zz,.068,2.91,.11)
-   strip(steel,x+s*.152,1.44,zz+.063*facing,.051,.64,.053)
-   for(let y of [1.16,1.72])strip(aluminium,x+s*.152,y,zz,.056,.05,.18)
+   strip(white,x+s*w*.29,1.48,zz,.068,2.91,.11)
    strip(0xfff4c5,x+s*2.16,3.01,z+1.79*facing,1.15,.071,.27)
    box(0x635850,x+s*w*.43,.36,z+2.67*facing,.53,.73,.6)
   }
-  strip(aluminium,x,1.48,zz,.047,2.91,.084)
   for(let h of [.44,2.49])strip(aluminium,x,h,zz,w*.58,.102,.094)
   strip(white,x,3.055,z+facing*3.25,w+.22,.117,.48)
  }
@@ -134,4 +132,20 @@ export function facades({box,add,cyl,rod,special,lite}){
   }
  }
  return {strip,windowFrame,sideWindow,exterior,doorway,department,hall}
+}
+
+// Detail a pair of doors in the plane of an existing recess. Keep grilles,
+// floor heights and access clearances specific to each building.
+export function doorHardware(strip,x,y,z,width,height,angle=0){
+ const u=cos(angle),v=sin(angle)
+ const fit=(c,a,b,q,w,h,d)=>strip(c,x+a*u+q*v,y+b,z+q*u-a*v,w,h,d,0,angle)
+ fit(steel,0,height/2,0,.055,height,.067)
+ fit(steel,0,height-.36,0,width,.077,.082)
+ for(const s of [-1,1]){
+  fit(aluminium,s*(width/2-.038),height/2,0,.076,height,.078)
+  fit(steel,s*width/4,.108,0,width/2-.099,.19,.067)
+  fit(0xbba471,s*.139,1.135,.135,.041,.599,.047)
+  for(let h of [.86,1.41])fit(steel,.139*s,h,.07,.056,.055,.166)
+  fit(0xd7dfd9,s*width*.25,1.45,.041,width*.39,.03,.016)
+ }
 }

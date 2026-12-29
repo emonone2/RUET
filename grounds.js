@@ -7,6 +7,7 @@ const {PI,cos,sin,hypot}=Math
 export function grounds(kit){
  const {finish,box,block,add,cyl,round,rod,label,shadeSpots,rand,pick,leaf,scene,road}=kit
  // One continuous road texture across each junction, with endpoint caps.
+ verges(kit)
  const areas={drive:[],path:[]}
  for(const [x,z,u,v,w] of roads){
   const a=Math.atan2(u-x,v-z),l=hypot(x-u,z-v),path=w<=3
@@ -46,16 +47,18 @@ export function grounds(kit){
   }
  }
  for(const [name,list] of Object.entries(areas)){
-  const pos=[],uv=[],indices=[]
+  const pos=[],uv=[],lane=[],indices=[]
   for(const [x,z,w,l,a] of list){
    const i=pos.length/3
    for(let [u,v] of [[-1,-1],[-1,1],[1,1],[1,-1]]){
     let X=x+cos(a)*w*u/2+sin(a)*l*v/2,Z=z-sin(a)*w*u/2+cos(a)*l*v/2
+    lane.push(w*u/2,w/2,l*v/2,l/2)
     pos.push(X,name==='path'?.003:.012,Z);uv.push(X/(name==='path'?3.45:11),Z/(name==='path'?3.45:11))
    }
    indices.push(i,i+1,i+2,i,i+2,i+3)
   }
   const g=new T.BufferGeometry()
+  g.setAttribute('laneData',new T.Float32BufferAttribute(lane,4))
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals()
   const m=new T.Mesh(g,name==='drive'?road:finish.walkway)
   m.receiveShadow=true;scene.add(m)
@@ -163,4 +166,31 @@ export function grounds(kit){
    box(steel,0,.19,-473+s*.82,230,.1,.11)
  }
  for(let i=-115;i<=115;i++)box(0x62473d,i,.076,-473,.25,.15,2.65)
+}
+
+// Scatter along actual road segments so diagonal lanes get the same treatment.
+// This uses a separate seed and has no effect on map or collision geometry.
+function verges({add,special,lite}){
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute([
+  -.5,0,0, -.14,.07,-.19, .27,.04,-.14, .5,.03,0, .22,.02,.19, -.19,.05,.15, 0,.11,0
+ ],3))
+ g.setIndex([0,1,6,1,2,6,2,3,6,3,4,6,4,5,6,5,0,6]);g.computeVertexNormals()
+ const mat=new T.MeshLambertMaterial({side:T.DoubleSide})
+ mat.userData.range=lite?19:34;special.set(g,mat)
+ let seed=447
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ const hues=[0xbb803e,0x856237,0x988443,0x956d47,0xbb9949,0x856e49,0x908364]
+ for(const [x,z,u,v,w] of roads){
+  if(w<4||w>19)continue
+  const length=hypot(x-u,z-v),a=(u-x)/length,b=(v-z)/length
+  for(let i=1;i<length-1;i+=.4+2.64*rand()){
+   const side=rand()<.5?-1:1
+   for(let k=0;k<6;k++){
+    const t=i+1.3*rand(),q=side*(w/2-.12-1.19*rand()**3)
+    const c=hues[Math.floor(rand()*hues.length)],r=.063+.104*rand()
+    add(g,c,x+a*t+b*q,.017+rand()*.003,z+b*t-a*q,r,r,.92*r,0,rand()*6.28)
+   }
+  }
+ }
 }

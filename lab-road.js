@@ -75,7 +75,7 @@ function lowBlock(kit,x,z,w,d,high,tin=false){
 }
 // A west-facing side elevation across the end of the spur. The first bus
 // visible from the intersection is parked perpendicular to the road.
-function parkedBus({add,round,box,block,label,shadeSpots},x,z){
+function parkedBus({add,vehicleWindow,rod,round,box,block,label,shadeSpots},x,z){
  const belt=0x712933
  box(0xede4d3,x,1.76,z,2.51,2.61,10.24)
  box(belt,x,.75,z,2.58,.67,10.39)
@@ -84,13 +84,16 @@ function parkedBus({add,round,box,block,label,shadeSpots},x,z){
   const a=x+s*1.29
   box(belt,a,1.26,z,.055,.106,10.31)
   for(let k=-4;k<=4;k++){
-   box(glass,a,2.32,z+k*1.12,.052,1.12,1.033)
+   vehicleWindow(a,2.32,z+k*1.12,.052,1.12,1.033)
    box(steel,a+s*.042,2.53,z+k*1.12,.046,.043,1.1)
   }
-  box(glass,x,2.31,z+s*5.13,2.38,1.24,.063)
+  vehicleWindow(x,2.31,z+s*5.13,2.38,1.24,.063)
   box(0xded9ce,x,.94,z+s*5.21,.64,.28,.07)
   box(0x303032,x,.47,z+s*5.21,2.51,.21,.17)
   for(const t of [-1,1]){
+   rod(0x202427,[x+t*.54-.45,1.78,z+s*5.18],[x+t*.54+.39,1.95,z+s*5.18],.025)
+   box(0x373536,a+s*.22,2.36,z+t*4.82,.139,.48,.166)
+   box(steel,a+s*.101,2.53,z+t*4.82,.33,.053,.059)
    box(0xf2e5c9,x+t*.93,1.04,z+s*5.21,.42,.27,.08)
    add(round,0x282628,a,.537,z+t*3.32,.54,.37,.54,0,0,PI/2)
    add(round,steel,a,.537,z+t*3.32,.287,.411,.287,0,0,PI/2)
@@ -101,15 +104,15 @@ function parkedBus({add,round,box,block,label,shadeSpots},x,z){
  shadeSpots.push([x,z,5.6,13.32])
 }
 // Yellow cab and blue dropside bed at the palm avenue footpath.
-function flatbed({box,block,add,round,shadeSpots},x,z){
+function flatbed({box,block,add,round,shadeSpots,vehicleWindow},x,z){
  const yellow=0xe8a625,blue=0x315381
  box(0x373439,x,.59,z,5.92,.32,1.87)
  box(yellow,x-2.15,1.42,z,1.68,1.88,2.18)
- box(glass,x-3.01,1.79,z,.058,.74,2.03)
+ vehicleWindow(x-3.01,1.79,z,.058,.74,2.03)
  box(steel,x-3.03,.71,z,.14,.22,2.17)
  box(blue,x+.99,.88,z,4.27,.25,2.26)
  for(const s of [-1,1]){
-  box(glass,x-2.19,1.81,z+1.093*s,1.22,.71,.061)
+  vehicleWindow(x-2.19,1.81,z+1.093*s,1.22,.71,.061)
   box(blue,x+1,1.28,z+s*1.084,4.28,.62,.11)
   for(let j=-1;j<4;j++)box(0x4879ac,x+j,1.27,z+s*1.16,.063,.63,.054)
   for(const u of [-2.1,2.19]){

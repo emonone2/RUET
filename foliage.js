@@ -17,14 +17,15 @@ export function foliage({texture,special,clock,add,lite}){
   g.addColorStop(1,'rgb('+(green-23)+','+(green-13)+','+(green-64)+')')
   c.beginPath();c.moveTo(0,0);c.bezierCurveTo(.38*len,-w,len*.8,-w,len,0)
   c.bezierCurveTo(len*.65,w,len*.38,w,0,0);c.fillStyle=g;c.fill()
-  c.strokeStyle='#f5ffca8c';c.lineWidth=.84;c.beginPath();c.moveTo(0,0);c.lineTo(.92*len,0);c.stroke()
+  c.strokeStyle='#fffdcfab';c.lineWidth=1.1;c.beginPath();c.moveTo(0,0);c.lineTo(.92*len,0);c.stroke()
   if(len>27)for(let i=1;i<5;i++){
-   c.strokeStyle='#f8ffbb59';c.lineWidth=.61;c.beginPath()
+   c.strokeStyle='#f8ffbb70';c.lineWidth=.78;c.beginPath()
    c.moveTo(i*len*.155,0);c.lineTo((i+1)*len*.155,w*.55);c.stroke()
   }
   c.restore()
  }
- const sprayTex=texture(512,512,c=>{
+ const sprayTex=texture(1024,1024,c=>{
+  c.scale(2,2)
   const twig=(x,y,l,a,depth)=>{
    const endX=x+l*cos(a),endY=y+l*sin(a)
    c.lineWidth=.7+depth*1.25;c.strokeStyle=depth>1?'#7d5839':'#a5a159'
@@ -36,7 +37,7 @@ export function foliage({texture,special,clock,add,lite}){
     }
    }else for(let i=1;i<=7;i++){
     const t=i/7
-    leaf(c,x+l*t*cos(a),y+l*t*sin(a),a+(i%2?1:-1)*(.31+r()*.84),24+r()*26,.19+r()*.13,150+r()*98)
+    leaf(c,x+l*t*cos(a),y+l*t*sin(a),a+(i%2?1:-1)*(.31+r()*.84),19+r()*24,.16+r()*.12,164+r()*91)
    }
   }
   for(let i=0;i<7;i++)twig(256,267,74+r()*16,i*PI*2/7,2)
@@ -48,16 +49,20 @@ export function foliage({texture,special,clock,add,lite}){
    leaf(c,128,1017-t*980,-PI/2+s*(.39+.41*sin(PI*t)),l,.104,163+r()*82)
   }
  })
- const blade=texture(256,128,c=>{
-  for(let i=0;i<190;i++){
+ const blade=texture(512,256,c=>{
+  c.scale(2,2)
+  for(let i=0;i<192;i++){
    let x=r()*256,h=8+105*r()**2,y=128-h
-   c.fillStyle=['#8b962e','#a0b45a','#516921','#6a942c','#b9c16d'][i%5]
-   c.beginPath();c.moveTo(x-2,128);c.quadraticCurveTo(x,128-h*.6,x+sin(x)*h*.35,y);c.lineTo(x+3,128);c.fill()
+   const grad=c.createLinearGradient(0,128,0,y)
+   grad.addColorStop(0,'#35491f');grad.addColorStop(.55,['#649130','#879c53','#466729','#659442','#aaba68'][i%5])
+   grad.addColorStop(1,'#d2cd88');c.fillStyle=grad
+   c.beginPath();c.moveTo(x-1.4,128);c.quadraticCurveTo(x,128-h*.6,x+sin(x)*h*.35,y);c.quadraticCurveTo(x+3.1,128-h*.53,x+1.6,128);c.fill()
   }
  })
  function foliageMaterial(g,map,strength,range){
   const m=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:.35,emissive:0x090e03})
   map.anisotropy=lite?1:2
+  if(map===blade)m.alphaTest=.21
   m.userData.range=range
   m.customProgramCacheKey=()=>'sway'+strength
   m.onBeforeCompile=s=>{
@@ -69,15 +74,24 @@ export function foliage({texture,special,clock,add,lite}){
     float flex=${strength.toFixed(4)}*uv.y*gust;
     transformed.x+=flex;
     transformed.z+=flex*.57;
+    transformed.y+=.19*flex*sin(phase+time*4.6);
     #include <project_vertex>
+   `)
+   // Light filtering through the thin side of a leaf.
+   s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+    vec3 sunlight=normalize(mat3(viewMatrix)*vec3(59.,91.,64.));
+    float thin=max(0.,-dot(normal,sunlight));
+    float rim=1.-abs(dot(normal,normalize(vViewPosition)));
+    outgoingLight+=diffuseColor.rgb*(.31*thin+.16*rim*rim)*vec3(1.38,1.04,.63);
+    #include <opaque_fragment>
    `)
   }
   special.set(g,m)
  }
- const tuft=new T.PlaneGeometry(1,1,3,3),pos=tuft.attributes.position
+ const tuft=new T.PlaneGeometry(1,1,2,2),pos=tuft.attributes.position
  for(let i=0;i<pos.count;i++)pos.setZ(i,.19-.81*(pos.getX(i)**2+pos.getY(i)**2))
  tuft.computeVertexNormals()
- foliageMaterial(tuft,sprayTex,.029,lite?68:111)
+ foliageMaterial(tuft,sprayTex,.029,lite?59:103)
  const frond=new T.PlaneGeometry(1,1,2,9),p=frond.attributes.position
  for(let j=0;j<p.count;j++){
   const t=p.getY(j)+.5
@@ -85,12 +99,20 @@ export function foliage({texture,special,clock,add,lite}){
  }
  frond.computeVertexNormals()
  foliageMaterial(frond,strap,.016,170)
- const herbs=new T.PlaneGeometry(1,1,1,2)
+ // Bow the base in plan to avoid card-like straight edges along the road.
+ const herbs=new T.PlaneGeometry(1,1,6,2)
+ const root=herbs.attributes.position
+ for(let i=0;i<root.count;i++){
+  const x=root.getX(i)
+  root.setZ(i,.14*sin(7*x)+.07*cos(16*x))
+  root.setY(i,root.getY(i)+.083*sin(15*x+1.6))
+ }
+ herbs.computeVertexNormals()
  foliageMaterial(herbs,blade,.084,46)
  function grass(x,z,n,dx,dz){
   for(let i=0;i<n;i++){
-   const xx=x+i*dx,zz=z+i*dz,h=.16+r()*.34
-   for(let j=0;j<2;j++)add(herbs,0xf0f3db,xx,h*.41,zz,1.1+r()*.47,h,1,0,j*1.37+r()*.67)
+   const xx=x+i*dx,zz=z+i*dz,h=.176+r()*.28
+   for(let j=0;j<2;j++)add(herbs,0xf0f3db,xx,h*.47,zz,.94+r()*.33,h,1,0,j*1.37+r()*.67)
   }
  }
  return {tuft,frond,grass}

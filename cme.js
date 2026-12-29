@@ -1,3 +1,4 @@
+import {doorHardware} from './facades.js'
 import * as T from 'three'
 import {cme} from './layout.js'
 
@@ -45,7 +46,7 @@ export function academicBlock(kit,strip,n){
    const u=f+3.3+i*2.58
    box(steel,u,1.34,z+s*2.23,1.62,2.65,.09)
    box(glass,u,1.43,z+s*2.17,1.44,2.24,.05)
-   strip(rail,u,1.37,z+s*2.13,.06,2.52,.055)
+   doorHardware(strip,u,.29,z+s*2.116,1.44,2.24,s>0?Math.PI:0)
    strip(rail,u,2.29,z+s*2.13,1.48,.071,.059)
   }
   box(0x585856,x+1,.24,a,w-1.92,.48,side+.13)

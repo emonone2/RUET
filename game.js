@@ -1,3 +1,4 @@
+import {daylight} from './daylight.js'
 import {cafeteriaHeight} from './cafeteria.js'
 import {terraceHeight} from './gate-walk.js'
 import {memorialHeight} from './landmarks.js'
@@ -22,8 +23,9 @@ try{
  renderer=new T.WebGLRenderer({canvas,antialias:!lite,powerPreference:'high-performance'})
 }catch(e){$('load').textContent='WebGL 2 required. Enable hardware acceleration or try another browser.';throw e}
 renderer.autoClear=false
+const drawWorld=daylight(renderer,lite,touch)
 renderer.shadowMap.enabled=true
-renderer.shadowMap.type=T.PCFSoftShadowMap
+renderer.shadowMap.type=T.PCFShadowMap
 renderer.shadowMap.autoUpdate=false
 renderer.shadowMap.needsUpdate=true
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(66,1,.045,480),worldCamera=cam.position
@@ -34,7 +36,7 @@ const glint=new T.DirectionalLight(0xfff2dc,2.04)
 glint.position.set(-3,6,2);arms.add(glint)
 const {root:gun,flash}=weapon();arms.add(gun)
 function resize(){
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt((lite?520000:touch?1350000:2320000)/(innerWidth*innerHeight))))
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.85,Math.sqrt((lite?640000:touch?1620000:2920000)/(innerWidth*innerHeight))))
  renderer.setSize(innerWidth,innerHeight,false)
  cam.aspect=eye.aspect=innerWidth/innerHeight;eye.fov=cam.aspect<.8?78:59;cam.updateProjectionMatrix();eye.updateProjectionMatrix()
 }
@@ -509,8 +511,8 @@ function frame(ms){
  if(worldCamera.distanceToSquared(shadowAt)>28*28&&worldCamera.y<35){
   shadowAt.copy(worldCamera);world.sunlight(shadowAt.x,shadowAt.z);renderer.shadowMap.needsUpdate=true
  }
- scene.fog.density=.0077-.00335*clamp((worldCamera.y-10)/54,0,1)-.00265*clamp((worldCamera.y-82)/90,0,1)
- renderer.clear();renderer.render(scene,cam)
+ scene.fog.density=.0069-.00285*clamp((worldCamera.y-10)/54,0,1)-.00265*clamp((worldCamera.y-82)/90,0,1)
+ drawWorld(scene,cam)
  showLabels(tour&&!menu&&demo[selected][0]==='CAMPUS OVERVIEW',cam)
  if(!tour||menu){
   const lift=reload>0&&!menu?sin(reload/1.32*PI):0

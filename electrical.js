@@ -1,3 +1,4 @@
+import {doorHardware} from './facades.js'
 // Looking east from Lab Road. The side wings stop at the four-level gallery.
 // The two gate openings straddle the tree in the round-ended brick island.
 import * as T from 'three'
@@ -139,7 +140,8 @@ export function electrical(kit,x,z,w,d,n,strip){
    add(arch,cream,face,y-.84,b,1,1,1,0,-PI/2)
    wall(ivory,face-.12,low+1.21,b-a,.31,2.46,.155)
    if(!f)block(face-.12,b-a,.31,.16,2.46)
-   box(door?0x262626:0x354953,rear-.06,low+1.37,b,.15,door?2.72:1.87,2.03)
+   if(door)doorHardware(strip,rear-.186,.21,b,2,2.5,-PI/2)
+   box(0x354953,rear-.06,low+1.37,b,.15,door?2.72:1.87,2.03)
    for(let k=-3;k<=3;k++)strip(iron,rear-.15,low+1.37,b+.267*k,.03,door?2.72:1.87,.033)
    if(f){
     wall(cream,face-.137,low+.42,b,.29,.91,pitch+.005)

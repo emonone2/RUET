@@ -117,7 +117,7 @@ export function administration(kit,x,z,w,d){
   part(maroon,a,.89,end-5,2.75,.77,10.04)
   part(maroon,a,1.42,end-5,2.75,.12,10.04)
   part(shadow,a,2.65,end+.046,2.34,1.06,.09)
-  part(0x273238,a,2.65,end+.101,2.19,.89,.036)
+  kit.vehicleWindow(x-a,2.65,front-end-.101,2.19,.89,.036)
   for(let k=0;k<7;k++)part(0x454b49,a,2.46+k*.069,end+.125,2.14,.013,.02)
   for(let s of [-1,1]){
    part(0xe1d3b2,a+s*.806,2.39,end+.139,.36,.199,.016)
@@ -132,7 +132,7 @@ export function administration(kit,x,z,w,d){
   for(let s of [-1,1]){
    part(0x572727,a+s*1.12,.99,end+.045,.21,.43,.086)
    for(let k=0;k<3;k++)part([0xb53027,ivory,0xe58031][k],a+s*1.12,.87+k*.124,end+.097,.157,.092,.03)
-   for(let i=0;i<9;i++)part(glass,a+s*1.367,2.54,end-.68-i*1.07,.065,1.24,.94)
+   for(let i=0;i<9;i++)kit.vehicleWindow(x-a-s*1.367,2.54,front-end+.68+i*1.07,.065,1.24,.94)
    for(let e of [end-1.65,end-8.51]){
     add(cyl,shadow,x-a-s*1.23,.55,front-e,.55,.39,.55,0,0,Math.PI/2)
     add(cyl,steel,x-a-s*1.23,.55,front-e,.28,.44,.28,0,0,Math.PI/2)

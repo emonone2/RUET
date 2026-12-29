@@ -30,6 +30,9 @@ export function campus(scene,lite){
   dummy.position.set(x,y,z);dummy.scale.set(w,h,d)
   if(rx.isQuaternion)dummy.quaternion.copy(rx);else dummy.rotation.set(rx,ry,rz)
   dummy.updateMatrix()
+  // Thin mesh and hardware disappear below pixel size long before the
+  // masonry or structural columns. Keep those in separate, near-only tiles.
+  if(g===finish.generic&&Math.max(w*h,w*d,h*d)<.16&&Math.min(w,h,d)<.08)g=finish.fittings
   let key=g.id+' '+Math.floor(x/48)+' '+Math.floor((z+24)/48)
   if(!batches.has(key)) batches.set(key,{g,list:[]})
   batches.get(key).list.push([dummy.matrix.clone(),new T.Color(c)])
@@ -65,7 +68,8 @@ export function campus(scene,lite){
  }
  land(lawn,0,-.05,-180,1400,1400)
  const white=0xf2f1e8,grey=0xd7d9d4,brick=0xae4931,glass=0x284757,metal=0x526475
- const kit={finish,clock,box,block,add,cyl,round,rod,label,panel,shadeSpots,rand,pick,leaf,stone,texture,scene,road,special,lite}
+ const vehicleWindow=(...args)=>add(finish.busWindow,0xffffff,...args)
+ const kit={finish,vehicleWindow,clock,box,block,add,cyl,round,rod,label,panel,shadeSpots,rand,pick,leaf,stone,texture,scene,road,special,lite}
  grounds(kit)
  // Gate, elliptical island and guard house
  for(let [r,y,h,c] of [[7.45,.09,.2,0xd4a78c],[6.9,.19,.14,0xe18866],[6.05,.42,.5,brick],[6.08,.68,.065,0xe6a281],[6,.74,.12,0x476d2e]]){
@@ -156,11 +160,26 @@ export function campus(scene,lite){
    box(old?0x3e8c82:0xa73229,x,.74,z,9.68,.55,2.79)
    box(old?0x487065:0xda482d,x,1.16,z,9.68,.14,2.79)
    for(let s of [-1,1]){
-    for(let i=0;i<9;i++)box(glass,x-4+i,2.37,z+s*1.36,.91,1.01,.04)
-    box(glass,x+s*4.81,2.29,z,.055,1.28,2.42)
+    box(0x26282a,x,2.37,z+s*1.354,9.31,1.12,.024)
+    for(let i=0;i<9;i++)vehicleWindow(x-4+i,2.37,z+s*1.36,.91,1.01,.04)
+    vehicleWindow(x+s*4.81,2.29,z,.055,1.28,2.42)
+    box(0xc5b7a5,x,2.989,z+s*1.37,9.43,.061,.081)
+    for(let j=-4;j<=4;j++){
+     box(0x343533,x+j+.165,2.17,z+s*1.394,.024,.612,.02)
+     box(0x9ea5a2,x+j+.187,2.21,z+s*1.4,.014,.59,.016)
+    }
+    for(let j=-2;j<=2;j++){
+     box(0x512733,x+j*1.63,.864,z+s*1.421,.021,.643,.019)
+     box(0xbab6aa,x+j*1.63+.68,1.051,z+s*1.424,.192,.035,.026)
+    }
     for(let a of [-3.1,3.1]){
      add(cyl,0x222730,x+a,.56,z+s*1.28,.56,.37,.56,PI/2)
-     add(cyl,metal,x+a,.56,z+s*1.28,.3,.4,.3,PI/2)
+     add(round,0x9b9b93,x+a,.56,z+s*1.28,.326,.4,.326,PI/2)
+     add(cyl,metal,x+a,.56,z+s*1.482,.261,.023,.261,PI/2)
+     for(let j=0;j<8;j++){
+      const angle=j*PI/4
+      add(cyl,0xb8bcc0,x+a+.196*Math.cos(angle),.56+.196*Math.sin(angle),z+s*1.5,.032,.036,.032,PI/2)
+     }
     }
    }
    for(let s of [-1,1]){
@@ -171,11 +190,24 @@ export function campus(scene,lite){
     box(metal,x+4.41,2.69,z+s*1.43,.11,.103,.36)
     box(0x253139,x+s*4.86,.572,z,.17,.22,2.74)
     for(let i of [-1,1]){
+     const xx=x+s*4.96
+     box(0x282830,xx,1.09,z+i*1.017,.074,.452,.497)
+     box(0xffefcd,xx+s*.046,1.077,z+i*1.017,.057,.217,.409)
+     box(0xe49340,xx+s*.051,1.238,z+i*1.017,.046,.067,.409)
+     rod(0x20242a,[xx,1.735,z+i*.57-.45],[xx,1.926,z+i*.57+.39],.024)
+     rod(0x313438,[xx,1.64,z+i*.57+.34],[xx,1.821,z+i*.57-.05],.017)
+     box(0xe28332,x+s*4.901,1.215,z+i*1.05,.099,.079,.354)
      box(0xffedc5,x+s*4.87,1.01,z+i*1.04,.13,.32,.38)
      add(cyl,0xbab8af,x+3.1*i,.56,z+s*1.5,.13,.064,.13,PI/2)
     }
     for(let y of [.85,1,1.15,1.3])box(metal,x+s*4.865,y,z,.15,.086,1.36)
     box(metal,x+s*4.85,2.29,z,.068,1.26,.074)
+   }
+   // Split boarding door at the end of the saloon, beyond the sign.
+   for(let s of [-1,1]){
+    for(let i of [-.479,0,.479])box(0x3c3532,x+4+i,1.63,z+s*1.453,.043,2.41,.046)
+    box(0x312c2c,x+4,.502,z+s*1.432,1.03,.093,.19)
+    for(let i of [-1,1])vehicleWindow(x+4+.236*i,1.267,z+s*1.44,.364,.89,.037)
    }
    if(old){
     for(let j=0;j<25;j++){
@@ -196,7 +228,7 @@ export function campus(scene,lite){
   shadeSpots.push([x,z,13.4,5.61])
   box(0x762635,x,.846,z,9.71,.661,2.83)
   for(const s of [-1,1])box(0x762635,x,1.252,z+1.392*s,9.71,.13,.035)
-  box(0x284550,x-4.91,2.34,z,.08,1.4,2.52)
+  vehicleWindow(x-4.91,2.34,z,.08,1.4,2.52)
   box(0xd0ae6f,x-4.927,1.443,z,.08,.408,2.44)
   label(x-4.98,1.47,z,.91,.23,'RUET','#453b35',-PI/2)
  }
@@ -237,7 +269,7 @@ export function campus(scene,lite){
  shadeSpots.push([0,1,20,14],[68,-52,37,32],[-33,-16,15,7],[44,-119,15,7])
  const shadow=texture(128,128,ctx=>{
   const gradient=ctx.createRadialGradient(64,64,0,64,64,64)
-  gradient.addColorStop(0,'#101e2ae0');gradient.addColorStop(.42,'#15283170');gradient.addColorStop(1,'#162b3900')
+  gradient.addColorStop(0,'#15170fa8');gradient.addColorStop(.42,'#171c165d');gradient.addColorStop(1,'#162b3900')
   ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128)
  })
  const ao=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false}),shadeSpots.length)
@@ -248,9 +280,9 @@ export function campus(scene,lite){
  for(const {g,list} of batches.values()){
   const m=new T.InstancedMesh(g,special.get(g)||mat,list.length)
   list.forEach(([matrix,color],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,color)})
-  m.castShadow=!m.material.alphaTest&&!m.material.userData.range;m.receiveShadow=true;scene.add(m)
+  m.castShadow=!!m.material.userData.canopy||(!m.material.alphaTest&&!m.material.userData.range);m.receiveShadow=true;scene.add(m)
   m.computeBoundingSphere()
-  tiles.push([m,m.material.userData.range??260])
+  tiles.push([m,m.material.userData.range??(lite?193:253)])
  }
  // Sky dome with fractal cloud banks
  const skyTexture=texture(2048,512,(ctx,w,h)=>{
@@ -261,13 +293,13 @@ export function campus(scene,lite){
    return ((1-u)*f(a,b)+u*f(a+1,b))*(1-v)+((1-u)*f(a,b+1)+u*f(a+1,b+1))*v
   }
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   let t=Math.max(0,(y/h-.22)/.78),p=t**3.6,c=0
-   for(let i=1;i<=32;i*=2)c+=noise(x/118*i,y/36*i)/i
-   let a=Math.min(1,Math.max(0,(c-1.06)*3.6))*.91
+   let t=Math.max(0,(y/h-.22)/.78),p=t**2.4,c=0
+   for(let i=1;i<=64;i*=2)c+=noise(x/99*i,y/58*i)/i
+   let a=Math.min(1,Math.max(0,(c-1.03)*2.4))*.91
    let l=(x+w*y)*4
-   data.data[l]=(39+192*p)*(1-a)+255*a
-   data.data[l+1]=(131+114*p)*(1-a)+253*a
-   data.data[l+2]=(215+39*p)*(1-a)+249*a
+   data.data[l]=(58+189*p)*(1-a)+255*a
+   data.data[l+1]=(134+107*p)*(1-a)+253*a
+   data.data[l+2]=(208+36*p)*(1-a)+249*a
    data.data[l+3]=255
   }
   ctx.putImageData(data,0,0)
@@ -276,11 +308,11 @@ export function campus(scene,lite){
  const sky=new T.Mesh(new T.SphereGeometry(340,56,28,0,PI*2,0,PI*.55),new T.MeshBasicMaterial({map:skyTexture,side:T.BackSide,fog:false,depthWrite:false}))
  sky.renderOrder=-2;scene.add(sky)
  scene.background=new T.Color(0xdbeaff);scene.fog=new T.FogExp2(0xd3e0ef,.0083)
- scene.add(new T.HemisphereLight(0xd9e3ef,0xeedac6,1.88))
- const sun=new T.DirectionalLight(0xffefd9,2.14)
- sun.castShadow=true;sun.shadow.mapSize.setScalar(lite?1536:2048)
+ scene.add(new T.HemisphereLight(0xd9e8ff,0xffdfbc,1.72))
+ const sun=new T.DirectionalLight(0xfff0d9,2.57)
+ sun.castShadow=true;sun.shadow.mapSize.setScalar(lite?1536:3072)
  Object.assign(sun.shadow.camera,{near:1,far:265,left:-56,right:56,top:56,bottom:-56})
- sun.shadow.normalBias=.038;sun.shadow.bias=-.00015
+ sun.shadow.radius=1.75;sun.shadow.normalBias=.028;sun.shadow.bias=-.00015
  scene.add(sun,sun.target)
  function sunlight(x,z){
   sun.position.set(x+59,91,z+64);sun.target.position.set(x,0,z)
@@ -292,7 +324,7 @@ export function campus(scene,lite){
   clock.value=time;animate(time,camera,explore?id:null,seconds)
   for(const [m,max] of tiles){
    const {center,radius}=m.boundingSphere
-   m.visible=center.distanceTo(camera)<radius+max+(max>120?camera.y:0)
+   m.visible=center.distanceTo(camera)<radius+max+(max>120?camera.y*1.6:0)
   }
  }
  return {blockers,solid,sky,sunlight,cull}

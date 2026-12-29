@@ -1,6 +1,6 @@
 import * as T from 'three'
 const {sin,cos,PI,hypot}=Math
-const hair=0x251e22,shoe=0x21222a,denim=0x324055,skin=0xb47653,strap=0x282830
+const hair=0x251e22,shoe=0x21222a,denim=0x324055,strap=0x282830
 // Each row defines a short fictional walk between two corners of the model.
 // These silhouettes only appear during exploration. They have no hit boxes.
 const paths=[
@@ -54,8 +54,8 @@ export function campusLife({scene,texture}){
   g.addColorStop(0,'#111117aa');g.addColorStop(1,'#15142000')
   c.fillStyle=g;c.fillRect(0,0,64,64)
  })
- const shadow=pool(new T.PlaneGeometry(),48,new T.MeshBasicMaterial({map:blob,transparent:true,depthWrite:false}))
- const oval=pool(new T.SphereGeometry(1,9,7),620)
+ const shadow=pool(new T.PlaneGeometry(),112,new T.MeshBasicMaterial({map:blob,transparent:true,depthWrite:false}))
+ const oval=pool(new T.SphereGeometry(1,10,7),1100)
  const limb=pool(new T.CylinderGeometry(.94,1,1,8),840)
  const wheel=pool(new T.TorusGeometry(.315,.027,6,21),12)
  const pose=new T.Object3D(),part=new T.Object3D(),color=new T.Color()
@@ -67,11 +67,11 @@ export function campusLife({scene,texture}){
  function shape(mesh,c,x,y,z,w,h,d,rx=0,ry=0){
   part.position.set(x,y,z);part.rotation.set(rx,ry,0);part.scale.set(w,h,d);draw(mesh,c)
  }
- function bar(c,a,b,r){
+ function bar(c,a,b,r,mesh=limb){
   dir.set(b[0]-a[0],b[1]-a[1],b[2]-a[2])
   part.position.set(a[0],a[1],a[2]).addScaledVector(dir,.5)
   part.scale.set(r,dir.length()+.024,r)
-  part.quaternion.setFromUnitVectors(up,dir.normalize());draw(limb,c)
+  part.quaternion.setFromUnitVectors(up,dir.normalize());draw(mesh,c)
  }
  function bike(p,motor){
   for(let s of [-1,1]){
@@ -104,36 +104,139 @@ export function campusLife({scene,texture}){
   bar(0x44484e,[-.29,1.01,.336],[.29,1.01,.336],.019)
   shape(oval,shoe,0,.92,-.138,.105,.048,.159)
  }
- function person(p,coat,ride,style,motor=false){
-  const swing=sin(p),base=ride?1.003:.89+.022*cos(p*2)
-  const lean=ride?.164:0,pants=style%3===0?0x24222c:denim
-  shape(shadow,0xffffff,0,.058,0,1.23,ride?2.58:1.32,1,-PI/2)
-  if(ride)bike(p,motor)
+ // Elliptical cross-sections keep a continuous outline from the shirt hem
+ // through the shoulders and from the jaw to the crown of the head.
+ function profile(rings,n=12){
+  const g=new T.BufferGeometry(),vertices=[],triangles=[]
+  rings.forEach(([y,x,z,offset=0],j)=>{
+   for(let i=0;i<n;i++){
+    const a=2*PI*i/n
+    vertices.push(sin(a)*x,y,cos(a)*z+offset)
+    if(j===0)continue
+    const k=(j-1)*n+i,l=(j-1)*n+(i+1)%n
+    triangles.push(k,l,l+n,k,l+n,k+n)
+   }
+  })
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  g.setIndex(triangles);g.computeVertexNormals()
+  return pool(g,48)
+ }
+ const head=profile([
+  [-.139,0,0,.065],[-.128,.047,.06,.058],[-.09,.083,.096,.027],
+  [-.023,.104,.119,.009],[.056,.102,.117],[.107,.086,.098],
+  [.138,.052,.072],[.15,0,0]
+ ],16)
+ const shirt=profile([
+  [-.07,0,0],[-.058,.174,.116],[-.016,.183,.127],[.019,.173,.119],
+  [.093,.166,.112],[.26,.178,.116],[.365,.206,.132],[.439,.209,.118],
+  [.48,.177,.094],[.517,.081,.073],[.522,0,0]
+ ])
+ const pack=profile([
+  [-.23,0,0],[-.222,.122,.067],[-.178,.159,.103],[.069,.157,.099],
+  [.167,.137,.084],[.211,.084,.068],[.213,0,0]
+ ])
+ const trim=pool(new T.BoxGeometry(),620)
+ const sole=pool(new T.SphereGeometry(1,10,5),136)
+ const locks=pool(new T.SphereGeometry(1,8,5),520)
+ const detail=pool(new T.SphereGeometry(1,8,5),820)
+ const zip=pool(new T.CylinderGeometry(1,1,1,6),840)
+ function person(p,coat,ride,style,motor=false,gap=0){
+  const close=gap<14,mid=gap<27
+  const swing=sin(p),base=ride?1.003:.907-.017*cos(p*2)
+  const lean=ride?.146:.018,pants=[0x343439,denim,0x3e494e,0x293039][style%4]
+  const skin=[0xb87856,0xcd9068,0xa96440,0xb87951,0xc58960][style%5]
   const scarf=!ride&&(coat===0x884c6b||coat===0x563584)
-  shape(oval,coat,0,base+.205,lean*.5,.206,.34,.143,lean*1.81)
-  shape(oval,coat,0,base+.434,lean,.243,.12,.148)
-  if(scarf)shape(oval,coat,0,base-.155,0,.244,.484,.194)
-  shape(oval,skin,0,base+.547,lean,.075,.126,.074)
-  shape(oval,skin,0,base+.68,lean+.037,.119,.151,.129)
-  shape(oval,scarf?0x382c4b:hair,0,base+.744,lean-.001,.135,.129,.15)
-  shape(oval,strap,0,base+.272,lean*.49-.166,.173,.24,.102,lean*1.66)
-  shape(oval,0x353844,0,base+.221,lean*.49-.238,.139,.12,.044,lean*1.66)
+  const tuft=scarf?0x402941:[hair,0x241e1e,0x362722,0x1b1b22][style%4]
+  const bag=[0x293141,0x443132,0x1e3942,0x35363a][style%4]
+  const short=!scarf&&!ride&&style%3===2
+  shape(shadow,0xffffff,0,.058,0,1.31,ride?2.58:1.48,1,-PI/2)
+  if(ride)bike(p,motor)
+  shape(shirt,coat,0,base,0,1,1,1,lean*2.1)
+  if(scarf)shape(oval,coat,0,base-.155,0,.222,.411,.17)
+  shape(oval,skin,0,base+.531,lean,.067,.107,.064)
+  const y=base+.672,h=lean+.023
+  shape(head,skin,0,y,h,1,1,1)
+  shape(oval,tuft,0,y+.079,h-.021,.116,.105,.132)
+  shape(oval,tuft,0,y+.006,h-.073,.109,.099,.069,ride?.24:0)
+  if(scarf){
+   shape(oval,tuft,0,y-.119,h-.061,.145,.181,.133)
+   shape(oval,tuft,0,y-.18,h+.038,.138,.081,.108)
+  }
+  if(mid){
+   shape(oval,tuft,.024,y+.124,h+.069,.101,.057,.066,.19)
+   shape(oval,0x393641,0,base+.492,lean,.111,.037,.086)
+   // Campus ID on a two-part fabric lanyard.
+   const z=lean*.57+.151
+   shape(trim,0xe4e4d4,0,base+.211,z,.079,.108,.009,lean*2)
+   shape(trim,0x39799c,0,base+.244,z+.006,.078,.022,.005,lean*2)
+   shape(trim,0x65788b,0,base+.207,z+.009,.034,.035,.005,lean*2)
+   if(!scarf&&style%5===1){
+    shape(oval,0x503428,0,y-.107,h+.078,.068,.043,.044)
+   }
+  }
+  if(close){
+   shape(detail,skin,0,y-.017,h+.129,.018,.033,.018,-.29)
+   shape(detail,0x894b3f,0,y-.065,h+.125,.03,.007,.006)
+   for(let k=-3;k<=3;k++){
+    const a=k*.37
+    shape(locks,tuft,.085*sin(a),y+.117+.021*cos(a+style),h+.081*cos(a),
+     .041,.036+(style%3)*.008,.061,.12,a)
+   }
+  }
+  shape(pack,bag,0,base+.284,lean*.49-.169,1,1,1,lean*1.97)
+  if(mid){
+   const b=lean*.38-.25
+   shape(oval,strap,0,base+.188,b,.137,.106,.041,lean*2)
+   shape(trim,0x778287,0,base+.249,b-.036,.189,.009,.011)
+   shape(trim,0xd8c196,.072,base+.233,b-.042,.009,.029,.009)
+   shape(trim,0xc4b9a3,0,base+.377,lean*.74-.266,.057,.025,.009,lean*2)
+  }
   for(let s of [-1,1]){
    const a=p+(s===1?0:PI)
-   const wrist=ride?[s*.247,1.025,.354]:[s*.27,base-.111+.043*swing*swing,-s*.236*swing+.097]
-   const elbow=ride?[s*.285,1.24,.223]:[s*.254,base+.158,-s*.115*swing]
-   shape(oval,hair,s*.051,base+.692,lean+.152,.012,.009,.008)
-   shape(oval,skin,s*.116,base+.67,lean+.02,.024,.039,.027)
-   bar(coat,[s*.193,base+.42,lean],elbow,.072)
-   bar(coat,elbow,wrist,.056)
-   shape(oval,skin,...wrist,.05,.073,.052)
-   bar(strap,[s*.145,base+.526,lean-.041],[s*.127,base+.247,lean*.54+.123],.022)
+   const wrist=ride?[s*.247,1.025,.354]:[s*.24,base-.095+.06*swing*swing,-s*.212*swing+.082]
+   const elbow=ride?[s*.271,1.24,.201]:[s*.243,base+.159,-s*.112*swing]
+   const shoulder=[s*.184,base+.416,lean*.85]
+   shape(oval,skin,s*.102,y-.006,h+.004,.019,.032,.019)
+   shape(oval,tuft,s*.091,y+.06,h+.014,.021,.068,.073)
+   if(close){
+    shape(detail,0xc09c82,s*.043,y+.012,h+.115,.019,.008,.006)
+    shape(detail,0x261c19,s*.043,y+.011,h+.121,.009,.009,.005)
+    shape(detail,tuft,s*.044,y+.033,h+.113,.029,.006,.007,0,s*.21)
+    if(style%4===2){
+     shape(trim,0x23202a,s*.047,y+.029,h+.132,.096,.009,.008)
+     for(let a of [-1,1])shape(trim,0x30232a,s*.047+.041*a,y+.01,h+.131,.006,.037,.008)
+     shape(trim,0x24232a,s*.047,y-.01,h+.131,.089,.006,.008)
+    }
+   }
+   shape(oval,coat,...shoulder,.071,.07,.087)
+   bar(coat,shoulder,elbow,.068)
+   shape(oval,short?skin:coat,...elbow,.061,.061,.061)
+   bar(short?skin:coat,elbow,wrist,short?.042:.052)
+   shape(oval,skin,wrist[0],wrist[1]-(ride?0:.039),wrist[2],.037,.062,.043)
+   if(mid){
+    shape(oval,short?strap:coat,...wrist,.053,.026,.053)
+    const top=[s*.132,base+.49,lean-.025],front=[s*.128,base+.437,.111+lean*.92]
+    bar(bag,top,front,.025);bar(bag,front,[s*.154,base+.158,.065+lean*.37],.023)
+    bar(strap,[s*.151,base+.153,.073+lean*.37],[s*.157,base+.141,-.11+lean*.3],.016)
+    bar(0x26334d,[s*.078,base+.485,lean+.079],[s*.048,base+.401,lean+.134],.008,zip)
+    bar(0x26334d,[s*.048,base+.401,lean+.134],[0,base+.263,lean*.57+.153],.008,zip)
+    if(close){
+     shape(oval,skin,wrist[0]-s*.026,wrist[1]-.034,wrist[2]+.036,.015,.028,.018)
+     shape(shadow,0x101412,s*.104,.017,.27*sin(a),.319,.491,1,-PI/2)
+    }
+   }
+   const lift=Math.max(0,cos(a))
    const ankle=motor?[s*.188,.393,-.092]:ride?[s*.144,.423+.157*sin(a),.149*cos(a)-.058]:
-      [s*.103,.099+.14*Math.max(0,-cos(a)),.295*sin(a)]
-   const knee=[s*.115,base-.366+(ride&&!motor?.14*sin(a):0),motor?.265:ride?.212+.094*cos(a):.144*sin(a)+.082]
-   bar(pants,[s*.102,base,-lean*.61],knee,.089)
-   bar(pants,knee,ankle,.069)
-   shape(oval,shoe,s*.112,ankle[1]-.015,ankle[2]+.065,.077,.065,.152)
+      [s*.098,.096+.131*lift*lift,.298*sin(a)]
+   const knee=[s*.104,base-.383+(ride&&!motor?.14*sin(a):0),motor?.265:ride?.212+.094*cos(a):.155*sin(a)+.033+.166*lift]
+   bar(pants,[s*.092,base,-lean*.61],knee,.087)
+   shape(oval,pants,...knee,.082,.081,.081)
+   bar(pants,knee,ankle,.065)
+   shape(oval,shoe,ankle[0],ankle[1]-.018,ankle[2]+.054,.073,.061,.142)
+   if(mid){
+    shape(sole,0xbbb7a4,ankle[0],ankle[1]-.068,ankle[2]+.054,.076,.023,.144)
+    if(close)for(let k=0;k<3;k++)shape(trim,0x85838a,ankle[0],ankle[1]+.035-.007*k,ankle[2]+.088+.02*k,.079,.006,.008)
+   }
    if(ride&&!motor)bar(iron,[s*.1,.36,0],ankle,.014)
   }
  }
@@ -154,7 +257,7 @@ export function campusLife({scene,texture}){
     pose.position.set(a,.038,b)
     pose.rotation.y=angle+PI*(phase>1?1:0)
     pose.scale.setScalar(ride?1:.975+.032*(i%3));pose.updateMatrix()
-    person(time*(ride?5.77:5.64)+2.15*i,coats[i],ride,i)
+    person(time*(ride?5.77:5.64)+2.15*i,coats[i],ride,(coats[i]+i)%23,false,gap)
    }
   }
   // Frame 960, then the red bikes crossing at the CME fork (3270–3310).
