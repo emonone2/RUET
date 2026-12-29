@@ -31,6 +31,10 @@ export const labSheds=[
 ]
 // Map rectangle in world coordinates, including the west hall district.
 export const atlasBounds=[-150,-486,280,530]
+// Gate drive runs between the raised terrace and the admin passage. It
+// turns north along the existing west avenue, opposite Architecture.
+export const gateTurn=[-43,-33.6]
+export const busBays=[-4.6,0,4.6]
 export const roads=[]
 function route(width,...points){
  for(let i=1;i<points.length;i++)roads.push([...points[i-1],...points[i],width])
@@ -39,7 +43,9 @@ function route(width,...points){
 route(26,[-190,18.5],[180,18.5])
 route(10,[109,18.5],[109,-271],[120,-381],[159,-477])
 route(18,[0,6],[0,-42])
-route(8,[0,-36],[-21,-36],[-23,-54],[-30,-54],[-43,-65],[-43,-253])
+route(6.2,[0,-36.2],[-20,-36.2],gateTurn)
+route(8,gateTurn,[-43,-65],[-43,-253])
+route(5,[-23,-35.86],[-23,-54],[-30,-54],[-43,-65])
 route(7,[0,-41],[17,-41],[31,-54])
 route(9,[31,-54],[42,-67],[50,-67],[56.5,-69],[58,-74],[58,-82])
 route(4.9,[58,-82],[58,-211],[54,-253])
@@ -84,8 +90,8 @@ route(2.5,[45.4,-253],[45.4,-258])
 route(4,[61,-302],[42,-305],hallPoint(42,-305))
 route(4,[-75,-65],[-75,-253])
 hallLane(4,[-75,-253],[-75,-427])
-route(5,[-40,-65],[-40,-30],[-12,-30])
-route(4,[-40,-30],[-40,-10],[-59,-10])
+route(3,gateTurn,[-49,-33.6],[-49,-24],[-53,-24])
+route(13.7,[-46,-52.75],[-56,-52.75])
 route(3,[-75,-65],[-59,-63])
 route(6,[0,-41],[0,-84])
 route(3,[19,-82],[19,-94])
@@ -178,7 +184,9 @@ export const buildings=[
  ['FOOD COURT',hallX(25),-277,11,13,1,'food'],
  ['STUDENT SHOPS',hallX(-2.1),-296,12,6,1,'shops'],
  ['EAST TOWER',71.5,-300,10.6,13,10,'eastTower'],
- ['EAST CONSTRUCTION',73.5,-202,17,34,10,'eastSite']
+ ['EAST CONSTRUCTION',73.5,-202,17,34,10,'eastSite'],
+ ['GATE TOWER',-64,-24,20,36,10,'westTower'],
+ ['BUS GARAGE',-62,-52.75,13.4,14.2,1,'busGarage']
 ]
 export const landmarks=[
  ['MAIN GATE',0,1],['SHAHEED MINAR',36,-9],['AUDITORIUM',72,-51],
@@ -251,7 +259,10 @@ const shots=[
  ['CSE TO EEE',58.3,1.735,-70.21,35,3.05,-71.48,59,59],
  ['EEE COURTYARD',68.7,1.74,-150.04,90,5.36,-146.7,56,56],
  ['EAST CONSTRUCTION',55.97,1.71,-196,74,12.6,-202,81,81],
- ['EAST ROAD WALK',57.2,1.735,-198,74.2,9.2,-202,69,69]
+ ['EAST ROAD WALK',57.2,1.735,-198,74.2,9.2,-202,69,69],
+ ['GATE TOWER',-22,3.2,-35.9,-61,19.6,-24,68,68],
+ ['BUS GARAGE',-42.25,2.07,-47.56,-60,2.67,-52.75,62,62],
+ ['WEST APPROACH',11.88,78,-44,-44,0,-46,69,69]
 ]
 export const views=shots.map(([name,x,y,z,u,v,w,f,tourFov=69])=>
  [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f,tourFov])

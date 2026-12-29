@@ -148,7 +148,7 @@ export function campus(scene,lite){
    if(i%2===0)rod(grey,[x,6.12,1],[x,6.83,2.34],.045)
   }
  }
- architecture(kit)
+ architecture(kit,bus)
  streetscape(kit)
  labRoad(kit)
  towerRoad(kit)

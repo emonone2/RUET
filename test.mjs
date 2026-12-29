@@ -2,6 +2,7 @@
 // presentation on every tick. No test hooks are included in the shipping HTML.
 import assert from 'node:assert/strict'
 import {buildings,roads,landmarks,atlasBounds} from './layout.js'
+import {gateTowerHeight} from './west-approach.js'
 import {routes} from './routes.js'
 import {chromium} from 'playwright-core'
 import {build} from 'esbuild'
@@ -20,6 +21,16 @@ for(const [name,x,z,w,d] of buildings)
  assert.ok(x-w/2>left&&x+w/2<left+width&&z-d/2>top&&z+d/2<top+height,name+' off map')
 for(const id of ['halls','zia'])
  assert.deepEqual(routes.find(r=>r.id===id).path.slice(0,3),[[0,-253],[-43,-253],[-43,-273]])
+
+const tower=buildings.find(([name])=>name==='GATE TOWER')
+const garage=buildings.find(([name])=>name==='BUS GARAGE')
+assert.equal(tower[5],10)
+for(const [x,step] of [[-48,0],[-49.2,1],[-49.8,2],[-50.5,3]])
+ assert.equal(gateTowerHeight(x,-24),.129*step)
+assert.equal(gateTowerHeight(-50.5,-29),0)
+assert.ok(tower[1]<-43&&garage[1]<-43&&garage[2]+garage[4]/2<tower[2]-tower[4]/2)
+assert.ok(hasLane(-43,-33.6,-43,-65))
+assert.ok(roads.some(([x,z,u,v,w])=>x===-20&&z===-36.2&&u===-43&&v===-33.6&&w>=6))
 
 const read=f=>readFileSync(f,'utf8')
 const bundle=await build({stdin:{contents:read('game.js')+`
@@ -52,7 +63,7 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length===64,'campus directory')
+  check(get().state==='map'&&el('stops').children.length===67,'campus directory')
   const pins=[...el('plot').querySelectorAll('button:not(#zoomRoad)')].map(btn=>btn.getBoundingClientRect())
   check(pins.length===el('stops').children.length,'one pin per stop')
   for(const [i,pin] of pins.entries()){
@@ -63,7 +74,7 @@ try{
   }
   click('roadsTab')
   const choice=el('routeChoice')
-  check(choice.options.length===15&&!el('roadsPanel').hidden,'walking guide')
+  check(choice.options.length===16&&!el('roadsPanel').hidden,'walking guide')
   click('zoomRoad')
   check(el('atlasPanel').classList.contains('magnified'),'expand route map')
   click('atlas')
@@ -93,7 +104,7 @@ try{
    key('KeyM');click('roadsTab')
   }
   click('compareTab')
-  check(!el('measurePanel').hidden&&el('siteA').options.length===48&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
+  check(!el('measurePanel').hidden&&el('siteA').options.length===50&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
   click('reverse')
   check(el('bearing').textContent.startsWith('পূর্ব')&&el('siteB').value==='CME','reverse comparison')
   el('siteA').value='CME';el('siteA').dispatchEvent(new Event('change'))
@@ -326,6 +337,19 @@ try{
   for(let x=-16;x<0;x+=.25)check(canWalk(x,-76.2),'foot passage behind buses at '+x)
   for(let z=-87;z>=-250;z--)check(canWalk(0,z),'central road blocked at '+z)
   for(let z=-87;z>=-249;z--)check(canWalk(58+Math.min(0,z+211)*4/42,z),'lab road blocked at '+z)
+  // The marked L must be open across both halves, including the bend.
+  for(let x=0;x>=-43;x-=.25){
+   const z=-36.2+Math.max(0,-20-x)*2.6/23
+   for(const dz of [-2.4,0,2.4])check(canWalk(x,z+dz),'gate turn blocked '+[x,z+dz])
+  }
+  for(let z=-33.6;z>=-88;z-=.25)for(const dx of [-3,0,3])
+   check(canWalk(-43+dx,z),'west drive blocked '+[dx,z])
+  for(let floor=0;floor<10;floor++)check(!get().free({x:-64,y:2+floor*3.46,z:-24},.3,true),'tower floor '+floor)
+  check(canWalk(-50,-24)&&canWalk(-50,-33.6),'tower entry')
+  for(const z of [-57.35,-52.75,-48.15]){
+   check(!canWalk(-62,z),'missing parked bus '+z)
+   for(let x=-43;x>=-55;x-=.25)check(canWalk(x,z),'garage access '+[x,z])
+  }
   check(!canWalk(-30.2,-262.02)&&!canWalk(-7,-282),'library tree court and library retained')
   check(!canWalk(-28,-277)&&!canWalk(-57,-296),'food counters and student shops moved')
   check(canWalk(-43,-282)&&canWalk(-48,-282),'former residence cleared')
@@ -374,7 +398,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'West Hall Road, food court, campus map, 15 walking routes, 64 viewpoints, 48-site distances, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 16 walking routes, 67 viewpoints, 50-site distances, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  },times))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

@@ -1,3 +1,4 @@
+import {westTower,busGarage} from './west-approach.js'
 import {hallOffset,hallKit} from './hall-district.js'
 import {surveyBuildings} from './survey-buildings.js'
 import {academicBlock,labAnnex} from './cme.js'
@@ -15,7 +16,7 @@ import {buildings} from './layout.js'
 const grey=0xd7d9d4, cream=0xf3ecda, white=0xebece5,sky=0xc8d9dc, brick=0xad543b, trim=0xb94a33
 const glass=0x284550, steel=0x384953, aluminium=0xb6bdbb, dark=0x172934, roof=0xaba69b
 const PI=Math.PI
-export function architecture(kit){
+export function architecture(kit,bus){
  const {finish,box,block,add,cyl,round,rod,label,shadeSpots,rand,pick}=kit
  const {strip,windowFrame,sideWindow,exterior,doorway,department,hall}=facades(kit)
  // A wing can be part of an open quadrangle, or a complete block.
@@ -109,6 +110,8 @@ export function architecture(kit){
  const district=hallKit(kit)
  const models=surveyBuildings(kit,strip)
  for(const [name,x,z,w,d,n,type] of buildings){
+  if(type==='westTower'){westTower(kit,strip,x,z,w,d,n);continue}
+  if(type==='busGarage'){busGarage(kit,bus,x,z,w,d);continue}
   const custom=models[type]
   if(custom){custom(x,z,w,d,n);continue}
   if(['shops','tin','food','sports'].includes(type)){roadsideBuilding(district,x-hallOffset,z,w,d,type);continue}

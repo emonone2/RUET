@@ -1,11 +1,13 @@
 import {hallX,hallPoint} from './hall-district.js'
-import {atlasBounds,labSheds,eee,cme,court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
+import {gateTurn,busBays,atlasBounds,labSheds,eee,cme,court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
 import {sites,measure} from './survey.js'
 import {guide} from './route-guide.js'
 import {walks} from './walks.js'
 const [left,top,width,height]=atlasBounds
 const $=id=>document.getElementById(id)
 export function area(p,yaw=0){
+ if(p.x<=-39&&p.x>=-57&&p.z<=-44.5&&p.z>=-60.5)return 'BUS GARAGE'
+ if(p.x<-8&&p.x>-43&&Math.abs(p.z+35)<4.6)return 'WEST APPROACH'
  if(p.x>=55&&p.x<97&&Math.abs(p.z-eee.z)<14)return p.x>eee.gate&&Math.abs(p.z-eee.z)<9?'EEE COURTYARD':'EEE'
  if(p.x>=56&&p.x<=93&&p.z< -86&&p.z>=-124)return 'CSE & ETE'
  // From the shared road, the pond lies to the left and CME to the right.
@@ -47,6 +49,13 @@ function draw(c){
  c.fillStyle='#e5caa0'
  for(const [x,z,w,d] of labSheds)c.fillRect(x-w/2,z-d/2,w,d)
  for(const [,x,z,w,d,,type] of buildings){
+  if(type==='busGarage'){
+   c.fillStyle='#7998a5';c.fillRect(x-w/2,z-d/2,w,d)
+   c.fillStyle='#fff0cd'
+   for(const dz of busBays)c.fillRect(x-4.4,z+dz-1.35,9.6,2.7)
+   c.fillStyle='#e5caa0'
+   continue
+  }
   if(type==='eee'){
    c.fillRect(x+w/2-eee.back,z-d/2,eee.back,d)
    for(const s of [-1,1])c.fillRect(x-w/2,z+s*d/2,w,-s*eee.wing)
@@ -177,7 +186,7 @@ export function directory(visit,follow){
   const offsets={0:[-3,4],1:[-50,17],2:[38,-9],4:[-15,-24],5:[0,-80],6:[-20,-98],16:[61,-239],18:hallPoint(-44,-373),21:[56,-79],23:[42,-100],22:[89,-75],24:[0,-56],25:[1,-147],26:[15,-31],27:[-24,-261],28:hallPoint(9,-275),29:hallPoint(0,-389),30:[0,-173],31:[-36,-11],
    32:hallPoint(10,-252),33:hallPoint(7,-302),34:[0,-122],35:[48,-56],36:hallPoint(-9,-341),37:hallPoint(-45,-324),
    38:hallPoint(28,-281),39:hallPoint(32,-315),50:[-91,16],51:[16,-5],54:hallPoint(-20,-383),55:[67,-300],56:[48,-262],57:[18,-183],59:[-39,-106],
-   14:[69,-140],60:[58,-115],61:[91,-146],62:[70,-202],63:[50,-219]}
+   14:[69,-140],60:[58,-115],61:[91,-146],62:[70,-202],63:[50,-219],66:gateTurn}
   const [u,v]=offsets[i]||(match?match.slice(1,3):[x,z])
   const btn=document.createElement('button'),pin=document.createElement('button')
   const num=String(i+1).padStart(2,'0')

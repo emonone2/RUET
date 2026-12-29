@@ -178,9 +178,9 @@ export function plant(kit){
   }
  }
  for(let side of [-1,1]){
-   // Keep the earth around the gate benches clear of grass.
-   grass(side*10.99,side>0?-18.6:-4,side>0?29:49,0,-.73)
-   grass(side*12,side>0?-18.86:-5,side>0?26:44,0,-.77)
+   // End the grass before the benches and the turn into the west drive.
+   grass(side*10.99,side>0?-18.6:-4,side>0?29:49,0,side>0?-.73:-.58)
+   grass(side*12,side>0?-18.86:-5,side>0?26:44,0,side>0?-.77:-.62)
    for(let i=0;i<172;i++){
     const z=-85-i*.94
     if(side>0&&z< -124&&z> -165||[-133,-161,-165,-184,-202,-225].some(b=>Math.abs(b-z)<3.9))continue
@@ -202,7 +202,7 @@ export function plant(kit){
    grass(pond.x+(pond.rx+.6)*cos(a),pond.z+(pond.rz+.6)*sin(a),5,-sin(a)*.57,cos(a)*.63)
  }
  // Entrance canopy, canteen lawn, auditorium garden.
- for(let [x,z,h] of [[-19,3,1.5],[22,2,1.34],[-26,-8,1.38],[-36,-5,1.27],[-38,-20,1.12],[-29,-43,1.43],[-34,-43,1.18],[54,-29,1],[57,-6,1.45],[90,-6,1.3],[-15,25,1.4],[25,28,1.35]])tree(x,z,h)
+ for(let [x,z,h] of [[-19,3,1.5],[22,2,1.34],[-26,-8,1.38],[-36,-5,1.27],[-36,-17,1.12],[-29,-46,1.43],[-34,-49,1.18],[54,-29,1],[57,-6,1.45],[90,-6,1.3],[-15,25,1.4],[25,28,1.35]])tree(x,z,h)
  for(let side of [-1,1]){
   for(let z of [-8,-19,-31,-36])if(side===1||z!==-36){
    const x=side*(11.46+rand()),h=(z===-8?.98:1.24)+rand()*.16
@@ -240,7 +240,7 @@ export function plant(kit){
     bloom(0xff5322,53+.89*cos(a),y+.12,zz+.94*sin(a),1.19,a)
    }
    hedge(55,-58+i*14,4,.72,0,true)
-   hedge(-55-i*8,-38,7,0,-.68)
+   hedge(-51,-12-i*25,5,0,-.71,true)
    hedge(13+13*i,-86,6,0,-.81)
    hedge(i?15:-18,-52,9,0,-.67,true)
    hedge(-69+i*20,-88,7,0,-.71,true)
@@ -309,6 +309,9 @@ export function plant(kit){
   const xx=x+rand()*5,zz=z+rand()*4
   if(verge(xx,zz)&&rand()<.8)tree(xx,zz,.81+rand()*.55,rand()<.17?'flower':'shade')
  }
+ // Frame the new entry and leave the turning apron clear of trunks.
+ for(const z of [-9,-19,-40.8])palm(-50.6,z,9.2)
+ for(const z of [-8,-21,-34,-48,-56])tree(-78,z,1.08,'shade')
  for(let x of [21,28,34,43,49])tree(x,1.72,1.57)
  // Canopy along the administration drive. Keep both road forks and bus bays clear.
  for(const [x,z,h] of [[-6.34,-98.12,1.13],[-7.6,-92.41,1.38],[16.9,-53,1.26]])tree(x,z,h)
@@ -316,7 +319,7 @@ export function plant(kit){
  // Blue-and-white tree bases, red ixora and the leafy edges of the walk.
  for(const [x,z,h,kind='marked'] of [[65.44,-85.98,1.08],[71.2,-77.11,1.15],[77.12,-71.38,1.22],[96.28,-85.37,.97],
    [41.92,-70.74,1.14],[34.2,-69.6,1.22],[52.1,-70.3,.99],[...court.trees[1],1.28,'court'],
-   [21.3,-6.32,1.2],[-30.45,-19.38,1.04],[-38.42,-25.64,1.21],[-26.71,-28.45,.87],
+   [21.3,-6.32,1.2],[-30.45,-19.38,1.04],[-37.42,-22.64,1.21],[-26.71,-25.45,.87],
    [6.08,-77.85,1.1],[hallX(-1),-366.1,1.3],[hallX(-16),-363.38,1.23],[hallX(13.48),-367,1.06],[hallX(13.53),-382,1.24]])tree(x,z,h,kind)
  for(let [x,z] of [[65,-87.55],[74.18,-87.75],[68,-77.59],[70.95,-78.1],[67,-76.85],
                   [90.84,-88.93],[96.38,-87.64],[63.3,-78.67],[52.06,-70.25]]){

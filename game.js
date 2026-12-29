@@ -1,6 +1,7 @@
 import {boundary,westEdge} from './hall-district.js'
 import {daylight} from './daylight.js'
 import {cafeteriaHeight} from './cafeteria.js'
+import {gateTowerHeight} from './west-approach.js'
 import {terraceHeight} from './gate-walk.js'
 import {memorialHeight} from './landmarks.js'
 import {views as demo,atlasBounds,pond,pondHeight,cme,benches,court} from './layout.js'
@@ -284,7 +285,7 @@ function free(v,r=.38,fly=false){
  if(!fly&&(((v.x-pond.x)/pond.rx)**2+((v.z-pond.z)/pond.rz)**2<1||v.x**2/41+(v.z-1.45)**2/14<1))return false
  return !(fly?world.solid:world.blockers).some(b=>b.min.x-r<v.x&&b.max.x+r>v.x&&b.min.z-r<v.z&&b.max.z+r>v.z&&(!fly||v.y+r>b.min.y&&v.y-r<b.max.y))
 }
-function ground(x,z){return memorialHeight(x,z)+terraceHeight(x,z)+cafeteriaHeight(x,z)+pondHeight(x,z)}
+function ground(x,z){return gateTowerHeight(x,z)+memorialHeight(x,z)+terraceHeight(x,z)+cafeteriaHeight(x,z)+pondHeight(x,z)}
 function move(dt){
  const k=c=>down[c]?1:0
  turn((k('ArrowRight')-k('ArrowLeft'))*dt*720,(k('ArrowDown')-k('ArrowUp'))*dt*600)
@@ -494,7 +495,7 @@ function step(dt){
    // Keep the landmarks and their foreground details together on phones.
    let entry=entryFov+portrait
    if(walk?.fov&&walkTime!==null)entry=walk.fov(walkTime)+portrait
-   if(name==='EEE'||name==='EEE COURTYARD'||name==='CAFETERIA'||name===court.name||name===cme.name)entry=clamp(2*T.MathUtils.radToDeg(Math.atan(.58/cam.aspect)),entry,105)
+   if(name==='GATE TOWER'||name==='BUS GARAGE'||name==='WEST APPROACH'||name==='EEE'||name==='EEE COURTYARD'||name==='CAFETERIA'||name===court.name||name===cme.name)entry=clamp(2*T.MathUtils.radToDeg(Math.atan(.58/cam.aspect)),entry,105)
    fov=T.MathUtils.lerp(entry,69+portrait,T.MathUtils.smoothstep(offset,1,12))
   }
   cam.fov=fov-zoom*26
