@@ -16,7 +16,7 @@ export function grounds(kit){
   if(w>=21||w===10){
    for(let j=2;j<l;j+=5)box(0xffefb5,x+j*sin(a),.021,z+j*cos(a),.12,.013,2.2,0,a)
   }
-  if(w===18||w>=21||w<4)continue
+  if(w===18||w>=21||w<4||(x===58&&z<=-82)||(z===-133&&u===58))continue
   for(let side of [-1,1])for(let j=1;j<l-1;j+=1.5){
    const dx=x+j*sin(a)+(w/2+.58)*side*cos(a),dz=z+j*cos(a)-(w/2+.58)*side*sin(a)
    // The administration parking apron opens directly onto the east fork.

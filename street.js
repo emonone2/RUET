@@ -72,7 +72,7 @@ export function motorcycle(kit,x,z,angle,paint,cycle=false){
   for(let j=0;j<5;j++)part(grey,s*.204,.458+j*.035,.037,.037,.019,.241)
  }
 }
-function shelter({box,block,rod,shadeSpots},x,z,w,d,count){
+export function shelter({box,block,rod,shadeSpots},x,z,w,d,count){
  box(0x686d6c,x,3.01,z,w+.52,.089,d+.44,-.059)
  block(x,z,w+.52,d+.44,.36,2.84)
  shadeSpots.push([x,z,w*1.52,d*2])

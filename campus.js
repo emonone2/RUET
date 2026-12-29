@@ -1,3 +1,4 @@
+import {labRoad} from './lab-road.js'
 import {towerRoad} from './tower-road.js'
 import {gateWalk} from './gate-walk.js'
 import {roadside} from './walk-landmarks.js'
@@ -144,6 +145,7 @@ export function campus(scene,lite){
  }
  architecture(kit)
  streetscape(kit)
+ labRoad(kit)
  towerRoad(kit)
  gateWalk(kit)
  roadside(kit)

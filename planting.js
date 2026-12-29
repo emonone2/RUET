@@ -1,7 +1,7 @@
 import {courtTreeBase} from './low-cg.js'
 import {foliage} from './foliage.js'
 import * as T from 'three'
-import {pond,parkingTrees,court,buildings,roads,views} from './layout.js'
+import {eee,pond,parkingTrees,court,buildings,roads,views} from './layout.js'
 const {PI,sin,cos,hypot}=Math
 
 export function plant(kit){
@@ -160,7 +160,12 @@ export function plant(kit){
    // Keep the earth around the gate benches clear of grass.
    grass(side*10.99,side>0?-18.6:-4,side>0?29:49,0,-.73)
    grass(side*12,side>0?-18.86:-5,side>0?26:44,0,-.77)
-   grass(58+side*6,-85,215,0,-.77)
+   for(let i=0;i<172;i++){
+    const z=-85-i*.94
+    if(side>0&&z< -124&&z> -165||[-133,-161,-165,-184,-202,-225].some(b=>Math.abs(b-z)<3.9))continue
+    const x=58+Math.min(0,z+211)*4/42
+    grass(x+side*(3.9+.75*sin(i)),z,1,0,0)
+   }
    for(let i=0;i<204;i++){
     const z=-89-i*.78
     const junctions=side>0?[-133,-153.8,-164.7,-189,-225]:[-119,pond.z,-193]
@@ -194,14 +199,14 @@ export function plant(kit){
   hedge(53,-51+1.1*a,2,0,a*.72,true)
   hedge(56,-51+7*a,5,0,.53*a,true)
   pine(55,-51+a*10,7)
-  for(let z of [-149,-183,-198,-231])tree(58+a*5.8,z,.97)
+
   for(let z of [-89,-114,-137,-166,-202,-231])tree(a*5.65,z===-166?-169:z,1.04,z===-166||z===-231?'marked':'shade')
  }
  pine(53,-49.35,9.1)
  for(let x of [-31,-21,17,25,31])pine(x,-59,8+rand()*3)
  for(let x of [-11.61,-1])palm(x,-268,10.8)
  hedge(-16,-269,7,.71,0,true);hedge(-5,-271,8,.71,0,true)
- for(let [x,z] of [[-31,-12],[-23,-15],[-34,-50],[-50,-5],[62,-6],[50,-63],[89,-49],[93,-62],[93,-119],[45,-117],[19,-123],[33,-124],[-35,-116],[-32,-133],[-28,-199],[-31,-231],[28,-258],[32,-271],[85,-413],[22,-430]]){
+ for(let [x,z] of [[-31,-12],[-23,-15],[-34,-50],[-50,-5],[62,-6],[50,-63],[89,-49],[93,-62],[19,-123],[33,-124],[-35,-116],[-32,-133],[-28,-199],[-31,-231],[28,-258],[32,-271],[85,-413],[22,-430]]){
   if(!views.some(([,u,,v])=>hypot(x-u,z-v)<6))tree(x,z,.97)
  }
  for(let i=0;i<2;i++){
@@ -218,7 +223,7 @@ export function plant(kit){
    hedge(13+13*i,-86,6,0,-.81)
    hedge(i?15:-18,-52,9,0,-.67,true)
    hedge(-69+i*20,-88,7,0,-.71,true)
-   hedge(74+i*12,-122,10,0,-.82)
+
  }
  for(let j=0;j<52;j++){
   const a=PI*j/26
@@ -237,7 +242,7 @@ export function plant(kit){
  for(let z of [-354,-365,-405,-416])palm(19.2,z,9.8)
  for(const [x,z,h] of [[-2.4,-375,1.42],[-2.2,-395,1.31],[6.98,-247,1.73],[-30.2,-262.02,1.41],[-37.5,-257.62,1.32],[-35.6,-267.26,1.22],[7.3,-52.4,1.28],[8.7,-57,1.13],[-6.22,-8.36,1.24]])tree(x,z,h,'marked')
  for(let x=14;x<37;x+=4.6){tree(x,-39.26,1.02,'marked');palm(x,-49.14,9)}
- for(let x of [9,17,24,31,39,47,53]){
+ for(let x of [9,17,24,31,39,47,58.2]){
   palm(x,-248.42,10.2+rand()*3)
   if(x<28&&x>10)palm(x,-257.5,11+rand()*3)
  }
@@ -262,6 +267,7 @@ export function plant(kit){
  for(let x of [-36.54,-38.47])for(let z of [-131,-144,-158,-172,-181])hedge(x,z,4,0,-1.04)
  // Fill open verges while keeping the roads, lawns and camera approaches clear.
  function verge(x,z){
+  if(x>31&&z< -84&&z> -261)return false
   if(x> -20&&x<6&&z< -357&&z> -404)return false
   if(x> -30&&x<33&&z< -254&&z> -357)return false
   if(x>0&&x<29&&z<-132&&z>-190)return false
@@ -292,7 +298,7 @@ export function plant(kit){
    [21.3,-6.32,1.2],[-30.45,-19.38,1.04],[-38.42,-25.64,1.21],[-26.71,-28.45,.87],
    [6.08,-77.85,1.1],[-1,-366.1,1.3],[-16,-363.38,1.23],[13.48,-367,1.06],[13.53,-382,1.24]])tree(x,z,h,kind)
  for(let [x,z] of [[65,-87.55],[74.18,-87.75],[68,-77.59],[70.95,-78.1],[67,-76.85],
-                  [90.84,-88.93],[96.38,-87.64],[63.3,-78.67],[53,-69.9]]){
+                  [90.84,-88.93],[96.38,-87.64],[63.3,-78.67],[52.06,-70.25]]){
   hedge(x-1.2,z,4,.71,0,true)
   for(let j=0;j<12;j++){
    const a=x+rand()*2.65-1.28,b=z+rand()-.5,h=.82+rand()*.88
@@ -342,7 +348,7 @@ export function plant(kit){
  hedge(63.4,-10.1,4,.71,0)
  // Two tiers of clipped croton, variegated ground cover and the sparse,
  // horizontal whorls of the two Norfolk pines behind the white letters.
- for(const [x,z,h] of [[18.75,-160.6,9.67],[19.7,-162.16,6.88]]){
+ for(const [x,z,h] of [[18.75,-160.6,9.67],[19.7,-162.16,6.88],[72.3,eee.z,9.52],[82.1,eee.z,5.27]]){
   wood(0x715841,[x,0,z],[x,h,z],.088);block(x,z,.19,.19,h)
   for(let i=0;i<12;i++){
    const y=h*(.2+i*.069),r=.158*(h-y)+.14
@@ -355,6 +361,39 @@ export function plant(kit){
    }
   }
   add(crown,0x30603c,x,h*.945,z,.31,.88,.31)
+ }
+ // Keep the paired gates and the sightline to the arches open from the road.
+ tree(63.39,eee.z,1.37)
+ for(const s of [-1,1]){
+  const a=[63.39,3.34,eee.z],b=[62.44,5.21,eee.z+s*1.51],c=[61.3,6.48,eee.z+s*3.65]
+  wood(0x775747,a,b,.29);wood(0x775747,b,c,.19)
+  wood(0x775747,b,[63.61,7.38,eee.z+s*2.6],.148)
+ }
+ tree(62.95,-130.98,1.39,'marked')
+ for(const [x,z,size] of [
+  [63,-91,1.12],[64,-95,.86],[62,-98,.75],[62.86,-104,1.26],[62.1,-114,1.21],[63.22,-122,1.4],
+  [54.42,-93,1.25],[54.2,-107,1.31],[54.14,-122,1.31],[51.46,-138,1.4],[54.11,-152,1.15],
+  [61.85,-158.56,1.31],[62,-170,1.32],[54,-173,1.27],[54.25,-187,1.32],[62.2,-188,1.39],
+  [61.79,-193.98,1.31],[54,-211,1.11],[61.74,-211.8,1.22],[60.67,-220,1.38],[52.2,-220,1.34],
+  [59.4,-232,1.46],[51.44,-234.8,1.21],[58.89,-244.39,1.32],[49.72,-244,1.26]
+ ])tree(x,z,size,z> -180?'marked':'shade')
+ for(let i=0;i<33;i++){
+  grass(61.77,-89-i,5,.65,0)
+  if(i<16)grass(68+i*1.46,-125.23,4,0,-.36)
+ }
+ for(const s of [-1,1]){
+  for(let i=0;i<8;i++){
+   const x=71.33+i*1.61,z=eee.z+s*.98
+   shrub(x,z,1.24+.11*sin(i),.61,i%2?0x55772e:0x476638)
+   if(i%2===1)bloom(0xd67b37,x,1.26,z,.58,i)
+  }
+  for(let i=0;i<4;i++){
+   const x=75.91+i*3.18,z=eee.z+s*7.28
+   shrub(x,z,1.36,.69,0x507638)
+   hedge(x-.8,z+.8,3,.72,0,true)
+   shrub(69.8+14.45*Math.floor(i/2),eee.z+s*(.48+.49*(i%2)),.76,.23,0x68843b)
+  }
+  for(let i=0;i<3;i++)shrub(63.06,eee.z+s*(7.41+i*3.07),1.27,.47,0x547335)
  }
  function shrub(x,z,h,w,col){
   wood(0x70503b,[x,0,z],[x,h*.69,z],h*.042)

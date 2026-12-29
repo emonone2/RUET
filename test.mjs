@@ -14,6 +14,11 @@ for(const line of read('analysis/walk-frames.csv').trimEnd().split('\n').slice(1
  if(list.length!==Number(f))throw Error('Missing frame '+line)
  list.push(Number(time))
 }
+for(const line of read('analysis/east-frames.csv').trimEnd().split('\n').slice(1)){
+ const [source,,,time]=line.split(',')
+ const list=times[source==='video2.mp4'?72:71]??=[]
+ list.push(Number(time))
+}
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-gpu-rasterization']})
 try{
  const page=await browser.newPage({viewport:{width:960,height:540},hasTouch:true})
@@ -29,7 +34,7 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length===60,'campus directory')
+  check(get().state==='map'&&el('stops').children.length===64,'campus directory')
   const pins=[...el('plot').querySelectorAll('button:not(#zoomRoad)')].map(btn=>btn.getBoundingClientRect())
   check(pins.length===el('stops').children.length,'one pin per stop')
   for(const [i,pin] of pins.entries()){
@@ -40,7 +45,7 @@ try{
   }
   click('roadsTab')
   const choice=el('routeChoice')
-  check(choice.options.length===13&&!el('roadsPanel').hidden,'walking guide')
+  check(choice.options.length===15&&!el('roadsPanel').hidden,'walking guide')
   click('zoomRoad')
   check(el('atlasPanel').classList.contains('magnified'),'expand route map')
   click('atlas')
@@ -70,7 +75,7 @@ try{
    key('KeyM');click('roadsTab')
   }
   click('compareTab')
-  check(!el('measurePanel').hidden&&el('siteA').options.length===47&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
+  check(!el('measurePanel').hidden&&el('siteA').options.length===48&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
   click('reverse')
   check(el('bearing').textContent.startsWith('পূর্ব')&&el('siteB').value==='CME','reverse comparison')
   el('siteA').value='CME';el('siteA').dispatchEvent(new Event('change'))
@@ -195,6 +200,29 @@ try{
    check(get().walkTime===null,'manual turn on walk '+stop)
    key('KeyM')
   }
+  for(const [stop,clip,count] of [[60,71,3308],[63,72,1608]]){
+   el('stops').children[stop].click()
+   const {walk,free,world,scene,worldCamera:p}=get()
+   check(walk.id===clip&&walk.frames===count&&times[clip].length===count,'east source count')
+   for(let i=0;i<count;i++){
+    const time=times[clip][i],next=times[clip][i+1]??walk.duration
+    check(Math.abs(get().walkTime-time)<.00001,'east walk timestamp '+i)
+    check(free(p,.38,true)&&free(p,.38)&&Number.isFinite(walk.fov(time)),'obstructed walk '+clip+' '+i+' at '+p.toArray())
+    if(clip===71&&i===2452)check(walk.fov(time)<39&&el('zone').textContent==='EEE','EEE close-up')
+    if(clip===72&&i===605)check(Math.cos(walk.sample(time)[3])<-.94,'turn back on the same road')
+    get().step(next-time)
+   }
+   wait(1);check(get().walkTime===null,'end of '+clip)
+   world.cull(p,0,true,clip,clip===71?38:49)
+   check(scene.getObjectByName('Passing auto').visible,'auto on '+clip)
+   key('KeyR');wait(1);key('KeyR',false)
+   check(get().walkTime>0,'restart '+clip)
+   key('KeyM')
+  }
+  for(const s of [-1,1])for(let x=58;x<84.2;x+=.18){
+   check(get().free({x,y:1.7,z:-146.5+3.55*s},.38),'EEE gate blocked at '+x)
+  }
+  check(!get().free({x:63.39,y:1.7,z:-146.5},.38),'EEE island tree')
   const enterWalk=()=>el('stops').children[21].click()
   enterWalk()
   const life=get().scene.getObjectByName('Campus life')
@@ -244,7 +272,10 @@ try{
   for(let t=0;t<=2.5;t+=.025)for(let s of [-1,1])for(let d of [-1,1])
    check(canWalk(13.5+t*s,-10+t*d),'bench corner blocked '+[s,d,t])
   for(let z=-5;z>=-17;z-=.25)check(canWalk(10,z),'gate footway blocked '+z)
-  check(!canWalk(-21,-155)&&canWalk(41,-111),'pond relocated')
+  check(!canWalk(-21,-155)&&canWalk(-4,-155),'pond and landing')
+  check(!canWalk(41,-111)&&canWalk(56,-111),'annex opposite CSE and open verge')
+  check(!canWalk(67,-106)&&!canWalk(80,-133)&&!canWalk(80,-160)&&!canWalk(91,-146.5),'CSE and three EEE wings')
+  for(let x=58;x<92;x+=.5)check(canWalk(x,-128),'CSE and EEE lane '+x)
   check(!canWalk(11,-159.2)&&!canWalk(35,-163),'CME letters and building')
   for(let x=-6.35;x<0;x+=.1)check(canWalk(x,-155),'blocked pond access '+x)
   for(let x=26.2;x<42;x+=.1)check(canWalk(x,-159.2),'CME passage '+x)
@@ -264,7 +295,7 @@ try{
   check(!canWalk(-6.61,-82)&&!canWalk(-11.13,-82)&&!canWalk(15.85,-44.1),'administration buses')
   for(let x=-16;x<0;x+=.25)check(canWalk(x,-76.2),'foot passage behind buses at '+x)
   for(let z=-87;z>=-250;z--)check(canWalk(0,z),'central road blocked at '+z)
-  for(let z=-87;z>=-249;z--)check(canWalk(58,z),'lab road blocked at '+z)
+  for(let z=-87;z>=-249;z--)check(canWalk(58+Math.min(0,z+211)*4/42,z),'lab road blocked at '+z)
   for(let z=-255;z>=-428;z--){
    const x=9+5*Math.max(0,Math.min(1,(299+z)/16))
    check(canWalk(x,z),'residential road blocked at '+z)
@@ -310,7 +341,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'Campus map, 13 walking routes, 60 viewpoints, 47-site distances, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 15308 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'Campus map, 15 walking routes, 64 viewpoints, 48-site distances, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  },times))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

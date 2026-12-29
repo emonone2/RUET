@@ -220,6 +220,9 @@ export function finishes(texture,special,lite,clock){
     vec2 g=ground.xz;
     float variation=texture2D(stone,g*.042).r;
     diffuseColor.rgb*=clamp(variation*1.75-.28,.59,1.23);
+    float lane=abs(g.x-58.-clamp((g.y+211.)/42.,-1.,0.)*4.);
+    float east=smoothstep(-254.,-248.,g.y)*(1.-smoothstep(-88.,-80.,g.y));
+    float shoulder=texture2D(stone,g*.28).r;
     ${street?`
      float v=abs(g.x);
      float track=min(min(abs(v-3.2),abs(v-5.05)),abs(v-7.45));
@@ -244,6 +247,15 @@ export function finishes(texture,special,lite,clock){
      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.51+vec3(.32,.265,.224)*(.53+.68*grit),.83*wear);
      float driveway=smoothstep(-69.,-57.,g.y)*(1.-smoothstep(-35.,-17.,g.y))*(1.-smoothstep(7.,12.,v));
      diffuseColor.rgb+=driveway*vec3(.145,.078,.037)*smoothstep(.51,.87,grit);
+     float edge=smoothstep(1.61,2.65,lane+.63*(shoulder-.55));
+     vec3 chalk=vec3(.425,.368,.33)*(.58+.76*grit);
+     vec3 earth=vec3(.334,.231,.151)*(.33+shoulder);
+     diffuseColor.rgb=mix(diffuseColor.rgb,mix(chalk,earth,edge),east*(1.-smoothstep(2.5,3.6,lane))*.83);
+     float quad=smoothstep(58.,63.,g.x)*(1.-smoothstep(89.,91.,g.x))*(1.-smoothstep(4.9,6.,abs(g.y+146.5)));
+     float spur=smoothstep(31.,39.,g.x)*(1.-smoothstep(2.,3.,abs(g.y+133.)));
+     vec3 dustLane=vec3(.37,.315,.273)*(.57+grit*.93);
+     diffuseColor.rgb=mix(diffuseColor.rgb,dustLane,.91*max(quad,spur));
+     diffuseColor.rgb+=vec3(.128,.104,.084)*east*(1.-smoothstep(2.24,2.63,lane));
      float breeze=.008*sin(uTime*1.08+g.y*.72+g.x*.36)+.004*sin(uTime*2.16+g.x);
      float lightGap=texture2D(gaps,g*.108+vec2(breeze,breeze*.69)).r;
      float canopy=texture2D(stone,g*.083).r;
@@ -254,6 +266,9 @@ export function finishes(texture,special,lite,clock){
     `:`
      diffuseColor.rgb*=.51+.75*texture2D(stone,g.yx*.084).r;
      diffuseColor.rgb+=vec3(.026,.015,.003)*smoothstep(.62,.85,variation);
+     float verge=1.-smoothstep(3.,5.4,lane+2.*(shoulder-.53)+1.7*(variation-.62));
+     float apron=(1.-smoothstep(8.,10.,abs(g.y+146.5)))*smoothstep(59.,62.,g.x)*(1.-smoothstep(72.,75.,g.x));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.239,.173)*(.37+shoulder)*(.77+variation*.34),max(east*verge,apron)*.96);
     `}
    `)
   }

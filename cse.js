@@ -26,7 +26,7 @@ function festival(c,w,h){
  text('COMPUTER SCIENCE',.93,.108,'white');text('& ENGINEERING',.965,.108,'white')
 }
 
-export function cse(kit,x,z,w,d){
+export function cse(kit,x,z,w,d,strip){
  const {add,box,rod,round,cyl,block,panel,finish,shadeSpots}=kit
  const face=z+d/2,wall=face-2.8,floor=3.55,top=4*floor,span=w/7
  const plaster=(...args)=>add(finish.render,cream,...args)
@@ -34,25 +34,56 @@ export function cse(kit,x,z,w,d){
  plaster(x,top/2,bodyZ,w,top,d-2.8)
  block(x,bodyZ,w,d-2.8,top)
  shadeSpots.push([x,z,w+13,d+18],[x,face,24,10])
- // Recessed windows and individual rain hoods on the west and east returns.
- for(let side of [-1,1]){
-  const end=x+side*w/2
+ // West return along Lab Road. The short recessed end carries the name
+ // plaque. Beyond it a projecting bank of ten bays runs up to the EEE lane.
+ const end=x-w/2,north=z-d/2,start=face-7.25,mid=(north+start)/2
+ const length=start-north,bay=(length-2.18)/10,edge=end-2.02
+ plaster(end-.73,top/2,mid,1.56,top,length)
+ block(end-1,mid,2,length,top)
+ box(0x393739,end-1,.29,mid,2.16,.66,length+.06)
+ box(0x353331,end,.29,wall-2.25,.13,.66,4.5)
+ plaster(edge+.39,top/2,start-1.09,.89,top,2.18)
+ box(mint,end-1,top,start-1,2.42,.15,2.4)
+ for(let i=0;i<=10;i++){
+  const b=north+bay*i
+  plaster(edge+.27,top/2,b,.75,top,.233)
+  if(i===10)break
+  const u=b+bay/2
   for(let f=0;f<4;f++){
-   const y=f*floor+1.88
-   for(let b=0;b<6;b++){
-    const u=bodyZ+(b-2.5)*3.27
-    box(glass,end+.05*side,y,u,.13,1.45,1.94)
-    box(iron,end+.14*side,y,u,.045,1.47,.062)
-    box(mint,end+.28*side,y+.84,u,.86,.143,2.3)
+   const y=f*floor+1.86
+   add(finish.windowBox,f%2?0x74635a:0x5c524d,edge+.45,y,u,.156,1.55,bay-.14)
+   for(let j=-2;j<=2;j++)strip(iron,edge+.342,y,u+j*bay/5,.052,1.56,.04)
+   for(let j=-3;j<=3;j++)strip(0x554941,edge+.313,y+j*.2,u,.04,.031,bay-.15)
+   box(cream,edge+.21,y+.88,u,1.28,.141,bay+.014)
+   box(mint,edge-.454,y+.88,u,.083,.135,bay+.01)
+   if((f===1&&i%3!==0)||(f===2&&i%3===1)){
+    box(0xdbd9ce,edge-.03,y-.44,u+.34,.63,.68,.93)
+    add(round,iron,edge-.363,y-.44,u+.236,.255,.035,.255,0,0,Math.PI/2)
+    for(let k=-4;k<=4;k++)strip(0xb6b2a8,edge-.39,y-.44+k*.05,u+.236,.026,.017,.49)
+    for(const s of [-1,1])strip(iron,edge-.033,y-.805,u+.34+s*.315,.74,.061,.085)
+    rod(0x554a43,[edge-.07,y-.72,u+.797],[edge+.2,y-1.04,u+.945],.027)
    }
-   box(mint,end+.2*side,(f+1)*floor,bodyZ,.8,.154,d-2.14)
-  }
-  for(let b=0;b<4;b++){
-   const u=bodyZ-9.8+b*5.48
-   rod(0xc2b99a,[end+.17*side,.15,u],[end+.17*side,top,u],.072)
-   for(let f=1;f<5;f++)box(white,end+.17*side,f*floor-.25,u,.22,.11,.23)
   }
  }
+ for(const [j,str] of ['একাডেমিক ভবন-১','Academic Building-1'].entries())
+  kit.label(end-1,4.9-j*.3,start+.02,1.8,.25,str,'#433e39')
+ for(let f=0;f<4;f++){
+  const y=f*floor+1.89
+  for(const u of [start-.52,start-1.58]){
+   box(glass,edge-.078,y,u,.077,2.26,.53)
+   for(let k=-5;k<=5;k++)strip(iron,edge-.14,y+k*.189,u,.033,.038,.54)
+  }
+  box(glass,end-.05,y,start+1.81,.18,1.47,2.19)
+  box(mint,end-.23,y+.86,start+1.81,.68,.14,2.53)
+  for(let i=0;i<10;i++){
+   const u=north+(i+.5)*(wall-north)/10
+   box(glass,end+w+.05,y,u,.13,1.45,1.94)
+   box(iron,end+w+.14,y,u,.045,1.47,.062)
+   box(mint,end+w+.28,y+.84,u,.86,.143,2.3)
+  }
+  box(mint,end+w+.2,(f+1)*floor,bodyZ,.8,.154,d-2.14)
+ }
+ plaster(end-1,top+.054,mid,2.69,.21,length+.44)
  for(let j=-3;j<=3;j++)for(let f=0;f<4;f++)for(let side of [-1,1]){
   const a=x+j*span,y=f*floor+1.79,b=side===1?wall:z-d/2
   const door=side===1&&!f&&Math.abs(j)<2
@@ -75,6 +106,21 @@ export function cse(kit,x,z,w,d){
  arch.quadraticCurveTo(0,1.49,span/2,0)
  arch.lineTo(span/2,1.22);arch.lineTo(-span/2,1.22);arch.closePath()
  const spandrel=new T.ExtrudeGeometry(arch,{depth:.42,bevelEnabled:false,curveSegments:18})
+ // A short arched bay marks the northern return in part 2, frame 960.
+ const rear=z-d/2,corner=x-3*span
+ for(let f=0;f<4;f++){
+  const y=f*floor
+  plaster(x,y+floor-.19,rear-.29,w+.38,.46,.87)
+  box(mint,x,y+floor-.29,rear-.76,w+.42,.177,.11)
+  for(let j=0;j<8;j++)plaster(end+span*j,y+1.63,rear-.38,.233,3.29,.72)
+  add(spandrel,cream,corner,y+floor-1.34,rear-.78,1,1,1)
+  for(const a of [corner-span/2,corner+span/2])plaster(a,y+1.28,rear-.51,.46,2.59,.55)
+  if(f){
+   for(let k=0;k<4;k++)strip(iron,corner,y+.18+k*.24,rear-.75,span,.04,.055)
+   for(let i=0;i<5;i++)strip(iron,corner+i*.61-1.22,y+.44,rear-.75,.032,.88,.051)
+  }else box(0x29262b,corner,1.43,rear-.21,2.96,2.98,.13)
+ }
+ block(x,rear-.46,w,.92,top)
  for(let level=2;level<=4;level++){
   const y=floor*level,base=level===2?0:y-floor
   plaster(x,y-.07,face-1.27,w+.78,.22,3.49)

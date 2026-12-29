@@ -2,12 +2,16 @@
 
 [Play RUET Skyguard](https://emonone2.github.io/RUET/)
 
-[১৩টি হাঁটার পথ](https://emonone2.github.io/RUET/#roads) · [লাইব্রেরি থেকে গেস্ট হাউস](https://emonone2.github.io/RUET/#roads/guest) · [ভিডিওতে মোড় ও সাইনবোর্ডের বিশ্লেষণ](analysis/roads.md)
+[CSE থেকে EEE-র পাশ দিয়ে হাঁটুন](https://emonone2.github.io/RUET/#cse-to-eee) · [EEE গেট](https://emonone2.github.io/RUET/#eee) · [ভেতরের উঠান](https://emonone2.github.io/RUET/#eee-courtyard) · [সাদা ভবন থেকে টি মোড়](https://emonone2.github.io/RUET/#east-road-walk)
+
+[প্রথম ফটক দিয়ে উঠানে যাওয়ার পথ](https://emonone2.github.io/RUET/#roads/eee) · [EEE থেকে লাইব্রেরি](https://emonone2.github.io/RUET/#roads/lab-library) · [চার ভিডিওর ৪,৯১৬ ফ্রেমের বিশ্লেষণ](analysis/east.md)
+
+[১৫টি হাঁটার পথ](https://emonone2.github.io/RUET/#roads) · [লাইব্রেরি থেকে গেস্ট হাউস](https://emonone2.github.io/RUET/#roads/guest) · [ভিডিওতে মোড় ও সাইনবোর্ডের বিশ্লেষণ](analysis/roads.md)
 
 ম্যাপে **পথ** খুলে গন্তব্য বাছুন। **পথ ধরে চলুন** চাপলে ক্যামেরা রাস্তা অনুসরণ করবে। ম্যাপের ওপর চাপলে বড় করে দেখতে পারবেন। সবুজ রেখা ভিডিওতে দেখা অংশ, কমলা ভাঙা রেখা আনুমানিক সংযোগ। দূরত্ব গেমের মাপ অনুযায়ী।
 
 
-[৪৭টি জায়গার দিক ও দূরত্ব](https://emonone2.github.io/RUET/#distances) · [তিন অংশের ভিডিও বিশ্লেষণ](analysis/parts.md) · [পুরকৌশল ভবনের উঠান](https://emonone2.github.io/RUET/#civil-gallery)
+[৪৮টি জায়গার দিক ও দূরত্ব](https://emonone2.github.io/RUET/#distances) · [তিন অংশের ভিডিও বিশ্লেষণ](analysis/parts.md) · [পুরকৌশল ভবনের উঠান](https://emonone2.github.io/RUET/#civil-gallery)
 
 গেমের ম্যাপে **দিক ও দূরত্ব** চাপলে যেকোনো দুটি জায়গার মধ্যকার সরল দূরত্ব, দিক, তলা ও প্রবেশমুখ দেখাবে। হিসাবটি গেমের স্কেলে।
 
@@ -23,7 +27,7 @@ A stylized Three.js first-person drone defense game and free-flight campus tour.
 
 ## খেলার নিয়ম
 
-**M** চাপুন বা উপরের ম্যাপ আইকন খুলে ৬০টি ভিউয়ের যেকোনো একটি বাছুন। ▶ চিহ্ন দেওয়া পথগুলোতে ক্যামেরা নিজে থেকে চলে। চলার কী চাপলে বা স্ক্রিনে টানলে নিজে নিয়ন্ত্রণ নিতে পারবেন। **R** চাপলে বা ম্যাপ থেকে একই পথ বাছলে আবার শুরু হবে। [ক্যাম্পাসের বিন্যাস ও ভিডিও বিশ্লেষণ](CAMPUS.md)।
+**M** চাপুন বা উপরের ম্যাপ আইকন খুলে ৬৪টি ভিউয়ের যেকোনো একটি বাছুন। ▶ চিহ্ন দেওয়া পথগুলোতে ক্যামেরা নিজে থেকে চলে। চলার কী চাপলে বা স্ক্রিনে টানলে নিজে নিয়ন্ত্রণ নিতে পারবেন। **R** চাপলে বা ম্যাপ থেকে একই পথ বাছলে আবার শুরু হবে। [ক্যাম্পাসের বিন্যাস ও ভিডিও বিশ্লেষণ](CAMPUS.md)।
 
 ব্রাউজারে গেমের HTML ফাইল খুলুন। WebGL 2 এবং হার্ডওয়্যার অ্যাক্সেলারেশন চালু থাকলে ভালো চলবে। **Play Now** দিয়ে তিন ওয়েভে ১২টি ড্রোন ধ্বংস করুন। লাল গোলাগুলো এড়িয়ে চলুন। **Explore** দিয়ে লড়াই ছাড়াই ক্যাম্পাসের ওপর দিয়ে উড়ুন। মেনুর ডানদিকের তীর দুটো বদলে বিভিন্ন জায়গা থেকে ঘোরা শুরু করতে পারবেন।
 
@@ -57,7 +61,8 @@ Run `node render-test.mjs` after building to check WebGL shader compilation in C
 - `architecture.js`, `facades.js` and `landmarks.js` model the buildings and memorial steps.
 - `finishes.js` generates textures, tinted glass and projected canopy shading.
 - `grounds.js`, `planting.js` and `foliage.js` model roads, paving, trees, shrubs and wind.
-- `walks.js` and `analysis/pans.json` drive eight automatic tours, including the earlier CSE walk. Tests read timestamps from the frame table. The game bundle only needs the camera tracks.
+- `walks.js` with `east-walk.js` and `analysis/pans.json` drive ten automatic tours, including the earlier CSE walk. Tests read timestamps from the frame table. The game bundle only needs the camera tracks.
+- `electrical.js`, `cse.js` and `lab-road.js` cover the EEE courtyard, CSE elevations and the walk to the transport junction.
 - `hall-road.js` and `tower-road.js` model the hall entrances, stalls, food court, sports office and construction corridor.
 - `gate-walk.js` and `walk-landmarks.js` model the gate terrace, south passage, field frontage, library and courtyard.
 - `cme.js` builds the five-storey academic building and adjacent two-storey wing. `pond.js` renders the opposite bank in the water and builds the steps to the shore.

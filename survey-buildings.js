@@ -323,6 +323,12 @@ export function surveyBuildings(kit,strip){
    for(let j=0;j<70;j++)strip(0x4188d7,x-9.08+j*.263,h+1.14,z+s*2.93,.045,.064,6.17,angle)
    for(let j=0;j<14;j++)box(roof,x+s*w/2,h+.14+j*.128,z,.16,.15,11.51-.8*j)
   }
+  // The raised blue fascia and broad white edge read from Lab Road,
+  // even under the shallow viewing angle at the T-junction.
+  box(roof,x,7.83,face-.53,w+.44,1.16,1.31)
+  box(0x3685cc,x,8.48,face-.53,w+.53,.176,1.5)
+  for(let j=0;j<74;j++)strip(0x367ac1,x-9.1+j*.25,7.85,face+.16,.052,1.02,.048)
+  wall(ivory,x,7.18,face+.14,w+.91,.47,1.49)
   shadeSpots.push([x,z,w*1.7,d*1.83])
  }
  function zia(x,z,w,d,n){

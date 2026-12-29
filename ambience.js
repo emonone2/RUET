@@ -166,9 +166,12 @@ function autoRickshaw(kit){
   else if(id===4&&t>49&&t<60)auto.position.set(1.36,0,-128.5+5.87*(t-56.8))
   else if(id===4&&t<5)auto.position.set(1.23,0,-73+2.96*t)
   else if(id===3&&t>=4.75&&t<29)auto.position.set(1.38,0,-124-9.6*Math.min(t-4.75,2.7)-4.79*Math.max(0,t-7.45))
+  else if(id===71&&t>=17&&t<33)auto.position.set(56.13,0,-110.07-.25*(t-20))
+  else if(id===71&&t>=33&&t<45)auto.position.set(59.52,0,-116.8+4.49*(t-38.9))
+  else if(id===72&&t>45){auto.position.set(11+4.52*(t-46),0,-251.51);auto.rotation.y=PI/2;auto.visible=true;return}
   else if(id===5&&t<23)auto.position.set(1.65,0,-57+2.29*t)
   else return
-  auto.visible=true;auto.rotation.y=id===5||id===4?0:PI
+  auto.visible=true;auto.rotation.y=id===5||id===4||id===71&&t>=33?0:PI
  }
 }
 export function ambience(kit){

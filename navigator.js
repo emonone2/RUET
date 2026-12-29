@@ -1,9 +1,11 @@
-import {cme,court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
+import {labSheds,eee,cme,court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
 import {sites,measure} from './survey.js'
 import {guide} from './route-guide.js'
 import {walks} from './walks.js'
 const $=id=>document.getElementById(id)
 export function area(p,yaw=0){
+ if(p.x>=55&&p.x<97&&Math.abs(p.z-eee.z)<14)return p.x>eee.gate&&Math.abs(p.z-eee.z)<9?'EEE COURTYARD':'EEE'
+ if(p.x>=56&&p.x<=93&&p.z< -86&&p.z>=-124)return 'CSE & ETE'
  // From the shared road, the pond lies to the left and CME to the right.
  if(Math.abs(p.z-cme.z)<9&&p.x>=-3.5&&p.x<cme.front){
   if(p.x>3.5||Math.sin(yaw)<-.23)return cme.name
@@ -39,7 +41,16 @@ function draw(c){
  c.fillStyle='#f4efe0';c.fillRect(cme.lettersX,cme.z-2.9,1.9,5.8)
  c.fillStyle='#63954c';c.fillRect(21,-420,51,60)
  c.fillStyle='#e5caa0'
+ for(const [x,z,w,d] of labSheds)c.fillRect(x-w/2,z-d/2,w,d)
  for(const [,x,z,w,d,,type] of buildings){
+  if(type==='eee'){
+   c.fillRect(x+w/2-eee.back,z-d/2,eee.back,d)
+   for(const s of [-1,1])c.fillRect(x-w/2,z+s*d/2,w,-s*eee.wing)
+   c.fillStyle='#52814a';c.fillRect(70,z-1.68,14,3.36)
+   c.fillStyle='#e5caa0'
+   continue
+  }
+  if(type==='cse')c.fillRect(x-w/2-2,z-d/2,2,d-7)
   if(type==='civil'||type==='civilCourt'){
    c.fillRect(x-w/2,z-d/2,w,8.4)
    if(type==='civil')c.fillRect(x-w/2,z-d/2+8,8,d-8)
@@ -161,7 +172,8 @@ export function directory(visit,follow){
   const match=landmarks.find(a=>a[0]===name)
   const offsets={0:[-3,4],1:[-50,17],2:[38,-9],4:[-15,-24],5:[0,-80],6:[-20,-98],16:[61,-239],18:[-44,-373],21:[56,-79],23:[42,-100],22:[89,-75],24:[0,-56],25:[1,-147],26:[15,-31],27:[-41,-262],29:[0,-389],30:[0,-173],31:[-36,-11],
    32:[11,-254],33:[10,-302],34:[0,-122],35:[48,-56],36:[-9,-341],37:[-45,-324],
-   38:[30,-274],39:[32,-315],50:[-91,16],51:[16,-5],54:[-20,-383],55:[67,-300],56:[48,-262],57:[18,-183],59:[-39,-106]}
+   38:[30,-274],39:[32,-315],50:[-91,16],51:[16,-5],54:[-20,-383],55:[67,-300],56:[48,-262],57:[18,-183],59:[-39,-106],
+   14:[69,-140],60:[58,-115],61:[91,-146],62:[70,-202],63:[50,-219]}
   const [u,v]=offsets[i]||(match?match.slice(1,3):[x,z])
   const btn=document.createElement('button'),pin=document.createElement('button')
   const num=String(i+1).padStart(2,'0')

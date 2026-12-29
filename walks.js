@@ -1,3 +1,4 @@
+import {eastWalks} from './east-walk.js'
 // Frames along the seven phone clips in presentation order.
 // Distances are fitted to the schematic campus. Angles in degrees are unwrapped
 // so the field spin crosses south without reversing direction.
@@ -35,6 +36,7 @@ function walk(id,frames,positions,angles){
  }}
 }
 export const walks={
+ ...eastWalks(interpolate),
  'CSE WALK':{sample:cseWalk,duration:walkDuration},
  // The end of clip 2.2, the beginning of 2.1 and the start of clip 1
  // share the same footway. Positive yaw turns towards the west.

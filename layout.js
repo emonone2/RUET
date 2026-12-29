@@ -17,6 +17,17 @@ export const cme={name:'CME',front:28.5,z:-159.2,depth:25.92,width:12.6,lettersX
 export const parkingTrees=[[18,-168.8],[22.7,-171.2],[11.6,-175.5]]
 // Office return above the two parking bays, measured from the bridge centre.
 export const adminBay={firstPost:4.35,width:4.52,length:13.86,postWidth:.46}
+// The two EEE driveways share a planted median. The same offsets are
+// used for the 3D fence, map, route and planted beds.
+export const eee={z:-146.5,gate:63.5,lane:3.55,wing:4.7,back:7}
+// Unnamed buildings seen obliquely, shared by the scene and both maps.
+export const labSheds=[
+ [42,-114.51,20.38,21.89,4.48],
+ [46.26,-148.84,9.16,9.3,4.31],
+ [47.9,-204.8,8.09,10.59,3.15,true],
+ [46.98,-228.5,3.17,3.66,3.48],
+ [35.31,-262.51,10.19,6.85,3.43,true]
+]
 export const roads=[]
 function route(width,...points){
  for(let i=1;i<points.length;i++)roads.push([...points[i-1],...points[i],width])
@@ -27,7 +38,8 @@ route(10,[109,18.5],[109,-271],[120,-381],[159,-477])
 route(18,[0,6],[0,-42])
 route(8,[0,-36],[-21,-36],[-23,-54],[-30,-54],[-43,-65],[-43,-253])
 route(7,[0,-41],[17,-41],[31,-54])
-route(9,[31,-54],[42,-67],[50,-67],[56.5,-69],[58,-74],[58,-82],[58,-253])
+route(9,[31,-54],[42,-67],[50,-67],[56.5,-69],[58,-74],[58,-82])
+route(4.9,[58,-82],[58,-211],[54,-253])
 // The west spur now ends at the bus bays, with a foot passage along the wall.
 route(6,[-43,-82],[-15,-82])
 route(2,[-16,-82],[-16,-76.2],[0,-76.2])
@@ -64,7 +76,7 @@ route(5,[61,-253],[61,-302],[84,-353],[84,-440])
 route(4,[61,-284],[88,-284],[88,-292])
 route(2.5,[71,-284],[71,-292])
 route(3,[81,-253],[81,-260])
-route(2.5,[44,-253],[44,-258])
+route(2.5,[45.4,-253],[45.4,-258])
 route(4,[61,-302],[42,-305])
 route(4,[-75,-65],[-75,-427])
 route(5,[-40,-65],[-40,-30],[-12,-30])
@@ -93,10 +105,15 @@ route(1.8,[13,-41],[30,-23],[53,-23])
 route(3,[53,-23],[66.7,-21.5])
 route(2.1,[36,-32],[36,-14])
 route(5,[58,-82],[94,-82])
-route(2,[58,-128],[82,-128])
-route(2,[58,-165],[82,-165])
-route(2,[58,-194],[82,-194])
-route(2,[58,-225],[82,-225])
+route(3.2,[58,-128],[92,-128])
+for(const side of [-1,1]){
+ const z=eee.z+side*eee.lane
+ route(3.65,[58,z],[84.2,z],[87,eee.z])
+}
+route(3,[87,eee.z],[91,eee.z])
+route(2,[58,-165],[84,-165],[84,-169.5])
+route(2.4,[58,-183.8],[90,-183.8],[90,-196])
+route(2,[56.67,-225],[82,-225])
 route(2,[-43,-132],[-59,-132],[-59,-155])
 route(2,[-43,-176],[-63,-176])
 
@@ -108,7 +125,6 @@ route(2.3,[-43,-227],[-75,-227])
 route(2.5,[-59,-184],[-59,-198])
 route(2.3,[0,-253],[0,-266])
 route(2.3,[-5.7,-266],[-5.7,-270])
-route(2.5,[58,-119],[80,-119],[80,-132])
 route(2.6,[82,-225],[82,-230])
 route(2.4,[26,-305],[26,-311])
 route(2.5,[15,-326],[30,-326])
@@ -133,16 +149,16 @@ export const buildings=[
  ['GCE & MTE',43,-183.8,17,16,5,'glass'],
  ['HEAT ENGINE LAB',30,-207,26,7.6,2,'heat'],
  ['BOILER LAB',33,-237,22,15,1,'lab'],
- ['CSE & ETE',80,-101,24,23,4,'cse'],
- ['EEE',80,-147,25,23,4,'brick'],
- ['ELECTRICAL MACHINES',81,-179,23,16,2,'lab'],
- ['ELECTRICAL MEASUREMENTS',82,-208,23,16,2,'lab'],
+ ['CSE & ETE',80,-106.75,24,34.5,4,'cse'],
+ ['EEE',81.5,eee.z,31,31,4,'eee'],
+ ['ELECTRICAL MACHINES',84,-175.5,22,12,2,'lab'],
+ ['ELECTRICAL MEASUREMENTS',90.5,-204.5,12,17,2,'lab'],
  ['ELECTRONICS LAB',82,-239,23,16,2,'lab'],
  ['ACADEMIC TOWER',-21,-98,23,19,9,'tower'],
  ['GUEST HOUSE',88,-300,18,13,4,'guest'],
  ['PHYSICAL EDUCATION',26,-316,17,9,1,'sports'],
  ['BLUE WING',-13,-388,13,30,4,'field'],
- ['SERVICE BLOCK',44,-264,18,11,2,'service'],
+ ['SERVICE BLOCK',50.5,-264,18,11,2,'service'],
  ['NEW BLOCK',43,-92,21,21,8,'raw'],
  ['TRANSPORT',80.5,-269,33,17,2,'garage'],
  ['RESIDENCE',-48,-282,36,29,4,'court'],
@@ -157,7 +173,8 @@ export const buildings=[
  ['TINSHED ANNEX',-12,-348,20,8,1,'tin'],
  ['FOOD COURT',25,-273,11,13,1,'food'],
  ['STUDENT SHOPS',0,-296,12,6,1,'shops'],
- ['EAST TOWER',71.5,-300,10.6,13,10,'eastTower']
+ ['EAST TOWER',71.5,-300,10.6,13,10,'eastTower'],
+ ['EAST CONSTRUCTION',73.5,-202,17,34,10,'eastSite']
 ]
 export const landmarks=[
  ['MAIN GATE',0,1],['SHAHEED MINAR',36,-9],['AUDITORIUM',72,-51],
@@ -181,7 +198,7 @@ const shots=[
  ['ME & METROLOGY',14,3.6,-78.5,19,12,-107,64],
  ['LAB AVENUE',58,2,-158,57,5,-245,64],
  ['CSE & ETE',72.7,1.72,-81.86,80,5.9,-90,63,63],
- ['EEE',74,3,-120,80,6,-147,63],
+ ['EEE',57.08,1.71,-141.19,85,4.52,-148.9,58,58],
  ['CENTRAL LIBRARY',-12,3,-250,-7,8,-282,58],
  ['NORTH CAMPUS',-5,65,-234,-9,3,-363,59],
  ['SPORTS FIELD',44,4,-358,43,4,-418,62],
@@ -213,8 +230,8 @@ const shots=[
  ['GCE & MTE',46,1.95,-164.3,43,7,-177,61],
  ['HEAT ENGINE LAB',8.4,1.8,-200.2,18.1,3.18,-206,56],
  ['BOILER LAB',27,1.81,-223,33,2.91,-237,60],
- ['ELECTRICAL MACHINES',76,1.92,-164,81,4,-179,61],
- ['ELECTRICAL MEASUREMENTS',78,2.1,-193,82,3.71,-208,61],
+ ['ELECTRICAL MACHINES',77.5,1.92,-162.77,84,3.15,-169.5,64],
+ ['ELECTRICAL MEASUREMENTS',86.5,1.85,-185.6,90.5,3.71,-197,61],
  ['ELECTRONICS LAB',77,2,-223,82,4.1,-239,61],
  ['GUEST HOUSE',79.2,1.81,-278.5,87,5.35,-297,58],
  ['CAMPUS OVERVIEW',7,214,-197,7,0,-218,108,108],
@@ -223,10 +240,14 @@ const shots=[
  ['ZIA HALL',-33,1.79,-383.75,-44,6.9,-402,61,61],
  ['BLUE WING',10.36,1.87,-389.45,-7,5.7,-388,65,65],
  ['EAST TOWER',81,2.05,-279,72,13.7,-299,83,83],
- ['SERVICE BLOCK',52.7,1.85,-249.65,44,4.41,-262,60,60],
+ ['SERVICE BLOCK',53.91,1.85,-241,50.5,4.44,-260,60,60],
  ['LAB ANNEX',2.12,1.74,-164.25,17,3,-180,64],
  ['FIELD GATE',6.3,1.79,-326.25,15.32,1.9,-326,58],
- ['CIVIL GALLERY',-53.6,1.71,-103.3,-66,3.87,-108,68,68]
+ ['CIVIL GALLERY',-53.6,1.71,-103.3,-66,3.87,-108,68,68],
+ ['CSE TO EEE',58.3,1.735,-70.21,35,3.05,-71.48,59,59],
+ ['EEE COURTYARD',68.7,1.74,-150.04,90,5.36,-146.7,56,56],
+ ['EAST CONSTRUCTION',55.97,1.71,-196,74,12.6,-202,81,81],
+ ['EAST ROAD WALK',57.2,1.735,-198,74.2,9.2,-202,69,69]
 ]
 export const views=shots.map(([name,x,y,z,u,v,w,f,tourFov=69])=>
  [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f,tourFov])

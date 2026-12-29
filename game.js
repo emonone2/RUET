@@ -489,7 +489,8 @@ function step(dt){
    const offset=walk?0:hypot(worldCamera.x-x,worldCamera.y-y,worldCamera.z-z)
    // Keep the landmarks and their foreground details together on phones.
    let entry=entryFov+portrait
-   if(name==='CAFETERIA'||name===court.name||name===cme.name)entry=clamp(2*T.MathUtils.radToDeg(Math.atan(.58/cam.aspect)),entry,105)
+   if(walk?.fov&&walkTime!==null)entry=walk.fov(walkTime)+portrait
+   if(name==='EEE'||name==='EEE COURTYARD'||name==='CAFETERIA'||name===court.name||name===cme.name)entry=clamp(2*T.MathUtils.radToDeg(Math.atan(.58/cam.aspect)),entry,105)
    fov=T.MathUtils.lerp(entry,69+portrait,T.MathUtils.smoothstep(offset,1,12))
   }
   cam.fov=fov-zoom*26
