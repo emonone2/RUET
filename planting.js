@@ -2,7 +2,7 @@ import {hallX,westEdge} from './hall-district.js'
 import {courtTreeBase} from './low-cg.js'
 import {foliage} from './foliage.js'
 import * as T from 'three'
-import {eee,pond,parkingTrees,court,buildings,roads,views} from './layout.js'
+import {ceLab,eee,pond,parkingTrees,court,buildings,roads,views} from './layout.js'
 const {PI,sin,cos,hypot}=Math
 
 export function plant(kit){
@@ -243,7 +243,7 @@ export function plant(kit){
    hedge(-51,-12-i*25,5,0,-.71,true)
    hedge(13+13*i,-86,6,0,-.81)
    hedge(i?15:-18,-52,9,0,-.67,true)
-   hedge(-69+i*20,-88,7,0,-.71,true)
+   hedge(i?-49:-60.8,-86.7,6,0,-.61,true)
 
  }
  for(let j=0;j<52;j++){
@@ -448,9 +448,9 @@ export function plant(kit){
  }
  // Paired trees frame the red gate and the approaches in part 2.
  for(let side of [-1,1]){
-  pine(-59+side*4.52,-147.75,8.71)
+  pine(ceLab.gate-6.25,ceLab.z+side*4.52,8.71)
   palm(-59+side*7.44,-64.93,11.31)
-  palm(-58+side*10.88,-89.6,12.77)
+  palm(side<0?-60.8:-48.3,-89.6,12.77)
   hedge(hallX(26+side*1.84),-306.97,6,0,-.71)
   hedge(hallX(-44+side*5.86),-395,7,.66*side,0,true)
   shrub(hallX(-44+side*5.93),-395.7,1.67,1.19,0x97ae3a)

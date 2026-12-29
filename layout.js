@@ -7,6 +7,9 @@ export const benches=[[0,1],[1,0],[0,-1],[-1,0]].map(([dx,dz])=>({
  x:court.x+dx*2.1,z:court.z+dz*2.1,dx,dz,length:2.04,width:.475
 }))
 export const cafe={front:73.5,axis:-21.5}
+// West bank. The CE court opens east onto the avenue at x = -43.
+export const ceLab={gate:-48,z:-154,depth:25,span:22}
+export const civilLink={west:-70,east:-62,north:-101,south:-85.5}
 export const pond={x:-21,z:-155,rx:14.5,rz:30,level:.065}
 export const treads=[.103,.181,.263,.263,.18,.099]
 export function pondHeight(u,v){
@@ -125,7 +128,7 @@ route(3,[87,eee.z],[91,eee.z])
 route(2,[58,-165],[84,-165],[84,-169.5])
 route(2.4,[58,-183.8],[90,-183.8],[90,-196])
 route(2,[56.67,-225],[82,-225])
-route(2,[-43,-132],[-59,-132],[-59,-155])
+route(3,[-43,ceLab.z],[ceLab.gate-ceLab.depth+8.4,ceLab.z])
 route(2,[-43,-176],[-63,-176])
 
 // West academic side. The three approaches end in different courtyards.
@@ -151,7 +154,7 @@ export const buildings=[
  ['ADMINISTRATION · IPE',0,-68,67,12,2,'admin'],
  ['ARCHITECTURE',-59,-77,22,17,4,'studio'],
  ['CIVIL ENGINEERING',-59,-110,22,18,4,'civil'],
- ['CE LAB',-59,-154,22,25,4,'civilCourt'],
+ ['CE LAB',ceLab.gate-ceLab.depth/2,ceLab.z,ceLab.depth,ceLab.span,4,'civilCourt'],
  ['URP & CE LAB',-59,-210,21,26,4,'studio'],
  ['ME & METROLOGY',19,-107,21,26,9,'sand'],
  ['FLUID MECHANICS',22,-141.9,17,7.6,2,'lab'],
@@ -236,7 +239,7 @@ const shots=[
  ['SHAHID ABDUL HAMID HALL',hallX(7.99),1.85,-313.36,hallX(-5),2.62,-315,58],
  ['FOOD COURT',hallX(14.41),1.71,-271.85,hallX(24),1.82,-276,59],
  ['PHYSICAL EDUCATION',hallX(25.9),1.72,-304.3,hallX(26),2.08,-312,65],
- ['CE LAB',-58.5,1.76,-134,-59,4.42,-157,57],
+ ['CE LAB',-40,1.82,ceLab.z,-65,5.8,ceLab.z,68,68],
  ['URP & CE LAB',-44,2.28,-182,-59,6.5,-203,61],
  ['FLUID MECHANICS',19,1.92,-131,22,3.6,-140,61],
  ['GCE & MTE',46,1.95,-164.3,43,7,-177,61],
@@ -262,7 +265,8 @@ const shots=[
  ['EAST ROAD WALK',57.2,1.735,-198,74.2,9.2,-202,69,69],
  ['GATE TOWER',-22,3.2,-35.9,-61,19.6,-24,68,68],
  ['BUS GARAGE',-42.25,2.07,-47.56,-60,2.67,-52.75,62,62],
- ['WEST APPROACH',11.88,78,-44,-44,0,-46,69,69]
+ ['WEST APPROACH',11.88,78,-44,-44,0,-46,69,69],
+ ['POND SIDE',-31.25,78,-96.59,-67.24,-7.5,-133.94,69,69]
 ]
 export const views=shots.map(([name,x,y,z,u,v,w,f,tourFov=69])=>
  [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f,tourFov])

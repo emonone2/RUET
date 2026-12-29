@@ -63,7 +63,7 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length===67,'campus directory')
+  check(get().state==='map'&&el('stops').children.length===68,'campus directory')
   const pins=[...el('plot').querySelectorAll('button:not(#zoomRoad)')].map(btn=>btn.getBoundingClientRect())
   check(pins.length===el('stops').children.length,'one pin per stop')
   for(const [i,pin] of pins.entries()){
@@ -328,7 +328,14 @@ try{
    }
   }
   check(canWalk(-59,-110)&&!canWalk(-59,-115)&&!canWalk(-68,-110)&&!canWalk(80,-147),'civil court and academic walls')
-  check(canWalk(-59,-150)&&!canWalk(-59,-163)&&!canWalk(-68,-151),'CE lab court and wings')
+  check(!canWalk(-59,-145)&&!canWalk(-59,-163)&&!canWalk(-68,-154),'CE lab wings and west block')
+  for(let x=-40;x>=-64;x-=.25)for(const dz of [-1.42,0,1.42])
+   check(canWalk(x,-154+dz),'pond-side CE gate blocked '+[x,dz])
+  for(let x=-43;x>=-75;x-=.25)for(const dz of [-1.45,0,1.45])
+   check(canWalk(x,-93+dz),'passage under Civil gallery '+[x,dz])
+  check(!canWalk(-66,-87)&&!canWalk(-65,-98.12),'south room and old bus')
+  for(let z=-86;z>=-101;z-=.25)
+   check(!get().free({x:-68,y:5,z},.36,true),'gap in Civil upper storey '+z)
   for(let x=58;x<=95;x++)check(canWalk(x,-82),'CSE forecourt blocked at '+x)
   check(!canWalk(45,-71.96)&&!canWalk(38,-73),'sheet-metal gate and mural hut')
   check(!canWalk(80.54,-78.29)&&!canWalk(94.9,-75.21),'cycle stand and car bay')
@@ -398,7 +405,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 16 walking routes, 67 viewpoints, 50-site distances, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 16 walking routes, 68 viewpoints, east-facing CE Lab gate and Civil link, 50-site distances, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  },times))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

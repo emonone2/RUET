@@ -1,3 +1,4 @@
+import {civilLink} from './layout.js'
 // Models from part1–3. Local north is -Z. The shared detail mesh is culled
 // independently of the silhouette, so a railing costs little at long range.
 const ivory=0xf2f1e8,blue=0xc8d9dc,steel=0x384953,brick=0xae4931,rust=0xb44832
@@ -79,76 +80,116 @@ export function surveyBuildings(kit,strip){
    add(round,ivory,left+7.49,3.26,a,.23,6.54,.23)
    block(left+7.49,a,.46,.46,6.58)
   }
-  wall(blue,left+3.96,4.11,front+.13,7.94,1.95,.32)
-  wall(rust,left+3.98,3.16,front+.38,8.08,.19,.91)
-  for(const [j,txt] of ['একাডেমিক ভবন - ৪','Academic Building - 4','পুরকৌশল বিভাগ','Department of Civil Engineering'].entries())
-   label(left+3.92,4.8-j*.425,front+.31,7.26,.436,txt,'#422c20')
-  for(let j=0;j<3;j++)box(pane,left+1.1+j*2.32,5.62,front+.076,1.32,.93,.15)
-  for(let j=0;j<7;j++)box(steel,left+.64+1.11*j,6.29,front+.1,.88,.09,.18)
+  extendCivil()
   box(0xafa39a,x+3,.004,front-8.6,15,.074,3.4)
   shadeSpots.push([x,port,w*1.47,18],[left+5,mid,15,22])
  }
- // Part 2, 00:33–00:41. The three rows of screened galleries sit
- // over a shaded ground floor. Leave the two leaves of the gate open.
+ // Continue the west gallery to Architecture. The transverse road and
+ // the parked bus both fit under the column-supported first floor.
+ function extendCivil(){
+  const {west:back,east:front,north,south}=civilLink
+  const w=front-back,d=south-north,x=(back+front)/2,z=(north+south)/2
+  const slab=3.64
+  wall(cream,x,slab,z,w+.22,.3,d)
+  block(x,z,w,d,.3,slab-.15)
+  wall(blue,back+2.53,5.18,z,5.06,2.86,d)
+  block(back+2.53,z,5.06,d,2.86,3.75)
+  wall(cream,x,6.61,z,w+.37,.29,d)
+  block(x,z,w+.37,d,.29,6.465)
+  wall(blue,x,1.73,south-2.21,w,3.46,4.42)
+  block(x,south-2.21,w,4.42,3.46)
+  for(const a of [back+.34,front-.49]){
+   for(const b of [north+.52,-95.97,-90.14]){
+    add(round,ivory,a,1.75,b,.24,3.5,.24)
+    block(a,b,.48,.48,3.5)
+   }
+  }
+  for(let i=0;i<6;i++){
+   const q=north+(i+.5)*d/6
+   for(const a of [back-.04,back+5.11]){
+    glass(a,5.12,q,.14,1.98,2.02)
+    strip(steel,a+(a<back?-.1:.1),5.12,q,.078,2,.065)
+   }
+   rail(front-.12,3.78,q,d/6,true)
+   add(round,ivory,front-.49,5.12,north+(i+1)*d/6,.22,2.93,.22)
+   for(const j of [-1,1])box(brick,back-.17,5.12,q+j*.58,1.03,2.52,.38,0,.27)
+  }
+  for(const a of [front+.04,back-.04]){
+   glass(a,1.76,south-2.2,.15,2.03,3.12)
+   screen(a+(a<back?-.16:.16),1.76,south-2.2,3.09,2.02,true)
+  }
+  // The old south end is now an internal junction. Move its plaque to the courtyard.
+  wall(blue,front,4.89,-98, .27,2.04,7.94)
+  wall(rust,front+.18,3.8,-98,.61,.19,8.08)
+  for(const [j,txt] of ['একাডেমিক ভবন - ৪','Academic Building - 4','পুরকৌশল বিভাগ','Department of Civil Engineering'].entries())
+   label(front+.15,5.51-j*.425,-98,7.26,.436,txt,'#422c20',Math.PI/2)
+  shadeSpots.push([x,z,13,22])
+ }
+ // Part 2, 00:33–00:41. The main galleries now run north-south on
+ // the west of the court. Its open double gate faces the pond (+X).
  function civilCourt(x,z,w,d,n){
-  const rear=z-d/2,gate=z+d/2,face=rear+8
-  wall(blue,x,n*1.66,rear+3.38,w,n*3.32,6.76)
-  block(x,rear+3.38,w,6.76,n*3.32)
+  const rear=x-w/2,gate=x+w/2,face=rear+8
+  wall(blue,rear+3.38,n*1.66,z,6.76,n*3.32,d)
+  block(rear+3.38,z,6.76,d,n*3.32)
   for(let f=0;f<n;f++){
    const y=f*3.32
    for(let j=-3;j<=3;j++){
-    const u=x+j*3
-    glass(u,y+1.51,face-1.21,2.57,2.39,.12)
-    screen(u,y+1.51,face-1.12,2.54,2.34)
-    if(f)rail(u,y,face-.08,3)
-    else box(steel,u,1.39,face-1.02,1.78,2.76,.14)
-    // Shallow scalloped lintels between vermilion uprights.
-    for(let i=-2;i<=2;i++)wall(blue,u+.6*i,y+2.85-.033*i*i,face,.63,.91,.29,0,0,-.11*i)
+    const u=z+j*3
+    glass(face-1.21,y+1.51,u,.12,2.39,2.57)
+    screen(face-1.12,y+1.51,u,2.54,2.34,true)
+    if(f)rail(face-.08,y,u,3,true)
+    else box(steel,face-1.02,1.39,u,.14,2.76,1.78)
+    for(let i=-2;i<=2;i++)wall(blue,face,y+2.85-.033*i*i,u+.6*i,.29,.91,.63,.11*i)
    }
-   wall(blue,x,y+3.26,face-.58,w,.38,1.65)
+   wall(blue,face-.58,y+3.26,z,1.65,.38,d)
    for(const s of [-1,1])for(let j=0;j<2;j++){
-    const a=x+s*w/2,zz=rear+1.52+j*3.85
-    glass(a,y+1.64,zz,.18,1.78,2.04)
+    glass(rear+1.52+j*3.85,y+1.64,z+s*d/2,2.04,1.78,.18)
    }
   }
-  block(x,face-.58,w,1.65,n*3.32-2.45,2.45)
+  block(face-.58,z,1.65,d,n*3.32-2.45,2.45)
   for(let i=0;i<=7;i++){
-   const u=x+(i-3.5)*3
-   wall(rust,u,n*1.66,face+.1,.29,3.32*n,.48);block(u,face,.3,.46,n*3.32)
+   const u=z+(i-3.5)*3
+   wall(rust,face+.1,n*1.66,u,.48,3.32*n,.29)
+   block(face,u,.46,.3,n*3.32)
   }
-  wall(ivory,x,n*3.32+.12,rear+4.25,w+.59,.34,8.9)
-  box(blue,x,6.24,face+.22,3.77,1.06,.32)
-  label(x,6.24,face+.4,3.38,.56,'পুরকৌশল ভবন','#243a43')
-  for(let s of [-1,1]){
-   const a=x+s*(w/2-2.05),mid=(gate+face)/2
-   wall(blue,a,3.42,mid,4.1,6.84,gate-face)
-   block(a,mid,4.1,gate-face,6.84)
-   wall(rust,a,3.22,mid,4.86,.47,gate-face+.58)
-   for(let i=0;i<5;i++){
-    const v=gate-1.8-i*3.35
-    for(let f=0;f<2;f++){
-     glass(a-2.05*s,1.6+3.28*f,v,.1,1.87,2.84)
-     screen(a-2.17*s,1.6+3.28*f,v,2.83,1.87,true)
+  wall(ivory,rear+4.25,n*3.32+.12,z,8.9,.34,d+.59)
+  box(blue,face+.22,6.24,z,.32,1.06,3.77)
+  label(face+.4,6.24,z,3.38,.56,'পুরকৌশল ভবন','#243a43',Math.PI/2)
+  for(const s of [-1,1]){
+   const a=z+s*(d/2-2.05),mid=(gate+face)/2
+   wall(blue,mid,3.42,a,gate-face,6.84,4.1)
+   block(mid,a,gate-face,4.1,6.84)
+   wall(rust,mid,3.22,a,gate-face+.58,.47,4.86)
+   for(let f=0;f<2;f++){
+    const y=1.6+3.28*f
+    for(let i=0;i<5;i++){
+     const v=gate-1.8-i*3.35
+     glass(v,y,a-2.05*s,2.84,1.87,.1)
+     screen(v,y,a-2.17*s,2.83,1.87)
     }
+    glass(gate+.04,y,a,.11,1.87,2.76)
+    screen(gate+.14,y,a,2.75,1.86,true)
+    wall(ivory,gate+.27,y+1.04,a,.65,.13,3.1)
    }
-   const p=x+s*2.33
-   wall(0x9a493c,p,1.36,gate,.65,2.72,.65)
-   box(cream,p,1.32,gate+.328,.38,2.14,.055)
-   block(p,gate,.65,.65,2.72)
-   add(round,0xe6bd80,p,2.97,gate,.255,.5,.255)
+   const p=z+s*2.33
+   wall(0x9a493c,gate,1.36,p,.65,2.72,.65)
+   box(cream,gate+.328,1.32,p,.055,2.14,.38)
+   block(gate,p,.65,.65,2.72)
+   add(round,0xe6bd80,gate,2.97,p,.255,.5,.255)
    for(let i=-5;i<=5;i++){
-    const v=gate-1.11+i*.18
-    strip(cream,p,1.08,v,.049,2.11,.048)
-    strip(cream,p,2.71,gate+i*.052,.021,.83,.018)
+    strip(cream,gate-1.11+i*.18,1.08,p,.048,2.11,.049)
+    strip(cream,gate+i*.052,2.71,p,.018,.83,.021)
    }
-   for(let y of [.12,1.33,1.98])box(cream,p,y,gate-1.1,.062,.067,2.14)
-   block(p,gate-1.08,.1,2.15,2.13)
-   wall(blue,x+s*6.87,.41,gate,8.69,.82,.3)
-   block(x+s*6.87,gate,8.69,.3,1.94)
-   for(let j=0;j<34;j++)strip(cream,p+s*(.45+j*.247),1.33,gate,.044,1.38,.047)
-   for(let y of [.84,1.85])strip(cream,x+s*6.87,y,gate,8.73,.062,.078)
+   for(const y of [.12,1.33,1.98])box(cream,gate-1.1,y,p,2.14,.067,.062)
+   block(gate-1.08,p,2.15,.1,2.13)
+   // End the fence at the inside edge of each wing.
+   const end=d/2-4.1,span=end-2.65,centre=z+s*(end-span/2)
+   wall(blue,gate,.41,centre,.3,.82,span)
+   block(gate,centre,.3,span,1.94)
+   for(let j=0;j<17;j++)strip(cream,gate,1.33,z+s*(2.75+j*.25),.047,1.38,.044)
+   for(const y of [.84,1.85])strip(cream,gate,y,centre,.078,.062,span)
   }
-  shadeSpots.push([x,face,w*1.43,18])
+  shadeSpots.push([face,z,18,d*1.43])
  }
  // Part 1, 00:45–00:53. Recessed entrance, brick spandrels and the
  // staggered screened balconies on the long side of the guest house.
