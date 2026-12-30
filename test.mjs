@@ -39,9 +39,12 @@ assert.ok(tower[1]<-43&&garage[1]<-43&&garage[2]+garage[4]/2<tower[2]-tower[4]/2
 assert.ok(hasLane(-43,-33.6,-43,-65))
 assert.ok(roads.some(([x,z,u,v,w])=>x===-20&&z===-36.2&&u===-43&&v===-33.6&&w>=6))
 
+assert.equal(buildings.filter(b=>b[0]==='ME & METROLOGY').length,1)
+assert.ok(!buildings.some(b=>b[0]==='NEW BLOCK'))
+assert.deepEqual(buildings.find(b=>b[0]==='ACADEMIC TOWER').slice(1),[-21,-109,23,19,9,'tower'])
 const read=f=>readFileSync(f,'utf8')
 const bundle=await build({stdin:{contents:read('game.js')+`
- window.inspectGame=()=>({step,world,scene,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free,walk,walkTime,pitch,limit})
+ window.inspectGame=()=>({step,world,scene,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free,walk,walkTime,pitch,yaw,limit})
 `,resolveDir:process.cwd()},bundle:true,write:false,minify:true})
 const times={}
 for(const line of read('analysis/walk-frames.csv').trimEnd().split('\n').slice(1)){
@@ -70,7 +73,7 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length===71,'campus directory')
+  check(get().state==='map'&&el('stops').children.length===73,'campus directory')
   const pins=[...el('plot').querySelectorAll('button:not(#zoomRoad)')].map(btn=>btn.getBoundingClientRect())
   check(pins.length===el('stops').children.length,'one pin per stop')
   for(const [i,pin] of pins.entries()){
@@ -111,7 +114,7 @@ try{
    key('KeyM');click('roadsTab')
   }
   click('compareTab')
-  check(!el('measurePanel').hidden&&el('siteA').options.length===50&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
+  check(!el('measurePanel').hidden&&el('siteA').options.length===49&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
   click('reverse')
   check(el('bearing').textContent.startsWith('পূর্ব')&&el('siteB').value==='CME','reverse comparison')
   el('siteA').value='CME';el('siteA').dispatchEvent(new Event('change'))
@@ -372,6 +375,17 @@ try{
   check(!canWalk(-28,-277)&&!canWalk(-57,-296),'food counters and student shops moved')
   check(canWalk(-43,-282)&&canWalk(-48,-282),'former residence cleared')
   const flyAt=(x,y,z)=>get().free({x,y,z},.32,true)
+  // The former slot is solid right up to the shared roof on every floor.
+  for(let i=0;i<9;i++)for(let x=10;x<=52;x+=.5)
+   check(!flyAt(x,1.69+i*3.38,-98),'ME split at '+[x,i])
+  check(flyAt(31,32,-98)&&canWalk(19,-80),'ME roof and front drive')
+  for(let x=-33;x<=-5;x+=.5){
+   for(let z=-73;z>=-87;z-=.5)check(!flyAt(x,6,z),'administration join '+[x,z])
+   if(x<=-15)check(canWalk(x,-82),'drive under west offices '+x)
+  }
+  for(let z=-82;z>=-98;z-=.25)check(canWalk(-21,z),'tower access '+z)
+  check(flyAt(-21,15,-92)&&!flyAt(-21,15,-117),'tower relocated north')
+  for(let x=-43;x<=0;x+=.5)check(canWalk(x,-122),'pond south road '+x)
   check(flyAt(-20,17,-215)&&!flyAt(-20,17,-241),'water tank moved to library road')
   check(canWalk(-16.55,-215)&&!canWalk(-16.55,-241),'water tower supports moved')
   check(flyAt(-101,9,-409)&&!flyAt(-94,15,-281)&&flyAt(-94,18,-281),'only five floors at new hall site')
@@ -395,7 +409,7 @@ try{
   wait(1000);check(get().hp===0&&get().state==='end','loss')
   click('resume');wait(1);check(get().hp===100&&get().wave===1,'retry')
   // Track visible drones using the arrow keys, exercising the normal hit tests.
-  let ry=.015,rx=.103,obscured=0
+  let obscured=0
   for(let i=0;i<5500&&get().state==='run';i++){
    // A moving drone may duck behind a gate post. Check the actual sight
    // line and strafe out from behind cover when all remaining targets hide.
@@ -408,22 +422,21 @@ try{
    let x=0,y=0
    if(e){
     const d=e.m.position.clone().sub(p)
-    const dy=Math.atan2(-d.x,-d.z)-ry,dx=Math.atan2(d.y,Math.hypot(d.x,d.z))-rx
+    const dy=Math.atan2(-d.x,-d.z)-get().yaw,dx=Math.atan2(d.y,Math.hypot(d.x,d.z))-get().pitch
     x=Math.atan2(Math.sin(dy),Math.cos(dy));y=dx
    }
-   // Small steps for precise keyboard aiming.
-   const delta=.008,angle=720*.0045*delta
+   // The two axes use different keyboard speeds. Read the actual camera
+   // angles each step so vertical tracking errors cannot accumulate.
+   const delta=.008,angle=720*.0045*delta,vertical=600*.0045*delta
    key('ArrowLeft',x>angle/2);key('ArrowRight',x<-angle/2)
-   key('ArrowUp',y>angle/2);key('ArrowDown',y<-angle/2)
-   if(Math.abs(x)>angle/2)ry+=Math.sign(x)*angle
-   if(Math.abs(y)>angle/2)rx+=Math.sign(y)*angle
+   key('ArrowUp',y>vertical/2);key('ArrowDown',y<-vertical/2)
    if(e&&Math.abs(x)<.038&&Math.abs(y)<.038){
     if(!get().fire)el('scene').dispatchEvent(new PointerEvent('pointerdown',{pointerType:'mouse',button:0}))
    }else ceaseFire()
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 16 walking routes, 71 viewpoints, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 50-site distances, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 16 walking routes, 73 viewpoints, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 49-site distances, unified ME, west administration return and pondside tower, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  },times))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

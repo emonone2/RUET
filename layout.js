@@ -24,7 +24,17 @@ export function pondHeight(u,v){
 }
 export const cme={name:'CME',front:28.5,z:-159.2,depth:25.92,width:12.6,lettersX:10.2}
 export const parkingTrees=[[18,-168.8],[22.7,-171.2],[11.6,-175.5]]
-// Office return above the two parking bays, measured from the bridge centre.
+// The tower retains its 23 x 19 m plan, leaving room for the pond road.
+export const academicTower={x:pond.x,z:pond.z+pond.rz+16,w:23,d:19,floors:9}
+// One building, with a rear return alongside the low lab shed. Use the
+// same outline for the model, its roof, the radar and the survey map.
+export const me={west:8.5,east:53.5,north:-120,front:-84.5,shoulder:31.1,rear:-102.5,
+ entrance:19,gate:43,floors:9,storey:3.38}
+export const meOutline=[
+ [me.west,me.front],[me.east,me.front],[me.east,me.rear],
+ [me.shoulder,me.rear],[me.shoulder,me.north],[me.west,me.north]
+]
+// The administration return covers the western approach and both bus bays.
 export const adminBay={firstPost:4.35,width:4.52,length:13.86,postWidth:.46}
 // The two EEE driveways share a planted median. The same offsets are
 // used for the 3D fence, map, route and planted beds.
@@ -60,7 +70,7 @@ route(4.9,[58,-82],[58,-211],[54,-253])
 // The west spur now ends at the bus bays, with a foot passage along the wall.
 route(6,[-43,-82],[-15,-82])
 route(2,[-16,-82],[-16,-76.2],[0,-76.2])
-route(6,[0,-82],[29,-82])
+route(6,[0,-79.5],[29,-79.5])
 route(7,[0,-82],[0,-256])
 route(5,[-43,-122],[0,-122])
 route(5,[0,-133],[58,-133])
@@ -102,14 +112,14 @@ route(3,gateTurn,[-49,-33.6],[-49,-24],[-53,-24])
 route(13.7,[-46,-52.75],[-56,-52.75])
 route(3,[-75,-65],[-59,-63],[-43,-65])
 route(6,[0,-41],[0,-84])
-route(3,[19,-82],[19,-94])
+route(3,[me.entrance,-79.5],[me.entrance,me.front-2])
 route(3,[80,-82],[80,-90])
 route(2.6,[64,-36],[64,-29],[67,-27])
 route(3,[22,-133],[22,-139])
 route(3,[58,-161],[45,-161],[45,-176])
 route(3,[14,-195],[21,-195],[21,-201.2],[42,-201.2])
 route(3,[14,-225],[33,-225],[33,-230])
-route(3,[-21,-82],[-21,-91])
+route(3,[academicTower.x,-82],[academicTower.x,academicTower.z+academicTower.d/2])
 route(3,[-43,-184],[-59,-184])
 
 hallLane(3,[-42,-353],[-42,-365])
@@ -163,7 +173,7 @@ export const buildings=[
  ['CIVIL ENGINEERING',-59,-110,22,18,4,'civil'],
  ['CE LAB',ceLab.gate-ceLab.depth/2,ceLab.z,ceLab.depth,ceLab.span,4,'civilCourt'],
  ['URP',urp.x,urp.z,urp.w,urp.d,2,'urp'],
- ['ME & METROLOGY',19,-107,21,26,9,'sand'],
+ ['ME & METROLOGY',(me.west+me.east)/2,(me.front+me.north)/2,me.east-me.west,me.front-me.north,me.floors,'metrology'],
  ['FLUID MECHANICS',22,-141.9,17,7.6,2,'lab'],
  [cme.name,cme.front+cme.width/2,cme.z,cme.width,cme.depth,5,'cme'],
  ['LAB ANNEX',17,-182.5,17.4,8.2,2,'annex'],
@@ -175,12 +185,11 @@ export const buildings=[
  ['ELECTRICAL MACHINES',84,-175.5,22,12,2,'lab'],
  ['ELECTRICAL MEASUREMENTS',90.5,-204.5,12,17,2,'lab'],
  ['ELECTRONICS LAB',82,-239,23,16,2,'lab'],
- ['ACADEMIC TOWER',-21,-98,23,19,9,'tower'],
+ ['ACADEMIC TOWER',academicTower.x,academicTower.z,academicTower.w,academicTower.d,academicTower.floors,'tower'],
  ['GUEST HOUSE',88,-300,18,13,4,'guest'],
  ['PHYSICAL EDUCATION',hallX(26),-316,17,9,1,'sports'],
  ['BLUE WING',hallX(-13),-388,13,30,4,'field'],
  ['SERVICE BLOCK',50.5,-264,18,11,2,'service'],
- ['NEW BLOCK',43,-92,21,21,8,'raw'],
  ['TRANSPORT',80.5,-269,33,17,2,'garage'],
  ['RESIDENCE',hallX(-42),-373,40,18,4,'hall'],
  ['ZIA HALL',ziaHall.x,ziaHall.z,ziaHall.w,ziaHall.d,5,'zia'],
@@ -212,12 +221,12 @@ const shots=[
  ['AUDITORIUM',43,2.1,-49,61,4.15,-51,59],
  ['CENTRAL AVENUE',0,1.8,-13,0,4.8,-57,62],
  ['ADMINISTRATION',-1.55,1.89,-106.2,-3,4.02,-74,49,49],
- ['ACADEMIC TOWERS',3,41,-40,0,14,-92,58],
+ ['ACADEMIC TOWERS',3,41,-40,0,14,-101,58],
  ['ARCHITECTURE',-41.8,1.72,-62.92,-52.6,4.16,-78.25,54,54],
  ['CIVIL ENGINEERING',-49,1.86,-92,-59,4.6,-108,62],
  ['POND',-5.71,2.14,pond.z,-22,.21,-160,60,60],
  ['WATER TOWER',-14.8,3,-217,waterTower.x,10,waterTower.z,58,58],
- ['ME & METROLOGY',14,3.6,-78.5,19,12,-107,64],
+ ['ME & METROLOGY',17,24,-50,29,17,-96,58,58],
  ['LAB AVENUE',58,2,-158,57,5,-245,64],
  ['CSE & ETE',72.7,1.72,-81.86,80,5.9,-90,63,63],
  ['EEE',57.08,1.71,-141.19,85,4.52,-148.9,58,58],
@@ -229,7 +238,7 @@ const shots=[
  ['CAFETERIA',53.1,1.82,-21.5,73.5,4.24,-21.5,55,55],
  ['CSE WALK',60.1,1.72,-81.95,90,4.79,-82.96,58,58],
  ['CYCLE PARKING',73.1,1.71,-82.26,89,2,-80.8,57,57],
- ['NEW BLOCK',42,1.81,-60.52,42.06,7.04,-82,54,54],
+ ['ME EAST FRONT',42,1.81,-60.52,42.06,8.5,-84.5,54,54],
  ['ADMIN PASSAGE',-.86,1.76,-35.2,0,3.69,-62,54,54],
  ['POND WALK',.11,1.76,-123,0,3.17,-168,58,58],
  ['GATE LAWN',26.5,1.78,-23,6,2.08,-4,56,56],
@@ -276,7 +285,9 @@ const shots=[
  ['POND SIDE',-31.25,78,-96.59,-67.24,-7.5,-133.94,69,69],
  ['ZIA AND URP',7.88,78,-221.58,-55.99,3.27,-239.93,69,69],
  ['ARCHITECTURE COURT',-50.85,1.74,-106.1,-66.35,3.86,-85,55,55],
- ['STUDIO STAIR',-53.2,1.75,-99,-59.42,4.53,-86,60,60]
+ ['STUDIO STAIR',-53.2,1.75,-99,-59.42,4.53,-86,60,60],
+ ['ADMIN AND POND',58.41,78,-31.78,41.95,0,-122.5,69,69],
+ ['PONDSIDE TOWER',-11.36,78,-50.86,-16.46,0,-103.76,69,69]
 ]
 export const views=shots.map(([name,x,y,z,u,v,w,f,tourFov=69])=>
  [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f,tourFov])

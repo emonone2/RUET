@@ -221,7 +221,7 @@ export function plant(kit){
   hedge(56,-51+7*a,5,0,.53*a,true)
   pine(55,-51+a*10,7)
 
-  for(let z of [-89,-114,-137,-166,-202,-231])tree(a*5.65,z===-166?-169:z,1.04,z===-166||z===-231?'marked':'shade')
+  for(let z of [a<0?-92:-89,-114,-137,-166,-202,-231])tree(a*5.65,z===-166?-169:z,1.04,z===-166||z===-231?'marked':'shade')
  }
  pine(53,-49.35,9.1)
  for(let x of [-31,-21,17,25,31])pine(x,-59,8+rand()*3)
@@ -241,7 +241,7 @@ export function plant(kit){
    }
    hedge(55,-58+i*14,4,.72,0,true)
    hedge(-51,-12-i*25,5,0,-.71,true)
-   hedge(13+13*i,-86,6,0,-.81)
+   hedge(13+13*i,-83.86,5,0,.13)
    hedge(i?15:-18,-52,9,0,-.67,true)
    hedge(-60.35+i*1.25,-105.56,6,0,-.61,true)
 
@@ -253,7 +253,9 @@ export function plant(kit){
  for(let j=0;j<16;j++){
   const a=j*PI/8
   if(j===0||j===2||j===5||j===8||j===12||j===15)continue
-  tree(pond.x+16*cos(a),pond.z+33*sin(a),1.15)
+  // Keep the south bank trees off the road between the pond and tower.
+  const z=pond.z+33*sin(a)
+  tree(pond.x+16*cos(a),Math.min(z,pond.z+pond.rz+.25),1.15)
  }
  for(let i=0;i<2;i++)hedge(hallX(23+8*i),-434,8,0,-.75)
  for(let z of [-361,-374,-397,-407,-416,-424])tree(hallX(2.83),z,1.21,'marked')
@@ -309,7 +311,12 @@ export function plant(kit){
  }
  for(let x=-131;x<98;x+=9)for(let z=x< -82?-262:-91;z>-463;z-=9){
   const xx=x+rand()*5,zz=z+rand()*4
-  if(verge(xx,zz)&&rand()<.8)tree(xx,zz,.81+rand()*.55,rand()<.17?'flower':'shade')
+  if(verge(xx,zz)&&rand()<.8){
+   const h=.81+rand()*.55,kind=rand()<.17?'flower':'shade'
+   // Centre the canopies between the administration wing and the tower.
+   if(xx> -35&&xx< -9&&zz> -95)tree(xx,-93.7,Math.min(.89,h),kind)
+   else tree(xx,zz,h,kind)
+  }
  }
  // Frame the new entry and leave the turning apron clear of trunks.
  for(const z of [-9,-19,-40.8])palm(-50.6,z,9.2)

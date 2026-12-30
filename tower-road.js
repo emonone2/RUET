@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {car,motorcycle} from './street.js'
-import {cme,parkingTrees} from './layout.js'
+import {academicTower,me,cme,parkingTrees} from './layout.js'
 import {utility} from './streetscape.js'
 const {PI,sin,cos}=Math
 const iron=0x635950,white=0xe2e0d5,blue=0x2374ad
@@ -45,7 +45,9 @@ export function towerRoad(kit){
   }
  }
  hoarding(6.46,-87.9,16)
- hoarding(-4.94,-110.4,7)
+ // Keep the south bank crossing open from the tower to the avenue.
+ hoarding(-4.94,-110.4,3)
+ hoarding(-4.94,-126.24,1)
  hoarding(-7.16,-132.03,4)
  // Return of the low corrugated shed on the west verge.
  box(0x756861,-8.09,1.91,-136,2.17,.14,10.86,0,0,.089)
@@ -56,22 +58,27 @@ export function towerRoad(kit){
   add(stone,i%3===0?0x9e9886:0xc8bfaa,-5.01,.52,z,.28,.147,.447,.11,i*.13,.06)
  }
  utility(kit,[[5.13,-86.31],[5.18,-103],[5.21,-119],[5.28,-136.3],[6.28,-148.76],[6.73,-172.66]])
- // Blue balcony returns on the white west tower and the grid of the unfinished east wing.
- for(let i=0;i<9;i++){
+ // The projecting blue balconies travel with the entire west tower.
+ const balcony=academicTower.z+1.06
+ for(let i=0;i<academicTower.floors;i++){
   const y=1.69+3.38*i
-  box(white,-9.29,y,-96.94,.69,3.41,4.1)
-  box(0x284550,-8.91,y,-96.94,.089,2.22,3.12)
-  box(blue,-8.72,y-1.08,-96.94,.31,.71,3.34)
-  box(white,-8.78,y-1.49,-96.94,.65,.23,4.24)
-  for(const z of [-98.65,-95.23])box(white,-8.78,y,z,.49,3.38,.27)
+  box(white,-9.29,y,balcony,.69,3.41,4.1)
+  box(0x284550,-8.91,y,balcony,.089,2.22,3.12)
+  box(blue,-8.72,y-1.08,balcony,.31,.71,3.34)
+  box(white,-8.78,y-1.49,balcony,.65,.23,4.24)
+  for(const s of [-1,1])box(white,-8.78,y,balcony+s*1.71,.49,3.38,.27)
+ }
+ const depth=me.front-me.north,mid=(me.north+me.front)/2
+ for(let i=0;i<me.floors;i++){
+  const y=(i+.5)*me.storey
   // Recessed white metal frames, ventilation bars and the concrete
   // panel seams revealed by the upward sweep at frame 1149.
-  add(finish.render,0xe3e0da,8.17,y,-107,.26,3.38,26.2)
-  box(0xbebcb7,8.016,y+1.57,-107,.19,.28,26.4)
-  for(let j=0;j<8;j++){
-   const z=-107+(j-3.5)*3.25
+  add(finish.render,0xf9fcff,8.27,y,mid,.49,me.storey,depth)
+  box(0xf2f1e8,8.016,y+1.57,mid,.19,.28,depth+.16)
+  for(let j=0;j<11;j++){
+   const z=me.north+(j+.5)*depth/11
    const size=i<2?1.87:1.48
-   add(finish.render,0xd3cfc7,7.95,y,z-1.62,.31,3.38,i<2?.2:.52)
+   add(finish.render,0xf8f9fa,7.95,y,z-1.62,.31,3.38,i<2?.2:.52)
    box(0x284550,7.98,y,z,.168,1.74,size)
    for(const s of [-1,1]){
     box(white,7.88,y,z+s*size*.5,.14,1.88,.069)
@@ -86,14 +93,15 @@ export function towerRoad(kit){
     box(0xaaa29b,8.023,y+1.24,z,.049,.025,3.24)
    }
    if(j===1&&i>=3&&i<=6){
-    for(let k=-2;k<=2;k++)box(0xb4a18c,7.62,y,z+k*.354,.54,3.384,.098)
+    for(let k=-2;k<=2;k++)box(0xe8edef,7.62,y,z+k*.354,.54,3.384,.098)
     if(i===3)box(0x898079,7.62,y-1.65,z,.84,.19,1.89)
    }
   }
  }
- block(8,-107,.43,26.32,30.42)
+ block(8.22,mid,.58,depth,me.floors*me.storey)
  for(let j=0;j<6;j++){
   const z=-108.55-j*3.81
+  if(Math.abs(z+122)<3.9)continue
   const size=1.08+.3*sin(j*5)
   for(let k=0;k<18;k++){
    const a=2.4*k,r=Math.sqrt(k/17)

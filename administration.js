@@ -45,11 +45,11 @@ export function administration(kit,x,z,w,d){
   const e=(f-1)*d/2,span=w/17
   part(red,0,4.46,e+f*.26,w+.47,.21,.87)
   for(let i=-8;i<=8;i++){
-   if(f===1&&Math.abs(i)<=1)continue
+   if(f===1&&i>=-1)continue
    pane(i*span,6.24,e,2.35,f)
   }
   for(let i=-8.5;i<=8.5;i++){
-   if(f===1&&Math.abs(i)<1)continue
+   if(f===1&&i> -1)continue
    part(sky,i*span,6.53,e+f*.4,.26,3.85,.98)
   }
  }
@@ -76,28 +76,49 @@ export function administration(kit,x,z,w,d){
  label(x+2.28,4.18,front-1.21,4.24,.69,'প্রশাসন ভবন','#39291c',Math.PI)
  label(x-2.04,4.16,front-1.21,4.38,.57,'ADMINISTRATION','#39291c',Math.PI)
  for(let e of [-2,-6,-10])part(0xfff5cf,0,4.1,e,1.62,.1,.38)
- // Northwest return, with two bus bays below the upper offices.
+ // Continuous upper offices from the western end of Administration to
+ // the bus bays. The west access lane and footpath run below this floor.
  const {firstPost:begin,width:bay,length,postWidth}=adminBay,mid=begin+bay
- part(sky,mid,7.06,length/2,bay*2+postWidth,5.8,length)
- bounds(mid,length/2,2*bay+postWidth,length,5.8,clear)
- part(red,mid,9.98,length/2,2*bay+.82,.21,length+.33)
- part(red,mid,4.31,length/2,2*bay+.67,.22,length+.12)
+ const inner=begin-postWidth/2,outer=w/2,span=outer-inner,axis=(inner+outer)/2
+ part(sky,axis,(clear+h)/2,length/2,span,h-clear,length)
+ bounds(axis,length/2,span,length,h-clear,clear)
+ part(red,axis,h,length/2,span+.38,.19,length+.54)
+ part(0xaba69b,axis,h+.112,length/2-.075,span-.3,.087,length+.15)
+ part(red,axis,4.46,length+.27,span+.47,.21,.87)
+ for(let k=0;k<8;k++){
+  const a=inner+(k+.5)*span/8
+  pane(a,6.24,length,2.27,1)
+  for(let j=-3;j<=3;j++)part(steel,a+j*.294,6.24,length+.22,.032,1.65,.046)
+ }
+ for(let k=0;k<=8;k++)part(sky,inner+k*span/8,6.53,length+.39,.24,3.85,.98)
+ for(const side of [-1,1]){
+  const a=side>0?outer:inner
+  part(red,a+side*.23,4.46,length/2,.84,.21,length+.46)
+  for(let k=0;k<4;k++){
+   const e=(k+.5)*length/4
+   part(glass,a+side*.07,6.24,e,.16,1.68,2.34)
+   part(steel,a+side*.17,6.24,e,.086,1.77,.068)
+   part(steel,a+side*.17,6.63,e,.086,.055,2.38)
+   part(red,a+side*.28,7.2,e,.73,.136,2.72)
+  }
+ }
+ // Keep the 6 m drive open between the two rows of piers. The opening
+ // opposite the tower entrance is wider to allow the path to turn north.
+ for(const a of [outer-.32,28.9,24.46,17.68]){
+  for(const e of [3.97,length-.38]){
+   part(sky,a,clear/2,e,.57,clear,.57)
+   part(steel,a,.26,e,.61,.52,.61)
+   bounds(a,e,.57,.57,clear)
+  }
+  part(steel,a,4.05,length/2,.63,.22,length)
+ }
+ shadeSpots.push([x-axis,front-length*.58,span*1.32,length*1.66])
  for(let i=0;i<3;i++)for(let e of [1,8.1,length-.3]){
   const a=begin+bay*i
   part(sky,a,2.1,e,.49,4.2,.58)
   part(steel,a,.19,e,.52,.38,.62)
   part(sky,a,3.89,e,.93,.63,.58,0,0,-.25)
   bounds(a,e,.49,.58,clear)
- }
- for(let s of [-1,1]){
-  const a=mid+s*(bay+.25)
-  for(let i=0;i<7;i++){
-   const e=(i+.5)*length/7
-   part(glass,a,7.17,e,.14,3.82,1.85)
-   part(steel,a+s*.1,7.62,e,.087,.078,1.92)
-   part(sky,a+s*.14,7.09,e-.97,.52,5.41,.25)
-  }
-  part(red,a+s*.16,4.53,length/2,.61,.22,length+.03)
  }
  part(0xb0a397,mid,.009,(length+1.46)/2,9.7,.08,length+1.59)
  part(steel,mid,4.11,length-.08,9.35,.1,.25)
@@ -106,9 +127,6 @@ export function administration(kit,x,z,w,d){
   part(0x62788e,a,1.82,length+.014,.32,.43,.033)
   for(let k=0;k<4;k++)part(ivory,a,1.93-.078*k,length+.037,.258,.028,.015)
  }
- part(steel,mid,5.89,length+.028,9.31,.033,.034)
- part(steel,begin+.47,6,length+.14,.46,.42,.25)
- part(ivory,begin+.47,6,length+.28,.36,.29,.07)
  // Parked buses are perpendicular to the old transport-depot fleet.
  for(let j=0;j<2;j++){
   const a=begin+bay*(j+.5),end=length-.32-j*.43

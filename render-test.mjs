@@ -16,7 +16,7 @@ try{
  await page.evaluate(()=>{window.requestAnimationFrame=handler=>window.renderNext=handler})
  await page.setContent(readFileSync('docs/index.html','utf8'),{timeout:120000})
  await page.waitForFunction(()=>window.renderNext||document.getElementById('load').textContent.includes('error'),null,{polling:200,timeout:120000})
- for(let n of [0,5,7,3,2,4,9,15,13,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,42,43,50,51,52,64,65,66,8,40,59,67,10,41,53,68,69,70]){
+ for(let n of [0,5,7,3,2,4,9,15,13,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,42,43,50,51,52,64,65,66,8,40,59,67,10,41,53,68,69,70,11,71,72]){
   if(errors.length)throw Error(errors.join('\n'))
   await page.evaluate(n=>{
    const ui=id=>document.getElementById(id)

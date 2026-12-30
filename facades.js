@@ -95,11 +95,11 @@ export function facades({box,add,cyl,rod,special,lite}){
    for(let i=-3;i<=3;i++)box(white,xx+.61*i,h/2,front+1.89,.17,h,.72)
    box(white,xx,h+.12,front+1.77,4.32,.22,1.98)
   }
-  if(name==='ME & METROLOGY'||name==='ACADEMIC BLOCK'||name==='NEW BLOCK'){
+  if(name==='ACADEMIC BLOCK'){
    for(let j=0;j<n;j++)for(let s of [-1,1]){
     blades(x+s*(w/2-2.3),j*3.38+1.37,front+3.21,5,.188,2.63,0xc5baa6)
    }
-   const core=x+(name==='ME & METROLOGY'?2:-2)
+   const core=x-2
    for(let f=1;f<n;f++){
     box(0x284550,core,f*3.38+1.68,front+.54,3.27,3.35,.23)
     strip(aluminium,core,f*3.38+1.89,front+.71,3.39,.067,.07)

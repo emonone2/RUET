@@ -6,7 +6,7 @@ import {academicBlock,labAnnex} from './cme.js'
 import {cafeteria} from './cafeteria.js'
 import {hallRoad,roadsideBuilding} from './hall-road.js'
 import {blueWing,library} from './walk-landmarks.js'
-import {construction} from './construction.js'
+import {metrology} from './construction.js'
 import {electrical,eastSite} from './electrical.js'
 import {cse} from './cse.js'
 import {administration} from './administration.js'
@@ -123,7 +123,10 @@ export function architecture(kit,bus){
   if(type==='eee'){electrical(kit,x,z,w,d,n,strip);continue}
   if(type==='eastSite'){eastSite(kit,x,z,w,d,n,strip);continue}
   if(type==='cse'){cse(kit,x,z,w,d,strip);continue}
-  if(type==='raw'){construction(kit,x,z,w,d,n);continue}
+  if(type==='metrology'){
+   metrology(kit,strip,doorway)
+   continue
+  }
   department(name,x,z,w,d,n)
   if(type==='garage'){
    wing(x,z,w,d,1,'lab',3.86)
