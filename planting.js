@@ -205,7 +205,7 @@ export function plant(kit){
    grass(pond.x+(pond.rx+.6)*cos(a),pond.z+(pond.rz+.6)*sin(a),5,-sin(a)*.57,cos(a)*.63)
  }
  // Entrance canopy, canteen lawn, auditorium garden.
- for(let [x,z,h] of [[-19,3,1.5],[22,2,1.34],[-26,-8,1.38],[-36,-5,1.27],[-36,-17,1.12],[-29,-46,1.43],[-34,-49,1.18],[54,-29,1],[57,-6,1.45],[90,-6,1.3],[-15,25,1.4],[25,28,1.35]])tree(x,z,h)
+ for(let [x,z,h] of [[-19,3,1.5],[22,2,1.34],[-26,-8,1.38],[-36,-5,1.27],[-36,-17,1.12],[-29,-29,1.43],[-36.92,-53,1.18],[54,-29,1],[57,-6,1.45],[90,-6,1.3],[-15,25,1.4],[25,28,1.35]])tree(x,z,h)
  for(let side of [-1,1]){
   for(let z of [-8,-19,-31,-36])if(side===1||z!==-36){
    const x=side*(11.46+rand()),h=(z===-8?.98:1.24)+rand()*.16
@@ -227,10 +227,10 @@ export function plant(kit){
   for(let z of [a<0?-92:-89,-114,-137,-166,-202,-231])tree(a*5.65,z===-166?-169:z,1.04,z===-166||z===-231?'marked':'shade')
  }
  pine(53,-49.35,9.1)
- for(let x of [-31,-21,17,25,31])pine(x,-59,8+rand()*3)
+ for(let x of [-37,-18.6,17,25,31])pine(x,-59,8+rand()*3)
  for(let x of [-11.61,-1])palm(x,-268,10.8)
  hedge(-16,-269,7,.71,0,true);hedge(-5,-271,8,.71,0,true)
- for(let [x,z] of [[-31,-12],[-23,-15],[-34,-50],[-50,-5],[62,-6],[50,-63],[89,-49],[93,-62],[19,-123],[33,-124],[-35,-116],[-32,-133],[-28,-199],[-31,-231],[28,-258],[32,-271],[85,-413],[22,-430]]){
+ for(let [x,z] of [[-31,-12],[-23,-15],[-36.7,-46],[-50,-5],[62,-6],[50,-63],[89,-49],[93,-62],[19,-123],[33,-124],[-35,-116],[-32,-133],[-28,-199],[-31,-231],[22,-257.6],[32,-271],[85,-413],[22,-430]]){
   if(!views.some(([,u,,v])=>hypot(x-u,z-v)<6))tree(x,z,.97)
  }
  for(let i=0;i<2;i++){
@@ -293,6 +293,7 @@ export function plant(kit){
  for(let x of [-36.54,-38.47])for(let z of [-131,-144,-158,-172,-181])hedge(x,z,4,0,-1.04)
  // Fill open verges while keeping the roads, lawns and camera approaches clear.
  function verge(x,z){
+  if(x>3&&x<45&&z<-333&&z>-368||x>12&&x<41&&z<-255&&z>-270)return false
   if(x>=-127&&x<=-63&&z< -248&&z> -295)return false
   if(x< -43&&x> -72&&z< -179&&z> -201)return false
   if(x>31&&z< -84&&z> -261)return false
@@ -495,6 +496,8 @@ export function plant(kit){
  for(const z of [-200.7,-213.4,-222])tree(-47.04,z,.85)
  for(let i=0;i<9;i++)grass(-57.3+i*.67,-196.3,6,0,.41)
  for(let i=0;i<6;i++)shrub(-56.4+i*.89,-195.5,.68,.46,0x688a36)
+ // The tree above the field hut fills the upward glance in V12.
+ for(const x of [-18,-10.4,-2.5,4.4,10])tree(x,-356.58,x===10?1.41:1.13,'marked')
  for(let i=0;i<10;i++)shrub(-47.17,-198-i*2.45,.47,.25,0x638442)
 
  // Overlapping crowns frame both sides of the footway behind CME.
@@ -530,4 +533,25 @@ export function plant(kit){
   shrub(x,-189.3+.33*sin(i),.86,.57,i%3?0x678438:0x95a552)
   grass(x,-189,5,.38,.07)
  }
+ // Topiary on the Zia approach, flowers at the two open courts, and
+ // spaced shade trees along the field fence. Keep entrances unobstructed.
+ for(let j=0;j<16;j++)for(const side of [-1,1]){
+  const x=-53-j*2.28,z=-253+side*4.94
+  shrub(x,z,1.91+.19*sin(j),.83,j%3?0x376437:0x537435)
+  if(j%2===0){
+   wood(0xefe6cc,[x-.86,0,z-.58*side],[x-.86,.69,z-.58*side],.05)
+   wood(0xaa3432,[x-.86,.32,z-.58*side],[x-.86,.51,z-.58*side],.053)
+  }
+ }
+ for(const side of [-1,1])hedge(-62,-154+side*2.07,17,.73,0,true)
+ for(let j=0;j<6;j++){
+  const z=-85.35-2.21*j
+  shrub(-48.1,z,1.7,.72,0x416528)
+  bloom(0xf8be31,-47.84,1.56,z,.6,j)
+ }
+ for(let j=0;j<8;j++)shrub(-38.3,-169.88-2.33*j,1.63,.85,0x528439)
+ for(const [x,z] of [[-33.2,-26.4],[-22.36,-28.4],[13.4,-340.8],[-6,-356.63],[-16,-356.7],[2,-349.41],[51.1,-224.3],[52.4,-215.88]])
+  tree(x,z,1.1,'marked')
+ shrub(-37,-235,1.65,.76,0x406527)
+ hedge(-40,-233,6,.83,0)
 }

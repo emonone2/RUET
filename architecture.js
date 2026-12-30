@@ -1,3 +1,4 @@
+import {office,institute,fitting} from "./film-buildings.js"
 import {academicFive} from './academic-five.js'
 import {westTower,busGarage} from './west-approach.js'
 import {hallOffset,hallKit} from './hall-district.js'
@@ -111,6 +112,8 @@ export function architecture(kit,bus){
  const district=hallKit(kit)
  const models=surveyBuildings(kit,strip)
  for(const [name,x,z,w,d,n,type] of buildings){
+  if(type==="institute"){institute(kit,strip,x,z,w,d,n);continue}
+  if(type==="fitting"){fitting(kit,strip,x,z,w,d);continue}
   if(type==='westTower'){westTower(kit,strip,x,z,w,d,n);continue}
   if(type==='busGarage'){busGarage(kit,bus,x,z,w,d);continue}
   if(type==='architecture5'){academicFive(kit,strip);continue}
@@ -158,6 +161,7 @@ export function architecture(kit,bus){
   }
   if(type==='admin'){
    administration(kit,x,z,w,d)
+   office(kit)
    continue
   }
   if(type==='hall'){

@@ -161,7 +161,7 @@ function portal(kit,x,z,tin){
  label(x+.136,3.05,z,width-.26,.31,tin?'রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়':'SHAHID ABDUL HAMID HALL','white',east)
  if(!tin){
   box(ink,x,4.21,z,.34,.61,1.79)
-  label(x+.184,4.22,z,1.52,.57,'12:43','#57ffac',east)
+  label(x+.184,4.22,z,1.52,.57,'03:40','#57ffac',east)
  }
  add(finish.pavers,0xf0d7ca,x+2.12,.01,z,9.52,.058,3.81)
 }
@@ -234,11 +234,13 @@ export function hallRoad(kit){
  portal(kit,-.89,-315,false)
  portal(kit,-.94,-341,true)
  utility(kit,[[19.1,-263.3],[18.7,-281.06],[14.6,-296],[14.21,-311],[14.23,-329],[14.06,-347],[13.87,-355]])
- notices(kit,3.47,-312.08,east)
+ notices(kit,3.47,-319.54,east)
+ for(let j=0;j<3;j++)add(cyl,0x2c6dbb,4.95,.29,-322.94+j*.95,.22,.58,.22)
  notices(kit,2.74,-344.37,east)
  stall(kit,20.91,-261.6,0x99442a)
  stall(kit,7.84,-284.09,red)
  stall(kit,3.11,-301.4,blue)
+ stall(kit,3.54,-321.63,red)
  stall(kit,3.14,-331.51,0x707887)
  for(let i=0;i<4;i++)stall(kit,18.6+i*3.17,-302.2,i%2?0x24689c:0x28528a)
  for(let i=0;i<7;i++)motorcycle(kit,16.16+i*1.12,-307.85,-.46, i%2?red:ink)

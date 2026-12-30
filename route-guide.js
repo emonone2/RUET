@@ -63,7 +63,8 @@ export function guide(c,base,play){
   const route=selected()
   drawRoute(c,base,route)
   $('roadLength').textContent=bn(route.total)+' মি'
-  $('roadCount').textContent=bn(route.steps.length)+' ধাপ'
+  $('roadCount').textContent=bn(route.steps.length)+(route.duration?' পার্ট':' ধাপ')
+  $('followRoad').textContent=route.duration?'▶ শুরু থেকে দেখুন':'▶ পথ ধরে চলুন'
   steps.replaceChildren()
   for(const [i,{place,text,estimate,ref,start,end}] of route.steps.entries()){
    const row=document.createElement('li')
@@ -74,6 +75,14 @@ export function guide(c,base,play){
    row.querySelector('span').textContent=bn(end-start)+' মি'
    row.querySelector('div div').textContent=text
    row.querySelector('small').textContent=(estimate?'আনুমানিক · ':'')+ref
+   const step=route.steps[i]
+   if(step.part){
+    const jump=document.createElement('button')
+    jump.type='button'
+    jump.textContent='▶ পার্ট '+bn(i+1)+' থেকে দেখুন'
+    jump.onclick=()=>play(route,step.begin)
+    row.lastElementChild.append(jump)
+   }
    steps.append(row)
   }
   $('roadsPanel').scrollTop=0

@@ -79,7 +79,7 @@ export const labSheds=[
  [46.26,-148.84,9.16,9.3,4.31],
  [47.9,-204.8,8.09,10.59,3.15,true],
  [46.98,-228.5,3.17,3.66,3.48],
- [35.31,-262.51,10.19,6.85,3.43,true]
+ [28.3,-262.51,23,6.85,3.7,true]
 ]
 // Map rectangle in world coordinates, including the west hall district.
 export const atlasBounds=[-150,-486,280,530]
@@ -97,7 +97,10 @@ route(10,[109,18.5],[109,-271],[120,-381],[159,-477])
 route(18,[0,6],[0,-42])
 route(6.2,[0,-36.2],[-20,-36.2],gateTurn)
 route(8,gateTurn,[-43,-65],[-43,-253])
-route(5,[-23,-35.86],[-23,-54],[-30,-54],[-43,-65])
+// The engineering wing closes the old cut-through. Use the west corner.
+route(3,[-21,-36.1],[-21,-56])
+route(2.5,[-30,-35],[-30,-40])
+route(3.8,[-43,-122],[-75,-122])
 route(7,[0,-41],[17,-41],[31,-54])
 route(9,[31,-54],[42,-67],[50,-67],[56.5,-69],[58,-74],[58,-82])
 route(4.9,[58,-82],[58,-211],[54,-253])
@@ -133,7 +136,13 @@ hallLane(4,[9,-341],[-16,-341])
 hallLane(3,[9,-326],[21,-326],[21,-357])
 hallLane(3,[14,-264],[21,-264])
 hallLane(3,[14,-279],[19,-279])
-route(6,hallPoint(-78,-353),[79,-353])
+// The field gate faces the cross lane. Traffic skirts the workshop's south wall.
+route(6,hallPoint(-78,-353),[12,-353],[15,-345],[15,-337],[44,-337],[44,-353],[79,-353])
+route(3.8,[6,-353],[6,-350],[15,-345.75],[18,-345.75])
+route(3.6,[7.5,-353],[7.5,-357.5])
+route(4,[15,-305],[15,-337])
+route(4,[11,-253],[11,-305])
+route(2.5,[27,-253],[27,-259])
 route(5,hallPoint(-76,-427),[84,-427])
 // The blue roof, shutters and guest-house approach form a single group
 // southeast of the field in the drone view and the 11–16 min walking tour.
@@ -158,6 +167,7 @@ route(3,[14,-195],[21,-195],[21,-201.2],[42,-201.2])
 route(3,[14,-225],[33,-225],[33,-230])
 route(3,[academicTower.x,-82],[academicTower.x,academicTower.z+academicTower.d/2])
 route(3,[-43,-184],[-59,-184])
+route(2.4,[-43,-193],[-48.8,-193],[-48.8,-225],[-43,-230])
 
 hallLane(3,[-42,-353],[-42,-365])
 hallLane(3,[9,-310],[27,-310])
@@ -230,7 +240,8 @@ export const buildings=[
  ['ZIA HALL',ziaHall.x,ziaHall.z,ziaHall.w,ziaHall.d,5,'zia'],
  ['RESIDENCE',hallX(-2),-450,39,18,7,'tower'],
  ['RESIDENCE',hallX(-46),-450,33,17,8,'sand'],
- ['ACADEMIC BLOCK',44.5,-285,26,26,9,'sand'],
+ ['INSTITUTE BUILDING',39.5,-285,36,26,9,'institute'],
+ ['FITTING SHOP',28,-349,20,15,1,'fitting'],
  ['RESIDENCE',hallX(65),-446,29,16,5,'hall'],
  ['SHAHID ABDUL HAMID HALL',hallX(-48),-325,34,27,4,'hall'],
  ['TINSHED HALL',hallX(-12),-330,20,12,1,'tin'],
@@ -242,7 +253,7 @@ export const buildings=[
  ['BUS GARAGE',-62,-52.75,13.4,14.2,1,'busGarage']
 ]
 export const landmarks=[
- ['MAIN GATE',0,1],['SHAHEED MINAR',36,-9],['AUDITORIUM',72,-51],
+ ['ENGINEERING OFFICE',-30,-51],['MAIN GATE',0,1],['SHAHEED MINAR',36,-9],['AUDITORIUM',72,-51],
  ['CAFETERIA',82,-21],['POND',pond.x,pond.z],['WATER TOWER',waterTower.x,waterTower.z],
  ['POND BANK',pond.x,-187.5],['LAB GARDENS',43,-183.8],
  ['CENTRAL LIBRARY',-7,-282],['SPORTS FIELD',hallX(46),-391],
@@ -323,7 +334,10 @@ const shots=[
  ['STUDIO STAIR',-53.2,1.75,-99,-59.42,4.53,-86,60,60],
  ['ADMIN AND POND',58.41,78,-31.78,41.95,0,-122.5,69,69],
  ['PONDSIDE TOWER',-11.36,78,-50.86,-16.46,0,-103.76,69,69],
- ['POND BANK',-6,32,-144,-17,0,-185,65,65]
+ ['POND BANK',-6,32,-144,-17,0,-185,65,65],
+ ['ENGINEERING OFFICE',-39,1.75,-34.1,-30,5.4,-41,65,64],
+ ['INSTITUTE BUILDING',26.1,2,-251,35,10,-278,64,62],
+ ['FITTING SHOP',6,1.74,-350,18,3.52,-349.45,63,60]
 ]
 export const views=shots.map(([name,x,y,z,u,v,w,f,tourFov=69])=>
  [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f,tourFov])

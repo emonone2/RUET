@@ -2,7 +2,7 @@
 import {buildings,busBays} from './layout.js'
 import {doorHardware} from './facades.js'
 
-const cream=0xf3ecda,white=0xf2f1e8,brick=0xad543b,slate=0x384852,
+const cream=0xecefed,white=0xf9faf7,concrete=0xd8dfe1,slate=0x384852,
  frame=0xa4b6b9,pane=0x41565c,teal=0x1c5562,steel=0x536369,paving=0xb0a397
 const {PI,hypot,atan2}=Math
 
@@ -15,7 +15,7 @@ export function gateTowerHeight(x,z){
  return riser*steps.filter(length=>x<=firstEdge+length).length
 }
 
-export function westTower({add,box,block,rod,cyl,label,shadeSpots},strip,x,z,w,d,floors){
+export function westTower({add,box,block,rod,cyl,shadeSpots},strip,x,z,w,d,floors){
  const lift=3.46,lobby=4.4,h=lobby+(floors-1)*lift,front=x+w/2
  const sides=[-1,1],bay=(d-8)/8
  box(cream,x,h/2,z,w,h,d)
@@ -27,7 +27,7 @@ export function westTower({add,box,block,rod,cyl,label,shadeSpots},strip,x,z,w,d
  for(const s of sides){
   const face=x+s*w/2
   for(const end of sides){
-   box(brick,face+s*.17,h*.5,z+end*(d/2-.72),.5,h,1.46)
+   box(concrete,face+s*.17,h*.5,z+end*(d/2-.72),.5,h,1.46)
    box(white,face+s*.44,h*.5,z+end*4.05,1.09,h,.46)
    for(let j=1;j<4;j++){
     const zz=z+end*(4+j*bay)
@@ -50,11 +50,11 @@ export function westTower({add,box,block,rod,cyl,label,shadeSpots},strip,x,z,w,d
   }
  }
 
- // Short elevations have paired openings, awnings and brick returns.
+ // Short elevations have paired openings, awnings and pale returns.
  for(const end of sides){
   const wall=z+end*d/2
   for(const s of sides){
-   box(brick,x+s*(w/2-1.05),h*.5,wall+end*.12,2.15,h,.29)
+   box(concrete,x+s*(w/2-1.05),h*.5,wall+end*.12,2.15,h,.29)
    rod(steel,[x+8.4*s,.3,wall+end*.33],[x+8.4*s,h,wall+end*.33],.075)
   }
   for(let f=0;f<floors;f++){
@@ -73,7 +73,7 @@ export function westTower({add,box,block,rod,cyl,label,shadeSpots},strip,x,z,w,d
  box(teal,front+.52,h/2,z,1.12,h,7.66)
  block(front+.55,z,1.1,7.66,h)
  for(const s of sides){
-  box(brick,front+.48,h/2,z+s*3.56,1.68,h+.95,.72)
+  box(concrete,front+.48,h/2,z+s*3.56,1.68,h+.95,.72)
   box(cream,core+.27,h/2,z+s*3.91,.29,h+1.17,.18)
  }
  for(let f=1;f<floors;f++){
@@ -84,8 +84,7 @@ export function westTower({add,box,block,rod,cyl,label,shadeSpots},strip,x,z,w,d
  }
  for(let i=-3;i<=3;i++)box(frame,core+.17,(h+lobby)/2,z+i*1.04,.12,h-lobby,.06)
  box(white,core-.54,h+.5,z,2.31,1.18,8.38)
- box(teal,core+.52,h+.41,z,.34,1.39,7.78)
- label(core+.702,h+.43,z,4.3,1.16,'R U E T','#fff6db',PI/2)
+ box(white,core+.52,h+.41,z,.34,1.39,7.78)
 
  // Shadowed portico and doors. Leave the path between the pillars open.
  box(pane,core+.01,2.11,z,.21,3.54,6.33)
@@ -97,8 +96,8 @@ export function westTower({add,box,block,rod,cyl,label,shadeSpots},strip,x,z,w,d
  }
  box(cream,front+2.58,4.02,z,5.53,.49,10.72)
  block(front+2.58,z,5.53,10.72,.49,3.77)
- box(teal,front+5.36,4.06,z,.18,.98,10.75)
- label(front+5.46,4.06,z,6.69,.68,'GATE TOWER','#fffdf4',PI/2)
+ box(concrete,front+5.36,4.06,z,.18,.98,10.75)
+ strip(frame,front+5.46,4.51,z,.08,.085,10.81)
  steps.forEach((length,j)=>box(paving,firstEdge+length/2,(j+.5)*riser,z,length,riser,stepWidth))
  box(0xc7a480,front+3.52,.015,z,6.96,.062,13.58)
 

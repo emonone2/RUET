@@ -1,3 +1,4 @@
+import {filmDetails} from "./film-buildings.js"
 import {studio} from './layout.js'
 import {boundary,hallX} from './hall-district.js'
 import {labRoad} from './lab-road.js'
@@ -156,6 +157,7 @@ export function campus(scene,lite){
  gateWalk(kit)
  roadside(kit)
  plant(kit)
+ filmDetails(kit)
  function bus(x,z){
   busBody(kit,x,z,false)
  }

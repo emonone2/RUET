@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {buildings,roads,landmarks,atlasBounds,cmeTrees,labTrees,bankTrees,pond} from './layout.js'
 import {gateTowerHeight} from './west-approach.js'
 import {routes} from './routes.js'
+import {footage} from './film-routes.js'
 import {chromium} from 'playwright-core'
 import {build} from 'esbuild'
 import {readFileSync} from 'node:fs'
@@ -55,6 +56,34 @@ const read=f=>readFileSync(f,'utf8')
 const bundle=await build({stdin:{contents:read('game.js')+`
  window.inspectGame=()=>({step,world,scene,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free,walk,walkTime,pitch,yaw,limit})
 `,resolveDir:process.cwd()},bundle:true,write:false,minify:true})
+// Source frame indices are local to each part. The camera follows the actual
+// presentation timestamps, including the variable frame rate segments.
+const filmPTS={}
+for(const line of read('analysis/film-frames.csv').trimEnd().split('\n').slice(1)){
+ const [v,p,f,t]=line.split(',',4)
+ const pts=filmPTS[v+p]??=[]
+ assert.equal(pts.length,+f)
+ assert.ok(pts.length?+t>pts.at(-1):+t===0)
+ pts.push(+t)
+}
+const films=routes.filter(r=>r.duration)
+assert.equal(films.length,13)
+assert.equal(new Set(films.flatMap(r=>r.steps.map(s=>s.part))).size,59)
+assert.equal(Object.keys(filmPTS).length,59)
+assert.equal(Object.values(filmPTS).flat().length,30660)
+for(const [i,r] of films.entries()){
+ let elapsed=0
+ for(const [j,s] of r.steps.entries()){
+  const pts=filmPTS[s.part],keys=footage[i][j+2][3]
+  assert.equal(s.frames,pts.length)
+  assert.equal(s.begin,elapsed)
+  assert.ok(s.until>elapsed+pts.at(-1))
+  assert.deepEqual(s.turns.map(k=>k[0]),keys.map(k=>pts[k[0]]))
+  assert.ok(s.turns.every(([t],n)=>!n||t>s.turns[n-1][0]))
+  elapsed=s.until
+ }
+ assert.equal(r.duration,elapsed)
+}
 const times={}
 for(const line of read('analysis/walk-frames.csv').trimEnd().split('\n').slice(1)){
  const [clip,f,time]=line.split(',')
@@ -74,7 +103,7 @@ try{
  await page.evaluate(()=>{window.requestAnimationFrame=f=>window.draw=f;Math.random=(()=>{let x=107;return ()=>((x=x*16807%2147483647)/2147483647)})()})
  await page.setContent(read('index.html').replace('/*CSS*/',()=>read('style.css')).replace('/*JS*/',()=>bundle.outputFiles[0].text))
  await page.waitForFunction(()=>typeof window.draw==='function',null,{polling:100,timeout:60000})
- console.log(await page.evaluate(({times,trees})=>{
+ console.log(await page.evaluate(({times,filmPTS,trees})=>{
   const check=(pass,message)=>{if(!pass)throw Error(message)}
   const get=window.inspectGame, el=id=>document.getElementById(id), click=id=>el(id).click()
   const wait=n=>{for(let i=0;i<n;i++)get().step(.04)}
@@ -82,7 +111,7 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length===74,'campus directory')
+  check(get().state==='map'&&el('stops').children.length===77,'campus directory')
   const pins=[...el('plot').querySelectorAll('button:not(#zoomRoad)')].map(btn=>btn.getBoundingClientRect())
   check(pins.length===el('stops').children.length,'one pin per stop')
   for(const [i,pin] of pins.entries()){
@@ -93,7 +122,7 @@ try{
   }
   click('roadsTab')
   const choice=el('routeChoice')
-  check(choice.options.length===16&&!el('roadsPanel').hidden,'walking guide')
+  check(choice.options.length===29&&!el('roadsPanel').hidden,'walking guide')
   click('zoomRoad')
   check(el('atlasPanel').classList.contains('magnified'),'expand route map')
   click('atlas')
@@ -112,6 +141,17 @@ try{
     const point={x,y,z}
     check([x,y,z,yaw,pitch].every(Number.isFinite)&&free(point,.38,true)&&free(point,.38),'obstacle on '+id+' at '+x+','+z)
    }
+   if(walk.route.duration){
+    const buttons=el('routeSteps').querySelectorAll('button')
+    check(buttons.length===steps.length,'part links '+id)
+    for(const step of steps){
+     for(const pts of filmPTS[step.part]){
+      const t=step.begin+pts
+      const [x,y,z,yaw,pitch]=walk.sample(t)
+      check(walk.stepAt(t)===step&&[x,y,z,yaw,pitch].every(Number.isFinite)&&free({x,y,z},.38,true),'film frame '+step.part+' at '+pts)
+     }
+    }
+   }
    key('ArrowLeft');wait(1);key('ArrowLeft',false)
    check(get().walkTime===null,'stop '+id)
    key('KeyR');wait(1);key('KeyR',false)
@@ -121,9 +161,16 @@ try{
    const [x,z]=path.at(-1)
    check(get().walkTime===null&&Math.hypot(x-pos.x,z-pos.z)<.001,'arrival '+id)
    key('KeyM');click('roadsTab')
+   if(walk.route.duration)for(const [j,step] of steps.entries()){
+    el('routeSteps').querySelectorAll('button')[j].click()
+    check(get().walkTime===step.begin&&get().walk.stepAt(get().walkTime).part===step.part,'part jump '+step.part)
+    wait(2);key('KeyR');key('KeyR',false)
+    check(get().walkTime===step.begin,'part replay '+step.part)
+    key('KeyM');click('roadsTab')
+   }
   }
   click('compareTab')
-  check(!el('measurePanel').hidden&&el('siteA').options.length===47&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
+  check(!el('measurePanel').hidden&&el('siteA').options.length===49&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
   click('reverse')
   check(el('bearing').textContent.startsWith('পূর্ব')&&el('siteB').value==='CME','reverse comparison')
   el('siteA').value='CME';el('siteA').dispatchEvent(new Event('change'))
@@ -462,7 +509,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 16 walking routes, 74 viewpoints, relocated Heat Engine Lab, lab gardens and planted pond banks, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 47-site distances, ten-storey East Block and both CME groves, unified ME, west administration return and pondside tower, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
- },{times,trees:[...labTrees,...bankTrees,...cmeTrees]}))
+  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 29 walking routes, 30660 source timestamps across 59 parts, 77 viewpoints, relocated Heat Engine Lab, lab gardens and planted pond banks, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 49-site distances, ten-storey East Block and both CME groves, unified ME, west administration return and pondside tower, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+ },{times,filmPTS,trees:[...labTrees,...bankTrees,...cmeTrees]}))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

@@ -2,6 +2,10 @@
 
 [Play RUET Skyguard](https://emonone2.github.io/RUET/)
 
+[১৩টি ভিডিওর ৫৯টি পার্টের বিশ্লেষণ](analysis/films.md) · [ম্যাপে পথ বাছুন](https://emonone2.github.io/RUET/#roads/video-01) · [প্রকৌশল দপ্তর](https://emonone2.github.io/RUET/#engineering-office) · [সিভিল থেকে জিয়া হল](https://emonone2.github.io/RUET/#roads/video-05) · [ল্যাব রোড](https://emonone2.github.io/RUET/#film/09/01) · [ইনস্টিটিউট](https://emonone2.github.io/RUET/#institute-building) · [ফিটিং শপ ও মাঠ](https://emonone2.github.io/RUET/#film/12/01)
+
+ম্যাপে **পথ** খুলে ভিডিও নম্বর বেছে যেকোনো পার্ট থেকে শুরু করুন। **R** চাপলে নির্বাচিত পার্ট থেকে আবার চলবে। পথের দৈর্ঘ্য গেমের মাপে দেওয়া হয়েছে।
+
 [দশতলা ভবন ও CME-র পাশের গাছপালা](https://emonone2.github.io/RUET/#east-overview) · [দশতলা ভবন](https://emonone2.github.io/RUET/#east-block) · [ল্যাব রোডের প্রবেশমুখ](https://emonone2.github.io/RUET/#east-lobby)
 
 [হিট ইঞ্জিন ল্যাব ও গাছপালা ওপর থেকে](https://emonone2.github.io/RUET/#lab-overview) · [ল্যাবের নামফলক](https://emonone2.github.io/RUET/#heat-engine-lab) · [পুকুরপাড়](https://emonone2.github.io/RUET/#pond-bank) · [বয়লার ল্যাবের পথ](https://emonone2.github.io/RUET/#roads/labs)
@@ -28,12 +32,12 @@
 
 [প্রথম ফটক দিয়ে উঠানে যাওয়ার পথ](https://emonone2.github.io/RUET/#roads/eee) · [EEE থেকে লাইব্রেরি](https://emonone2.github.io/RUET/#roads/lab-library) · [চার ভিডিওর ৪,৯১৬ ফ্রেমের বিশ্লেষণ](analysis/east.md)
 
-[১৬টি হাঁটার পথ](https://emonone2.github.io/RUET/#roads) · [লাইব্রেরি থেকে গেস্ট হাউস](https://emonone2.github.io/RUET/#roads/guest) · [ভিডিওতে মোড় ও সাইনবোর্ডের বিশ্লেষণ](analysis/roads.md)
+[২৯টি হাঁটার পথ](https://emonone2.github.io/RUET/#roads) · [লাইব্রেরি থেকে গেস্ট হাউস](https://emonone2.github.io/RUET/#roads/guest) · [ভিডিওতে মোড় ও সাইনবোর্ডের বিশ্লেষণ](analysis/roads.md)
 
 ম্যাপে **পথ** খুলে গন্তব্য বাছুন। **পথ ধরে চলুন** চাপলে ক্যামেরা রাস্তা অনুসরণ করবে। ম্যাপের ওপর চাপলে বড় করে দেখতে পারবেন। সবুজ রেখা ভিডিওতে দেখা অংশ, কমলা ভাঙা রেখা আনুমানিক সংযোগ। দূরত্ব গেমের মাপ অনুযায়ী।
 
 
-[৪৭টি জায়গার দিক ও দূরত্ব](https://emonone2.github.io/RUET/#distances) · [তিন অংশের ভিডিও বিশ্লেষণ](analysis/parts.md) · [পুরকৌশল ভবনের উঠান](https://emonone2.github.io/RUET/#civil-gallery)
+[৪৯টি জায়গার দিক ও দূরত্ব](https://emonone2.github.io/RUET/#distances) · [তিন অংশের ভিডিও বিশ্লেষণ](analysis/parts.md) · [পুরকৌশল ভবনের উঠান](https://emonone2.github.io/RUET/#civil-gallery)
 
 গেমের ম্যাপে **দিক ও দূরত্ব** চাপলে যেকোনো দুটি জায়গার মধ্যকার সরল দূরত্ব, দিক, তলা ও প্রবেশমুখ দেখাবে। হিসাবটি গেমের স্কেলে।
 
@@ -53,7 +57,7 @@ A stylized Three.js first-person drone defense game and free-flight campus tour.
 
 ## খেলার নিয়ম
 
-**M** চাপুন বা উপরের ম্যাপ আইকন খুলে ৭৪টি ভিউয়ের যেকোনো একটি বাছুন। ▶ চিহ্ন দেওয়া পথগুলোতে ক্যামেরা নিজে থেকে চলে। চলার কী চাপলে বা স্ক্রিনে টানলে নিজে নিয়ন্ত্রণ নিতে পারবেন। **R** চাপলে বা ম্যাপ থেকে একই পথ বাছলে আবার শুরু হবে। [ক্যাম্পাসের বিন্যাস ও ভিডিও বিশ্লেষণ](CAMPUS.md)।
+**M** চাপুন বা উপরের ম্যাপ আইকন খুলে ৭৭টি ভিউয়ের যেকোনো একটি বাছুন। ▶ চিহ্ন দেওয়া পথগুলোতে ক্যামেরা নিজে থেকে চলে। চলার কী চাপলে বা স্ক্রিনে টানলে নিজে নিয়ন্ত্রণ নিতে পারবেন। **R** চাপলে বা ম্যাপ থেকে একই পথ বাছলে আবার শুরু হবে। [ক্যাম্পাসের বিন্যাস ও ভিডিও বিশ্লেষণ](CAMPUS.md)।
 
 ব্রাউজারে গেমের HTML ফাইল খুলুন। WebGL 2 এবং হার্ডওয়্যার অ্যাক্সেলারেশন চালু থাকলে ভালো চলবে। **Play Now** দিয়ে তিন ওয়েভে ১২টি ড্রোন ধ্বংস করুন। লাল গোলাগুলো এড়িয়ে চলুন। **Explore** দিয়ে লড়াই ছাড়াই ক্যাম্পাসের ওপর দিয়ে উড়ুন। মেনুর ডানদিকের তীর দুটো বদলে বিভিন্ন জায়গা থেকে ঘোরা শুরু করতে পারবেন।
 

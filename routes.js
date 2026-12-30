@@ -1,3 +1,4 @@
+import {filmRoutes,playFilm} from './film-routes.js'
 import {gateTurn,ziaHall,heatLab} from './layout.js'
 import {hallPoint} from './hall-district.js'
 // North is -Z. Each leg starts at the previous stop, never at a building
@@ -52,7 +53,7 @@ export const routes=[
   leg('Architecture','পশ্চিমের রাস্তায় উত্তরমুখী হলে আর্কিটেকচার বাঁয়ে। ইটের নামফলক পেরিয়ে বাঁয়ে উঠানে পুরোনো বাস ও বাইরের সিঁড়ি।','Part 1 · 01:14 → Part 2 · 00:07',[-43,-77],[-43,-93]),
   inferred('Civil Engineering','বাঁয়ে লনের ওপারে গোল পিলারের বারান্দার নিচ দিয়ে গলি পশ্চিমে গেছে। সিভিল বাঁয়ে রেখে সোজা উত্তর দিকে চলুন।','Drone · 00:26 / Tour · 25:24–26:30',[-43,-122]),
   inferred('CE Lab','ডানে পুকুরের দক্ষিণ মাথার রাস্তা। উত্তর দিকে এগোলে ডানে পুকুর আর ঠিক বিপরীতে বাঁয়ে সিই ল্যাবের পূর্বমুখী ফটক।','Part 2 · 00:33–00:41 / Tour · 23:08',[-43,-154],[-43,-176]),
-  leg('URP','বাঁয়ে ঢুকে ডানে ঘুরুন। সামনে লাল কার্নিশের দোতলা ইউআরপি ভবন, ডানে সরু পথ।','বিভাগের ছবি ও মানচিত্র',[-43,-184],[-59,-184],[-59,-195])),
+  leg('URP','বাঁয়ে ঢুকে ডানে ঘুরুন। সামনে আকাশি কার্নিশের দোতলা ইউআরপি ভবন, ডানে সরু পথ।','বিভাগের ছবি ও মানচিত্র',[-43,-184],[-59,-184],[-59,-195])),
  route('east','CSE → EEE → ল্যাব রোড',[80,-82],[82,-236],
   leg('CSE Junction','CSE-এর সামনের পথ থেকে পশ্চিমে এসে ডানে ঘুরুন। উত্তরে যেতে বাঁয়ে টিনের ঘের, ডানে CSE-এর লম্বা জানালা।','video1-part1 · f70–984',[58,-82],[58,-113]),
   leg('Fluid Junction','ডানে CSE ও EEE-এর মাঝে ছোট রাস্তা। একটু পর বাঁয়ে ড্রেন ঘেঁষে ফ্লুইড মেকানিক্স ল্যাবের পথ।','video1-part2 · f518–998',[58,-128],[58,-133]),
@@ -96,7 +97,8 @@ export const routes=[
  route('zia','লাইব্রেরি → পশ্চিমের মোড় → জিয়া হল',junction,[ziaHall.x,ziaHall.front],
   leg('Tree Court','লাইব্রেরির সামনে পশ্চিমে যান। গোল বেঞ্চের পর হল রোডের মোড় পেরিয়ে সোজা চলুন।','লাইব্রেরির মোড়',[-43,-253]),
   leg('West Avenue','ইউআরপি বিভাগের রাস্তা বাঁয়ে রেখে সোজা এগিয়ে ডানে পাঁচতলা হলটি দেখুন।','চিহ্নিত মানচিত্র',[-75,-253],[ziaHall.x,-253]),
-  leg('Zia Hall','ডানে ঘুরে বাগানের মাঝের পথ ধরে বাংলা নামফলকের নিচে যান।','হলের প্রবেশপথ',[ziaHall.x,-263],[ziaHall.x,ziaHall.front+2]))
+  leg('Zia Hall','ডানে ঘুরে বাগানের মাঝের পথ ধরে বাংলা নামফলকের নিচে যান।','হলের প্রবেশপথ',[ziaHall.x,-263],[ziaHall.x,ziaHall.front+2])),
+ ...filmRoutes(route,leg,inferred)
 ]
 
 // Track distance along the centre line. Aim across a short interval on
@@ -111,6 +113,7 @@ export function followRoute(route){
   const [x,z]=path[i-1],[u,v]=path[i]
   return [x+(u-x)*t,z+(v-z)*t]
  }
+ if(route.duration)return playFilm(route,at)
  return {route,duration:total/speed,
   stepAt(t){return route.steps.find(step=>step.end>=t*speed)||route.steps.at(-1)},
   sample(t){

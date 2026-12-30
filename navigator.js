@@ -6,7 +6,12 @@ import {walks} from './walks.js'
 const [left,top,width,height]=atlasBounds
 const $=id=>document.getElementById(id)
 export function area(p,yaw=0){
+ if(p.x>-40&&p.x< -24&&p.z<-33&&p.z>-62)return 'ENGINEERING OFFICE'
+ if(p.x>=5&&p.x<=38&&p.z< -339&&p.z> -357)return 'FITTING SHOP'
+ if(p.x>=16&&p.x<46&&p.z<=-249&&p.z>=-257)return 'INSTITUTE ROAD'
+ if(p.x>=20&&p.x<59&&p.z< -270&&p.z> -301)return 'INSTITUTE BUILDING'
  if(p.x>=eastBlock.west-4&&p.x<=eastBlock.east&&p.z>=eastBlock.north&&p.z<=eastBlock.south+5)return 'EAST BLOCK'
+ if(p.z<=-212&&p.z>=-252&&Math.abs(p.x-54-(p.z+253)*4/42)<3.1)return 'LAB ROAD'
  if(p.x>=3.5&&p.x<=heatLab.x+heatLab.w/2&&Math.abs(p.z-heatLab.z)<=6.6)return 'HEAT ENGINE LAB'
  if(p.x>16&&p.x<44&&p.z<=-202&&p.z>=-212)return 'LAB GARDENS'
  if(p.x>=me.west&&p.x<=me.east&&p.z<=-74&&p.z>=(p.x<=me.shoulder?me.north:me.rear))return 'ME & METROLOGY'
@@ -61,6 +66,11 @@ function draw(c){
  c.fillStyle='#e5caa0'
  for(const [x,z,w,d] of labSheds)c.fillRect(x-w/2,z-d/2,w,d)
  for(const [,x,z,w,d,,type] of buildings){
+  if(type==='institute'){
+   c.fillRect(x-w/2,z-d/2,w,10)
+   for(const s of [-1,1])c.fillRect(x+s*(w/2-4)-4,z-d/2,8,d)
+   continue
+  }
   if(type==='metrology'){
    c.beginPath()
    for(const [u,v] of meOutline)c.lineTo(u,v)
@@ -115,6 +125,7 @@ function draw(c){
    const {firstPost,length,postWidth}=adminBay
    c.fillRect(x-w/2,z-d/2,w/2-firstPost+postWidth/2,-length)
    c.fillRect(-16,-62,12,22)
+   c.fillRect(-35,-62,10,22)
    // The roadway continues under the administration building.
    c.save()
    c.fillStyle='#a8b7ac';c.fillRect(x-3,z-d/2,6,d)
