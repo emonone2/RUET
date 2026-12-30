@@ -2,6 +2,8 @@
 
 [Play RUET Skyguard](https://emonone2.github.io/RUET/)
 
+[হিট ইঞ্জিন ল্যাব ও গাছপালা ওপর থেকে](https://emonone2.github.io/RUET/#lab-overview) · [ল্যাবের নামফলক](https://emonone2.github.io/RUET/#heat-engine-lab) · [পুকুরপাড়](https://emonone2.github.io/RUET/#pond-bank) · [বয়লার ল্যাবের পথ](https://emonone2.github.io/RUET/#roads/labs)
+
 [প্রশাসন ভবন ও পুকুরপাড়](https://emonone2.github.io/RUET/#admin-and-pond) · [পুকুরের পাশের টাওয়ার](https://emonone2.github.io/RUET/#pondside-tower) · [সাদা মেকানিক্যাল ভবন](https://emonone2.github.io/RUET/#me-metrology)
 
 [স্থাপত্য বিভাগ · একাডেমিক ভবন ৫](https://emonone2.github.io/RUET/#architecture) · [ঘাসের উঠান ও পুরোনো বাস](https://emonone2.github.io/RUET/#architecture-court) · [বাইরের সিঁড়ি](https://emonone2.github.io/RUET/#studio-stair) · [লাইব্রেরি থেকে হাঁটার পথ](https://emonone2.github.io/RUET/#roads/architecture)
@@ -49,7 +51,7 @@ A stylized Three.js first-person drone defense game and free-flight campus tour.
 
 ## খেলার নিয়ম
 
-**M** চাপুন বা উপরের ম্যাপ আইকন খুলে ৭৩টি ভিউয়ের যেকোনো একটি বাছুন। ▶ চিহ্ন দেওয়া পথগুলোতে ক্যামেরা নিজে থেকে চলে। চলার কী চাপলে বা স্ক্রিনে টানলে নিজে নিয়ন্ত্রণ নিতে পারবেন। **R** চাপলে বা ম্যাপ থেকে একই পথ বাছলে আবার শুরু হবে। [ক্যাম্পাসের বিন্যাস ও ভিডিও বিশ্লেষণ](CAMPUS.md)।
+**M** চাপুন বা উপরের ম্যাপ আইকন খুলে ৭৪টি ভিউয়ের যেকোনো একটি বাছুন। ▶ চিহ্ন দেওয়া পথগুলোতে ক্যামেরা নিজে থেকে চলে। চলার কী চাপলে বা স্ক্রিনে টানলে নিজে নিয়ন্ত্রণ নিতে পারবেন। **R** চাপলে বা ম্যাপ থেকে একই পথ বাছলে আবার শুরু হবে। [ক্যাম্পাসের বিন্যাস ও ভিডিও বিশ্লেষণ](CAMPUS.md)।
 
 ব্রাউজারে গেমের HTML ফাইল খুলুন। WebGL 2 এবং হার্ডওয়্যার অ্যাক্সেলারেশন চালু থাকলে ভালো চলবে। **Play Now** দিয়ে তিন ওয়েভে ১২টি ড্রোন ধ্বংস করুন। লাল গোলাগুলো এড়িয়ে চলুন। **Explore** দিয়ে লড়াই ছাড়াই ক্যাম্পাসের ওপর দিয়ে উড়ুন। মেনুর ডানদিকের তীর দুটো বদলে বিভিন্ন জায়গা থেকে ঘোরা শুরু করতে পারবেন।
 

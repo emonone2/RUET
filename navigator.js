@@ -1,11 +1,13 @@
 import {hallX,hallPoint} from './hall-district.js'
-import {me,meOutline,academicTower,studio,waterTower,ziaHall,civilLink,gateTurn,busBays,atlasBounds,labSheds,eee,cme,court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
+import {labTrees,bankTrees,heatLab,me,meOutline,academicTower,studio,waterTower,ziaHall,civilLink,gateTurn,busBays,atlasBounds,labSheds,eee,cme,court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
 import {sites,measure} from './survey.js'
 import {guide} from './route-guide.js'
 import {walks} from './walks.js'
 const [left,top,width,height]=atlasBounds
 const $=id=>document.getElementById(id)
 export function area(p,yaw=0){
+ if(p.x>=3.5&&p.x<=heatLab.x+heatLab.w/2&&Math.abs(p.z-heatLab.z)<=6.6)return 'HEAT ENGINE LAB'
+ if(p.x>16&&p.x<44&&p.z<=-202&&p.z>=-212)return 'LAB GARDENS'
  if(p.x>=me.west&&p.x<=me.east&&p.z<=-74&&p.z>=(p.x<=me.shoulder?me.north:me.rear))return 'ME & METROLOGY'
  if(p.x>=-33.5&&p.x<=-4.1&&p.z>=-74-adminBay.length&&p.z<=-62)return 'ADMINISTRATION · IPE'
  if(Math.abs(p.x-ziaHall.x)<=ziaHall.w/2&&p.z<=-250&&p.z>=ziaHall.z-ziaHall.d/2)return 'ZIA HALL'
@@ -36,6 +38,10 @@ export function area(p,yaw=0){
 }
 function draw(c){
  c.fillStyle='#164136';c.fillRect(...atlasBounds)
+ for(const [x,z,size,kind] of [...labTrees,...bankTrees]){
+  c.fillStyle=kind==='marked'?'#477c4c':'#356c47'
+  c.beginPath();c.arc(x,z,3.33*size,0,2*Math.PI);c.fill()
+ }
  c.lineCap='round'
  for(const [x,z,u,v,w] of roads){
   c.strokeStyle=w<4?'#b89776':'#a8b7ac';c.lineWidth=w
@@ -215,7 +221,7 @@ export function directory(visit,follow){
   const match=landmarks.find(a=>a[0]===name)
   const offsets={0:[-3,4],1:[-50,17],2:[38,-9],4:[-15,-24],5:[0,-80],6:[academicTower.x,academicTower.z],16:[61,-239],18:hallPoint(-44,-373),21:[60,-79],23:[39,-83],22:[89,-75],24:[0,-56],25:[1,-147],26:[15,-31],27:[-24,-261],28:hallPoint(9,-275),29:hallPoint(0,-389),30:[0,-173],31:[-36,-11],
    32:hallPoint(10,-252),33:hallPoint(7,-302),34:[0,-122],35:[48,-56],36:hallPoint(-9,-341),37:hallPoint(-45,-324),
-   38:hallPoint(28,-281),39:hallPoint(32,-315),50:[-91,16],51:[16,-5],54:hallPoint(-20,-383),55:[67,-300],56:[48,-262],57:[18,-183],59:[-39,-99],
+   38:hallPoint(28,-281),39:hallPoint(32,-315),50:[-91,16],51:[16,-5],54:hallPoint(-20,-383),55:[67,-300],56:[48,-262],57:[30,-207],59:[-39,-99],
    14:[69,-140],60:[58,-115],61:[91,-146],62:[70,-202],63:[50,-219],66:gateTurn,67:[-39,-132],68:[-76,-245],69:[-77,-94],70:[-79,-65],71:[20,-68],72:[-21,-86]}
   const [u,v]=offsets[i]||(match?match.slice(1,3):[x,z])
   const btn=document.createElement('button'),pin=document.createElement('button')

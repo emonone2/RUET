@@ -2,7 +2,7 @@ import {hallX,westEdge} from './hall-district.js'
 import {courtTreeBase} from './low-cg.js'
 import {foliage} from './foliage.js'
 import * as T from 'three'
-import {studio,ziaHall,ceLab,eee,pond,parkingTrees,court,buildings,roads,views} from './layout.js'
+import {labTrees,bankTrees,studio,ziaHall,ceLab,eee,pond,parkingTrees,court,buildings,roads,views} from './layout.js'
 const {PI,sin,cos,hypot}=Math
 
 export function plant(kit){
@@ -190,7 +190,10 @@ export function plant(kit){
    for(let i=0;i<204;i++){
     const z=-89-i*.78
     const junctions=side>0?[-133,-153.8,-164.7,-189,-225]:[-119,pond.z,-193]
-    if(junctions.every(v=>Math.abs(v-z)>3.25))grass(5.17*side,z,1,0,0)
+    if(junctions.some(v=>Math.abs(v-z)<=3.25))continue
+    // Leave the turn clear and put this strip between the path and lab.
+    if(side>0&&z< -176.2&&z> -187)grass(7.32,-179.73+(z+176.2)*.64,1,0,0)
+    else grass(5.17*side,z,1,0,0)
    }
    grass(36+side*6,-16,10,0,-.77)
    grass(36+side*11,-5,18,0,-.77)
@@ -346,8 +349,8 @@ export function plant(kit){
  for(const [x,z] of [[61,-84.9],[61,-79.03],[72,-71.51],[34,-70.6],[49,-70.32]])grass(x,z,13,.51,0)
  for(let [x,z] of parkingTrees)tree(x,z,1.33)
  for(let x of [45.5,50.5])hedge(x-.72,-35.33,3,.72,0,true)
- for(let z of [-128,-145,-161.51,-172,-188])palm(z===-161.51?6.47:6.1,z,10.27+rand()*3)
- for(let z of [-136,-147,-174,-184])hedge(6.13,z,5,0,-.82)
+ for(let z of [-128,-145,-161.51,-172,-193.5])palm(z===-193.5?8.4:z===-161.51?6.47:6.1,z,10.27+rand()*3)
+ for(let z of [-136,-147,-173,-193])hedge(6.13,z,5,0,-.82)
  hedge(hallX(1.8),-359,9,0,-.82);hedge(-35.8,-18.69,5,.71,0);hedge(-30.1,-20.5,4,.69,0)
  hedge(6.12,-217,10,0,-.82)
  // Painted trunks and small clipped shrubs frame the two hall entrances.
@@ -493,4 +496,30 @@ export function plant(kit){
  for(let i=0;i<9;i++)grass(-57.3+i*.67,-196.3,6,0,.41)
  for(let i=0;i<6;i++)shrub(-56.4+i*.89,-195.5,.68,.46,0x688a36)
  for(let i=0;i<10;i++)shrub(-47.17,-198-i*2.45,.47,.25,0x638442)
+
+ // Two shaded clearings around Heat Engine Lab. Keep the old garden walk
+ // and the path from Lab Road open between the groups of trees.
+ for(const [x,z,size,kind] of [...labTrees,...bankTrees])tree(x,z,size,kind)
+ for(const [x,z] of labTrees){
+  grass(x-.95,z+.26,5,.49,.1)
+  shrub(x-.56,z-.81,.66,.43,0x759437)
+ }
+ for(const [x,z] of [[18.4,-203.65],[27,-203.77],[36.8,-203.88],[39,-174.84],[47.64,-173.75]])
+  hedge(x,z,5,.79,0,true)
+ for(const [x,z] of [[28,-210],[32.86,-209.92],[42,-180],[40.73,-186.24],[47.9,-186.45]])
+  shrub(x,z,1.32,.88,0x91a846)
+ // The narrow eastern bank curves with the pond. Leave the steps free.
+ for(let i=0;i<29;i++){
+  const z=-146.8-i*1.43
+  if(Math.abs(z-pond.z)<3.75)continue
+  const edge=pond.x+pond.rx*Math.sqrt(Math.max(0,1-((z-pond.z)/pond.rz)**2))
+  const x=Math.max(-9,edge+.5)
+  shrub(x,z,.52+.37*Math.abs(sin(i*2)),.4,i%3?0x678438:0x98a950)
+  grass(x+.11,z+.55,5,.056,-.27)
+ }
+ for(let i=0;i<16;i++){
+  const x=-37.9+1.92*i
+  shrub(x,-189.3+.33*sin(i),.86,.57,i%3?0x678438:0x95a552)
+  grass(x,-189,5,.38,.07)
+ }
 }

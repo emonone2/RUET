@@ -83,10 +83,10 @@ export function facades({box,add,cyl,rod,special,lite}){
    }
    box(color,x+axis*(w/2-.62),h/2,front+.49,1.23,h,.97)
   }
-  if(name==='GCE & MTE'||name==='ELECTRONICS LAB'||name==='ELECTRICAL MEASUREMENTS'){
+  if(name==='ELECTRONICS LAB'||name==='ELECTRICAL MEASUREMENTS'){
    const xx=x+(name==='ELECTRONICS LAB'?-1:1)*w*.32
    box(0x284550,xx,h/2,front+.67,3.87,h,.57)
-   for(let j=-3;j<=3;j++)box(name==='GCE & MTE'?white:teak,xx+j*.61,h/2,front+1.06,.131,h+.44,.57)
+   for(let j=-3;j<=3;j++)box(teak,xx+j*.61,h/2,front+1.06,.131,h+.44,.57)
    for(let j=0;j<n;j++)strip(steel,xx,1.4+j*3.38,front+1,3.91,.12,.1)
   }
   if(name==='EEE'){

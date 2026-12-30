@@ -531,7 +531,7 @@ function frame(ms){
 async function init(){
  await Promise.all(['UI','Bangla','Display'].map(f=>document.fonts.load('24px '+f)))
  world=campus(scene,lite);change(0);ui('menu')
- const destination=({'#new-block':'#me-east-front','#west-tower':'#east-tower','#urp-ce-lab':'#urp'})[location.hash]||location.hash
+ const destination=({'#lab-annex':'#heat-engine-lab','#gce-mte':'#lab-gardens','#new-block':'#me-east-front','#west-tower':'#east-tower','#urp-ce-lab':'#urp'})[location.hash]||location.hash
  const initial=demo.findIndex(([name])=>'#'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')===destination)
  if(initial>=0){view=initial;change(0);start(true,demo[initial],true)}
  else if(destination==='#roads'||destination.startsWith('#roads/')){openMap();$('roadsTab').click()}

@@ -2,7 +2,7 @@ import {academicFive} from './academic-five.js'
 import {westTower,busGarage} from './west-approach.js'
 import {hallOffset,hallKit} from './hall-district.js'
 import {surveyBuildings} from './survey-buildings.js'
-import {academicBlock,labAnnex} from './cme.js'
+import {academicBlock} from './cme.js'
 import {cafeteria} from './cafeteria.js'
 import {hallRoad,roadsideBuilding} from './hall-road.js'
 import {blueWing,library} from './walk-landmarks.js'
@@ -72,8 +72,8 @@ export function architecture(kit,bus){
     }
     box(frame,x+side*w/2,y+1.54,z,brickwork?1.63:.67,.36,d+.52)
    }
-   if(brickwork||type==='glass'){
-    for(let i=0;i<=cols;i++)box(type==='glass'?trim:band,x-w/2+i*bay,base+h/2,face+side*depth,.31,h,.33)
+   if(brickwork){
+    for(let i=0;i<=cols;i++)box(band,x-w/2+i*bay,base+h/2,face+side*depth,.31,h,.33)
    }
    if(isTall){
     for(let a of [-1,1])box(type==='sand'?0xccbfae:band,x+a*(w/2-1.5),base+h/2,face+side*.42,2.63,h+.55,1.46)
@@ -118,7 +118,6 @@ export function architecture(kit,bus){
   if(custom){custom(x,z,w,d,n);continue}
   if(['shops','tin','food','sports'].includes(type)){roadsideBuilding(district,x-hallOffset,z,w,d,type);continue}
   if(type==='cme'){academicBlock(kit,strip,n);continue}
-  if(type==='annex'){labAnnex(kit,strip,x,z,w,d);continue}
   if(type==='field'){blueWing(district,x-hallOffset,z,w,d,n);continue}
   if(type==='eee'){electrical(kit,x,z,w,d,n,strip);continue}
   if(type==='eastSite'){eastSite(kit,x,z,w,d,n,strip);continue}

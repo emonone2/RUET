@@ -1,7 +1,7 @@
 // Run the real simulation with a fixed time step, without waiting for a GPU
 // presentation on every tick. No test hooks are included in the shipping HTML.
 import assert from 'node:assert/strict'
-import {buildings,roads,landmarks,atlasBounds} from './layout.js'
+import {buildings,roads,landmarks,atlasBounds,labTrees,bankTrees,pond} from './layout.js'
 import {gateTowerHeight} from './west-approach.js'
 import {routes} from './routes.js'
 import {chromium} from 'playwright-core'
@@ -42,6 +42,11 @@ assert.ok(roads.some(([x,z,u,v,w])=>x===-20&&z===-36.2&&u===-43&&v===-33.6&&w>=6
 assert.equal(buildings.filter(b=>b[0]==='ME & METROLOGY').length,1)
 assert.ok(!buildings.some(b=>b[0]==='NEW BLOCK'))
 assert.deepEqual(buildings.find(b=>b[0]==='ACADEMIC TOWER').slice(1),[-21,-109,23,19,9,'tower'])
+assert.deepEqual(buildings.filter(b=>b[6]==='heat'),[['HEAT ENGINE LAB',21.25,-182.4,26,7.6,2,'heat']])
+assert.ok(!landmarks.some(([name])=>name==='LAB ANNEX'||name==='GCE & MTE'))
+assert.ok(labTrees.filter(([x,z])=>x>17&&x<43&&Math.abs(z+207)<3.8).length>=5)
+assert.ok(labTrees.filter(([x,z])=>Math.abs(x-43)<8.5&&Math.abs(z+183.8)<8).length>=6)
+for(const [x,z] of bankTrees)assert.ok(((x-pond.x)/pond.rx)**2+((z-pond.z)/pond.rz)**2>1)
 const read=f=>readFileSync(f,'utf8')
 const bundle=await build({stdin:{contents:read('game.js')+`
  window.inspectGame=()=>({step,world,scene,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free,walk,walkTime,pitch,yaw,limit})
@@ -65,7 +70,7 @@ try{
  await page.evaluate(()=>{window.requestAnimationFrame=f=>window.draw=f;Math.random=(()=>{let x=107;return ()=>((x=x*16807%2147483647)/2147483647)})()})
  await page.setContent(read('index.html').replace('/*CSS*/',()=>read('style.css')).replace('/*JS*/',()=>bundle.outputFiles[0].text))
  await page.waitForFunction(()=>typeof window.draw==='function',null,{polling:100,timeout:60000})
- console.log(await page.evaluate(times=>{
+ console.log(await page.evaluate(({times,trees})=>{
   const check=(pass,message)=>{if(!pass)throw Error(message)}
   const get=window.inspectGame, el=id=>document.getElementById(id), click=id=>el(id).click()
   const wait=n=>{for(let i=0;i<n;i++)get().step(.04)}
@@ -73,7 +78,7 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length===73,'campus directory')
+  check(get().state==='map'&&el('stops').children.length===74,'campus directory')
   const pins=[...el('plot').querySelectorAll('button:not(#zoomRoad)')].map(btn=>btn.getBoundingClientRect())
   check(pins.length===el('stops').children.length,'one pin per stop')
   for(const [i,pin] of pins.entries()){
@@ -375,6 +380,15 @@ try{
   check(!canWalk(-28,-277)&&!canWalk(-57,-296),'food counters and student shops moved')
   check(canWalk(-43,-282)&&canWalk(-48,-282),'former residence cleared')
   const flyAt=(x,y,z)=>get().free({x,y,z},.32,true)
+  for(const x of [9,20,33])check(!canWalk(x,-182)&&!flyAt(x,6,-182),'Heat Engine Lab '+x)
+  for(const x of [9,14,23,33])check(canWalk(x,-177.6),'lab entrance blocked '+x)
+  for(const [x,z] of [[21,-207],[32,-207],[38,-208],[39,-184],[43,-183.8],[47,-184]]){
+   check(canWalk(x,z),'old lab footprint '+[x,z])
+   check(flyAt(x,6,z)&&flyAt(x,14,z),'removed building '+[x,z])
+  }
+  for(const [x,z] of trees)check(!canWalk(x,z),'missing tree '+[x,z])
+  for(let x=-43;x<=0;x+=.25)check(canWalk(x,-193),'pond north road '+x)
+  for(let x=14;x<=42;x+=.25)check(canWalk(x,-201.2),'garden path '+x)
   // The former slot is solid right up to the shared roof on every floor.
   for(let i=0;i<9;i++)for(let x=10;x<=52;x+=.5)
    check(!flyAt(x,1.69+i*3.38,-98),'ME split at '+[x,i])
@@ -436,7 +450,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 16 walking routes, 73 viewpoints, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 49-site distances, unified ME, west administration return and pondside tower, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
- },times))
+  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 16 walking routes, 74 viewpoints, relocated Heat Engine Lab, lab gardens and planted pond banks, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 49-site distances, unified ME, west administration return and pondside tower, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+ },{times,trees:[...labTrees,...bankTrees]}))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

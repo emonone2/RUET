@@ -23,6 +23,26 @@ export function pondHeight(u,v){
  return index>=0&&index<treads.length?treads[index]+.025:0
 }
 export const cme={name:'CME',front:28.5,z:-159.2,depth:25.92,width:12.6,lettersX:10.2}
+// Heat Engine Lab keeps its full length and faces the CME parking court.
+export const heatLab={x:21.25,z:-182.4,w:26,d:7.6,walkX:5.55}
+// The former lab sites and two banks share the same trees on the map
+// and in the 3D scene. Each entry is [x, z, scale, optional variety].
+export const labTrees=[
+ [18.86,-207.4,1.15,'marked'],[23.4,-204.58,.94],[25.69,-210.6,1.22],
+ [30.23,-206.9,1.09,'flower'],[35.73,-209.35,1.14],[40.2,-205.13,1,'marked'],
+ [36.2,-181.6,.83,'marked'],[39.92,-177.4,.97],[38.28,-188.77,1.16],
+ [44.13,-185.19,1.3,'flower'],[48.83,-190.63,.93],[49.68,-180.66,1.15],
+ [46.87,-176.02,.82,'marked'],[43.55,-192.74,.82,'marked']
+]
+export const bankTrees=[
+ [-37.17,-187.27,1.11],[-31.64,-188.24,1.18,'marked'],[-28.52,-183.76,.98],
+ [-23.58,-187.5,1.14,'flower'],[-18.86,-188.07,.9],[-10.63,-187.74,1.1,'marked'],
+ [-6.73,-185.58,1.14],[-35.84,-197.92,.84,'marked'],[-22.24,-197.82,1.07],
+ [-14.43,-198.03,.96,'marked'],[-8.5,-197.26,.83],
+ [-12.45,-181.43,1.06],[-7.14,-175.97,.95,'flower'],[-7.74,-170.72,1.02],
+ [-5.98,-164.37,.91,'marked'],[-5.86,-159.77,.86],[-5.86,-151.18,1.04,'marked'],
+ [-6.37,-145.55,.84]
+]
 export const parkingTrees=[[18,-168.8],[22.7,-171.2],[11.6,-175.5]]
 // The tower retains its 23 x 19 m plan, leaving room for the pond road.
 export const academicTower={x:pond.x,z:pond.z+pond.rz+16,w:23,d:19,floors:9}
@@ -81,6 +101,9 @@ route(3.8,[25.2,cme.z],[30.6,cme.z])
 route(4,[14,-164.7],[14,-173])
 route(4,[14,-189],[14,-225],[0,-225])
 route(4,[0,-189],[17,-189])
+// Turn off the pond road onto the lab frontage, then north to the gardens.
+route(2.1,[0,-178],[heatLab.walkX,-178],[heatLab.walkX,-189])
+route(2.1,[heatLab.walkX,-178],[heatLab.x-heatLab.w/2+1,-178])
 route(5,[-43,-193],[0,-193])
 // Library junction. The sign in 3.mp4 (frame 1989) points east to
 // Transport and the Guest House, west to Architecture, BECM and Zia Hall.
@@ -176,9 +199,7 @@ export const buildings=[
  ['ME & METROLOGY',(me.west+me.east)/2,(me.front+me.north)/2,me.east-me.west,me.front-me.north,me.floors,'metrology'],
  ['FLUID MECHANICS',22,-141.9,17,7.6,2,'lab'],
  [cme.name,cme.front+cme.width/2,cme.z,cme.width,cme.depth,5,'cme'],
- ['LAB ANNEX',17,-182.5,17.4,8.2,2,'annex'],
- ['GCE & MTE',43,-183.8,17,16,5,'glass'],
- ['HEAT ENGINE LAB',30,-207,26,7.6,2,'heat'],
+ ['HEAT ENGINE LAB',heatLab.x,heatLab.z,heatLab.w,heatLab.d,2,'heat'],
  ['BOILER LAB',33,-237,22,15,1,'lab'],
  ['CSE & ETE',80,-106.75,24,34.5,4,'cse'],
  ['EEE',81.5,eee.z,31,31,4,'eee'],
@@ -210,6 +231,7 @@ export const buildings=[
 export const landmarks=[
  ['MAIN GATE',0,1],['SHAHEED MINAR',36,-9],['AUDITORIUM',72,-51],
  ['CAFETERIA',82,-21],['POND',pond.x,pond.z],['WATER TOWER',waterTower.x,waterTower.z],
+ ['POND BANK',pond.x,-187.5],['LAB GARDENS',43,-183.8],
  ['CENTRAL LIBRARY',-7,-282],['SPORTS FIELD',hallX(46),-391],
  ...buildings.map(([name,x,z])=>[name,x,z])
 ]
@@ -258,8 +280,8 @@ const shots=[
  ['CE LAB',-40,1.82,ceLab.z,-65,5.8,ceLab.z,68,68],
  ['URP',-46,1.89,-185,-53.6,4.2,-199,61,61],
  ['FLUID MECHANICS',19,1.92,-131,22,3.6,-140,61],
- ['GCE & MTE',46,1.95,-164.3,43,7,-177,61],
- ['HEAT ENGINE LAB',8.4,1.8,-200.2,18.1,3.18,-206,56],
+ ['LAB GARDENS',45,1.8,-164.3,43,5,-180,69,69],
+ ['HEAT ENGINE LAB',-.85,2.02,-177.05,8.1,3.42,-181.52,63,63],
  ['BOILER LAB',27,1.81,-223,33,2.91,-237,60],
  ['ELECTRICAL MACHINES',77.5,1.92,-162.77,84,3.15,-169.5,64],
  ['ELECTRICAL MEASUREMENTS',86.5,1.85,-185.6,90.5,3.71,-197,61],
@@ -272,7 +294,7 @@ const shots=[
  ['BLUE WING',hallX(10.36),1.87,-389.45,hallX(-7),5.7,-388,65,65],
  ['EAST TOWER',81,2.05,-279,72,13.7,-299,83,83],
  ['SERVICE BLOCK',53.91,1.85,-241,50.5,4.44,-260,60,60],
- ['LAB ANNEX',2.12,1.74,-164.25,17,3,-180,64],
+ ['LAB OVERVIEW',13,78,-161.06,26.67,0,-180.73,69,69],
  ['FIELD GATE',hallX(6.3),1.79,-326.25,hallX(15.32),1.9,-326,58],
  ['CIVIL GALLERY',-53.6,1.71,-103.3,-66,3.87,-108,68,68],
  ['CSE TO EEE',58.3,1.735,-70.21,35,3.05,-71.48,59,59],
@@ -287,7 +309,8 @@ const shots=[
  ['ARCHITECTURE COURT',-50.85,1.74,-106.1,-66.35,3.86,-85,55,55],
  ['STUDIO STAIR',-53.2,1.75,-99,-59.42,4.53,-86,60,60],
  ['ADMIN AND POND',58.41,78,-31.78,41.95,0,-122.5,69,69],
- ['PONDSIDE TOWER',-11.36,78,-50.86,-16.46,0,-103.76,69,69]
+ ['PONDSIDE TOWER',-11.36,78,-50.86,-16.46,0,-103.76,69,69],
+ ['POND BANK',-6,32,-144,-17,0,-185,65,65]
 ]
 export const views=shots.map(([name,x,y,z,u,v,w,f,tourFov=69])=>
  [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f,tourFov])
