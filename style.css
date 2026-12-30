@@ -181,6 +181,9 @@ nav{z-index:3}
 #routeSteps b{flex:none;background:var(--cue);color:#091c2a;border-radius:50%;width:22px;text-align:center;font:14px/22px UI}
 #routeSteps strong{font:16px UI;color:var(--cue)}
 #routeSteps span{color:#d6e0eb;display:inline-block;font-size:13px;margin-left:9px}
+#routeSteps li>div{min-width:0;overflow-wrap:anywhere}
+#routeSteps button{font:14px/1.4 UI,Bangla,sans-serif;letter-spacing:0;border:1px solid #91c8cb66;padding:7px 11px;margin:7px 0 3px;background:#203b4b;color:#e7ffff;border-radius:4px}
+#routeSteps button:is(:hover,:focus-visible){background:#285561;border-color:#8aead9}
 #routeSteps div div{margin:4px 0}
 #roadsPanel small{display:block;color:#afc5d8;font:13px/1.5 Text,Bangla,sans-serif}
 @media(max-width:650px){

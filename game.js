@@ -7,7 +7,7 @@ import {gateTowerHeight} from './west-approach.js'
 import {terraceHeight} from './gate-walk.js'
 import {memorialHeight} from './landmarks.js'
 import {views as demo,atlasBounds,pond,pondHeight,cme,benches,court} from './layout.js'
-import {followRoute} from './routes.js'
+import {routes,followRoute} from './routes.js'
 import {trace} from './route-guide.js'
 import {walks} from './walks.js'
 import {radarBackground,directory,area,overviewLabels} from './navigator.js'
@@ -46,7 +46,7 @@ function resize(){
 }
 resize();window.addEventListener('resize',resize)
 const hero=drone();scene.add(hero)
-let walkTime=null,walk=null
+let walkTime=null,walk=null,walkStart=0
 let selected=1,world,view=0,state='menu',tour=false,audio,muted=false,t=0,last=0,yaw=0,pitch=0,fire=false,ads=false,zoom=0,recoil=0,bob=0
 let hp,ammo,delay,reload,damage,mark,wave,points,rest,notice,vy,alt,elapsed
 let down={},enemies=[],shots=[],effects=[],stick=[0,0],drag=null,shadowAt=new V(0,0,-24)
@@ -101,7 +101,7 @@ function change(n){view=(view+n+demo.length)%demo.length;$('place').textContent=
 $('prev').onclick=()=>change(-1);$('next').onclick=()=>change(1)
 let returnTo='menu'
 const showLabels=overviewLabels()
-const markView=directory(i=>{view=i;change(0);start(true,demo[i])},route=>start(true,null,false,route))
+const markView=directory(i=>{view=i;change(0);start(true,demo[i])},(route,offset)=>start(true,null,false,route,offset))
 function openMap(){
  if(state!=='menu'&&!(state==='run'&&tour))return
  returnTo=state;markView(state==='run'?selected:view);ui('map')
@@ -161,18 +161,18 @@ function toggleSeat(){
  seatHint()
 }
 seat.onclick=toggleSeat
-function start(explore,shot,auto=false,route=null){
+function start(explore,shot,auto=false,route=null,offset=0){
  standingPosition=null;seat.hidden=true
  if(!auto)unlock()
- walkTime=walk=null
+ walkTime=walk=null;walkStart=offset
  clear();tour=explore;hero.visible=false;flash.visible=false
  hp=100;ammo=24;delay=reload=damage=mark=wave=points=rest=notice=vy=alt=elapsed=zoom=recoil=bob=0
  if(tour){
    selected=route?0:shot?view:view||1
    walk=route?followRoute(route):walks[demo[selected][0]]
-   const [x,y,z,ry,rx]=route?walk.sample(0):demo[selected].slice(1)
+   const [x,y,z,ry,rx]=route?walk.sample(offset):demo[selected].slice(1)
    worldCamera.set(x,y,z);yaw=ry;pitch=rx
-   if(walk){walkTime=0;say('',0)}
+   if(walk){walkTime=offset;say('',0)}
    $('status').textContent='FREE FLIGHT'
    if(walkTime===null)say(touch?'DRAG TO LOOK  •  ↑ ↓ ALTITUDE':'WASD TO FLY  •  SPACE / C ALTITUDE',4)
  }else{
@@ -212,7 +212,7 @@ document.addEventListener('keydown',e=>{
  if(['KeyP','Escape'].includes(e.code))pause()
  if(e.code==='KeyE')toggleSeat()
  if(e.code==='KeyR'){
-  if(tour&&walk){standingPosition=null;walkTime=0}
+  if(tour&&walk){standingPosition=null;walkTime=walkStart}
   else load()
  }
  if(e.code==='Space'&&!tour&&alt===0)vy=5.7
@@ -533,9 +533,15 @@ function frame(ms){
 async function init(){
  await Promise.all(['UI','Bangla','Display'].map(f=>document.fonts.load('24px '+f)))
  world=campus(scene,lite);change(0);ui('menu')
- const destination=({'#new-block':'#me-east-front','#west-tower':'#east-tower','#urp-ce-lab':'#urp'})[location.hash]||location.hash
+ const destination=({
+  '#east-construction':'#east-lobby','#electrical-machines':'#east-block','#electrical-measurements':'#east-block',
+  '#lab-annex':'#heat-engine-lab','#gce-mte':'#lab-gardens','#new-block':'#me-east-front','#west-tower':'#east-tower','#urp-ce-lab':'#urp'})[location.hash]||location.hash
+ const film=/^#film\/(\d{2})\/(\d{2})$/.exec(destination)
+ const route=film&&routes.find(r=>r.id==='video-'+film[1])
+ const step=route?.steps[Number(film?.[2])-1]
  const initial=demo.findIndex(([name])=>'#'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')===destination)
- if(initial>=0){view=initial;change(0);start(true,demo[initial],true)}
+ if(step)start(true,null,true,route,step.begin)
+ else if(initial>=0){view=initial;change(0);start(true,demo[initial],true)}
  else if(destination==='#roads'||destination.startsWith('#roads/')){openMap();$('roadsTab').click()}
  else if(location.hash==='#distances'){openMap();$('compareTab').click()}
  $('load').hidden=true;requestAnimationFrame(frame)

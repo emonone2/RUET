@@ -4,7 +4,7 @@ import {inYard} from './tin-fence.js'
 import {courtTreeBase} from './low-cg.js'
 import {foliage} from './foliage.js'
 import * as T from 'three'
-import {studio,ziaHall,ceLab,eee,pond,parkingTrees,court,buildings,roads,views} from './layout.js'
+import {cmeTrees,labTrees,bankTrees,studio,ziaHall,ceLab,eee,pond,parkingTrees,court,buildings,roads,views} from './layout.js'
 const {PI,sin,cos,hypot}=Math
 
 export function plant(kit){
@@ -193,7 +193,10 @@ export function plant(kit){
    for(let i=0;i<204;i++){
     const z=-89-i*.78
     const junctions=side>0?[-133,-153.8,-164.7,-189,-225]:[-119,pond.z,-193]
-    if(junctions.every(v=>Math.abs(v-z)>3.25))grass(5.17*side,z,1,0,0)
+    if(junctions.some(v=>Math.abs(v-z)<=3.25))continue
+    // Leave the turn clear and put this strip between the path and lab.
+    if(side>0&&z< -176.2&&z> -187)grass(7.32,-179.73+(z+176.2)*.64,1,0,0)
+    else grass(5.17*side,z,1,0,0)
    }
    grass(36+side*6,-16,10,0,-.77)
    grass(36+side*11,-5,18,0,-.77)
@@ -205,7 +208,7 @@ export function plant(kit){
    grass(pond.x+(pond.rx+.6)*cos(a),pond.z+(pond.rz+.6)*sin(a),5,-sin(a)*.57,cos(a)*.63)
  }
  // Entrance canopy, canteen lawn, auditorium garden.
- for(let [x,z,h] of [[-19,3,1.5],[22,2,1.34],[-26,-8,1.38],[-36,-5,1.27],[-36,-17,1.12],[-29,-46,1.43],[-34,-49,1.18],[54,-29,1],[57,-6,1.45],[90,-6,1.3],[-15,25,1.4],[25,28,1.35]])tree(x,z,h)
+ for(let [x,z,h] of [[-19,3,1.5],[22,2,1.34],[-26,-8,1.38],[-36,-5,1.27],[-36,-17,1.12],[-29,-29,1.43],[-36.92,-53,1.18],[54,-29,1],[57,-6,1.45],[90,-6,1.3],[-15,25,1.4],[25,28,1.35]])tree(x,z,h)
  for(let side of [-1,1]){
   for(let z of [-8,-19,-31,-36])if(side===1||z!==-36){
    const x=side*(11.46+rand()),h=(z===-8?.98:1.24)+rand()*.16
@@ -227,10 +230,10 @@ export function plant(kit){
   for(let z of [a<0?-92:-89,-114,-137,-166,-202,-231])tree(a*5.65,z===-166?-169:z,1.04,z===-166||z===-231?'marked':'shade')
  }
  pine(53,-49.35,9.1)
- for(let x of [-31,-21,17,25,31])pine(x,-59,8+rand()*3)
+ for(let x of [-37,-18.6,17,25,31])pine(x,-59,8+rand()*3)
  for(let x of [-11.61,-1])palm(x,-268,10.8)
  hedge(-16,-269,7,.71,0,true);hedge(-5,-271,8,.71,0,true)
- for(let [x,z] of [[-31,-12],[-23,-15],[-34,-50],[-42,-12],[62,-6],[50,-63],[89,-49],[93,-62],[19,-123],[33,-124],[-35,-116],[-32,-133],[-28,-199],[-31,-231],[28,-258],[32,-271],[85,-413],[22,-430]]){
+ for(let [x,z] of [[-31,-12],[-23,-15],[-36.7,-46],[-42,-12],[62,-6],[50,-63],[89,-49],[93,-62],[19,-123],[33,-124],[-35,-116],[-32,-133],[-28,-199],[-31,-231],[22,-257.6],[32,-271],[85,-413],[22,-430]]){
   if(!views.some(([,u,,v])=>hypot(x-u,z-v)<6))tree(x,z,.97)
  }
  for(let i=0;i<2;i++){
@@ -306,6 +309,7 @@ export function plant(kit){
  }
  // Fill open verges while keeping the roads, lawns and camera approaches clear.
  function verge(x,z){
+  if(x>3&&x<45&&z<-333&&z>-368||x>12&&x<41&&z<-255&&z>-270)return false
   if(x>=-127&&x<=-63&&z< -248&&z> -295)return false
   if(x< -43&&x> -72&&z< -179&&z> -201)return false
   if(x>31&&z< -84&&z> -261)return false
@@ -362,8 +366,8 @@ export function plant(kit){
  for(const [x,z] of [[61,-84.9],[61,-79.03],[72,-71.51],[34,-70.6],[49,-70.32]])grass(x,z,13,.51,0)
  for(let [x,z] of parkingTrees)tree(x,z,1.33)
  for(let x of [45.5,50.5])hedge(x-.72,-35.33,3,.72,0,true)
- for(let z of [-128,-145,-161.51,-172,-188])palm(z===-161.51?6.47:6.1,z,10.27+rand()*3)
- for(let z of [-136,-147,-174,-184])hedge(6.13,z,5,0,-.82)
+ for(let z of [-128,-145,-161.51,-172,-193.5])palm(z===-193.5?8.4:z===-161.51?6.47:6.1,z,10.27+rand()*3)
+ for(let z of [-136,-147,-173,-193])hedge(6.13,z,5,0,-.82)
  hedge(hallX(1.8),-359,9,0,-.82);hedge(-35.8,-18.69,5,.71,0);hedge(-30.1,-20.5,4,.69,0)
  hedge(6.12,-217,10,0,-.82)
  // Painted trunks and small clipped shrubs frame the two hall entrances.
@@ -514,7 +518,65 @@ export function plant(kit){
  for(const z of [-200.7,-213.4,-222])tree(-47.04,z,.85)
  for(let i=0;i<9;i++)grass(-57.3+i*.67,-196.3,6,0,.41)
  for(let i=0;i<6;i++)shrub(-56.4+i*.89,-195.5,.68,.46,0x688a36)
+ // The tree above the field hut fills the upward glance in V12.
+ for(const x of [-18,-10.4,-2.5,4.4,10])tree(x,-356.58,x===10?1.41:1.13,'marked')
  for(let i=0;i<10;i++)shrub(-47.17,-198-i*2.45,.47,.25,0x638442)
+ // Overlapping crowns frame both sides of the footway behind CME.
+ for(const [x,z,size,kind] of cmeTrees){
+  tree(x,z,size,kind)
+  grass(x-.93,z+.53,5,.45,-.1)
+  shrub(x+.32,z-.62,.64,.45,0x729542)
+ }
+ for(const [x,z] of [[47.61,-163.07],[49.14,-158.72],[32.51,-136.81],[41.33,-136.82]])
+  hedge(x,z,7,.8,0,true)
+ // Two shaded clearings around Heat Engine Lab. Keep the old garden walk
+ // and the path from Lab Road open between the groups of trees.
+ for(const [x,z,size,kind] of [...labTrees,...bankTrees])tree(x,z,size,kind)
+ for(const [x,z] of labTrees){
+  grass(x-.95,z+.26,5,.49,.1)
+  shrub(x-.56,z-.81,.66,.43,0x759437)
+ }
+ for(const [x,z] of [[18.4,-203.65],[27,-203.77],[36.8,-203.88],[39,-174.84],[47.64,-173.75]])
+  hedge(x,z,5,.79,0,true)
+ for(const [x,z] of [[28,-210],[32.86,-209.92],[42,-180],[40.73,-186.24],[47.9,-186.45]])
+  shrub(x,z,1.32,.88,0x91a846)
+ // The narrow eastern bank curves with the pond. Leave the steps free.
+ for(let i=0;i<29;i++){
+  const z=-146.8-i*1.43
+  if(Math.abs(z-pond.z)<3.75)continue
+  const edge=pond.x+pond.rx*Math.sqrt(Math.max(0,1-((z-pond.z)/pond.rz)**2))
+  const x=Math.max(-9,edge+.5)
+  shrub(x,z,.52+.37*Math.abs(sin(i*2)),.4,i%3?0x678438:0x98a950)
+  grass(x+.11,z+.55,5,.056,-.27)
+ }
+ for(let i=0;i<16;i++){
+  const x=-37.9+1.92*i
+  shrub(x,-189.3+.33*sin(i),.86,.57,i%3?0x678438:0x95a552)
+  grass(x,-189,5,.38,.07)
+ }
+ // Topiary on the Zia approach, flowers at the two open courts, and
+ // spaced shade trees along the field fence. Keep entrances unobstructed.
+ for(let j=0;j<16;j++)for(const side of [-1,1]){
+  const x=-53-j*2.28,z=-253+side*4.94
+  if(side>0&&x<-70)continue // mouth of the west road
+  shrub(x,z,1.91+.19*sin(j),.83,j%3?0x376437:0x537435)
+  if(j%2===0){
+   wood(0xefe6cc,[x-.86,0,z-.58*side],[x-.86,.69,z-.58*side],.05)
+   wood(0xaa3432,[x-.86,.32,z-.58*side],[x-.86,.51,z-.58*side],.053)
+  }
+ }
+ for(const side of [-1,1])hedge(-62,-154+side*2.07,17,.73,0,true)
+ for(let j=0;j<6;j++){
+  const z=-85.35-2.21*j
+  shrub(...archPoint(-48.1,z),1.7,.72,0x416528)
+  bloom(0xf8be31,archX(-47.84),1.56,archZ(z),.6,j)
+ }
+ for(let j=0;j<8;j++)shrub(-38.3,-169.88-2.33*j,1.63,.85,0x528439)
+ for(const [x,z] of [[-33.2,-26.4],[-22.36,-28.4],[13.4,-340.8],[-6,-356.63],[-16,-356.7],[2,-349.41],[51.1,-224.3],[52.4,-215.88]])
+  tree(x,z,1.1,'marked')
+ shrub(-37,-235,1.65,.76,0x406527)
+ hedge(-40,-233,6,.83,0)
+
  // Wooded strip between the academic and outer western walls. Its own seed
  // leaves every other tree and the rest of the scene exactly in place.
  let seed=4177

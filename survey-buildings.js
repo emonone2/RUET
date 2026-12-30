@@ -407,7 +407,7 @@ export function surveyBuildings(kit,strip){
  }
  // South frontage, screened verandas and east lane from the URP photos.
  function urp(x,z,w,d){
-  const mint=0xc4dbd9,red=0xbf524a,mesh=0x937d5b,edge=x+w/2,front=z+d/2
+  const mint=0xe7e7da,band=0x73bacc,mesh=0x937d5b,edge=x+w/2,front=z+d/2
   const span=w/6,entry=x+span/2
   wall(mint,x,4,z-1.2,w,8,d-2.4)
   block(x,z-1.2,w,d-2.4,8)
@@ -437,10 +437,10 @@ export function surveyBuildings(kit,strip){
   }
   box(steel,entry,1.52,front-2.28,2.41,3.03,.19)
   for(const a of [-1,1])glass(entry+.55*a,1.53,front-2.152,1.04,2.74,.082)
-  wall(red,x,3.53,front+.13,w+.74,.49,.98)
+  wall(band,x,3.53,front+.13,w+.74,.49,.98)
   for(const s of [-1,1]){
    const u=x+s*w/2
-   wall(red,u+.14*s,3.53,z,.52,.49,d+1.19)
+   wall(band,u+.14*s,3.53,z,.52,.49,d+1.19)
    for(const y of [4,7.41])for(let j=0;j<8;j++)
     box(0x525e56,u+.06*s,y,front-1.57-3.1*j,.15,.102,2.58)
    for(let j=0;j<5;j++){
@@ -453,22 +453,22 @@ export function surveyBuildings(kit,strip){
    block(u,front-1.22,.08,2.44,3.49)
    for(let j=0;j<6;j++)glass(x+(j-2.5)*span,4.04+s*1.75,z-d/2,2.12,1.86,.18)
   }
-  // Turquoise corner board with a red building skyline and the department name.
-  const signX=edge-2.41
-  box(ivory,signX,4.62,front+.354,4.82,1.29,.09)
-  kit.panel(signX,4.62,front+.409,4.76,1.24,(c,W,H)=>{
+  // Video 05 part 08, frame 310. The newer white bilingual board.
+  const signX=edge-3.33
+  box(ivory,signX,4.77,front+.354,6.52,1.74,.09)
+  kit.panel(signX,4.77,front+.409,6.46,1.71,(c,W,H)=>{
    c.scale(W/760,H/200)
-   c.fillStyle='#50beb4';c.fillRect(0,0,760,200)
-   c.fillStyle='#195462';c.fillRect(0,150,760,50)
-   c.fillStyle='#b53436';c.beginPath();c.moveTo(0,151);c.lineTo(471,151);c.lineTo(557,0);c.lineTo(585,0);c.lineTo(486,182);c.lineTo(22,182);c.fill()
-   c.fillStyle='#152f39';c.textAlign='center'
-   c.font='bold 26px Bangla';c.fillText('নগর ও অঞ্চল পরিকল্পনা বিভাগ',264,68,486)
-   c.font='bold 25px UI';c.fillText('Department of Urban & Regional Planning',254,107,471)
-   c.fillStyle='#ffffff';c.font='bold 18px UI';c.fillText('RAJSHAHI UNIVERSITY OF ENGINEERING & TECHNOLOGY',244,173,419)
-   for(let i=0;i<8;i++){
-    const a=553+i*26,h=48+i*49%94
-    c.fillStyle='#25434f';c.fillRect(a,174-h,25,h)
-    c.fillStyle='#cae4de';c.fillRect(a,174-h,8,h)
+   c.fillStyle='#f9f8f3';c.fillRect(0,0,760,200)
+   c.fillStyle='#184376';c.font='bold 20px UI';c.textAlign='center'
+   c.fillText('Rajshahi University of Engineering & Technology',380,39,500)
+   c.fillStyle='#a54224';c.font='bold 32px UI'
+   c.fillText('DEPARTMENT OF URBAN & REGIONAL PLANNING',380,86,675)
+   c.fillStyle='#1b325c';c.font='bold 36px Bangla'
+   c.fillText('নগর ও অঞ্চল পরিকল্পনা বিভাগ',380,135,525)
+   for(let i=0;i<18;i++){
+    const a=i*42,h=(i%4)*9+(i<3||i>14?55:15)
+    c.fillStyle=i%2?'#bd7465':'#7889a6';c.fillRect(a,200-h,39,h)
+    c.fillStyle='#eff4f8';c.fillRect(a+4,203-h,8,h-4)
    }
   })
   const bin=edge+.35

@@ -2,7 +2,7 @@ import {doorHardware} from './facades.js'
 // Looking east from Lab Road. The side wings stop at the four-level gallery.
 // The two gate openings straddle the tree in the round-ended brick island.
 import * as T from 'three'
-import {eee} from './layout.js'
+import {eee,eastBlock} from './layout.js'
 import {shelter,car,motorcycle} from './street.js'
 const {PI,sin,cos}=Math
 const cream=0xf3ecda,ivory=0xf2f1e8,cyan=0x96caca,grey=0xaba69b,bronze=0x9b8970
@@ -173,34 +173,66 @@ export function electrical(kit,x,z,w,d,n,strip){
  }
 }
 
-// video2 starts with the unfinished white building. The name on the
-// distant project board is not legible enough to assign a department.
-export function eastSite(kit,x,z,w,d,n,strip){
+// One ten-storey volume. The recessed double-height lobby and stair
+// screens stay opposite the shop in video2, off centre on the west wall.
+export function eastBuilding(kit,x,centre,w,d,n,strip){
  const {box,add,block,finish,shadeSpots}=kit
  const panel=0xe3e2dd,frame=0xedece6,edge=0xb8b8b5,floor=3.22,H=n*floor
- const front=x-w/2,bay=front+6.25
+ const {west:front,east,north,south,lobby:z,entry}=eastBlock
+ const bay=front+6.25,returnDepth=11.88
  const solid=(u,y,v,l,h,b)=>{
   add(finish.render,panel,u,y,v,l,h,b)
   block(u,v,l,b,h,y-h/2)
  }
- solid(x+4.5,H/2,z,w-9,H,d)
- solid(bay+1.42,(H+6.44)/2,z,2.88,H-6.44,d-10)
- shadeSpots.push([x,z,29,49],[bay,z,18,23])
+ // Continuous core from the old north edge to the lane behind EEE.
+ solid(x+4.5,H/2,centre,w-9,H,d)
+ solid(bay+1.42,(H+2*floor)/2,z,2.88,H-2*floor,returnDepth*2)
+ shadeSpots.push([x,centre,w*1.46,d*1.42],[bay,z,18,23],[entry,south,14,10])
+ function window(u,y,v,side=0){
+  const width=1.98
+  const piece=(colour,offset,dy,a,b,c,fine=false)=>{
+   const put=fine?strip:box
+   if(side)put(colour,u+side*offset,y+dy,v,c,b,a)
+   else put(colour,u,y+dy,v+Math.sign(v-centre)*offset,a,b,c)
+  }
+  piece(0x45565a,.049,0,width,2.02,.13)
+  piece(frame,.14,0,.065,2.04,.08,true)
+  piece(frame,.14,.41,width,.062,.08,true)
+  piece(edge,.16,-1.07,width+.23,.105,.44,true)
+ }
+ // Regular bays wrap the south and north ends. The entrance is one
+ // glazed strip in the same grid, with its canopy over the existing path.
+ for(let j=0;j<n;j++){
+  const y=(j+.5)*floor
+  for(let i=0;i<10;i++){
+   const u=front+1.7+i*3.12
+   window(u,y,north)
+   if(i!==5&&i!==6)window(u,y,south)
+  }
+  for(let i=0;i<15;i++)window(east,y,north+(i+.5)*d/15,1)
+  for(let i=0;i<5;i++)window(front,y,south-1.92-i*3.04,-1)
+  if(j){
+   box(0x32424b,entry,y,south+.13,5.42,floor-.045,.22)
+   for(let i=-2;i<=2;i++)box(frame,entry+i*1.32,y,south+.29,.08,floor,.19)
+   strip(frame,entry,y+.36,south+.27,5.4,.068,.08)
+   box(edge,entry,j*floor,south+.29,5.42,.14,.17)
+  }
+ }
+ box(0x284550,entry,1.61,south+.09,5.4,3.22,.21)
+ doorHardware(strip,entry,.24,south+.23,3.14,2.91)
+ for(let i=0;i<3;i++)box(0xb6aca1,entry,.06+i*.096,south+1.28-i*.17,7.16,.114,2.64-i*.34)
+ solid(entry,3.45,south+1.38,8.34,.34,3.14)
+ box(edge,entry,3.27,south+2.93,8.38,.13,.14)
  for(const s of [-1,1]){
-  const b=z+s*(d/2-2.56)
-  // The blank, gridded ends project well forward of the central lobby.
-  solid(x,H/2,b,w,H,5.12)
-  solid(bay+1.49,3.22,z+s*8.95,3,6.44,5.81)
+  solid(entry+s*3.34,1.65,south+2.44,.38,3.3,.38)
+  const end=s===1?south:north,inner=z+s*returnDepth
+  solid(front+4.5,H/2,(inner+end)/2,9,H,Math.abs(end-inner))
+  solid(bay+1.49,3.22,z+s*8.95,3,6.44,5.86)
+  const b=inner+s*2.56
   for(let j=1;j<6;j++)strip(edge,front-.01,H/2,b+(j-3)*.86,.05,H,.026)
   for(let i=0;i<H;i++)strip(edge,front-.01,i,b,.05,.024,5.1)
   for(let j=0;j<n;j++){
    const y=(j+.5)*floor
-   for(let k=0;k<4;k++){
-    const a=x-2+k*2.85
-    box(0x45565a,a,y,z+s*d/2,1.91,2.05,.15)
-    strip(frame,a,y,z+s*(d/2+.1),.069,2.08,.06)
-    strip(frame,a,y+.19,z+s*(d/2+.1),1.92,.051,.07)
-   }
    // Screened stair towers, with a shadow line behind the slatted grille.
    const u=front+2.42,v=z+s*11.94
    box(0x726f69,u,y,v,3.86,2.84,.13)
@@ -217,7 +249,6 @@ export function eastSite(kit,x,z,w,d,n,strip){
     for(let r=-1;r<=1;r++)strip(frame,bay-.137,y,a+r*.505,.046,2.77,.043)
     strip(frame,bay-.15,y+.36,a,.084,.059,2)
    }
-   box(0x41565c,x+w/2,y,z+s*6.3,.2,2.02,7)
   }
   block(front+2.47,z+s*11.37,4.47,1.66,H)
   for(let j=0;j<2;j++)solid(bay-.94,floor,z+s*(2.28+j*4.26),.63,6.44,.54)
@@ -240,5 +271,10 @@ export function eastSite(kit,x,z,w,d,n,strip){
  for(const y of [6.75,8.26,9.28])strip(frame,bay-.25,y,z,.12,.071,13.45)
  box(0xb0a397,front+.72,.003,z,12,.074,9.46)
  for(let i=0;i<4;i++)box(grey,bay-1.88+i*.28,.05+.103*i,z,1.98-.49*i,.149,11.7)
- box(panel,x,H+.176,z,w+.41,.38,d+.31)
+ // A single continuous roof slab and low parapet span both former labs.
+ solid(x,H+.176,centre,w+.41,.38,d+.31)
+ for(const s of [-1,1]){
+  box(frame,x,H+.49,centre+s*d/2,w+.29,.34,.17)
+  box(frame,x+s*w/2,H+.49,centre,.17,.34,d)
+ }
 }

@@ -75,18 +75,18 @@ export function facades({box,add,cyl,rod,special,lite}){
    }
    exhaust(x-w*.31,z,1.04)
   }
-  if(name==='ELECTRICAL MACHINES'||name==='FLUID MECHANICS'||name==='CE LAB'){
+  if(name==='FLUID MECHANICS'||name==='CE LAB'){
    const axis=name==='CE LAB'?1:-1
-   const color=name==='CE LAB'?0xb8553e:name==='ELECTRICAL MACHINES'?0x55778a:0x4a918f
+   const color=name==='CE LAB'?0xb8553e:0x4a918f
    for(let f=0;f<n;f++)for(let s of [-1,1]){
     blades(x+s*w*.34,1.99+f*3.38,front+.56,4,.18,w*.28,color)
    }
    box(color,x+axis*(w/2-.62),h/2,front+.49,1.23,h,.97)
   }
-  if(name==='GCE & MTE'||name==='ELECTRONICS LAB'||name==='ELECTRICAL MEASUREMENTS'){
-   const xx=x+(name==='ELECTRONICS LAB'?-1:1)*w*.32
+  if(name==='ELECTRONICS LAB'){
+   const xx=x-w*.32
    box(0x284550,xx,h/2,front+.67,3.87,h,.57)
-   for(let j=-3;j<=3;j++)box(name==='GCE & MTE'?white:teak,xx+j*.61,h/2,front+1.06,.131,h+.44,.57)
+   for(let j=-3;j<=3;j++)box(teak,xx+j*.61,h/2,front+1.06,.131,h+.44,.57)
    for(let j=0;j<n;j++)strip(steel,xx,1.4+j*3.38,front+1,3.91,.12,.1)
   }
   if(name==='EEE'){
@@ -94,17 +94,6 @@ export function facades({box,add,cyl,rod,special,lite}){
    box(0x284550,xx,h/2,front+1.51,3.76,h,.43)
    for(let i=-3;i<=3;i++)box(white,xx+.61*i,h/2,front+1.89,.17,h,.72)
    box(white,xx,h+.12,front+1.77,4.32,.22,1.98)
-  }
-  if(name==='ACADEMIC BLOCK'){
-   for(let j=0;j<n;j++)for(let s of [-1,1]){
-    blades(x+s*(w/2-2.3),j*3.38+1.37,front+3.21,5,.188,2.63,0xc5baa6)
-   }
-   const core=x-2
-   for(let f=1;f<n;f++){
-    box(0x284550,core,f*3.38+1.68,front+.54,3.27,3.35,.23)
-    strip(aluminium,core,f*3.38+1.89,front+.71,3.39,.067,.07)
-   }
-   for(let s of [-1,0,1])box(white,core+s*1.69,(h+3.38)/2,front+.86,.127,h-3.38,.57)
   }
   if(name==='PHYSICAL EDUCATION'||name==='SERVICE BLOCK'){
    for(let j=-4;j<=4;j++)strip(steel,x+1.7*j,3.15,front+1.09,.11,.117,2.24,.16)

@@ -55,7 +55,7 @@ export function grounds(kit){
  }
  // The kerb count varies with the road list. Continue from a fixed state so
  // moving a road never shifts the trees and props placed after it.
- kit.reseed(1677807006)
+ kit.reseed(1932107031)
  for(const [name,list] of Object.entries(areas)){
   const pos=[],uv=[],lane=[],indices=[]
   for(const [x,z,w,l,a] of list){

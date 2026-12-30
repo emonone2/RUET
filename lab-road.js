@@ -44,7 +44,8 @@ function sign({rod,panel,box,block},x,z,lines,angle=0){
    // Draw the arrows explicitly, including the bent arrow for Fitting Shop.
    c.save();c.translate(W*.869,y-16)
    c.strokeStyle='#f8f4e8';c.lineWidth=7;c.beginPath()
-   if(dir==='↰'){c.moveTo(28,19);c.lineTo(0,19);c.rotate(-PI/2)}
+   if(dir==='↑')c.rotate(-PI/2)
+   else if(dir==='↰'){c.moveTo(28,19);c.lineTo(0,19);c.rotate(-PI/2)}
    else if(dir==='←')c.rotate(PI)
    c.moveTo(-27,0);c.lineTo(29,0);c.lineTo(7,-19);c.moveTo(29,0);c.lineTo(7,19)
    c.stroke();c.restore()
@@ -192,7 +193,8 @@ export function labRoad(kit){
  }
  for(let i=0;i<5;i++)for(let j=0;j<4;j++)box(0xab533a,66.37+.29*i,.106+.161*j,-207.9,.27,.153,.69)
  utility(kit,[[54.06,-191.65],[54.21,-211.55],[52.43,-231.68],[50.54,-247.8],[50.27,-258.34]])
- sign(kit,58.46,-241.2,[['Central Library','←'],['Transport','→']])
+ sign(kit,58.46,-241.2,[['Institute Building','↑'],['Guest House / Teachers’ Dormitory','→']])
+ sign(kit,40,-39.25,[['Admin Building','→'],['Main Gate','↑']],PI/2)
  sign(kit,41.1,-256.85,[['Fitting Shop','↰'],['Central Library','←'],['Tong/ Food Court','←'],['Students’ Hall','←']])
  for(const s of [-1,1])rod(steel,[62.1+s*1.68,0,-248.4],[62.1+s*1.68,4.12,-248.4],.061)
  box(0x205085,62.1,2.45,-248.42,3.48,3.39,.09)

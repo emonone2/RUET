@@ -136,34 +136,3 @@ export function academicBlock(kit,strip,n){
  }
  shadeSpots.push([x,z,w*1.58,d*1.5],[f,z,9,30],[f-1,z,7.2,10.4])
 }
-
-// The low, pink-trimmed two-storey wing across the parking court in frame 3272.
-export function labAnnex(kit,strip,x,z,w,d){
- const {box,block,add,finish,shadeSpots}=kit
- const face=z+d/2
- const grille=windowScreen(kit)
- add(finish.render,0xe8efed,x,3.43,z-.85,w,6.86,d-1.7)
- block(x,z-.85,w,d-1.7,6.86)
- box(0xd7d9d4,x,4.86,face-.8,w,3.81,1.97)
- block(x,face-.8,w,1.97,3.81,2.96)
- box(0xeab4aa,x,3.04,face+.04,w+.42,.42,.57)
- box(0xeab4aa,x,3.04,z,w+.4,.42,d+.15)
- box(0xf2f1e8,x,6.84,z,w+.44,.23,d+.6)
- for(let i=0;i<10;i++){
-  const u=x+w*((i+.5)/10-.5)
-  box(glass,u,5.46,face+.22,1.61,1.46,.14)
-  add(grille,0xf3dbc6,u,5.46,face+.31,1.61,1.46,1)
-  box(steel,u,3.47,face+.21,1.56,.125,.08)
-  box(glass,u,1.27,face-1.67,1.52,2.12,.13)
-  if(i%2===0){
-   box(trim,u,1.39,face-.08,.23,2.98,.23)
-   block(u,face-.08,.23,.23,2.98)
-  }
- }
- for(const s of [-1,1])for(let j=-1;j<=1;j++){
-  const a=z+j*1.63
-  box(glass,x+s*w/2,5.46,a,.16,1.25,1.51)
-  for(let i=-4;i<=4;i++)strip(rail,x+s*(w/2+.11),5.46+i*.124,a,.05,.033,1.55)
- }
- shadeSpots.push([x,face,w*1.42,7.71])
-}
