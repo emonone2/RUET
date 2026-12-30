@@ -1,5 +1,6 @@
 import {studio} from './layout.js'
 import {boundary,hallX} from './hall-district.js'
+import {archKit,archPoint} from './arch-site.js'
 import {labRoad} from './lab-road.js'
 import {towerRoad} from './tower-road.js'
 import {gateWalk} from './gate-walk.js'
@@ -72,6 +73,7 @@ export function campus(scene,lite){
  const white=0xf2f1e8,grey=0xd7d9d4,brick=0xae4931,glass=0x284757,metal=0x526475
  const vehicleWindow=(...args)=>add(finish.busWindow,0xffffff,...args)
  const kit={finish,vehicleWindow,clock,box,block,add,cyl,round,rod,label,panel,shadeSpots,rand,pick,leaf,stone,texture,scene,road,special,lite}
+ kit.reseed=value=>{seed=value}
  grounds(kit)
  // Gate, elliptical island and guard house
  for(let [r,y,h,c] of [[7.45,.09,.2,0xd4a78c],[6.9,.19,.14,0xe18866],[6.05,.42,.5,brick],[6.08,.68,.065,0xe6a281],[6,.74,.12,0x476d2e]]){
@@ -232,8 +234,8 @@ export function campus(scene,lite){
    label(x,1.54,z+1.39,6,.42,'রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়')
  }
  bus(74,-265);bus(89,-265)
- busBody(studioBus(kit),0,0,true)
- shadeSpots.push([...studio.bus,11.8,6.07])
+ busBody(studioBus(archKit(kit)),0,0,true)
+ shadeSpots.push([...archPoint(...studio.bus),11.8,6.07])
  for(const x of [15.85,26.63]){
   const z=-44.1
   bus(x,z)
@@ -260,6 +262,8 @@ export function campus(scene,lite){
    if(z<-300&&x>0)x+=46
    if(z<boundary.turn&&x<0)x=hallX(x)
    const h=5+rand()*19,w=9+rand()*8
+   // Neighbouring blocks stay outside the western boundary wall.
+   if(x<0&&z>boundary.turn-7&&z<7)x=Math.min(x,boundary.residential-w/2-3)
    box(pick([0xffefd9,0xcfab97,0xb0cfda,0xd8d4cd]),x,h/2,z,w,h,12)
    for(let f=3;f<h;f+=3)box(0x638090,x,f,z,w+.12,1.35,12.1)
  }

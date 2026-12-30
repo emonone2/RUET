@@ -1,5 +1,7 @@
 import {hallX,hallPoint} from './hall-district.js'
-import {me,meOutline,academicTower,studio,waterTower,ziaHall,civilLink,gateTurn,busBays,atlasBounds,labSheds,eee,cme,court,benches,cafe,adminBay,roads,pond,landmarks,buildings,views} from './layout.js'
+import {archOffset,archX,archZ,archPoint,copyShops} from './arch-site.js'
+import {me,meOutline,academicTower,studio,waterTower,ziaHall,civilLink,gateTurn,busBays,atlasBounds,labSheds,eee,cme,court,benches,cafe,adminBay,adminWest,roads,pond,landmarks,buildings,views} from './layout.js'
+import {fenceRuns} from './tin-fence.js'
 import {sites,measure} from './survey.js'
 import {guide} from './route-guide.js'
 import {walks} from './walks.js'
@@ -8,8 +10,11 @@ const $=id=>document.getElementById(id)
 export function area(p,yaw=0){
  if(p.x>=me.west&&p.x<=me.east&&p.z<=-74&&p.z>=(p.x<=me.shoulder?me.north:me.rear))return 'ME & METROLOGY'
  if(p.x>=-33.5&&p.x<=-4.1&&p.z>=-74-adminBay.length&&p.z<=-62)return 'ADMINISTRATION · IPE'
+ if(Math.abs(p.x-copyShops.x)<8&&p.z<-240&&p.z>-251)return 'PHOTOCOPY SHOPS'
  if(Math.abs(p.x-ziaHall.x)<=ziaHall.w/2&&p.z<=-250&&p.z>=ziaHall.z-ziaHall.d/2)return 'ZIA HALL'
- if(p.x<=-39&&p.x>=-57&&p.z<=-44.5&&p.z>=-60.5)return 'BUS GARAGE'
+ if(p.x>=-adminWest.far&&p.x<=-33.5&&p.z>=-74-adminBay.length&&p.z<=-62)return 'ADMINISTRATION · IPE'
+ if(p.x>=-124&&p.x<=-84&&p.z<=-24&&p.z>=-64)return 'GATE TOWER'
+ if(p.x<=-46&&p.x>=-76&&p.z<=-3&&p.z>=-19)return 'BUS GARAGE'
  if(p.x<-8&&p.x>-43&&Math.abs(p.z+35)<4.6)return 'WEST APPROACH'
  if(p.x>=55&&p.x<97&&Math.abs(p.z-eee.z)<14)return p.x>eee.gate&&Math.abs(p.z-eee.z)<9?'EEE COURTYARD':'EEE'
  if(p.x>=56&&p.x<=93&&p.z< -86&&p.z>=-124)return 'CSE & ETE'
@@ -24,8 +29,8 @@ export function area(p,yaw=0){
  if(p.z>-5&&Math.abs(p.x)<23)return 'MAIN GATE'
  if(p.z>-45&&Math.abs(p.x)<10)return 'CENTRAL AVENUE'
  if(p.z<=-249&&p.z>=-432&&Math.abs(p.x-hallX(9+5*Math.max(0,Math.min(1,(p.z+299)/16))))<4.5)return 'HALL ROAD'
- if(p.x>=-70&&p.x<=-39&&p.z>=-91&&p.z<=-61)return 'ARCHITECTURE'
- if(p.x>=-62&&p.x< -47&&p.z>=-107&&p.z< -91)return 'ARCHITECTURE COURT'
+ if(p.x>=archX(-70)&&p.x<=archX(-39)&&p.z>=archZ(-91)&&p.z<=archZ(-61))return 'ARCHITECTURE'
+ if(p.x>=archX(-62)&&p.x<archX(-47)&&p.z>=archZ(-107)&&p.z<archZ(-91))return 'ARCHITECTURE COURT'
  if(p.x>=-26&&p.x<=7&&p.z<=-249&&p.z>=-269)return 'CENTRAL LIBRARY'
  let best='CAMPUS',min=Infinity
  for(const [name,x,z] of landmarks){
@@ -41,6 +46,8 @@ function draw(c){
   c.strokeStyle=w<4?'#b89776':'#a8b7ac';c.lineWidth=w
   c.beginPath();c.moveTo(x,z);c.lineTo(u,v);c.stroke()
  }
+ c.strokeStyle='#c3ced2';c.lineWidth=1.1
+ for(const run of fenceRuns){c.beginPath();run.forEach(p=>c.lineTo(...p));c.stroke()}
  // Mark the bare patch and the four benches by the main gate.
  c.fillStyle='#b89776';c.beginPath();c.ellipse(court.x,court.z,4.6,4.1,0,0,2*Math.PI);c.fill()
  c.fillStyle='#fff2d9'
@@ -52,6 +59,7 @@ function draw(c){
  c.fillStyle='#f4efe0';c.fillRect(cme.lettersX,cme.z-2.9,1.9,5.8)
  c.fillStyle='#63954c';c.fillRect(hallX(21),-420,51,60)
  c.fillStyle='#e5caa0'
+ c.fillRect(copyShops.x-copyShops.width-.3,copyShops.front,copyShops.width*2+.6,copyShops.depth)
  for(const [x,z,w,d] of labSheds)c.fillRect(x-w/2,z-d/2,w,d)
  for(const [,x,z,w,d,,type] of buildings){
   if(type==='metrology'){
@@ -76,10 +84,10 @@ function draw(c){
   }
   if(type==='cse')c.fillRect(x-w/2-2,z-d/2,2,d-7)
   if(type==='architecture5'){
-   c.fillRect(x-w/2,z-d/2,studio.face-x+w/2,d)
-   c.fillRect(-61.63,z-d/2-5.2,3.88,5.2)
+   c.fillRect(x-w/2,z-d/2,archX(studio.face)-x+w/2,d)
+   c.fillRect(archX(-61.63),z-d/2-5.2,3.88,5.2)
    const [bx,bz]=studio.bus
-   c.save();c.translate(bx,bz);c.rotate(-studio.busYaw);c.scale(studio.busScale,studio.busScale)
+   c.save();c.translate(...archPoint(bx,bz));c.rotate(-studio.busYaw);c.scale(studio.busScale,studio.busScale)
    c.fillStyle='#60b2a6';c.fillRect(-4.8,-1.35,9.6,2.7);c.restore()
    c.fillStyle='#e5caa0'
    continue
@@ -87,10 +95,12 @@ function draw(c){
   if(type==='civil'){
    c.fillRect(x-w/2,z-d/2,w,8.4)
    const {west,east,north,south}=civilLink
-   c.fillRect(west,z-d/2+8,east-west,d-8)
+   c.save();c.translate(...archOffset)
+   c.fillRect(west,z-d/2+8-archOffset[1],east-west,d-8)
    c.fillRect(west,north,east-west,south-north)
    // The ground-level lane continues beneath the upper gallery.
    c.fillStyle='#a8b7ac';c.fillRect(west,-94,east-west,2)
+   c.restore()
    c.fillStyle='#e5caa0'
    continue
   }
@@ -106,6 +116,9 @@ function draw(c){
   }
   if(type==='admin'){
    const {firstPost,length,postWidth}=adminBay
+   const {near,far,open:[a,b]}=adminWest
+   c.fillRect(-far,z-d/2-length,far-near,d+length)
+   c.save();c.fillStyle='#a8b7ac';c.fillRect(-b+1.3,z-d/2-length,b-a-2.6,d+length);c.restore()
    c.fillRect(x-w/2,z-d/2,w/2-firstPost+postWidth/2,-length)
    c.fillRect(-16,-62,12,22)
    // The roadway continues under the administration building.
@@ -215,8 +228,8 @@ export function directory(visit,follow){
   const match=landmarks.find(a=>a[0]===name)
   const offsets={0:[-3,4],1:[-50,17],2:[38,-9],4:[-15,-24],5:[0,-80],6:[academicTower.x,academicTower.z],16:[61,-239],18:hallPoint(-44,-373),21:[60,-79],23:[39,-83],22:[89,-75],24:[0,-56],25:[1,-147],26:[15,-31],27:[-24,-261],28:hallPoint(9,-275),29:hallPoint(0,-389),30:[0,-173],31:[-36,-11],
    32:hallPoint(10,-252),33:hallPoint(7,-302),34:[0,-122],35:[48,-56],36:hallPoint(-9,-341),37:hallPoint(-45,-324),
-   38:hallPoint(28,-281),39:hallPoint(32,-315),50:[-91,16],51:[16,-5],54:hallPoint(-20,-383),55:[67,-300],56:[48,-262],57:[18,-183],59:[-39,-99],
-   14:[69,-140],60:[58,-115],61:[91,-146],62:[70,-202],63:[50,-219],66:gateTurn,67:[-39,-132],68:[-76,-245],69:[-77,-94],70:[-79,-65],71:[20,-68],72:[-21,-86]}
+   38:hallPoint(28,-281),39:hallPoint(32,-315),50:[-91,16],51:[16,-5],54:hallPoint(-20,-383),55:[67,-300],56:[48,-262],57:[18,-183],59:archPoint(-39,-99),
+   14:[69,-140],60:[58,-115],61:[91,-146],62:[70,-202],63:[50,-219],66:gateTurn,67:[-39,-132],68:[-76,-245],69:archPoint(-77,-94),70:archPoint(-34,-62),71:[20,-68],72:[-21,-86]}
   const [u,v]=offsets[i]||(match?match.slice(1,3):[x,z])
   const btn=document.createElement('button'),pin=document.createElement('button')
   const num=String(i+1).padStart(2,'0')

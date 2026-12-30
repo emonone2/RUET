@@ -1,4 +1,4 @@
-import {adminBay} from './layout.js'
+import {adminBay,adminWest} from './layout.js'
 
 // Blue administration frontage as seen from the pond road, facing the gate.
 // Local z=0 is the face of the two-storey bridge. Positive z is away from the gate.
@@ -113,6 +113,7 @@ export function administration(kit,x,z,w,d){
   part(steel,a,4.05,length/2,.63,.22,length)
  }
  shadeSpots.push([x-axis,front-length*.58,span*1.32,length*1.66])
+ westWing()
  for(let i=0;i<3;i++)for(let e of [1,8.1,length-.3]){
   const a=begin+bay*i
   part(sky,a,2.1,e,.49,4.2,.58)
@@ -156,5 +157,73 @@ export function administration(kit,x,z,w,d){
     add(cyl,steel,x-a-s*1.23,.55,front-e,.28,.44,.28,0,0,Math.PI/2)
    }
   }
+ }
+
+ // Same floor levels, cornices and window bays as the older block. The full
+ // depth of the west offices carries on over the avenue to the far lane.
+ function westWing(){
+  const {near,far,open}=adminWest,span=far-near,axis=(near+far)/2
+  const deep=d+length,centre=(length-d)/2,bays=8,step=span/bays
+  part(sky,axis,(clear+h)/2,centre,span,h-clear,deep)
+  bounds(axis,centre,span,deep,h-clear,clear)
+  part(red,axis+.19,h,centre,span,.19,deep+.54)
+  part(0xaba69b,axis-.15,h+.118,centre,span,.087,deep-.24)
+  for(const f of [-1,1]){
+   const e=f>0?length:-d
+   part(red,axis+.12,4.46,e+f*.26,span,.21,.87)
+   for(let i=0;i<bays;i++){
+    const a=near+(i+.5)*step
+    pane(a,6.24,e,2.35,f)
+    for(let j=-3;j<=3;j++)part(steel,a+j*.3,6.24,e+f*.22,.032,1.65,.046)
+   }
+   for(let i=0;i<=bays;i++)part(sky,near+i*step,6.53,e+f*.4,.26,3.85,.98)
+  }
+  for(let k=0;k<7;k++){
+   const e=-d+(k+.5)*deep/7
+   part(glass,far+.07,6.24,e,.16,1.68,2.34)
+   part(steel,far+.17,6.24,e,.086,1.77,.068)
+   part(steel,far+.17,6.63,e,.086,.055,2.38)
+   part(red,far+.28,7.2,e,.73,.136,2.72)
+  }
+  part(red,far+.23,4.46,centre,.84,.21,deep+.46)
+  // Ground-floor rooms on both sides of the open carriageway.
+  for(const [a,b,back,n] of [[near,open[0],0,1],[open[1],far,length,5]]){
+   const width=b-a,mid=(a+b)/2,depth=d+back,e=(back-d)/2,west=n>1
+   part(sky,mid,clear/2,e,width,clear,depth)
+   bounds(mid,e,width,depth,clear)
+   part(steel,mid,.22,e,width+.07,.44,depth+.07)
+   for(const f of [-1,1])for(let i=0;i<n;i++){
+    const u=a+(i+.5)*width/n,face=f>0?back:-d
+    pane(u,2.05,face,2.39,f)
+    for(let j=0;j<4;j++)part(steel,u,1.36+j*.37,face+f*.24,2.37,.034,.039)
+   }
+   const rows=west?7:4
+   for(let k=0;k<rows;k++){
+    const v=-d+(k+.5)*depth/rows
+    part(glass,west?a-.034:b+.034,2.05,v,.1,1.6,1.9)
+    if(west){
+     part(glass,far+.06,2.05,v,.16,1.68,2.1)
+     part(red,far+.28,3.02,v,.73,.136,2.5)
+    }
+   }
+  }
+  // Piers continue the open undercroft beside the bus drive.
+  for(const e of [3.97,length-.38]){
+   part(sky,open[0]-.29,clear/2,e,.57,clear,.57)
+   part(steel,open[0]-.29,.26,e,.61,.52,.61)
+   bounds(open[0]-.29,e,.57,.57,clear)
+  }
+  const road=(open[0]+open[1])/2,gate=open[1]-open[0]
+  for(let k=0;k<5;k++)part(0xfff5cf,road,4.1,-d+(k+.5)*deep/5,1.62,.1,.38)
+  for(const f of [-1,1]){
+   const e=f>0?length:-d
+   part(ivory,road,4.18,e+f*.55,gate+.5,.88,1.23)
+   bounds(road,e+f*.55,gate+.5,1.23,.88,3.74)
+   part(red,road,4.69,e+f*.63,gate+.8,.16,1.49)
+   const turn=f>0?Math.PI:0
+   label(x-road+f*2.28,4.18,front-e-f*1.21,4.24,.69,'প্রশাসন ভবন','#39291c',turn)
+   label(x-road-f*2.04,4.16,front-e-f*1.21,4.38,.57,'ADMINISTRATION','#39291c',turn)
+  }
+  shadeSpots.push([x-axis,front-centre,span*1.3,deep*1.35])
  }
 }

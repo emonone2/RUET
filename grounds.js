@@ -1,4 +1,7 @@
 import {hallX,hallKit,boundary} from './hall-district.js'
+import {towerGate,wallReturn,copyShops} from './arch-site.js'
+import {photocopy} from './copy-shops.js'
+import {tinFence} from './tin-fence.js'
 import {pondBank} from './pond.js'
 import {memorial} from './landmarks.js'
 import {roads,pond,waterTower} from './layout.js'
@@ -15,13 +18,15 @@ export function grounds(kit){
   const mx=(x+u)/2,mz=(z+v)/2
   const arr=path?areas.path:areas.drive
   arr.push([mx,mz,w,l+w*.32,a])
-  if(w>=21||w===10){
+  const west=x===-82
+  if(w>=21||w===10||west){
    for(let j=2;j<l;j+=5)box(0xffefb5,x+j*sin(a),.021,z+j*cos(a),.12,.013,2.2,0,a)
   }
-  if(w===18||w>=21||w<4||(x===58&&z<=-82)||(z===-133&&u===58))continue
+  if(w===18&&!west||w>=21||w<4||(x===58&&z<=-82)||(z===-133&&u===58))continue
   for(let side of [-1,1])for(let j=1;j<l-1;j+=1.5){
    const dx=x+j*sin(a)+(w/2+.58)*side*cos(a),dz=z+j*cos(a)-(w/2+.58)*side*sin(a)
-   if(dx< -47&&dx> -59&&dz< -45.7&&dz> -59.8)continue
+   // Buses cross this edge between the garage apron and its access road.
+   if(dx< -51&&dx> -59&&dz< -3.5&&dz> -18.6)continue
    // The administration parking apron opens directly onto the east fork.
    if(dx>2&&dx<28&&dz<-151&&dz>-187)continue
    if(dx< -3.3&&dx> -5&&Math.abs(dz-pond.z)<3.4)continue
@@ -48,6 +53,9 @@ export function grounds(kit){
    if(z<-300&&w===7)box(j%3===1?0xeaaaa0:brick,dx-side*.53*cos(a),.095,dz+side*.53*sin(a),.21,.22,1.49,0,a)
   }
  }
+ // The kerb count varies with the road list. Continue from a fixed state so
+ // moving a road never shifts the trees and props placed after it.
+ kit.reseed(1677807006)
  for(const [name,list] of Object.entries(areas)){
   const pos=[],uv=[],lane=[],indices=[]
   for(const [x,z,w,l,a] of list){
@@ -130,11 +138,29 @@ export function grounds(kit){
  }
  wall(99,0,-460)
  const {academic,residential,turn}=boundary
- wall(academic,0,turn)
+ // Split at the tower gate. It ends where the west road broadens.
+ wall(academic,0,towerGate.z+towerGate.half)
+ wall(academic,towerGate.z-towerGate.half,-70)
+ {
+  const {z,east,west}=wallReturn,len=east-west,x=(east+west)/2
+  box(0xa45b45,x,.8,z,len,1.6,.49);block(x,z,len,.49,1.65)
+  box(white,east,.95,z,.67,1.95,.67)
+ }
+ for(const s of [-1,1]){
+  const z=towerGate.z+s*towerGate.half
+  box(white,academic,1.35,z,.8,2.7,.8);block(academic,z,.8,.8,2.7)
+ }
  wall(residential,turn,-460)
- const width=academic-residential,mid=academic-width/2
- box(0xa45b45,mid,.8,turn,width,1.6,.49);block(mid,turn,width,.49,1.65)
- for(let x=residential;x<=academic;x+=8)box(white,x,.95,turn,.56,1.95,.67)
+ // The same outer line carries on south to the highway frontage.
+ wall(residential,0,turn)
+ tinFence(kit)
+ const [left,right]=copyShops.opening,roadside=-93
+ for(const [a,b] of [[residential,left],[right,roadside]]){
+  box(0xa45b45,(a+b)/2,.8,turn,b-a,1.6,.49);block((a+b)/2,turn,b-a,.49,1.65)
+ }
+ for(let x=residential;x<roadside;x+=8)if(x<left||x>=right)box(white,x,.95,turn,.56,1.95,.67)
+ for(const x of [left,roadside])box(white,x,.95,turn,.56,1.95,.67)
+ photocopy(kit)
  for(let s of [-1,1])box(steel,-20,.19,-473+s*.82,270,.1,.11)
  for(let i=-155;i<=115;i++)box(0x62473d,i,.076,-473,.25,.15,2.65)
 }

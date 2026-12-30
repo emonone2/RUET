@@ -1,0 +1,53 @@
+// Architecture (Academic Building 5), its gallery and the attached wing keep
+// the coordinates they were modelled in. The whole group stands in the grove
+// west of the academic wall, so everything it owns is placed with this offset.
+export const archOffset=[-50,-56]
+export const archX=x=>x+archOffset[0]
+export const archZ=z=>z+archOffset[1]
+export const archPoint=(x,z)=>[archX(x),archZ(z)]
+// The broad west road runs right along the Architecture frontage, from the
+// library road to the corner of Administration.
+export const westRoad={x:-82,width:18,south:-86.5,north:-253}
+export const onWestRoad=(x,z)=>x>-95&&x<-80&&z<-68&&z>-250
+// Second way in, level with the lawn. The first is on the portico axis.
+export const archGate={z:-156}
+// Short wall from the road edge to the stair of the attached wing.
+export const wallReturn={z:-172.35,east:-92.9,west:-96.05}
+export const inPark=(x,z)=>x>-138&&x<-81&&z<-172&&z>-248
+// Two walking tracks meet near the outer wall.
+export const groveTracks=[
+ [[-90,-186.4],[-93.5,-188],[-102.5,-191.7],[-114.3,-195],[-124,-198.8],[-135,-202.8]],
+ [[-135,-202.8],[-127.5,-206],[-114.3,-209.3],[-100.1,-213.2],[-90,-215.2]]
+]
+// Photocopy stalls stand in an opening of the wall opposite Zia Hall.
+export const copyShops={x:-113,front:-244.2,width:4,depth:3.4,gap:.5,opening:[-119,-107]}
+const nearTrack=(x,z)=>groveTracks.some(track=>track.some(([u,v],i)=>{
+ if(!i)return false
+ const [a,b]=track[i-1],dx=u-a,dz=v-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)))
+ return Math.hypot(a+dx*t-x,b+dz*t-z)<3.3
+}))
+export const keepClear=(x,z)=>nearTrack(x,z)||Math.abs(x-copyShops.x)<8&&z<-235&&z>-248||onWestRoad(x,z)
+// Clearing around the group. On foot it is reached through the gate.
+export const archCourt={west:-127,east:-81,north:-182,south:-117}
+export const inArchCourt=(x,z)=>x>archCourt.west&&x<archCourt.east&&z>archCourt.north&&z<archCourt.south
+
+// The ten-storey tower stands further back in the same grove. Its drive skirts
+// the former plot, along the bus garage, and has a gate of its own.
+export const towerSite={x:-113,z:-44,w:20,d:36,lane:-43.6}
+export const towerGate={z:-44,half:4}
+export const towerPlant=(x,z)=>[x+towerSite.x+64,z+towerSite.z+24]
+export const inTowerCourt=(x,z)=>x>-127&&x<-81&&z>-69&&z<-19
+export const inGroveCourt=(x,z)=>inArchCourt(x,z)||inTowerCourt(x,z)
+
+export function archKit(kit){
+ const point=([x,y,z])=>[archX(x),y,archZ(z)]
+ const at=fn=>(x,y,z,...args)=>fn(archX(x),y,archZ(z),...args)
+ return {...kit,
+  box:(c,x,y,z,...args)=>kit.box(c,archX(x),y,archZ(z),...args),
+  add:(g,c,x,y,z,...args)=>kit.add(g,c,archX(x),y,archZ(z),...args),
+  rod:(c,a,b,...args)=>kit.rod(c,point(a),point(b),...args),
+  block:(x,z,...args)=>kit.block(archX(x),archZ(z),...args),
+  label:at(kit.label),panel:at(kit.panel),vehicleWindow:at(kit.vehicleWindow),
+  shadeSpots:{push:(...spots)=>kit.shadeSpots.push(...spots.map(([x,z,...rest])=>[...archPoint(x,z),...rest]))}
+ }
+}

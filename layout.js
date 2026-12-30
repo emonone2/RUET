@@ -1,4 +1,5 @@
 import {hallX,hallPoint} from './hall-district.js'
+import {archX,archZ,archPoint,archGate,towerSite,westRoad,groveTracks} from './arch-site.js'
 // Schematic local coordinates, with the main gate at the origin.
 // North is -Z. Geometry, map, radar and the tour all use this same frame.
 export const court={name:'LOW CG CHOTTOR',x:13.5,z:-10,trees:[[11.6,-6.65],[11.36,-13.32]]}
@@ -9,6 +10,7 @@ export const benches=[[0,1],[1,0],[0,-1],[-1,0]].map(([dx,dz])=>({
 export const cafe={front:73.5,axis:-21.5}
 // West bank. The CE court opens east onto the avenue at x = -43.
 export const ceLab={gate:-48,z:-154,depth:25,span:22}
+// Studio and gallery measurements are local to the group, see arch-site.js.
 export const studio={face:-51.7,palmX:-48.98,planters:[-73.9,-79.15,-83.74],bus:[-51.87,-88.5],busScale:.8,busYaw:Math.PI-.42}
 export const civilLink={west:-70,east:-62,north:-101,south:-85.5}
 // Marked plots along the western end of the library road.
@@ -35,6 +37,9 @@ export const meOutline=[
  [me.shoulder,me.rear],[me.shoulder,me.north],[me.west,me.north]
 ]
 // The administration return covers the western approach and both bus bays.
+// Upper floors continue west across the avenue. The carriageway stays open
+// between the two ground-floor blocks. Distances are measured west of x = 0.
+export const adminWest={near:33.5,far:67,open:[37.7,48.3]}
 export const adminBay={firstPost:4.35,width:4.52,length:13.86,postWidth:.46}
 // The two EEE driveways share a planted median. The same offsets are
 // used for the 3D fence, map, route and planted beds.
@@ -106,11 +111,14 @@ route(2.5,[71,-284],[71,-292])
 route(3,[81,-253],[81,-260])
 route(2.5,[45.4,-253],[45.4,-258])
 route(4,[61,-302],[42,-305],hallPoint(42,-305))
-route(4,[-75,-65],[-75,-253])
+// The west road narrows beside Administration, then turns east for the gate.
+route(6,[-75,towerSite.lane],[-75,westRoad.south])
+route(westRoad.width,[westRoad.x,westRoad.south],[westRoad.x,westRoad.north])
+route(6,[-75,-68],[-87.5,-89])
+route(7,[-76,-72],[-80,-88])
 hallLane(4,[-75,-253],[-75,-427])
-route(3,gateTurn,[-49,-33.6],[-49,-24],[-53,-24])
-route(13.7,[-46,-52.75],[-56,-52.75])
-route(3,[-75,-65],[-59,-63],[-43,-65])
+// The footpath passes north of the extended administration block.
+route(3,[-75,-91],[-43,-91])
 route(6,[0,-41],[0,-84])
 route(3,[me.entrance,-79.5],[me.entrance,me.front-2])
 route(3,[80,-82],[80,-90])
@@ -147,9 +155,10 @@ route(3,[-43,ceLab.z],[ceLab.gate-ceLab.depth+8.4,ceLab.z])
 route(2,[-43,-176],[-63,-176])
 
 // West academic side. The three approaches end in different courtyards.
-route(4,[-62,-93],[-75,-93])
-route(2.8,[-43,-108],[-57,-108],[-57,-112])
-route(2.7,[-43,-76],[-47,-76])
+route(4,archPoint(-62,-93),archPoint(-73,-93))
+route(2.8,archPoint(-44,-108),archPoint(-57,-108),archPoint(-57,-112))
+route(2.8,archPoint(-44,-76),archPoint(-44,-108))
+route(2.8,archPoint(-44,-93),archPoint(-62,-93))
 route(2.3,[-43,-227],[-75,-227])
 route(2.8,[-59,-184],[-59,urp.front-1])
 route(2.7,[urp.lane,-184],[urp.lane,-227])
@@ -166,11 +175,19 @@ hallLane(4,[9,-368],[-21,-368])
 hallLane(4,[9,-388],[-6,-388])
 hallLane(3,[-75,-391],[-44,-391])
 hallLane(3,[-21,-391],[-21,-368])
+// Openings from the west road to the portico and to the front lawn.
+route(4,[-90,archZ(-76)],archPoint(-47,-76))
+route(4,[-90,archGate.z],[-94,archGate.z])
+for(const track of groveTracks)route(2,...track)
+route(6,[-75,towerSite.lane],[-43,towerSite.lane],[-20,-36.2])
+route(4,[-75,towerSite.lane],[-99,towerSite.lane])
+// Bus access to the garage beside the highway frontage.
+route(5,[-49.6,-4.5],[-49.6,towerSite.lane])
 // [name, x, z, width, depth, storeys, exterior family]
 export const buildings=[
  ['ADMINISTRATION · IPE',0,-68,67,12,2,'admin'],
- ['ARCHITECTURE',-59,-77,22,17,2,'architecture5'],
- ['CIVIL ENGINEERING',-59,-110,22,18,4,'civil'],
+ ['ARCHITECTURE',archX(-59),archZ(-77),22,17,2,'architecture5'],
+ ['CIVIL ENGINEERING',archX(-59),archZ(-110),22,18,4,'civil'],
  ['CE LAB',ceLab.gate-ceLab.depth/2,ceLab.z,ceLab.depth,ceLab.span,4,'civilCourt'],
  ['URP',urp.x,urp.z,urp.w,urp.d,2,'urp'],
  ['ME & METROLOGY',(me.west+me.east)/2,(me.front+me.north)/2,me.east-me.west,me.front-me.north,me.floors,'metrology'],
@@ -204,8 +221,8 @@ export const buildings=[
  ['STUDENT SHOPS',hallX(-2.1),-296,12,6,1,'shops'],
  ['EAST TOWER',71.5,-300,10.6,13,10,'eastTower'],
  ['EAST CONSTRUCTION',73.5,-202,17,34,10,'eastSite'],
- ['GATE TOWER',-64,-24,20,36,10,'westTower'],
- ['BUS GARAGE',-62,-52.75,13.4,14.2,1,'busGarage']
+ ['GATE TOWER',towerSite.x,towerSite.z,towerSite.w,towerSite.d,10,'westTower'],
+ ['BUS GARAGE',-67,-11,13.4,14.2,1,'busGarage']
 ]
 export const landmarks=[
  ['MAIN GATE',0,1],['SHAHEED MINAR',36,-9],['AUDITORIUM',72,-51],
@@ -222,8 +239,8 @@ const shots=[
  ['CENTRAL AVENUE',0,1.8,-13,0,4.8,-57,62],
  ['ADMINISTRATION',-1.55,1.89,-106.2,-3,4.02,-74,49,49],
  ['ACADEMIC TOWERS',3,41,-40,0,14,-101,58],
- ['ARCHITECTURE',-41.8,1.72,-62.92,-52.6,4.16,-78.25,54,54],
- ['CIVIL ENGINEERING',-49,1.86,-92,-59,4.6,-108,62],
+ ['ARCHITECTURE',archX(-41.8),1.72,archZ(-62.92),archX(-52.6),4.16,archZ(-78.25),54,54],
+ ['CIVIL ENGINEERING',archX(-49),1.86,archZ(-92),archX(-59),4.6,archZ(-108),62],
  ['POND',-5.71,2.14,pond.z,-22,.21,-160,60,60],
  ['WATER TOWER',-14.8,3,-217,waterTower.x,10,waterTower.z,58,58],
  ['ME & METROLOGY',17,24,-50,29,17,-96,58,58],
@@ -274,18 +291,18 @@ const shots=[
  ['SERVICE BLOCK',53.91,1.85,-241,50.5,4.44,-260,60,60],
  ['LAB ANNEX',2.12,1.74,-164.25,17,3,-180,64],
  ['FIELD GATE',hallX(6.3),1.79,-326.25,hallX(15.32),1.9,-326,58],
- ['CIVIL GALLERY',-53.6,1.71,-103.3,-66,3.87,-108,68,68],
+ ['CIVIL GALLERY',archX(-53.6),1.71,archZ(-103.3),archX(-66),3.87,archZ(-108),68,68],
  ['CSE TO EEE',58.3,1.735,-70.21,35,3.05,-71.48,59,59],
  ['EEE COURTYARD',68.7,1.74,-150.04,90,5.36,-146.7,56,56],
  ['EAST CONSTRUCTION',55.97,1.71,-196,74,12.6,-202,81,81],
  ['EAST ROAD WALK',57.2,1.735,-198,74.2,9.2,-202,69,69],
- ['GATE TOWER',-22,3.2,-35.9,-61,19.6,-24,68,68],
- ['BUS GARAGE',-42.25,2.07,-47.56,-60,2.67,-52.75,62,62],
+ ['GATE TOWER',-61,15,-24,-108,16.5,-45,68,68],
+ ['BUS GARAGE',-47.25,2.07,-5.81,-65,2.67,-11,62,62],
  ['WEST APPROACH',11.88,78,-44,-44,0,-46,69,69],
  ['POND SIDE',-31.25,78,-96.59,-67.24,-7.5,-133.94,69,69],
  ['ZIA AND URP',7.88,78,-221.58,-55.99,3.27,-239.93,69,69],
- ['ARCHITECTURE COURT',-50.85,1.74,-106.1,-66.35,3.86,-85,55,55],
- ['STUDIO STAIR',-53.2,1.75,-99,-59.42,4.53,-86,60,60],
+ ['ARCHITECTURE COURT',archX(-50.85),1.74,archZ(-106.1),archX(-66.35),3.86,archZ(-85),55,55],
+ ['STUDIO STAIR',archX(-53.2),1.75,archZ(-99),archX(-59.42),4.53,archZ(-86),60,60],
  ['ADMIN AND POND',58.41,78,-31.78,41.95,0,-122.5,69,69],
  ['PONDSIDE TOWER',-11.36,78,-50.86,-16.46,0,-103.76,69,69]
 ]

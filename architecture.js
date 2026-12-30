@@ -1,4 +1,5 @@
 import {academicFive} from './academic-five.js'
+import {archKit,archX,archZ} from './arch-site.js'
 import {westTower,busGarage} from './west-approach.js'
 import {hallOffset,hallKit} from './hall-district.js'
 import {surveyBuildings} from './survey-buildings.js'
@@ -113,7 +114,10 @@ export function architecture(kit,bus){
  for(const [name,x,z,w,d,n,type] of buildings){
   if(type==='westTower'){westTower(kit,strip,x,z,w,d,n);continue}
   if(type==='busGarage'){busGarage(kit,bus,x,z,w,d);continue}
-  if(type==='architecture5'){academicFive(kit,strip);continue}
+  if(type==='architecture5'){
+   academicFive(archKit(kit),(c,x,y,z,...args)=>strip(c,archX(x),y,archZ(z),...args))
+   continue
+  }
   const custom=models[type]
   if(custom){custom(x,z,w,d,n);continue}
   if(['shops','tin','food','sports'].includes(type)){roadsideBuilding(district,x-hallOffset,z,w,d,type);continue}
@@ -198,6 +202,8 @@ export function architecture(kit,bus){
   porch(x,front,name,Math.min(w-1,Math.max(8,name.length*.47)),1,type==='lab'?steel:trim)
  }
  // An external return stair on the east end of CE.
+ {
+ const {box,rod,block}=archKit(kit)
  for(let k=0;k<3;k++){
   const s=k%2?-1:1,xx=-47.03
   for(let i=0;i<15;i++)box(steel,xx,k*3.9+.24+i*.26,-114.4+s*(i-7)*.42,1.84,.135,.44)
@@ -213,6 +219,7 @@ export function architecture(kit,bus){
   for(let side of [-1,1])for(let j=0;j<3;j++)rod(steel,[xx+side*.91,k*3.9+.38+j*.34,-114.4-3*s],[xx+side*.91,(k+1)*3.9+.38+j*.34,-114.4+3*s],.036)
  }
  block(-47.03,-114.4,2,8.7,12.3)
+ }
  auditorium(kit)
  hallRoad(district)
  cafeteria(kit)

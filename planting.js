@@ -1,4 +1,6 @@
-import {hallX,westEdge} from './hall-district.js'
+import {hallX,westEdge,boundary} from './hall-district.js'
+import {archX,archZ,archPoint,towerPlant,inGroveCourt,inPark,keepClear} from './arch-site.js'
+import {inYard} from './tin-fence.js'
 import {courtTreeBase} from './low-cg.js'
 import {foliage} from './foliage.js'
 import * as T from 'three'
@@ -6,7 +8,8 @@ import {studio,ziaHall,ceLab,eee,pond,parkingTrees,court,buildings,roads,views} 
 const {PI,sin,cos,hypot}=Math
 
 export function plant(kit){
- const {add,leaf,stone,rod,block,shadeSpots,rand,pick,texture,special,lite,finish}=kit
+ const {leaf,stone,shadeSpots,texture,special,lite,finish}=kit
+ let {rand,pick,add,rod,block}=kit
  const {tuft:spray,frond,grass}=foliage(kit)
  const wood=(color,a,b,r)=>rod(color,a,b,r,finish.trunk)
  const crown=new T.SphereGeometry(1,9,7)
@@ -227,7 +230,7 @@ export function plant(kit){
  for(let x of [-31,-21,17,25,31])pine(x,-59,8+rand()*3)
  for(let x of [-11.61,-1])palm(x,-268,10.8)
  hedge(-16,-269,7,.71,0,true);hedge(-5,-271,8,.71,0,true)
- for(let [x,z] of [[-31,-12],[-23,-15],[-34,-50],[-50,-5],[62,-6],[50,-63],[89,-49],[93,-62],[19,-123],[33,-124],[-35,-116],[-32,-133],[-28,-199],[-31,-231],[28,-258],[32,-271],[85,-413],[22,-430]]){
+ for(let [x,z] of [[-31,-12],[-23,-15],[-34,-50],[-42,-12],[62,-6],[50,-63],[89,-49],[93,-62],[19,-123],[33,-124],[-35,-116],[-32,-133],[-28,-199],[-31,-231],[28,-258],[32,-271],[85,-413],[22,-430]]){
   if(!views.some(([,u,,v])=>hypot(x-u,z-v)<6))tree(x,z,.97)
  }
  for(let i=0;i<2;i++){
@@ -240,10 +243,10 @@ export function plant(kit){
     bloom(0xff5322,53+.89*cos(a),y+.12,zz+.94*sin(a),1.19,a)
    }
    hedge(55,-58+i*14,4,.72,0,true)
-   hedge(-51,-12-i*25,5,0,-.71,true)
+   hedge(...towerPlant(-51,-12-i*25),5,0,-.71,true)
    hedge(13+13*i,-83.86,5,0,.13)
    hedge(i?15:-18,-52,9,0,-.67,true)
-   hedge(-60.35+i*1.25,-105.56,6,0,-.61,true)
+   hedge(archX(-60.35+i*1.25),archZ(-105.56),6,0,-.61,true)
 
  }
  for(let j=0;j<52;j++){
@@ -288,6 +291,19 @@ export function plant(kit){
  }
  for(let z of [-134,-151,-164,-178])tree(-37.9,z,1.14,'marked')
  for(let x of [-36.54,-38.47])for(let z of [-131,-144,-158,-172,-181])hedge(x,z,4,0,-1.04)
+ // The former Architecture plot stays an open lawn. Keep its footprint, paths
+ // and viewpoints out of the seeded planting below.
+ const plots=[...buildings,[,-59,-77,22,17],[,-59,-110,22,18]]
+ const spots=[...views,...[[-41.8,-62.92],[-49,-92],[-53.6,-103.3],[-50.85,-106.1],[-53.2,-99]].map(([x,z])=>[,x,,z])]
+ // The west road counts at its former width, which these trees were set out by.
+ const lanes=[...roads.filter(([a])=>a!==-82).map(([a,b,u,v,w])=>[a,b,u,v,a===-75&&u===-75?4:w]),[-75,-65,-75,-253,4],[-43,-108,-57,-108,2.8],[-57,-108,-57,-112,2.8],[-43,-76,-47,-76,2.7]]
+ // Cleared trees draw nothing but use up the same random numbers, so the
+ // trees around them do not move.
+ function unseen(place){
+  const live=[add,rod,block]
+  add=rod=block=()=>{}
+  place();shadeSpots.pop();[add,rod,block]=live
+ }
  // Fill open verges while keeping the roads, lawns and camera approaches clear.
  function verge(x,z){
   if(x>=-127&&x<=-63&&z< -248&&z> -295)return false
@@ -302,9 +318,9 @@ export function plant(kit){
   if(x<-40&&z>-102||x<-44&&z<-221&&z>-249||x< -44&&z> -156&&z< -127||x>5&&x<30&&z< -190&&z>-211)return false
   if(x>-40&&x<1&&z<-117&&z>-252)return false
   if(x>-41&&z<-255&&((x<28&&z>-265)||(x<10&&z>-303)))return false
-  if(buildings.some(([,u,v,w,d])=>Math.abs(x-u)<w/2+3&&Math.abs(z-v-1.5)<d/2+4.8))return false
-  if(views.some(([,u,,v])=>hypot(x-u,z-v)<6))return false
-  return !roads.some(([a,b,u,v,w])=>{
+  if(plots.some(([,u,v,w,d])=>Math.abs(x-u)<w/2+3&&Math.abs(z-v-1.5)<d/2+4.8))return false
+  if(spots.some(([,u,,v])=>hypot(x-u,z-v)<6))return false
+  return !lanes.some(([a,b,u,v,w])=>{
    const dx=u-a,dz=v-b,t=T.MathUtils.clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz),0,1)
    return hypot(a+dx*t-x,b+dz*t-z)<w/2+2
   })
@@ -319,8 +335,8 @@ export function plant(kit){
   }
  }
  // Frame the new entry and leave the turning apron clear of trunks.
- for(const z of [-9,-19,-40.8])palm(-50.6,z,9.2)
- for(const z of [-8,-21,-34,-48,-56])tree(-78,z,1.08,'shade')
+ for(const z of [-9,-19,-40.8])palm(...towerPlant(-50.6,z),9.2)
+ for(const z of [-8,-21,-34,-48,-56])tree(z< -40?-80.4:-78,z,1.08,'shade')
  for(let x of [21,28,34,43,49])tree(x,1.72,1.57)
  // Canopy along the administration drive. Keep both road forks and bus bays clear.
  for(const [x,z,h] of [[-6.34,-98.12,1.13],[-7.6,-92.41,1.38],[16.9,-53,1.26]])tree(x,z,h)
@@ -363,7 +379,13 @@ export function plant(kit){
  for(const x of [15,20,25,30,35,40])pine(x,-41,9.6)
  for(let x=-92;x<106;x+=8)tree(x,34+rand()*9,1.22,'far')
  for(let z=-6;z>-464;z-=6){
-  tree(westEdge(z)-4-rand()*4,z,1.3,'far')
+  // Trees in front of the two porticoes stand behind the buildings instead.
+  const front=z<=-120&&z>=-144||z<=-36&&z>=-54
+  const x=westEdge(z)-4-rand()*4-(front?42:0)
+  const gone=inYard(x,z)||keepClear(x,z)
+  if(gone)unseen(()=>tree(x,z,1.3,'far'))
+  else tree(x,z,1.3,'far')
+  if(!gone&&(inGroveCourt(x,z)||inPark(x,z)))block(x,z,.8,.8,6)
   tree(101+rand()*2,z,1.1,'far')
  }
  for(let x=-142;x<99;x+=8)tree(x+rand()*4,-465,1.1,'far')
@@ -456,22 +478,22 @@ export function plant(kit){
   shrub(-5.59,z,.91,.37,0x93a264)
  }
  // Three brick tree pits at the portico, then the palms on the lawn.
- for(const [i,z] of studio.planters.entries())palm(studio.palmX,z,12.43+i*.88,.77)
- for(const [i,z] of [-90.49,-96.55,-101.96,-105.75].entries())palm(-48.41,z,11.5+i%3,.79)
+ for(const [i,z] of studio.planters.entries())palm(archX(studio.palmX),archZ(z),12.43+i*.88,.77)
+ for(const [i,z] of [-90.49,-96.55,-101.96,-105.75].entries())palm(archX(-48.41),archZ(z),11.5+i%3,.79)
  for(let i=0;i<16;i++){
-  const x=-57.72+i*.267
+  const x=archX(-57.72+i*.267)
   for(let j=0;j<6;j++){
    const a=j*2.4+i
-   add(spray,j%2?0x47762e:0x628f38,x+.12*cos(a),.34,-84.63+.18*sin(a),.33,.65,.38,.37,a)
+   add(spray,j%2?0x47762e:0x628f38,x+.12*cos(a),.34,archZ(-84.63)+.18*sin(a),.33,.65,.38,.37,a)
   }
  }
  for(const [x,z] of [[-60.7,-102.6],[-60.43,-99.6],[-60.35,-96.6],[-52.7,-106.1]]){
-  shrub(x,z,1.11,.66,0x578437)
+  shrub(...archPoint(x,z),1.11,.66,0x578437)
  }
- grass(-61.22,-97.3,13,0,-.68)
- grass(-56.69,-68.13,4,-.68,0)
- grass(-57.66,-85.69,6,.67,0)
- grass(-50.21,-90.04,4,-.57,-.18)
+ grass(...archPoint(-61.22,-97.3),13,0,-.68)
+ grass(...archPoint(-56.69,-68.13),4,-.68,0)
+ grass(...archPoint(-57.66,-85.69),6,.67,0)
+ grass(...archPoint(-50.21,-90.04),4,-.57,-.18)
  // Paired trees frame the red gate and the approaches in part 2.
  for(let side of [-1,1]){
   pine(ceLab.gate-6.25,ceLab.z+side*4.52,8.71)
@@ -493,4 +515,18 @@ export function plant(kit){
  for(let i=0;i<9;i++)grass(-57.3+i*.67,-196.3,6,0,.41)
  for(let i=0;i<6;i++)shrub(-56.4+i*.89,-195.5,.68,.46,0x688a36)
  for(let i=0;i<10;i++)shrub(-47.17,-198-i*2.45,.47,.25,0x638442)
+ // Wooded strip between the academic and outer western walls. Its own seed
+ // leaves every other tree and the rest of the scene exactly in place.
+ let seed=4177
+ rand=()=>(seed=seed*16807%2147483647)/2147483647
+ pick=a=>a[Math.floor(rand()*a.length)]
+ for(let z=-238,row=0;z<-7;z+=8.6,row++)for(let x=-131+row%2*4.3;x<-92;x+=8.6){
+  const xx=x+rand()*3.6-1.8,zz=z+rand()*3.6-1.8,h=.95+rand()*.5,n=rand()
+  const place=()=>tree(xx,zz,h,n<.62?'far':n<.9?'shade':'flower')
+  if(inGroveCourt(xx,zz)||inYard(xx,zz)||keepClear(xx,zz))unseen(place)
+  else{
+   place()
+   if(n<.62&&inPark(xx,zz))block(xx,zz,.8,.8,6)
+  }
+ }
 }
