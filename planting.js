@@ -2,7 +2,7 @@ import {hallX,westEdge} from './hall-district.js'
 import {courtTreeBase} from './low-cg.js'
 import {foliage} from './foliage.js'
 import * as T from 'three'
-import {labTrees,bankTrees,studio,ziaHall,ceLab,eee,pond,parkingTrees,court,buildings,roads,views} from './layout.js'
+import {cmeTrees,labTrees,bankTrees,studio,ziaHall,ceLab,eee,pond,parkingTrees,court,buildings,roads,views} from './layout.js'
 const {PI,sin,cos,hypot}=Math
 
 export function plant(kit){
@@ -497,6 +497,14 @@ export function plant(kit){
  for(let i=0;i<6;i++)shrub(-56.4+i*.89,-195.5,.68,.46,0x688a36)
  for(let i=0;i<10;i++)shrub(-47.17,-198-i*2.45,.47,.25,0x638442)
 
+ // Overlapping crowns frame both sides of the footway behind CME.
+ for(const [x,z,size,kind] of cmeTrees){
+  tree(x,z,size,kind)
+  grass(x-.93,z+.53,5,.45,-.1)
+  shrub(x+.32,z-.62,.64,.45,0x729542)
+ }
+ for(const [x,z] of [[47.61,-163.07],[49.14,-158.72],[32.51,-136.81],[41.33,-136.82]])
+  hedge(x,z,7,.8,0,true)
  // Two shaded clearings around Heat Engine Lab. Keep the old garden walk
  // and the path from Lab Road open between the groups of trees.
  for(const [x,z,size,kind] of [...labTrees,...bankTrees])tree(x,z,size,kind)

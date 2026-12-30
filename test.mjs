@@ -1,7 +1,7 @@
 // Run the real simulation with a fixed time step, without waiting for a GPU
 // presentation on every tick. No test hooks are included in the shipping HTML.
 import assert from 'node:assert/strict'
-import {buildings,roads,landmarks,atlasBounds,labTrees,bankTrees,pond} from './layout.js'
+import {buildings,roads,landmarks,atlasBounds,cmeTrees,labTrees,bankTrees,pond} from './layout.js'
 import {gateTowerHeight} from './west-approach.js'
 import {routes} from './routes.js'
 import {chromium} from 'playwright-core'
@@ -47,6 +47,10 @@ assert.ok(!landmarks.some(([name])=>name==='LAB ANNEX'||name==='GCE & MTE'))
 assert.ok(labTrees.filter(([x,z])=>x>17&&x<43&&Math.abs(z+207)<3.8).length>=5)
 assert.ok(labTrees.filter(([x,z])=>Math.abs(x-43)<8.5&&Math.abs(z+183.8)<8).length>=6)
 for(const [x,z] of bankTrees)assert.ok(((x-pond.x)/pond.rx)**2+((z-pond.z)/pond.rz)**2>1)
+assert.deepEqual(buildings.filter(b=>b[1]>64&&b[2]<-165&&b[2]>-223),
+ [['EAST BLOCK',80.75,-194.25,31.5,49.5,10,'eastBlock']])
+assert.ok(!landmarks.some(([name])=>['EAST CONSTRUCTION','ELECTRICAL MACHINES','ELECTRICAL MEASUREMENTS'].includes(name)))
+assert.ok(cmeTrees.filter(([,z])=>z< -155).length>=10&&cmeTrees.filter(([,z])=>z> -150).length>=10)
 const read=f=>readFileSync(f,'utf8')
 const bundle=await build({stdin:{contents:read('game.js')+`
  window.inspectGame=()=>({step,world,scene,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free,walk,walkTime,pitch,yaw,limit})
@@ -119,7 +123,7 @@ try{
    key('KeyM');click('roadsTab')
   }
   click('compareTab')
-  check(!el('measurePanel').hidden&&el('siteA').options.length===49&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
+  check(!el('measurePanel').hidden&&el('siteA').options.length===47&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
   click('reverse')
   check(el('bearing').textContent.startsWith('পূর্ব')&&el('siteB').value==='CME','reverse comparison')
   el('siteA').value='CME';el('siteA').dispatchEvent(new Event('change'))
@@ -389,6 +393,14 @@ try{
   for(const [x,z] of trees)check(!canWalk(x,z),'missing tree '+[x,z])
   for(let x=-43;x<=0;x+=.25)check(canWalk(x,-193),'pond north road '+x)
   for(let x=14;x<=42;x+=.25)check(canWalk(x,-201.2),'garden path '+x)
+  // Sample every storey across both former labs, the old gap and the tower.
+  for(let i=0;i<10;i++)for(const x of [75,82.5,91,96])for(let z=-170;z>=-218;z-=.5)
+   check(!flyAt(x,(i+.5)*3.22,z),'gap in East Block '+[x,i,z])
+  for(const z of [-171,-183.8,-202,-217])check(flyAt(82,33.5,z),'East Block roof height '+z)
+  for(let x=58;x<=84;x+=.25)check(canWalk(x,-165),'EEE lane '+x)
+  for(let x=58;x<=72.25;x+=.25)check(canWalk(x,-202),'east lobby entrance '+x)
+  for(let x=42;x<=58;x+=.25)check(canWalk(x,-161),'CME garden entrance '+x)
+  for(let z=-161;z>=-176;z-=.25)check(canWalk(45,z),'CME garden bend '+z)
   // The former slot is solid right up to the shared roof on every floor.
   for(let i=0;i<9;i++)for(let x=10;x<=52;x+=.5)
    check(!flyAt(x,1.69+i*3.38,-98),'ME split at '+[x,i])
@@ -450,7 +462,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 16 walking routes, 74 viewpoints, relocated Heat Engine Lab, lab gardens and planted pond banks, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 49-site distances, unified ME, west administration return and pondside tower, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
- },{times,trees:[...labTrees,...bankTrees]}))
+  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 16 walking routes, 74 viewpoints, relocated Heat Engine Lab, lab gardens and planted pond banks, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 47-site distances, ten-storey East Block and both CME groves, unified ME, west administration return and pondside tower, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+ },{times,trees:[...labTrees,...bankTrees,...cmeTrees]}))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

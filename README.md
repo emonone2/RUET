@@ -2,6 +2,8 @@
 
 [Play RUET Skyguard](https://emonone2.github.io/RUET/)
 
+[দশতলা ভবন ও CME-র পাশের গাছপালা](https://emonone2.github.io/RUET/#east-overview) · [দশতলা ভবন](https://emonone2.github.io/RUET/#east-block) · [ল্যাব রোডের প্রবেশমুখ](https://emonone2.github.io/RUET/#east-lobby)
+
 [হিট ইঞ্জিন ল্যাব ও গাছপালা ওপর থেকে](https://emonone2.github.io/RUET/#lab-overview) · [ল্যাবের নামফলক](https://emonone2.github.io/RUET/#heat-engine-lab) · [পুকুরপাড়](https://emonone2.github.io/RUET/#pond-bank) · [বয়লার ল্যাবের পথ](https://emonone2.github.io/RUET/#roads/labs)
 
 [প্রশাসন ভবন ও পুকুরপাড়](https://emonone2.github.io/RUET/#admin-and-pond) · [পুকুরের পাশের টাওয়ার](https://emonone2.github.io/RUET/#pondside-tower) · [সাদা মেকানিক্যাল ভবন](https://emonone2.github.io/RUET/#me-metrology)
@@ -31,7 +33,7 @@
 ম্যাপে **পথ** খুলে গন্তব্য বাছুন। **পথ ধরে চলুন** চাপলে ক্যামেরা রাস্তা অনুসরণ করবে। ম্যাপের ওপর চাপলে বড় করে দেখতে পারবেন। সবুজ রেখা ভিডিওতে দেখা অংশ, কমলা ভাঙা রেখা আনুমানিক সংযোগ। দূরত্ব গেমের মাপ অনুযায়ী।
 
 
-[৪৯টি জায়গার দিক ও দূরত্ব](https://emonone2.github.io/RUET/#distances) · [তিন অংশের ভিডিও বিশ্লেষণ](analysis/parts.md) · [পুরকৌশল ভবনের উঠান](https://emonone2.github.io/RUET/#civil-gallery)
+[৪৭টি জায়গার দিক ও দূরত্ব](https://emonone2.github.io/RUET/#distances) · [তিন অংশের ভিডিও বিশ্লেষণ](analysis/parts.md) · [পুরকৌশল ভবনের উঠান](https://emonone2.github.io/RUET/#civil-gallery)
 
 গেমের ম্যাপে **দিক ও দূরত্ব** চাপলে যেকোনো দুটি জায়গার মধ্যকার সরল দূরত্ব, দিক, তলা ও প্রবেশমুখ দেখাবে। হিসাবটি গেমের স্কেলে।
 
@@ -88,7 +90,7 @@ Run `node render-test.mjs` after building to check WebGL shader compilation in C
 - `campus-life.js` animates walkers and riders with instanced parts. Fine details are culled by distance.
 - `grounds.js`, `planting.js` and `foliage.js` model roads, paving, trees, shrubs and wind.
 - `walks.js` with `east-walk.js` and `analysis/pans.json` drive ten automatic tours, including the earlier CSE walk. Tests read timestamps from the frame table. The game bundle only needs the camera tracks.
-- `electrical.js`, `cse.js` and `lab-road.js` cover the EEE courtyard, CSE elevations and the walk to the transport junction.
+- `electrical.js`, `cse.js` and `lab-road.js` cover the EEE courtyard, ten-storey East Block, CSE elevations and the walk to the transport junction.
 - `hall-district.js` aligns the walking clips, actors, props and road geometry with the west junction at the library.
 - `hall-road.js` and `tower-road.js` model the hall entrances, stalls, food court, sports office and construction corridor.
 - `gate-walk.js` and `walk-landmarks.js` model the gate terrace, south passage, field frontage, library and courtyard.

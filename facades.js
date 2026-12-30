@@ -75,16 +75,16 @@ export function facades({box,add,cyl,rod,special,lite}){
    }
    exhaust(x-w*.31,z,1.04)
   }
-  if(name==='ELECTRICAL MACHINES'||name==='FLUID MECHANICS'||name==='CE LAB'){
+  if(name==='FLUID MECHANICS'||name==='CE LAB'){
    const axis=name==='CE LAB'?1:-1
-   const color=name==='CE LAB'?0xb8553e:name==='ELECTRICAL MACHINES'?0x55778a:0x4a918f
+   const color=name==='CE LAB'?0xb8553e:0x4a918f
    for(let f=0;f<n;f++)for(let s of [-1,1]){
     blades(x+s*w*.34,1.99+f*3.38,front+.56,4,.18,w*.28,color)
    }
    box(color,x+axis*(w/2-.62),h/2,front+.49,1.23,h,.97)
   }
-  if(name==='ELECTRONICS LAB'||name==='ELECTRICAL MEASUREMENTS'){
-   const xx=x+(name==='ELECTRONICS LAB'?-1:1)*w*.32
+  if(name==='ELECTRONICS LAB'){
+   const xx=x-w*.32
    box(0x284550,xx,h/2,front+.67,3.87,h,.57)
    for(let j=-3;j<=3;j++)box(teak,xx+j*.61,h/2,front+1.06,.131,h+.44,.57)
    for(let j=0;j<n;j++)strip(steel,xx,1.4+j*3.38,front+1,3.91,.12,.1)

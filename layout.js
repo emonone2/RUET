@@ -56,6 +56,20 @@ export const meOutline=[
 ]
 // The administration return covers the western approach and both bus bays.
 export const adminBay={firstPost:4.35,width:4.52,length:13.86,postWidth:.46}
+// A single block between the EEE lane and the Electronics Lab lane.
+export const eastBlock={west:65,east:96.5,north:-219,south:-169.5,lobby:-202,entry:84,floors:10}
+// Tree positions in the two marked strips. The first wraps the bend
+// behind CME. The second leaves space for the shed and parked car.
+export const cmeTrees=[
+ [43.02,-173.8,.86,'marked'],[43.34,-168.85,.83],[43.04,-163.63,.77,'marked'],
+ [48.29,-172.74,1.17],[51.6,-170.5,.89,'flower'],[48.83,-167.61,1.25,'marked'],
+ [53.03,-165.13,1.17],[49.16,-163.54,.88],[46.36,-158.21,.95,'flower'],
+ [51.42,-157.86,1.16,'marked'],[54.09,-158.69,.92],[43.29,-157.66,.82],
+ [32.39,-143.96,.94,'marked'],[36.45,-144.17,1.08],[40.27,-145.39,.83,'marked'],
+ [34.71,-140.86,1.13,'flower'],[32.33,-137.03,.81],[37.77,-137.29,1.17,'marked'],
+ [42.21,-138.03,.96],[44.37,-141.61,.85,'marked'],[47.97,-140.1,1.05],
+ [46.51,-136.86,.92,'flower']
+]
 // The two EEE driveways share a planted median. The same offsets are
 // used for the 3D fence, map, route and planted beds.
 export const eee={z:-146.5,gate:63.5,lane:3.55,wing:4.7,back:7}
@@ -163,8 +177,8 @@ for(const side of [-1,1]){
  route(3.65,[58,z],[84.2,z],[87,eee.z])
 }
 route(3,[87,eee.z],[91,eee.z])
-route(2,[58,-165],[84,-165],[84,-169.5])
-route(2.4,[58,-183.8],[90,-183.8],[90,-196])
+route(2,[58,-165],[eastBlock.entry,-165],[eastBlock.entry,eastBlock.south])
+route(3,[58,eastBlock.lobby],[eastBlock.west+4,eastBlock.lobby])
 route(2,[56.67,-225],[82,-225])
 route(3,[-43,ceLab.z],[ceLab.gate-ceLab.depth+8.4,ceLab.z])
 route(2,[-43,-176],[-63,-176])
@@ -203,8 +217,8 @@ export const buildings=[
  ['BOILER LAB',33,-237,22,15,1,'lab'],
  ['CSE & ETE',80,-106.75,24,34.5,4,'cse'],
  ['EEE',81.5,eee.z,31,31,4,'eee'],
- ['ELECTRICAL MACHINES',84,-175.5,22,12,2,'lab'],
- ['ELECTRICAL MEASUREMENTS',90.5,-204.5,12,17,2,'lab'],
+ ['EAST BLOCK',(eastBlock.west+eastBlock.east)/2,(eastBlock.north+eastBlock.south)/2,
+  eastBlock.east-eastBlock.west,eastBlock.south-eastBlock.north,eastBlock.floors,'eastBlock'],
  ['ELECTRONICS LAB',82,-239,23,16,2,'lab'],
  ['ACADEMIC TOWER',academicTower.x,academicTower.z,academicTower.w,academicTower.d,academicTower.floors,'tower'],
  ['GUEST HOUSE',88,-300,18,13,4,'guest'],
@@ -224,7 +238,6 @@ export const buildings=[
  ['FOOD COURT',hallX(25),-277,11,13,1,'food'],
  ['STUDENT SHOPS',hallX(-2.1),-296,12,6,1,'shops'],
  ['EAST TOWER',71.5,-300,10.6,13,10,'eastTower'],
- ['EAST CONSTRUCTION',73.5,-202,17,34,10,'eastSite'],
  ['GATE TOWER',-64,-24,20,36,10,'westTower'],
  ['BUS GARAGE',-62,-52.75,13.4,14.2,1,'busGarage']
 ]
@@ -283,8 +296,8 @@ const shots=[
  ['LAB GARDENS',45,1.8,-164.3,43,5,-180,69,69],
  ['HEAT ENGINE LAB',-.85,2.02,-177.05,8.1,3.42,-181.52,63,63],
  ['BOILER LAB',27,1.81,-223,33,2.91,-237,60],
- ['ELECTRICAL MACHINES',77.5,1.92,-162.77,84,3.15,-169.5,64],
- ['ELECTRICAL MEASUREMENTS',86.5,1.85,-185.6,90.5,3.71,-197,61],
+ ['EAST BLOCK',38,41,-138,77,13,-190,62,62],
+ ['EAST OVERVIEW',51.64,78,-125.99,59.34,0,-180.53,69,69],
  ['ELECTRONICS LAB',77,2,-223,82,4.1,-239,61],
  ['GUEST HOUSE',79.2,1.81,-278.5,87,5.35,-297,58],
  ['CAMPUS OVERVIEW',7,214,-197,7,0,-218,108,108],
@@ -299,7 +312,7 @@ const shots=[
  ['CIVIL GALLERY',-53.6,1.71,-103.3,-66,3.87,-108,68,68],
  ['CSE TO EEE',58.3,1.735,-70.21,35,3.05,-71.48,59,59],
  ['EEE COURTYARD',68.7,1.74,-150.04,90,5.36,-146.7,56,56],
- ['EAST CONSTRUCTION',55.97,1.71,-196,74,12.6,-202,81,81],
+ ['EAST LOBBY',57.8,1.9,eastBlock.lobby,74,8,eastBlock.lobby,78,78],
  ['EAST ROAD WALK',57.2,1.735,-198,74.2,9.2,-202,69,69],
  ['GATE TOWER',-22,3.2,-35.9,-61,19.6,-24,68,68],
  ['BUS GARAGE',-42.25,2.07,-47.56,-60,2.67,-52.75,62,62],

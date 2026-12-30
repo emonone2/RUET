@@ -7,7 +7,7 @@ import {cafeteria} from './cafeteria.js'
 import {hallRoad,roadsideBuilding} from './hall-road.js'
 import {blueWing,library} from './walk-landmarks.js'
 import {metrology} from './construction.js'
-import {electrical,eastSite} from './electrical.js'
+import {electrical,eastBuilding} from './electrical.js'
 import {cse} from './cse.js'
 import {administration} from './administration.js'
 import {facades} from './facades.js'
@@ -120,7 +120,7 @@ export function architecture(kit,bus){
   if(type==='cme'){academicBlock(kit,strip,n);continue}
   if(type==='field'){blueWing(district,x-hallOffset,z,w,d,n);continue}
   if(type==='eee'){electrical(kit,x,z,w,d,n,strip);continue}
-  if(type==='eastSite'){eastSite(kit,x,z,w,d,n,strip);continue}
+  if(type==='eastBlock'){eastBuilding(kit,x,z,w,d,n,strip);continue}
   if(type==='cse'){cse(kit,x,z,w,d,strip);continue}
   if(type==='metrology'){
    metrology(kit,strip,doorway)
