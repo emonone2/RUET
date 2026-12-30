@@ -1,6 +1,6 @@
 import {hallX,hallPoint} from './hall-district.js'
-import {archOffset,archX,archZ,archPoint,copyShops} from './arch-site.js'
-import {cmeTrees,eastBlock,labTrees,bankTrees,heatLab,me,meOutline,academicTower,studio,waterTower,ziaHall,civilLink,gateTurn,busBays,atlasBounds,labSheds,eee,cme,court,benches,cafe,adminBay,adminWest,roads,pond,landmarks,buildings,views} from './layout.js'
+import {archOffset,archX,archZ,archPoint,copyShops,westAnnex} from './arch-site.js'
+import {laneBuildings,civilLane,cmeTrees,eastBlock,labTrees,bankTrees,heatLab,me,meOutline,academicTower,studio,waterTower,ziaHall,civilLink,gateTurn,busBays,atlasBounds,labSheds,eee,cme,court,benches,cafe,adminBay,adminWest,roads,pond,landmarks,buildings,views} from './layout.js'
 import {fenceRuns} from './tin-fence.js'
 import {sites,measure} from './survey.js'
 import {guide} from './route-guide.js'
@@ -23,6 +23,13 @@ export function area(p,yaw=0){
  if(p.x>=-adminWest.far&&p.x<=-33.5&&p.z>=-74-adminBay.length&&p.z<=-62)return 'ADMINISTRATION · IPE'
  if(p.x>=-124&&p.x<=-84&&p.z<=-24&&p.z>=-64)return 'GATE TOWER'
  if(p.x<=-46&&p.x>=-76&&p.z<=-3&&p.z>=-19)return 'BUS GARAGE'
+ if(Math.abs(p.x-civilLane)<5.4){
+  if(p.z<=-138&&p.z>=-165)return 'CE LAB'
+  if(p.z< -165&&p.z>=-185)return 'POND WALK'
+  if(p.z< -185&&p.z>=-217)return 'URP'
+  if(p.z< -217&&p.z>=-238)return 'BECM'
+  if(p.z< -238&&p.z>=-251)return 'PUMP CORNER'
+ }
  if(p.x>=-85&&p.x<=-66&&p.z<=-123&&p.z>=-165)return 'CIVIL EAST'
  if(p.x>=-127&&p.x<=-74&&p.z<=-22&&p.z>=-62)return 'GATE TOWER'
  if(p.x<-8&&p.x>-43&&Math.abs(p.z+35)<4.6)return 'WEST APPROACH'
@@ -74,6 +81,8 @@ function draw(c){
  c.fillStyle='#63954c';c.fillRect(hallX(21),-420,51,60)
  c.fillStyle='#e5caa0'
  c.fillRect(copyShops.x-copyShops.width-.3,copyShops.front,copyShops.width*2+.6,copyShops.depth)
+ for(const [,x,z,w,d] of laneBuildings)c.fillRect(x-w/2,z-d/2,w,d)
+ c.fillRect(westAnnex.x-westAnnex.w/2,westAnnex.z-westAnnex.d/2,westAnnex.w,westAnnex.d)
  for(const [x,z,w,d] of labSheds)c.fillRect(x-w/2,z-d/2,w,d)
  for(const [,x,z,w,d,,type] of buildings){
   if(type==='institute'){

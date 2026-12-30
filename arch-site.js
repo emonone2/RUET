@@ -26,7 +26,10 @@ const nearTrack=(x,z)=>groveTracks.some(track=>track.some(([u,v],i)=>{
  const [a,b]=track[i-1],dx=u-a,dz=v-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)))
  return Math.hypot(a+dx*t-x,b+dz*t-z)<3.3
 }))
-export const keepClear=(x,z)=>nearTrack(x,z)||Math.abs(x-copyShops.x)<8&&z<-235&&z>-248||onWestRoad(x,z)
+// The unidentified house across the clearing in V05 P14.
+export const westAnnex={x:-104,z:-225,w:8,d:14}
+const inClearing=(x,z)=>x>westAnnex.x-westAnnex.w/2-1&&x<-90&&Math.abs(z-westAnnex.z)<westAnnex.d/2+2
+export const keepClear=(x,z)=>inClearing(x,z)||nearTrack(x,z)||Math.abs(x-copyShops.x)<8&&z<-235&&z>-248||onWestRoad(x,z)
 // Clearing around the group. On foot it is reached through the gate.
 export const archCourt={west:-127,east:-81,north:-182,south:-117}
 export const inArchCourt=(x,z)=>x>archCourt.west&&x<archCourt.east&&z>archCourt.north&&z<archCourt.south

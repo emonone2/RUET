@@ -8,14 +8,24 @@ export const benches=[[0,1],[1,0],[0,-1],[-1,0]].map(([dx,dz])=>({
  x:court.x+dx*2.1,z:court.z+dz*2.1,dx,dz,length:2.04,width:.475
 }))
 export const cafe={front:73.5,axis:-21.5}
-// West bank. The CE court opens east onto the avenue at x = -43.
-export const ceLab={gate:-48,z:-154,depth:25,span:22}
+// V05. The garden gate, both blue cornices and the pump share one lane.
+// The road past the food stalls starts slightly east of its T-junction.
+export const civilLane=-48.8
+export const ceLab={gate:-51.2,z:-154,depth:21.8,span:22}
 // Studio and gallery measurements are local to the group, see arch-site.js.
 export const studio={face:-51.7,palmX:-48.98,planters:[-73.9,-79.15,-83.74],bus:[-51.87,-88.5],busScale:.8,busYaw:Math.PI-.42}
 export const civilLink={west:-70,east:-62,north:-101,south:-85.5}
 // Marked plots along the western end of the library road.
 export const ziaHall={x:-94,z:-281,w:54,d:17,front:-272.5}
-export const urp={x:-60.5,z:-210,w:20,d:25,front:-197.5,lane:-48.8}
+export const urp={x:-60.6,z:-204.5,w:20,d:14,front:-197.5,lane:civilLane}
+export const blueNorth={x:-60.6,z:-229,w:20,d:14,front:-222}
+export const pump={x:-44,z:-243,w:4.6,d:5}
+export const laneBuildings=[
+ ['PUMP HOUSE',pump.x,pump.z,pump.w,pump.d],
+ ['UTILITY ROOM',-35,-240,4.3,3.6],
+ ['NORTH SHED',-56.9,-267.8,19.2,6.2],
+ ['POND HUT',-40.1,-181.4,3.6,3.3]
+]
 export const waterTower={x:-20,z:-241}
 export const pond={x:-21,z:-155,rx:14.5,rz:30,level:.065}
 export const treads=[.103,.181,.263,.263,.18,.099]
@@ -101,7 +111,10 @@ route(26,[-190,18.5],[180,18.5])
 route(10,[109,18.5],[109,-271],[120,-381],[159,-477])
 route(18,[0,6],[0,-42])
 route(6.2,[0,-36.2],[-20,-36.2],gateTurn)
-route(8,gateTurn,[-43,-65],[-43,-253])
+route(8,gateTurn,[-43,-65],[-43,-122])
+route(5.4,[-43,-122],[civilLane,-139],[civilLane,-156])
+route(3.15,[civilLane,-156],[civilLane,-253])
+route(2.7,[civilLane,-137.4],[-72,-137.4])
 // The engineering wing closes the old cut-through. Use the west corner.
 route(3,[-21,-36.1],[-21,-56])
 route(2.5,[-30,-35],[-30,-40])
@@ -126,7 +139,7 @@ route(4,[0,-189],[17,-189])
 // Turn off the pond road onto the lab frontage, then north to the gardens.
 route(2.1,[0,-178],[heatLab.walkX,-178],[heatLab.walkX,-189])
 route(2.1,[heatLab.walkX,-178],[heatLab.x-heatLab.w/2+1,-178])
-route(5,[-43,-193],[0,-193])
+route(3,[civilLane,-193],[0,-193])
 // Library junction. The sign in 3.mp4 (frame 1989) points east to
 // Transport and the Guest House, west to Architecture, BECM and Zia Hall.
 route(7,hallPoint(-75,-253),[95,-253])
@@ -174,8 +187,7 @@ route(3,[58,-161],[45,-161],[45,-176])
 route(3,[14,-195],[21,-195],[21,-201.2],[42,-201.2])
 route(3,[14,-225],[33,-225],[33,-230])
 route(3,[academicTower.x,-82],[academicTower.x,academicTower.z+academicTower.d/2])
-route(3,[-43,-184],[-59,-184])
-route(2.4,[-43,-193],[-48.8,-193],[-48.8,-225],[-43,-230])
+route(3,[civilLane,-184],[-59,-184])
 
 hallLane(3,[-42,-353],[-42,-365])
 hallLane(3,[9,-310],[27,-310])
@@ -200,16 +212,16 @@ route(3,[58,eastBlock.lobby],[eastBlock.west+4,eastBlock.lobby])
 route(2,[56.67,-225],[82,-225])
 route(3,[-43,ceLab.z],[ceLab.gate-ceLab.depth+8.4,ceLab.z])
 route(4,[-82,-184],[-59,-184])
-route(2,[-43,-176],[-63,-176])
+route(2,[civilLane,-176],[-63,-176])
 
 // West academic side. The three approaches end in different courtyards.
 route(4,archPoint(-62,-93),archPoint(-73,-93))
 route(2.8,archPoint(-44,-108),archPoint(-57,-108),archPoint(-57,-112))
 route(2.8,archPoint(-44,-76),archPoint(-44,-108))
 route(2.8,archPoint(-44,-93),archPoint(-62,-93))
-route(2.3,[-43,-227],[-75,-227])
+route(2.3,[civilLane,-217],[-75,-217])
 route(2.8,[-59,-184],[-59,urp.front-1])
-route(2.7,[urp.lane,-184],[urp.lane,-227])
+route(2.2,[-59,-217],[-59,blueNorth.front-1])
 route(2.3,[0,-253],[0,-266])
 route(2.3,[-5.7,-266],[-5.7,-270])
 route(2.6,[82,-225],[82,-230])
@@ -238,6 +250,7 @@ export const buildings=[
  ['CIVIL ENGINEERING',archX(-59),archZ(-110),22,18,5,'civil'],
  ['CE LAB',ceLab.gate-ceLab.depth/2,ceLab.z,ceLab.depth,ceLab.span,4,'civilCourt'],
  ['URP',urp.x,urp.z,urp.w,urp.d,2,'urp'],
+ ['BECM',blueNorth.x,blueNorth.z,blueNorth.w,blueNorth.d,2,'becm'],
  ['ME & METROLOGY',(me.west+me.east)/2,(me.front+me.north)/2,me.east-me.west,me.front-me.north,me.floors,'metrology'],
  ['FLUID MECHANICS',22,-141.9,17,7.6,2,'lab'],
  [cme.name,cme.front+cme.width/2,cme.z,cme.width,cme.depth,5,'cme'],
@@ -321,8 +334,8 @@ const shots=[
  ['SHAHID ABDUL HAMID HALL',hallX(7.99),1.85,-313.36,hallX(-5),2.62,-315,58],
  ['FOOD COURT',hallX(14.41),1.71,-271.85,hallX(24),1.82,-276,59],
  ['PHYSICAL EDUCATION',hallX(25.9),1.72,-304.3,hallX(26),2.08,-312,65],
- ['CE LAB',-40,1.82,ceLab.z,-65,5.8,ceLab.z,68,68],
- ['URP',-46,1.89,-185,-53.6,4.2,-199,61,61],
+ ['CE LAB',-45.33,1.82,ceLab.z,-65,3.7,ceLab.z,68,68],
+ ['URP',-48.73,1.84,-191.8,-55.7,3.7,-198,64,64],
  ['FLUID MECHANICS',19,1.92,-131,22,3.6,-140,61],
  ['LAB GARDENS',45,1.8,-164.3,43,5,-180,69,69],
  ['HEAT ENGINE LAB',-.85,2.02,-177.05,8.1,3.42,-181.52,63,63],
@@ -358,7 +371,8 @@ const shots=[
  ['ENGINEERING OFFICE',-39,1.75,-34.1,-30,5.4,-41,65,64],
  ['INSTITUTE BUILDING',26.1,2,-251,35,10,-278,64,62],
  ['FITTING SHOP',6,1.74,-350,18,3.52,-349.45,63,60],
- ['CIVIL EAST',-85,1.74,-129,-73,7.8,-139,67,67]
+ ['CIVIL EAST',-85,1.74,-129,-73,7.8,-139,67,67],
+ ['BECM',-48.8,1.72,-215.75,-54.2,3.59,-222,64,64]
 ]
 export const views=shots.map(([name,x,y,z,u,v,w,f,tourFov=69])=>
  [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f,tourFov])

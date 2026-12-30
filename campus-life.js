@@ -5,6 +5,9 @@ const hair=0x251e22,shoe=0x21222a,denim=0x324055,strap=0x282830
 // Each row defines a short fictional walk between two corners of the model.
 // These silhouettes only appear during exploration. They have no hit boxes.
 const paths=[
+ [-48,-170,-48,-209,[0x656a73,0x823b48]],
+ [-49.48,-223,-49.48,-247,[0x9c958b]],
+ [-52,-253.91,-87,-253.91,[0x303e5d],true],
  [64,-83.16,93,-83.16,[0x884c6b,0x563584,0xc69677,0x1c345b]],
  [59,-80.76,91,-80.76,[0x21628a,0x94273b,0x252f35]],
  [74,-83.95,89,-83.95,[0x345279,0x993948]],

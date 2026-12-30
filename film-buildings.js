@@ -1,8 +1,9 @@
 // Measured in game coordinates. West is -X. The office shares the north
 // return of Administration instead of being a free-standing map building.
+import {pondLane} from './civil-lane.js'
 import {car,motorcycle} from './street.js'
 import {adminWest,adminBay} from './layout.js'
-import {archX,archZ,archKit} from './arch-site.js'
+import {archX,archZ,archKit,westAnnex} from './arch-site.js'
 const {PI}=Math,west=-PI/2,east=PI/2
 const cream=0xede9dc,ink=0x343b3c,pane=0x284550,steel=0x756c60,rust=0xa54b36
 
@@ -231,7 +232,7 @@ export function filmDetails(kit){
   const t=a+Math.PI/21
   rod(0xb6a468,[53+1.92*c,.94,-51+3.65*s],[53+1.92*Math.cos(t),.94,-51+3.65*Math.sin(t)],.026)
  }
- for(const [x,z] of [[49,-39],[33,-32],[-39,-233]]){
+ for(const [x,z] of [[49,-39],[33,-32],[-38,-233]]){
   box(0x1b6496,x,.51,z,.65,1,.59)
   box(ink,x,1.03,z,.69,.088,.63)
   block(x,z,.7,.64,1.08)
@@ -250,41 +251,8 @@ export function filmDetails(kit){
   box(rust,archX(-47.38),.13,archZ(z),.39,.25,len)
   block(archX(-47.38),archZ(z),.4,len,1.2)
  }
- // Department of Civil Engineering lettering faces the road. The open
- // two-leaf gate and the path through its planted courtyard stay clear.
- box(cream,-47.81,1.03,-149.29,.44,1.86,4.12)
- box(0x994a3b,-47.57,.28,-149.29,.12,.19,4.17)
- label(-47.574,1.36,-149.29,3.88,.47,'Department of Civil Engineering','#282020',east)
- box(cream,-47.3,.37,-149.29,.53,.53,4.18)
- block(-47.57,-149.29,1.06,4.17,1.99)
- box(cream,-47.74,4.63,-145.23,.51,2.16,4.16)
- for(const [i,s] of ['একাডেমিক ভবন - ৪','Academic Building - 4','পুরকৌশল বিভাগ','Department of Civil Engineering'].entries())
-  label(-47.468,5.36-.465*i,-145.23,3.8,.42,s,'#34291b',east)
- for(let i=0;i<5;i++)motorcycle(kit,-50.46-i*1.67,-146.82,.22,i%2?rust:ink,i<3)
- for(const s of [-1,1])box(rust,-56,.14,-154+s*1.68,12,.32,.19)
- // URP lane, drain, old ochre utility hut and weathered painted door, V05–06.
- for(const x of [-49.97,-49.6])box(edge,x,.115,-210,.1,.23,24.3)
- box(ink,-49.79,.043,-210,.31,.052,24.3)
- for(let i=0;i<17;i++){
-  const z=-169.54-i*1.18
-  box(rust,-39,.21,z,.34,.46,1.18)
-  box(0x9d765a,-39,.47,z,.43,.08,1.2)
- }
- const ochre=0xc49c62
- add(finish.render,ochre,-36.98,1.71,-239,5.2,3.42,4.84)
- block(-36.98,-239,5.2,4.84,3.64)
- box(0x958772,-36.98,3.5,-239,5.79,.24,5.43)
- box(ink,-38.21,1.19,-236.55,1.48,2.38,.13)
- panel(-38.21,1.2,-236.47,1.32,2.3,(c,w,h)=>{
-  for(const [i,color] of ['#43734e','#e8e1c9','#3c3a32'].entries()){
-   c.fillStyle=color;c.fillRect(i*w/3,0,w/3+1,h)
-  }
-  c.fillStyle='#994138';c.beginPath();c.moveTo(0,0);c.lineTo(w,0);c.lineTo(w/2,h*.44);c.fill()
- })
- for(const i of [-1,1]){
-  box(ink,-39.6,2.21,-239+i*1.2,.087,.77,1.18)
-  box(cream,-39.8,2.68,-239+i*1.2,.51,.12,1.47)
- }
+ pondLane(kit)
+ for(const s of [-1,1])box(rust,-56.82,.14,-154+s*1.68,10.1,.32,.19)
  // Edge of the Zia spur and its short row of kiosks.
  for(let i=0;i<3;i++){
   const u=-106.9-i*3.1
@@ -293,13 +261,51 @@ export function filmDetails(kit){
   box(ink,u,1.56,-257.68,2.69,1.78,.15)
   box(0xd6b78c,u,.88,-257.39,2.84,.13,.76)
   block(u,-259.19,3,4.3,3)
+  add(finish.render,[0x335c85,0x207e8f,0x435488][i],u,3.04,-256.48,3.1,.74,.11)
+  label(u,3.04,-256.41,2.63,.41,['চা','স্টেশনারি','ফটোকপি'][i],'#fffbe5')
+  for(let j=0;j<9;j++){
+   const v=u-1.15+j*.279,h=.19+.18*(j%3)
+   add(round,[0xd8b879,0x699a85,0xd9dad2][j%3],v,.95+h/2,-257.14,.108,h,.11)
+   box(cream,v,.966+h,-257.14,.19,.045,.19)
+  }
  }
- // Unnamed two-storey building along the west spur.
- box(cream,-122,3.31,-263,10.24,6.62,7)
- block(-122,-263,10.24,7,6.62)
- box(edge,-122,6.71,-263,10.63,.15,7.53)
- for(let i=-1;i<=1;i++)for(const y of [1.61,4.92])
-  box(pane,-122+i*3.35,y,-259.45,1.62,1.35,.14)
+ for(const [x,z,a] of [[-100.6,-257.69,.86],[-102.55,-257.73,.56],[-98.4,-264.32,1.38]])
+  motorcycle(kit,x,z,a,ink)
+ // The noticeboard on the opposite side of the approach to the hall.
+ for(const s of [-1,1])rod(steel,[-97+s*1.1,0,-248.61],[-97+s*1.1,2.71,-248.61],.054)
+ box(ink,-97,1.92,-248.61,2.48,1.56,.12)
+ for(let i=0;i<2;i++)for(let j=0;j<5;j++){
+  const x=-97.93+j*.467,y=1.57+i*.7
+  box([cream,0xb4d5de,0xe2c09f][(i+j)%3],x,y,-248.685,.395,.59,.032)
+  for(let k=0;k<5;k++)box(k?steel:rust,x,y+.18-k*.08,-248.712,.3,k ? .016 : .05,.02)
+ }
+ rod(0x82796d,[-96,0,-248.15],[-96,7.4,-248.15],.102)
+ for(const s of [-1,1]){
+  box(0x503268,-96+s*.49,2.73,-248.15,1,.45,.095)
+  box(0x503268,-96+s*.99,2.73,-248.15,.322,.322,.09,0,0,PI/4)
+ }
+ // V05.14 looks across a clearing from the west road.
+ const {x,z,w,d}=westAnnex,front=x+w/2
+ add(finish.render,0xe0e1d9,x,3.31,z,w,6.62,d)
+ block(x,z,w,d,6.62)
+ box(slate,x,6.63,z,w+.91,.22,d+1.07)
+ box(edge,x,.21,z,w+.15,.42,d+.15)
+ for(let i=-2;i<=2;i++){
+  const v=z+2.69*i
+  for(const y of i<1?[5.13,1.72]:[5.13]){
+   const door=i===0&&y<2
+   box(door?0x583e32:ink,front,y-(door ? .36 : 0),v,.12,door?2.69:1.44,1.43)
+   box(edge,front+.23,y+.8,v,.55,.113,1.86)
+   if(!door)for(let j=-3;j<=3;j++)box(steel,front+.085,y,v+j*.197,.046,1.44,.037)
+  }
+  box(pane,x-w/2,5.09,v,.126,1.48,1.18)
+ }
+ for(let j=0;j<3;j++)add(round,ink,front+.045,2.95,z+1.22+j*2.27,.17,.11,.17,0,0,PI/2)
+ for(const s of [-1,1])for(const y of [1.76,5.13]){
+  box(ink,x,y,z+s*d/2,1.5,1.45,.13)
+  box(edge,x,y+.81,z+s*(d/2+.24),1.91,.11,.56)
+ }
+ shadeSpots.push([x,z,w+5,d+5])
  // Narrow return and drain visible in V07 P07, south of the low lab.
  for(const x of [9,11.5,14,16.5,19,21.5,24,26.5,29]){
   box(0x7e7971,x,.056,-130.55,2.51,.12,.39)

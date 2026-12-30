@@ -68,6 +68,9 @@ for(const line of read('analysis/film-frames.csv').trimEnd().split('\n').slice(1
 }
 const films=routes.filter(r=>r.duration)
 assert.equal(films.length,13)
+const civilFilm=films[4].steps
+assert.ok(civilFilm.slice(3,11).flatMap(s=>s.points).every(([x])=>x===-48.8))
+assert.ok(civilFilm[11].points.at(-1)[0]<-48.8&&films[5].steps[0].points.at(-1)[0]>-48.8)
 assert.equal(new Set(films.flatMap(r=>r.steps.map(s=>s.part))).size,59)
 assert.equal(Object.keys(filmPTS).length,59)
 assert.equal(Object.values(filmPTS).flat().length,30660)
@@ -111,7 +114,7 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length===78,'campus directory')
+  check(get().state==='map'&&el('stops').children.length===79,'campus directory')
   const pins=[...el('plot').querySelectorAll('button:not(#zoomRoad)')].map(btn=>btn.getBoundingClientRect())
   check(pins.length===el('stops').children.length,'one pin per stop')
   for(const [i,pin] of pins.entries()){
@@ -170,7 +173,7 @@ try{
    }
   }
   click('compareTab')
-  check(!el('measurePanel').hidden&&el('siteA').options.length===50&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
+  check(!el('measurePanel').hidden&&el('siteA').options.length===51&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
   click('reverse')
   check(el('bearing').textContent.startsWith('পূর্ব')&&el('siteB').value==='CME','reverse comparison')
   el('siteA').value='CME';el('siteA').dispatchEvent(new Event('change'))
@@ -502,7 +505,10 @@ try{
   check(flyAt(-101,9,-409)&&!flyAt(-94,15,-281)&&flyAt(-94,18,-281),'only five floors at new hall site')
   check(!flyAt(-60,6,-210)&&flyAt(-60,10,-210),'URP two-storey profile')
   for(let z=-253;z>=-271.5;z-=.25)check(canWalk(-94,z),'Zia entry '+z)
-  for(let z=-184;z>=-227;z-=.25)check(canWalk(-48.8,z),'URP side path '+z)
+  for(let z=-139;z>=-253;z-=.25)for(const dx of [-.77,0,.77])
+   check(canWalk(-48.8+dx,z),'Civil to Zia junction '+[dx,z])
+  for(const [x,z] of [[-60,-229],[-44,-243],[-55,-267],[-104,-225]])
+   check(!canWalk(x,z),'V05 building footprint '+[x,z])
   for(let z=-253;z>=-428;z-=.25){
    const x=-48+5*Math.max(0,Math.min(1,(299+z)/16))
    for(const dx of [-3,0,3])check(canWalk(x+dx,z),'residential road blocked at '+[x+dx,z])
@@ -547,7 +553,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 30 walking routes, 30660 source timestamps across 59 parts, 78 viewpoints, relocated Heat Engine Lab, lab gardens and planted pond banks, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 50-site distances, ten-storey East Block and both CME groves, unified ME, west administration return and pondside tower, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 30 walking routes, 30660 source timestamps across 59 parts, 79 viewpoints, relocated Heat Engine Lab, lab gardens and planted pond banks, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 51-site distances, ten-storey East Block and both CME groves, unified ME, west administration return and pondside tower, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  },{times,filmPTS,trees:[...labTrees,...bankTrees,...cmeTrees]}))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

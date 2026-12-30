@@ -1,5 +1,4 @@
 import {civilEast,condenser,westStreet} from './civil-street.js'
-import {urp as urpSite} from './layout.js'
 // Models from part1–3. Local north is -Z. The shared detail mesh is culled
 // independently of the silhouette, so a railing costs little at long range.
 const ivory=0xf2f1e8,blue=0xc8d9dc,steel=0x384953,brick=0xae4931,rust=0xb44832
@@ -126,25 +125,55 @@ export function surveyBuildings(kit,strip){
    for(let f=0;f<2;f++){
     const y=1.6+3.28*f
     for(let i=0;i<5;i++){
-     const v=gate-1.8-i*3.35
-     glass(v,y,a-2.05*s,2.84,1.87,.1)
-     screen(v,y,a-2.17*s,2.83,1.87)
+     const v=gate-1.54-i*2.81
+     glass(v,y,a-2.05*s,2.44,1.87,.1)
+     screen(v,y,a-2.17*s,2.44,1.87)
     }
-    glass(gate+.04,y,a,.11,1.87,2.76)
-    screen(gate+.14,y,a,2.75,1.86,true)
-    wall(ivory,gate+.27,y+1.04,a,.65,.13,3.1)
+    // The road side is blind below the red band. The two outer
+    // corridors look into the south alley and the grove to the north.
+    if(f)for(const offset of [-1,1])glass(gate+.04,5.91,a+offset,.1,1.27,1.26)
+    const outside=a+s*2.05
+    for(let j=0;j<5;j++){
+     const u=gate-(j+.5)*(gate-face)/5,span=(gate-face)/5
+     glass(u,y+.14,outside+s*.04,2.15,1.95,.1)
+     screen(u,y+.18,outside+s*1.73,span-.21,f?2.06:3.07,false,0xa8997e,.157)
+     wall(ivory,u+span/2-.12,3.55,outside+s*1.64,.23,7.1,.31)
+     for(const h of [3.64,6.97])box(steel,u,h,outside+s*1.77,span-.31,.135,.11)
+    }
+    if(!f){
+     for(const [h,height] of [[3.98,1.51],[7.12,.85]]){
+      wall(ivory,mid,h,outside+s*1.61,gate-face,height,.29)
+      wall(ivory,gate-.09,h,outside+s*.83,.2,height,1.72)
+     }
+     wall(rust,mid,3.19,outside+s*.94,gate-face+.48,.4,2.42)
+     wall(ivory,mid,7.47,outside+s*.88,gate-face+.14,.26,1.98)
+     wall(blue,mid,.21,outside+s*1.61,gate-face,.42,.28)
+     box(cream,mid,.044,outside+s*.93,gate-face,.12,1.89)
+     block(mid,outside+s*1.62,gate-face,.24,7.6)
+     block(mid,outside+s*.88,gate-face,1.88,4.6,3)
+    }
    }
    const p=z+s*2.33
    wall(0x9a493c,gate,1.36,p,.65,2.72,.65)
    box(cream,gate+.328,1.32,p,.055,2.14,.38)
    block(gate,p,.65,.65,2.72)
-   add(round,0xe6bd80,gate,2.97,p,.255,.5,.255)
+   for(const h of [.15,2.6,2.74])box(cream,gate,h,p,.81,.1,.81)
+   add(round,0x877253,gate,2.85,p,.26,.13,.26)
+   add(cyl,0xf7d288,gate,3.08,p,.19,.42,.19)
+   for(let k=0;k<6;k++){
+    const ang=k*Math.PI/3
+    box(bronze,gate+.2*Math.cos(ang),3.08,p+.2*Math.sin(ang),.034,.46,.034)
+   }
+   add(round,bronze,gate,3.31,p,.25,.1,.25)
    for(let i=-5;i<=5;i++){
     strip(cream,gate-1.11+i*.18,1.08,p,.048,2.11,.049)
-    strip(cream,gate+i*.052,2.71,p,.018,.83,.021)
    }
    for(const y of [.12,1.33,1.98])box(cream,gate-1.1,y,p,2.14,.067,.062)
    block(gate-1.08,p,2.15,.1,2.13)
+   for(let j=0;j<4;j++){
+    const u=gate-2.09+j*.5
+    for(const dir of [-1,1])rod(cream,[u,1.34+.31*dir,p],[u+.5,1.34-.31*dir,p],.02)
+   }
    for(const side of [-1,1]){
     for(const h of [.49,1.62])rod(cream,[gate-2.11,h+side*.31,p],[gate-.21,h-side*.31,p],.029)
     rod(cream,[gate+side*.29,2.72,p],[gate,3.36,p],.023)
@@ -163,7 +192,7 @@ export function surveyBuildings(kit,strip){
   add(cyl,0x654533,-60.7,.431,z,.51,.024,.51)
   block(-60.7,z,1.14,1.14,2.4)
   for(let i=0;i<10;i++)for(const s of [-1,1]){
-   const a=-57.69+i*.78,b=z+s*1.95
+   const a=-57.69+i*.61,b=z+s*1.95
    add(cyl,0xab6043,a,.16,b,.19,.32,.19)
    add(cyl,0xc4734a,a,.298,b,.224,.069,.224)
    add(cyl,0x624031,a,.338,b,.185,.018,.185)
@@ -354,7 +383,7 @@ export function surveyBuildings(kit,strip){
  // Five floors, paired openings under shallow elliptical hoods and twin
  // stair lights above the projecting entrance in the two hall photographs.
  function zia(x,z,w,d,n){
-  const face=z+d/2,lift=3.32,h=n*lift,plaster=0xf1deb1,ledge=0xb4b4ac,iron=0x4a4646
+  const face=z+d/2,lift=3.32,h=n*lift,plaster=0xf3e4c2,ledge=0x8caaa3,iron=0x4a4646
   wall(plaster,x,h/2,z,w,h,d)
   block(x,z,w,d,h)
   box(iron,x,.24,z,w+.09,.48,d+.09)
@@ -409,7 +438,7 @@ export function surveyBuildings(kit,strip){
   }
   wall(cream,x,3.51,face+2.45,19.36,.31,5.09)
   wall(plaster,x,3.98,face+2.45,19.5,.72,5.22)
-  for(const y of [3.62,4.38])wall(0x847565,x,y,face+2.45,19.66,.096,5.32)
+  for(const y of [3.62,4.38])wall(0x64abbb,x,y,face+2.45,19.66,.19,5.32)
   label(x,4,face+5.075,13.25,.84,'শহীদ প্রেসিডেন্ট জিয়াউর রহমান হল','#282420')
   block(x,face+2.45,19.66,5.32,1.08,3.36)
   box(0xb4a79a,x,.017,face+2.97,19.93,.099,5.98)
@@ -424,7 +453,7 @@ export function surveyBuildings(kit,strip){
   shadeSpots.push([x,z,w*1.32,d*1.62],[x,face+2,26,13])
  }
  // South frontage, screened verandas and east lane from the URP photos.
- function urp(x,z,w,d){
+ function urp(x,z,w,d,second=false){
   const mint=0xe7e7da,band=0x73bacc,mesh=0x937d5b,edge=x+w/2,front=z+d/2
   const span=w/6,entry=x+span/2
   wall(mint,x,4,z-1.2,w,8,d-2.4)
@@ -443,11 +472,12 @@ export function surveyBuildings(kit,strip){
    if(j===6)continue
    const u=a+span/2
    for(const y of [1.8,6.13]){
+    if(second&&j===5&&y<3)continue
     glass(u,y,front-2.37,2.1,1.64,.13)
     screen(u,y,front-2.28,2.09,1.64)
    }
    screen(u,6.22,front+.19,span-.24,1.91,false,mesh,.18)
-   if(j!==3){
+   if(j!==3&&(!second||j!==5)){
     screen(u,1.71,front+.14,span-.24,3.4,false,mesh,.18)
     block(u,front+.14,span-.24,.09,3.38)
    }
@@ -459,17 +489,44 @@ export function surveyBuildings(kit,strip){
   for(const s of [-1,1]){
    const u=x+s*w/2
    wall(band,u+.14*s,3.53,z,.52,.49,d+1.19)
-   for(const y of [4,7.41])for(let j=0;j<8;j++)
-    box(0x525e56,u+.06*s,y,front-1.57-3.1*j,.15,.102,2.58)
-   for(let j=0;j<5;j++){
-    const v=front-4.5-j*4.34
+   for(const y of [4,7.41])for(let j=0;j<5;j++)
+    box(0x525e56,u+.06*s,y,front-1.4-2.8*j,.15,.102,2.35)
+   for(let j=0;j<3;j++){
+    const v=front-4.5-j*3.66
     glass(u+s*.038,6.16,v,.13,1.72,2.78)
     screen(u+s*.134,6.16,v,2.78,1.76,true,bronze)
    }
    screen(u,6.21,front-1.22,2.43,1.88,true,mesh,.18)
-   screen(u,1.71,front-1.22,2.43,3.42,true,mesh,.18)
-   block(u,front-1.22,.08,2.44,3.49)
+   // The last bay in the second gallery opens directly onto the path.
+   if(!second||s<0){
+    screen(u,1.71,front-1.22,2.43,3.42,true,mesh,.18)
+    block(u,front-1.22,.08,2.44,3.49)
+   }
    for(let j=0;j<6;j++)glass(x+(j-2.5)*span,4.04+s*1.75,z-d/2,2.12,1.86,.18)
+  }
+  shadeSpots.push([x,z,w*1.45,d*1.31],[x,front,w+4,7])
+  if(second){
+   // Looking back from the painted wall at the north end of the lane.
+   const back=z-d/2
+   wall(band,x,3.53,back-.12,w+.71,.51,.85)
+   wall(mint,x,1.69,back-.16,w,3.38,.29)
+   box(0x457496,edge-2.1,1.57,back-.33,1.52,3.1,.13)
+   for(let i=0;i<3;i++){
+    const a=x-6.74+4.38*i
+    glass(a,1.82,back-.33,2.12,1.65,.11)
+    screen(a,1.82,back-.405,2.14,1.65)
+   }
+   box(0x326744,edge-1.9,2.17,front-2.32,.47,.31,.1)
+   wall(mint,edge+.21,.064,front-1.21,1.12,.17,1.65)
+   for(let j=0;j<6;j++){
+    const a=x-w/2+span*(j+.5)
+    rod(steel,[a,4.41,front+.24],[a,4.36,front+.79],.046)
+   }
+   rod(0xe4ddd1,[edge+.17,0,front+.26],[edge+.17,3.48,front+.26],.074)
+   box(cream,edge-3.7,2.57,back-.47,1.05,.69,.37)
+   for(let i=-3;i<=3;i++)box(steel,edge-3.7,2.57+.08*i,back-.67,.84,.022,.04)
+   wall(mint,edge-3.18,2.25,front-2.17,.37,4.5,.37)
+   return
   }
   // Video 05 part 08, frame 310. The newer white bilingual board.
   const signX=edge-3.33
@@ -489,25 +546,12 @@ export function surveyBuildings(kit,strip){
     c.fillStyle='#eff4f8';c.fillRect(a+4,203-h,8,h-4)
    }
   })
-  const bin=edge+.35
+  const bin=edge+.19
   add(round,0xc02430,bin,.51,front+.89,.31,1.02,.31)
   add(round,0xe43b46,bin,1.06,front+.89,.33,.14,.33)
   box(0x3d3030,bin,.9,front+1.195,.32,.14,.04)
   block(bin,front+.89,.61,.61,1.15)
-  // Faded painted flowers along the narrow concrete walk on the east side.
-  const lane=urpSite.lane
-  box(0xc5b9a6,lane,.008,z+3.8,2.64,.036,32.5)
-  for(const v of [-193.2,-195.52,-197.84]){
-   add(round,0xe4dfcb,lane,.028,v,.98,.003,.98)
-   add(round,0x8caba8,lane,.031,v,.91,.003,.91)
-   for(let j=0;j<10;j++){
-    const a=j*Math.PI/5
-    add(cyl,j%2?0xd69e76:0xe4d8ae,lane+.57*Math.cos(a),.035,v+.57*Math.sin(a),.27,.004,.14,0,-a)
-   }
-   add(round,0xd8b170,lane,.039,v,.25,.005,.25)
-  }
-  shadeSpots.push([x,z,w*1.45,d*1.31],[x,front,w+4,7])
  }
  westStreet(kit)
- return {civil,civilEast:(...args)=>civilEast(kit,strip,...args),civilCourt,guest,eastTower,heat,service,zia,urp}
+ return {civil,civilEast:(...args)=>civilEast(kit,strip,...args),civilCourt,guest,eastTower,heat,service,zia,urp:(x,z,w,d)=>urp(x,z,w,d),becm:(x,z,w,d)=>urp(x,z,w,d,true)}
 }

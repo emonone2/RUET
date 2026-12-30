@@ -269,7 +269,7 @@ export function plant(kit){
  for(let x=0;x>=-30;x-=1.65)for(let s of [-1,1])hedge(hallX(x),-368+2.69*s,1,0,0)
  for(let z=-360;z>=-422;z-=4.75)hedge(hallX(13.4),z,1,0,0)
  for(let z of [-354,-365,-405,-416])palm(hallX(19.2),z,9.8)
- for(const [x,z,h] of [[hallX(-2.4),-375,1.42],[hallX(-2.2),-395,1.31],[6.98,-247,1.73],[-30.2,-262.02,1.41],[-50.4,-257.82,1.32],[-52.63,-272.26,1.22],[7.3,-52.4,1.28],[8.7,-57,1.13],[-6.22,-8.36,1.24]])tree(x,z,h,'marked')
+ for(const [x,z,h] of [[hallX(-2.4),-375,1.42],[hallX(-2.2),-395,1.31],[6.98,-247,1.73],[-30.2,-262.02,1.41],[-54.4,-258.79,1.16],[-52.63,-272.26,1.22],[7.3,-52.4,1.28],[8.7,-57,1.13],[-6.22,-8.36,1.24]])tree(x,z,h,'marked')
  for(let x=14;x<37;x+=4.6){tree(x,-39.26,1.02,'marked');palm(x,-49.14,9)}
  for(let x of [9,17,24,31,39,47,58.2]){
   palm(x,-248.42,10.2+rand()*3)
@@ -311,7 +311,7 @@ export function plant(kit){
  function verge(x,z){
   if(x>3&&x<45&&z<-333&&z>-368||x>12&&x<41&&z<-255&&z>-270)return false
   if(x>=-127&&x<=-63&&z< -248&&z> -295)return false
-  if(x< -43&&x> -72&&z< -179&&z> -201)return false
+  if(x< -40&&x> -72&&z< -127&&z> -273)return false
   if(x>31&&z< -84&&z> -261)return false
   if(x>hallX(-20)&&x<hallX(6)&&z< -357&&z> -404)return false
   if(x>hallX(-30)&&x<hallX(33)&&z< -254&&z> -357)return false
@@ -515,12 +515,33 @@ export function plant(kit){
  tree(20.2,-198.45,1.13,'marked')
  // Shade on the two sides of the URP footpath, clear of the screen and door.
  tree(-65.48,-190.82,1.04)
- for(const z of [-200.7,-213.4,-222])tree(-47.04,z,.85)
+ // The big tree looks straight into the Civil gate. Keep gaps across
+ // the pond path, behind the pump, and on the return to the cross street.
+ for(const [x,z,s] of [[-41.9,-150.35,1.45],[-42.1,-163,1.04],[-41.32,-172,.9],[-44.3,-186,1.08],
+  [-55.4,-178,1.19],[-44,-205,.91],[-41,-215,1.14],[-44.15,-228.3,.84],
+  [-39.65,-236,1.21],[-55,-241.23,1.03],[-60.4,-172.03,.91],[-41.4,-247.26,.88]])tree(x,z,s,'marked')
+ for(let j=0;j<26;j++){
+  const z=-158.87-j*3.1
+  if(Math.abs(z+193)<3)continue
+  const h=(j<9?2.41:1.77)+.32*sin(j)
+  const x=-45.88-.29*cos(j),color=[0x477032,0x375226,0x557936,0x6d8526][j%4]
+  shrub(x,z,h,h*.355,color)
+  shrub(x,z,h*1.09,h*.23,color)
+  if(j%3===2)shrub(x+.31,z-1.5,h*.88,.55,j%2?0xaea43b:0xb66427)
+  if(j<10||j>17)grass(x-.42,z,4,.23,.31)
+ }
+ for(let j=0;j<6;j++){
+  shrub(-52.4,-165.1-j*3.52,1.61,.66,0x557a37)
+  shrub(-52.29-j*2.57,-219.64,1.78,.79,0x43732d)
+  shrub(-52,-238-j*1.91,1.59,.69,0x386327)
+ }
+ for(const [x,z] of [[-31,-247.6],[-32.45,-258.3],[-59.67,-260],[-57,-248.23]])palm(x,z,12)
+
  for(let i=0;i<9;i++)grass(-57.3+i*.67,-196.3,6,0,.41)
  for(let i=0;i<6;i++)shrub(-56.4+i*.89,-195.5,.68,.46,0x688a36)
  // The tree above the field hut fills the upward glance in V12.
  for(const x of [-18,-10.4,-2.5,4.4,10])tree(x,-356.58,x===10?1.41:1.13,'marked')
- for(let i=0;i<10;i++)shrub(-47.17,-198-i*2.45,.47,.25,0x638442)
+
  // Overlapping crowns frame both sides of the footway behind CME.
  for(const [x,z,size,kind] of cmeTrees){
   tree(x,z,size,kind)
@@ -554,22 +575,28 @@ export function plant(kit){
   shrub(x,-189.3+.33*sin(i),.86,.57,i%3?0x678438:0x95a552)
   grass(x,-189,5,.38,.07)
  }
- // Topiary on the Zia approach, flowers at the two open courts, and
- // spaced shade trees along the field fence. Keep entrances unobstructed.
- for(let j=0;j<16;j++)for(const side of [-1,1]){
-  const x=-53-j*2.28,z=-253+side*4.94
-  if(side>0&&x<-70)continue // mouth of the west road
-  shrub(x,z,1.91+.19*sin(j),.83,j%3?0x376437:0x537435)
+ // V05.12: red-white posts threaded with two wires, dense topiary.
+ for(const side of [-1,1])for(let j=0;j<19;j++){
+  const x=-52-j*2.07,z=-253+side*4.98
+  if(side>0&&x<-70)continue
+  const h=2.74+.18*sin(j),col=j%3?0x355c35:0x476c3a
+  shrub(x,z,h,.98,col);shrub(x,z,h*1.16,.63,col)
   if(j%2===0){
-   wood(0xefe6cc,[x-.86,0,z-.58*side],[x-.86,.69,z-.58*side],.05)
-   wood(0xaa3432,[x-.86,.32,z-.58*side],[x-.86,.51,z-.58*side],.053)
+   const v=z-.97*side
+   wood(0xefe6cc,[x,0,v],[x,.87,v],.056)
+   for(const y of [.12,.52])wood(0xa73431,[x,y,v],[x,y+.23,v],.058)
+   if(j!==0)for(const y of [.36,.72])wood(0x706a5a,[x,y,v],[x+4.14,y,v],.016)
   }
+ }
+ for(const s of [-1,1]){
+  hedge(-94+s*4.02,-258.65,6,s*.73,0,true)
+  shrub(-94+s*4.18,-258.14,1.1,.69,0x71892e)
  }
  shrub(-60.7,-154,2.08,.6,0x3d6f2a)
  for(const side of [-1,1]){
-  hedge(-57.69,-154+side*2.07,10,.78,0,true)
+  hedge(-57.69,-154+side*2.07,10,.61,0,true)
   for(let j=0;j<10;j++){
-   const x=-57.69+j*.78,z=-154+side*1.95
+   const x=-57.69+j*.61,z=-154+side*1.95
    for(let k=0;k<3;k++)bloom(k%2?0xc8224f:0xf47191,x+.16*cos(k*2),.83+.13*sin(j+k),z+.15*sin(k*2),.79,j)
   }
  }
@@ -613,5 +640,11 @@ export function plant(kit){
    place()
    if(n<.62&&inPark(xx,zz))block(xx,zz,.8,.8,6)
   }
+ }
+ // Sparse brush in the open lot before the unmarked house in V05 P14.
+ for(let i=0;i<40;i++){
+  const x=-98.8+rand()*6.5,z=-232.8+rand()*14
+  grass(x,z,5,.21,.21)
+  if(i%6===0)shrub(x,z,.33+rand()*.37,.39,i%2?0x728542:0x8e823f)
  }
 }
