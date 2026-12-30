@@ -77,6 +77,19 @@ export function academicFive(kit,strip){
  block(cx,mid,width,span,4.68,3.76)
  wall(shade,cx-.47,5.8,mid,width-.98,3.6,span-1.84)
  brick(face-.18,5.81,mid,.36,3.56,span-.28)
+ // Upper brick screen and exposed concrete seam in the later walk (04.01).
+ brick(face-.18,9.42,mid,.36,3.02,span-.28)
+ wall(white,cx,11.13,mid,width+.28,.4,span+.26)
+ wall(shade,cx-.47,9.64,mid,width-.98,2.92,span-1.84)
+ for(const s of [-1,1]){
+  const a=mid+s*span/2
+  for(let i=0;i<7;i++){
+   const u=face-1.43-i*2.54
+   glass(u,9.48,a-.61*s,2.23,2.41,.12)
+   wall(white,u+1.22,9.48,a-.27*s,.21,2.94,.54)
+  }
+ }
+ block(cx,mid,width,span,2.89,8.44)
  for(let dir of [1,-1]){
   const z=dir>0?south:north
   brick(face-.78,5.81,z-dir*.31,1.58,3.55,.37)
@@ -109,9 +122,9 @@ export function academicFive(kit,strip){
   }
  },east)
  for(let z of [-69.6,-75.05,-80.48,-84.66]){
-  rod(iron,[face,8.18,z],[face+.57,8.33,z],.027)
-  box(iron,face+.57,8.34,z,.12,.19,.29,0,0,.54)
-  strip(0xffefd4,face+.491,8.27,z,.051,.135,.24,0,0,.54)
+  rod(iron,[face,11.18,z],[face+.57,11.33,z],.027)
+  box(iron,face+.57,11.34,z,.12,.19,.29,0,0,.54)
+  strip(0xffefd4,face+.491,11.27,z,.051,.135,.24,0,0,.54)
  }
  // Square tree pits on the tiled forecourt and a red hooded waste bin.
  for(let z of planters){

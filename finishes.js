@@ -291,6 +291,17 @@ export function finishes(texture,special,lite,clock){
      vec3 chalk=vec3(.425,.368,.33)*(.58+.76*grit);
      vec3 earth=vec3(.334,.231,.151)*(.33+shoulder);
      diffuseColor.rgb=mix(diffuseColor.rgb,mix(chalk,earth,edge),east*(1.-smoothstep(2.5,3.6,lane))*.83);
+     // Red earth from the office bend to Academic 5, then pale concrete.
+     float westLane=abs(g.x+75.);
+     float clayMask=(1.-smoothstep(2.5,4.,westLane))*smoothstep(-79.,-69.,g.y)*(1.-smoothstep(-43.,-39.,g.y));
+     vec3 clay=vec3(.45,.198,.108)*(.48+.66*shoulder);
+     diffuseColor.rgb=mix(diffuseColor.rgb,clay,clayMask*.91);
+     float avenue=(1.-smoothstep(8.,10.,abs(g.x+82.)))*smoothstep(-187.,-180.,g.y)*(1.-smoothstep(-94.,-84.,g.y));
+     float garden=smoothstep(-177.,-164.,g.y)*(1.-smoothstep(-123.,-109.,g.y));
+     float access=max(1.-smoothstep(1.9,2.5,abs(g.y+132.)),1.-smoothstep(1.9,2.5,abs(g.y+156.)));
+     float grassEdge=smoothstep(6.25,8.85,abs(g.x+82.)+1.35*(shoulder-.6))*garden*(1.-access);
+     vec3 vergeGrass=vec3(.136,.18,.045)*(.21+grit*shoulder*1.7);
+     diffuseColor.rgb=mix(diffuseColor.rgb,mix(chalk,vergeGrass,grassEdge),avenue*.84);
      float quad=smoothstep(58.,63.,g.x)*(1.-smoothstep(89.,91.,g.x))*(1.-smoothstep(4.9,6.,abs(g.y+146.5)));
      float spur=smoothstep(31.,39.,g.x)*(1.-smoothstep(2.,3.,abs(g.y+133.)));
      vec3 dustLane=vec3(.37,.315,.273)*(.57+grit*.93);

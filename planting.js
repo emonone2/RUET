@@ -246,7 +246,7 @@ export function plant(kit){
     bloom(0xff5322,53+.89*cos(a),y+.12,zz+.94*sin(a),1.19,a)
    }
    hedge(55,-58+i*14,4,.72,0,true)
-   hedge(...towerPlant(-51,-12-i*25),5,0,-.71,true)
+   hedge(...towerPlant(-47.7,-12-i*25),5,0,-.71,true)
    hedge(13+13*i,-83.86,5,0,.13)
    hedge(i?15:-18,-52,9,0,-.67,true)
    hedge(archX(-60.35+i*1.25),archZ(-105.56),6,0,-.61,true)
@@ -339,8 +339,8 @@ export function plant(kit){
   }
  }
  // Frame the new entry and leave the turning apron clear of trunks.
- for(const z of [-9,-19,-40.8])palm(...towerPlant(-50.6,z),9.2)
- for(const z of [-8,-21,-34,-48,-56])tree(z< -40?-80.4:-78,z,1.08,'shade')
+ for(const z of [-7.3,-10.8,-42.6])palm(...towerPlant(-47.9,z),9.2)
+ for(const z of [-8,-21,-31,-58,-64])tree(z< -40?-80.4:-78,z,1.08,'shade')
  for(let x of [21,28,34,43,49])tree(x,1.72,1.57)
  // Canopy along the administration drive. Keep both road forks and bus bays clear.
  for(const [x,z,h] of [[-6.34,-98.12,1.13],[-7.6,-92.41,1.38],[16.9,-53,1.26]])tree(x,z,h)
@@ -565,11 +565,34 @@ export function plant(kit){
    wood(0xaa3432,[x-.86,.32,z-.58*side],[x-.86,.51,z-.58*side],.053)
   }
  }
- for(const side of [-1,1])hedge(-62,-154+side*2.07,17,.73,0,true)
- for(let j=0;j<6;j++){
-  const z=-85.35-2.21*j
-  shrub(...archPoint(-48.1,z),1.7,.72,0x416528)
-  bloom(0xf8be31,archX(-47.84),1.56,archZ(z),.6,j)
+ shrub(-60.7,-154,2.08,.6,0x3d6f2a)
+ for(const side of [-1,1]){
+  hedge(-57.69,-154+side*2.07,10,.78,0,true)
+  for(let j=0;j<10;j++){
+   const x=-57.69+j*.78,z=-154+side*1.95
+   for(let k=0;k<3;k++)bloom(k%2?0xc8224f:0xf47191,x+.16*cos(k*2),.83+.13*sin(j+k),z+.15*sin(k*2),.79,j)
+  }
+ }
+ for(let i=0;i<14;i++){
+  const z=-84.96-i*1.66
+  if(Math.abs(z+93)<2.45)continue
+  const h=1.68+.37*sin(i)
+  shrub(...archPoint(-47.04,z),h,.68,[0x42682b,0x763822,0x758931,0xb54b1d][i%4])
+  if(i%2===0)for(let k=0;k<13;k++)bloom(0xffc522,archX(-46.41-.51*cos(k)),h*(.72+.26*sin(k*2)),archZ(z+.51*sin(k)),.88,k)
+ }
+ for(let i=0;i<12;i++){
+  const z=-70.45-i*3.04
+  if(Math.abs(z+82)>3.5)shrub(-74.19,archZ(z),1.27+.26*sin(i),.56,[0x9d4d29,0x897122,0x577132][i%3])
+ }
+ for(const z of [-65,-72])tree(-80.28,z,.92,'marked')
+ for(const [x,z] of [[-71.98,-89.7],[-72.06,-107.7],[-71.97,-116.6],[-63.8,-176.6]])tree(x,z,1.08,'marked')
+ for(let i=0;i<15;i++){
+  const z=-122.6-i*3.18
+  if(Math.abs(z+132)>2.7&&Math.abs(z+156)>2.6&&Math.abs(z+149)>2.52){
+   grass(-90.38,z,5,0,-.57)
+   shrub(-90.57,z,.69+.21*cos(i),.38,i%4?0x667e29:0xa26319)
+  }
+  grass(-73.84,z,5,0,-.57)
  }
  for(let j=0;j<8;j++)shrub(-38.3,-169.88-2.33*j,1.63,.85,0x528439)
  for(const [x,z] of [[-33.2,-26.4],[-22.36,-28.4],[13.4,-340.8],[-6,-356.63],[-16,-356.7],[2,-349.41],[51.1,-224.3],[52.4,-215.88]])

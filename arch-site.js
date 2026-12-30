@@ -11,8 +11,8 @@ export const westRoad={x:-82,width:18,south:-86.5,north:-253}
 export const onWestRoad=(x,z)=>x>-95&&x<-80&&z<-68&&z>-250
 // Second way in, level with the lawn. The first is on the portico axis.
 export const archGate={z:-156}
-// Short wall from the road edge to the stair of the attached wing.
-export const wallReturn={z:-172.35,east:-92.9,west:-96.05}
+// Short wall from the road edge to the Civil brick return.
+export const wallReturn={z:-172.35,east:-92.9,west:-98.04}
 export const inPark=(x,z)=>x>-138&&x<-81&&z<-172&&z>-248
 // Two walking tracks meet near the outer wall.
 export const groveTracks=[

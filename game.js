@@ -540,7 +540,8 @@ async function init(){
  const route=film&&routes.find(r=>r.id==='video-'+film[1])
  const step=route?.steps[Number(film?.[2])-1]
  const initial=demo.findIndex(([name])=>'#'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')===destination)
- if(step)start(true,null,true,route,step.begin)
+ if(destination==='#admin-civil')start(true,null,true,routes.find(r=>r.id==='admin-civil'))
+ else if(step)start(true,null,true,route,step.begin)
  else if(initial>=0){view=initial;change(0);start(true,demo[initial],true)}
  else if(destination==='#roads'||destination.startsWith('#roads/')){openMap();$('roadsTab').click()}
  else if(location.hash==='#distances'){openMap();$('compareTab').click()}

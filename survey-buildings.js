@@ -1,3 +1,4 @@
+import {civilEast,condenser,westStreet} from './civil-street.js'
 import {urp as urpSite} from './layout.js'
 // Models from part1–3. Local north is -Z. The shared detail mesh is culled
 // independently of the silhouette, so a railing costs little at long range.
@@ -24,65 +25,67 @@ export function surveyBuildings(kit,strip){
   }
   for(let i=-1;i<=1;i++)strip(steel,x+(alongZ?0:i*length/2),y+.49,z+(alongZ?i*length/2:0),.042,.98,.042)
  }
- // The courtyard side is three bays high, with the fourth CE level
- // set back behind the parapet. The gallery itself is in academic-five.js.
+ // V04.03–05. A two-storey screened base with three galleries above.
+ // The street return is almost blind, in contrast to the garden side.
  function civil(x,z,w,d,n){
-  const rear=z-d/2,front=rear+8.57,left=x-w/2,span=w/5
+  const rear=z-d/2,front=rear+8.57,left=x-w/2,right=x+w/2,span=w/6
+  const depth=6.27,level=3.58,h=n*level
+  wall(ivory,x,h/2,rear+depth/2,w,h,depth)
+  block(x,rear+depth/2,w,depth,h)
   for(let f=0;f<n;f++){
-   const top=f===n-1,base=f*3.9,depth=top?3.51:6.42
-   wall(ivory,x,base+1.95,rear+depth/2,w,3.9,depth)
-   block(x,rear+depth/2,w,depth,3.9,base)
-   for(let s of [-1,1]){
-    const end=x+s*(w/2+.05)
-    for(let j=0;j<(top?1:2);j++){
-     glass(end,base+1.86,rear+1.76+3*j,.16,2.35,2.23)
-     screen(end+s*.12,base+1.86,rear+1.76+3*j,2.21,2.32,true)
-    }
-   }
-   for(let i=0;i<5;i++){
+   const base=f*level,y=base+level/2
+   wall(ivory,x,base+level,front-1.16,w+.41,.27,2.91)
+   block(x,front-1.16,w,2.91,.27,base+level-.135)
+   for(let i=0;i<6;i++){
     const a=left+(i+.5)*span
-    glass(a,base+1.89,rear-.04,3.88,2.17,.14)
-    strip(bronze,a,base+1.89,rear-.13,.058,2.2,.061)
-    if(top){
-     glass(a,base+1.85,rear+depth+.04,3.87,2.19,.14)
-     continue
-    }
-    const p=f===2?front-.49:rear+depth+.14
-    glass(a,base+1.87,p,span-.32,3.35,.14)
-    for(let j=-2;j<=2;j++)strip(steel,a+j,base+1.91,p+.11,.08,3.39,.075)
-    strip(steel,a,base+2.73,p+.11,span-.25,.073,.086)
-    if(f===2){
-     for(let side of [-1,1]){
-      box(brick,a+side*1.4,base+.47,p+.14,1.35,.78,.21)
-      box(brick,a+side*.73,base+1.49,p+.17,.14,2.74,.37)
+    glass(a,y,rear-.04,2.95,2.17,.14)
+    strip(bronze,a,y,rear-.13,.058,2.2,.061)
+    const p=rear+depth+.09
+    glass(a,y,p,span-.28,level-.37,.14)
+    for(const s of [-1,0,1])strip(steel,a+s*.87,y,p+.114,.07,3.21,.06)
+    strip(steel,a,y+.88,p+.11,span-.29,.067,.073)
+    if(f===1&&i>=2){
+     for(let j=-2;j<=2;j++)box(brick,a+j*.651,y,front-.45,.244,level-.23,1.13,0,.17)
+     block(a,front-.45,span,1.12,level-.24,base+.12)
+    }else if(f>=2){
+     for(const s of [-1,1]){
+      box(brick,a+s*1.22,base+.56,front-.55,1.05,.8,.28)
+      box(brick,a+s*.7,y,front-.51,.13,level-.14,.39)
      }
-     rail(a,base+.13,front,1.45)
-     wall(ivory,a,base+2.85,front-.12,span,.17,.66)
-     block(a,front-1.07,span,2.15,3.89,base)
-    }else if(f===1&&i>=3){
-     for(let j=-3;j<=3;j++)box(brick,a+j*.565,base+1.96,front-.47,.18,3.54,1.01,0,.19)
-     block(a,front-.47,span,1.1,3.55,base+.16)
+     rail(a,base+.15,front-.31,1.41)
+     wall(ivory,a,base+2.74,front-.31,span,.145,.69)
+     block(a,front-.5,span,.49,1,base+.13)
     }else if(f)rail(a,base+.15,front-.14,span-.22)
     else{
      box(bronze,a,1.48,p+.12,1.76,2.92,.13)
-     for(const side of [-1,1])glass(a+side*.411,1.58,p+.22,.743,2.39,.12)
+     for(const s of [-1,1])glass(a+s*.411,1.58,p+.22,.743,2.39,.12)
     }
    }
-   if(top)continue
-   wall(ivory,x,base+3.9,front-1.02,w+.6,.33,2.72)
-   block(x,front-1.02,w,2.72,.33,base+3.735)
-   for(let j=0;j<=5;j++){
+   for(let j=0;j<=6;j++){
     const a=left+j*span
-    wall(ivory,a,base+1.95,front-.17,.34,3.91,.45)
-    if(!f)block(a,front-.17,.34,.45,11.7)
-    if(f===2)for(let k=-1;k<=1;k++)strip(bronze,a+k*.095,12.05,front-.17,.035,.61,.043)
+    wall(ivory,a,y,front-.17,.29,level,.41)
+    if(!f)block(a,front-.17,.29,.41,h)
+   }
+   glass(left-.04,y,rear+2.84,.12,2.36,3.37)
+   screen(left-.13,y,rear+2.84,3.36,2.36,true)
+   box(brick,right+.017,y,rear+depth/2,.16,level-.27,depth-.31)
+   box(0x36302f,right-.05,y,front-1.33,.14,level-.2,2.11)
+   wall(ivory,right-.08,y,rear+.1,.42,level,.26)
+   wall(ivory,right-.08,y,rear+depth,.42,level,.26)
+   wall(ivory,right+.41,base+.16,rear+depth/2,1.17,.26,depth+.2)
+   strip(0x804132,right+.99,base+.34,rear+depth/2,.16,.14,depth)
+   if(f){
+    condenser(kit,strip,right+.48,base+.75,rear+1.41,1)
+    if(f%2===0)condenser(kit,strip,right+.48,base+.75,rear+4.77,1)
    }
   }
-  wall(ivory,x,n*3.9+.13,rear+1.82,w+.44,.31,4.01)
-  wall(ivory,x,12.01,rear+4.37,w+.49,.41,8.96)
-  wall(ivory,x,6.5,front-.01,4.05,1.81,.16)
-  for(const [j,txt] of ['একাডেমিক ভবন - ৪','Academic Building - 4','পুরকৌশল বিভাগ','Department of Civil Engineering'].entries())
-   label(x,7.1-j*.393,front+.09,3.93,.37,txt,'#422c20')
+  wall(ivory,x,h+.15,rear+4.24,w+.45,.38,8.94)
+  box(brick,x,h+.59,front-.19,w,.58,.32)
+  // The striped construction cloth is attached to the parapet.
+  for(let i=0;i<13;i++){
+   const a=right-6.76+i*.144
+   strip([0xa28374,0xd2ccc1,0x8c9797,0xd6b6a4][i%4],a,h-4.13+.05*Math.sin(i),front+.31+.052*Math.sin(i*2),.149,8.55,.048,.041)
+  }
   box(0xb0a397,x,.02,front-.66,w,.071,3.82)
   shadeSpots.push([x,front,w*1.47,16])
  }
@@ -90,8 +93,7 @@ export function surveyBuildings(kit,strip){
  // the west of the court. Its open double gate faces the pond (+X).
  function civilCourt(x,z,w,d,n){
   const rear=x-w/2,gate=x+w/2,face=rear+8
-  wall(blue,rear+3.38,n*1.66,z,6.76,n*3.32,d)
-  block(rear+3.38,z,6.76,d,n*3.32)
+  // Civil East provides the mass and collision behind this gallery.
   for(let f=0;f<n;f++){
    const y=f*3.32
    for(let j=-3;j<=3;j++){
@@ -143,12 +145,28 @@ export function surveyBuildings(kit,strip){
    }
    for(const y of [.12,1.33,1.98])box(cream,gate-1.1,y,p,2.14,.067,.062)
    block(gate-1.08,p,2.15,.1,2.13)
+   for(const side of [-1,1]){
+    for(const h of [.49,1.62])rod(cream,[gate-2.11,h+side*.31,p],[gate-.21,h-side*.31,p],.029)
+    rod(cream,[gate+side*.29,2.72,p],[gate,3.36,p],.023)
+   }
    // End the fence at the inside edge of each wing.
    const end=d/2-4.1,span=end-2.65,centre=z+s*(end-span/2)
    wall(blue,gate,.41,centre,.3,.82,span)
    block(gate,centre,.3,span,1.94)
    for(let j=0;j<17;j++)strip(cream,gate,1.33,z+s*(2.75+j*.25),.047,1.38,.044)
    for(const y of [.84,1.85])strip(cream,gate,y,centre,.078,.062,span)
+  }
+  // A circular paved island interrupts the straight path. Pass on either side.
+  add(cyl,0xb8a794,-60.7,.021,z,3.15,.064,3.15)
+  add(cyl,0x92887d,-60.7,.047,z,2.27,.031,2.27)
+  add(cyl,0xb15846,-60.7,.23,z,.59,.4,.59)
+  add(cyl,0x654533,-60.7,.431,z,.51,.024,.51)
+  block(-60.7,z,1.14,1.14,2.4)
+  for(let i=0;i<10;i++)for(const s of [-1,1]){
+   const a=-57.69+i*.78,b=z+s*1.95
+   add(cyl,0xab6043,a,.16,b,.19,.32,.19)
+   add(cyl,0xc4734a,a,.298,b,.224,.069,.224)
+   add(cyl,0x624031,a,.338,b,.185,.018,.185)
   }
   shadeSpots.push([face,z,18,d*1.43])
  }
@@ -490,5 +508,6 @@ export function surveyBuildings(kit,strip){
   }
   shadeSpots.push([x,z,w*1.45,d*1.31],[x,front,w+4,7])
  }
- return {civil,civilCourt,guest,eastTower,heat,service,zia,urp}
+ westStreet(kit)
+ return {civil,civilEast:(...args)=>civilEast(kit,strip,...args),civilCourt,guest,eastTower,heat,service,zia,urp}
 }

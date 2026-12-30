@@ -204,25 +204,7 @@ export function architecture(kit,bus){
   }
   porch(x,front,name,Math.min(w-1,Math.max(8,name.length*.47)),1,type==='lab'?steel:trim)
  }
- // An external return stair on the east end of CE.
- {
- const {box,rod,block}=archKit(kit)
- for(let k=0;k<3;k++){
-  const s=k%2?-1:1,xx=-47.03
-  for(let i=0;i<15;i++)box(steel,xx,k*3.9+.24+i*.26,-114.4+s*(i-7)*.42,1.84,.135,.44)
-  box(steel,xx-.42,(k+1)*3.9,-114.4+s*3.65,2.91,.16,1.45)
-  for(let side of [-1,1]){
-   rod(steel,[xx+side*.84,k*3.9,-114.4-3*s],[xx+side*.84,(k+1)*3.9,-114.4+3*s],.084)
-   for(let j=0;j<=4;j++){
-    const h=k*3.9+.18+j*.935,b=-114.4+(j-2)*1.49*s
-    rod(steel,[xx+side*.91,h,b],[xx+side*.91,h+.89,b],.038)
-   }
-  }
-  box(steel,xx+.9,5.85,-114.4+s*3.98,.136,11.7,.136)
-  for(let side of [-1,1])for(let j=0;j<3;j++)rod(steel,[xx+side*.91,k*3.9+.38+j*.34,-114.4-3*s],[xx+side*.91,(k+1)*3.9+.38+j*.34,-114.4+3*s],.036)
- }
- block(-47.03,-114.4,2,8.7,12.3)
- }
+ // The steel stair belongs to the south end of Civil East (V03.07).
  auditorium(kit)
  hallRoad(district)
  cafeteria(kit)

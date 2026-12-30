@@ -20,11 +20,12 @@ export function grounds(kit){
   arr.push([mx,mz,w,l+w*.32,a])
   const west=x===-82
   if(w>=21||w===10||west){
-   for(let j=2;j<l;j+=5)box(0xffefb5,x+j*sin(a),.021,z+j*cos(a),.12,.013,2.2,0,a)
+   for(let j=west?102:2;j<l;j+=5)box(0xffefb5,x+j*sin(a),.021,z+j*cos(a),.12,.013,2.2,0,a)
   }
   if(w===18&&!west||w>=21||w<4||(x===58&&z<=-82)||(z===-133&&u===58))continue
   for(let side of [-1,1])for(let j=1;j<l-1;j+=1.5){
    const dx=x+j*sin(a)+(w/2+.58)*side*cos(a),dz=z+j*cos(a)-(w/2+.58)*side*sin(a)
+   if(west&&dz> -180||x===-75&&z>=-68&&u===-75)continue
    // Buses cross this edge between the garage apron and its access road.
    if(dx< -51&&dx> -59&&dz< -3.5&&dz> -18.6)continue
    // The administration parking apron opens directly onto the east fork.

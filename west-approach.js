@@ -23,33 +23,51 @@ export function westTower({add,box,block,rod,cyl,shadeSpots},strip,x,z,w,d,floor
  box(slate,x,.29,z,w+.21,.58,d+.2)
  shadeSpots.push([x,z,w*1.75,d*1.4],[front,z,15,18])
 
- // Two banks of recessed windows flank the glazed stair and lift core.
+ // V03 P04. Two projecting gallery ends flank a recessed centre.
+ // The broad white returns and narrower stair lights span all ten floors.
+ const glass=(y,zz,width,height,dx=.06)=>{
+  box(pane,front+dx,y,zz,.15,height,width)
+  strip(frame,front+dx+.1,y,zz,.05,height,.055)
+  strip(frame,front+dx+.1,y+height*.21,zz,.05,.06,width)
+ }
  for(const s of sides){
-  const face=x+s*w/2
-  for(const end of sides){
-   box(concrete,face+s*.17,h*.5,z+end*(d/2-.72),.5,h,1.46)
-   box(white,face+s*.44,h*.5,z+end*4.05,1.09,h,.46)
-   for(let j=1;j<4;j++){
-    const zz=z+end*(4+j*bay)
-    box(cream,face+s*.34,h/2,zz,.72,h,.32)
-    strip(frame,face+s*.72,h/2,zz,.04,h,.16)
-   }
-  }
+  const tip=z+s*(d/2-1.45)
+  box(white,front+1.94,h/2,tip,4.14,h+.4,2.9)
+  box(white,front+1.61,h/2,z+s*10.48,3.36,h,.46)
+  block(front+1.96,tip,4.04,2.9,h)
+  block(front+1.65,z+s*10.48,3.31,.46,h)
+  box(cream,front+.48,h/2,z+s*8.94,1,h+.62,3.04)
+  block(front+.5,z+s*8.94,1,3.04,h)
   for(let f=0;f<floors;f++){
-   const top=lobby+f*lift,y=top-1.77
-   box(white,face+s*.36,top-.22,z,.86,.39,d+.4)
-   for(const end of sides)for(let i=0;i<4;i++){
-    const zz=z+end*(4+(i+.5)*bay)
-    box((i+f)%4?pane:0x354953,face+s*.07,y,zz,.15,2.05,bay-.44)
-    for(const u of [-1,1])strip(slate,face+s*.17,y,zz+u*.59,.076,2.08,.055)
-    strip(frame,face+s*.18,y+.58,zz,.067,.046,bay-.42)
-    box(0xb5b3ab,face+s*.39,y-1.095,zz,.83,.15,bay-.23)
-    strip(slate,face+s*.61,y+1.15,zz,.45,.071,bay-.27)
+   const top=lobby+f*lift,y=top-1.78
+   glass(y,z+s*8.94,2.23,2.86,1.01)
+   const a=z+s*12.72
+   box(0x495059,front+.049,y,a,.1,3.18,4.42)
+   box(white,front+1.9,top-.28,a,4,.57,4.72)
+   box(white,front+3.52,y,a,.46,3.41,.27)
+   if(f){
+    for(let i=-9;i<=9;i++)strip(steel,front+3.63,y,a+i*.242,.059,f>6?3.06:1.15,.036)
+    for(let k=0;k<4;k++)strip(steel,front+3.61,y-.81+k*.261,a,.058,.047,4.42)
+    block(front+1.9,a,3.92,4.6,.57,top-.57)
    }
-   if(s<0)box(pane,face-.085,y,z,.21,1.65,6.28)
   }
  }
-
+ for(let f=0;f<floors;f++){
+  const y=lobby+f*lift-1.73
+  for(let i=-4;i<=4;i++){
+   const zz=z+i*(d-3)/9
+   box(pane,x-w/2-.05,y,zz,.14,1.92,bay-.82)
+   strip(frame,x-w/2-.14,y,zz,.06,1.93,.066)
+   box(white,x-w/2-.19,y+1.05,zz,.49,.13,bay-.51)
+  }
+  if(f<2)continue
+  for(let i=-1;i<=1;i++){
+   const zz=z+i*4.36
+   glass(y,zz,2.78,1.78)
+   for(let k of [-1,1])strip(white,front+.23,y,zz+k*1.18,.47,3.46,.18)
+   strip(concrete,front+.21,y-1,zz,.47,.24,2.9)
+  }
+ }
  // Short elevations have paired openings, awnings and pale returns.
  for(const end of sides){
   const wall=z+end*d/2
@@ -68,39 +86,40 @@ export function westTower({add,box,block,rod,cyl,shadeSpots},strip,x,z,w,d,floor
    }
   }
  }
- // A continuous curtain wall, with darker spandrels at the floor slabs.
- const core=front+1.12
- box(teal,front+.52,h/2,z,1.12,h,7.66)
- block(front+.55,z,1.1,7.66,h)
+ // Double-height entry underneath a dark band of four windows.
+ const top=lobby+lift
+ box(0x30353b,front+.085,top/2,z,.19,top,14.6)
+ for(let k=-2;k<=2;k++){
+  box(pane,front+.22,2.06,z+k*2.6,.15,3.54,2.49)
+  if(Math.abs(k)<2)doorHardware(strip,front+.31,.38,z+k*2.6,2.42,3.04,PI/2)
+ }
  for(const s of sides){
-  box(concrete,front+.48,h/2,z+s*3.56,1.68,h+.95,.72)
-  box(cream,core+.27,h/2,z+s*3.91,.29,h+1.17,.18)
+  for(const zz of [4.53,7.08]){
+   box(cream,front+3.8,top/2,z+s*zz,.52,top,.54)
+   block(front+3.8,z+s*zz,.52,.54,top)
+  }
+  box(white,front+2.12,top/2,z+s*7.28,4.24,top,.22)
+  block(front+2.12,z+s*7.28,4.24,.22,top)
  }
- for(let f=1;f<floors;f++){
-  const top=lobby+f*lift
-  box(0x284550,core,top-1.88,z,.28,lift-.52,6.41)
-  strip(frame,core+.174,top-2.06,z,.09,.058,6.42)
-  box(slate,core+.07,top-.18,z,.26,.39,6.38)
+ box(white,front+2.25,top,z,4.62,.51,15.09)
+ box(slate,front+2.09,top+1.58,z,4.24,2.85,14.69)
+ block(front+2.12,z,4.5,14.95,3.35,top-.25)
+ for(let i=-1.5;i<=1.5;i++){
+  const zz=z+i*3.65
+  box(white,front+4.25,top+1.67,zz,.16,1.73,2.25)
+  glass(top+1.67,zz,2.02,1.51,4.34)
  }
- for(let i=-3;i<=3;i++)box(frame,core+.17,(h+lobby)/2,z+i*1.04,.12,h-lobby,.06)
- box(white,core-.54,h+.5,z,2.31,1.18,8.38)
- box(white,core+.52,h+.41,z,.34,1.39,7.78)
-
- // Shadowed portico and doors. Leave the path between the pillars open.
- box(pane,core+.01,2.11,z,.21,3.54,6.33)
- for(const s of sides){
-  doorHardware(strip,core+.142,.38,z+s*1.04,2.05,2.93,PI/2)
-  box(cream,front+4.06,1.99,z+s*4.33,.54,3.98,.67)
-  block(front+4.06,z+s*4.33,.54,.67,4)
-  strip(0xffebc5,front+3.67,3.7,z+s*2.27,.5,.069,1.31)
- }
- box(cream,front+2.58,4.02,z,5.53,.49,10.72)
- block(front+2.58,z,5.53,10.72,.49,3.77)
- box(concrete,front+5.36,4.06,z,.18,.98,10.75)
- strip(frame,front+5.46,4.51,z,.08,.085,10.81)
+ box(white,front+2.15,top+3.14,z,4.5,.32,14.93)
  steps.forEach((length,j)=>box(paving,firstEdge+length/2,(j+.5)*riser,z,length,riser,stepWidth))
  box(0xc7a480,front+3.52,.015,z,6.96,.062,13.58)
 
+ // A low plinth on the north return, visible from the Architecture drive.
+ box(white,x,1.86,z-d/2-1.15,w,3.72,2.32)
+ block(x,z-d/2-1.15,w,2.32,3.72)
+ for(let i=-3;i<=3;i++){
+  box(pane,x+i*2.67,1.81,z-d/2-2.34,1.98,1.72,.14)
+  strip(steel,x+i*2.67,1.8,z-d/2-2.44,.065,1.72,.055)
+ }
  // Parapet with metal coping, roof access, solar racks and water tanks.
  box(0xaba69b,x,h+.09,z,w+.39,.19,d+.47)
  block(x,z,w,d,.24,h)

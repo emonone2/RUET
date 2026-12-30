@@ -25,7 +25,7 @@ const ziaRoute=routes.find(r=>r.id==='zia')
 assert.deepEqual(ziaRoute.path.slice(0,3),[[0,-253],[-43,-253],[-75,-253]])
 assert.deepEqual(ziaRoute.path.at(-1),[-94,-270.5])
 assert.deepEqual(buildings.filter(b=>b[0]==='ZIA HALL').map(b=>[b[1],b[2],b[5]]),[[-94,-281,5]])
-assert.deepEqual(buildings.find(b=>b[0]==='ARCHITECTURE').slice(5),[2,'architecture5'])
+assert.deepEqual(buildings.find(b=>b[0]==='ARCHITECTURE').slice(5),[3,'architecture5'])
 assert.deepEqual(routes.find(r=>r.id==='architecture').path.at(-1),[-104,-132])
 assert.deepEqual(buildings.find(b=>b[0]==='URP').slice(5),[2,'urp'])
 assert.deepEqual(landmarks.find(b=>b[0]==='WATER TOWER').slice(1),[-20,-241])
@@ -111,7 +111,7 @@ try{
   function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
   click('guide');check(get().state==='guide','controls');click('resume')
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length===77,'campus directory')
+  check(get().state==='map'&&el('stops').children.length===78,'campus directory')
   const pins=[...el('plot').querySelectorAll('button:not(#zoomRoad)')].map(btn=>btn.getBoundingClientRect())
   check(pins.length===el('stops').children.length,'one pin per stop')
   for(const [i,pin] of pins.entries()){
@@ -122,7 +122,7 @@ try{
   }
   click('roadsTab')
   const choice=el('routeChoice')
-  check(choice.options.length===29&&!el('roadsPanel').hidden,'walking guide')
+  check(choice.options.length===30&&!el('roadsPanel').hidden,'walking guide')
   click('zoomRoad')
   check(el('atlasPanel').classList.contains('magnified'),'expand route map')
   click('atlas')
@@ -170,7 +170,7 @@ try{
    }
   }
   click('compareTab')
-  check(!el('measurePanel').hidden&&el('siteA').options.length===49&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
+  check(!el('measurePanel').hidden&&el('siteA').options.length===50&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
   click('reverse')
   check(el('bearing').textContent.startsWith('পূর্ব')&&el('siteB').value==='CME','reverse comparison')
   el('siteA').value='CME';el('siteA').dispatchEvent(new Event('change'))
@@ -395,15 +395,18 @@ try{
   }
   check(canWalk(-109,-166)&&!canWalk(-109,-171)&&!canWalk(-118,-166)&&!canWalk(80,-147),'civil court and academic walls')
   check(!canWalk(-59,-145)&&!canWalk(-59,-163)&&!canWalk(-68,-154),'CE lab wings and west block')
-  for(let x=-40;x>=-64;x-=.25)for(const dz of [-1.42,0,1.42])
-   check(canWalk(x,-154+dz),'pond-side CE gate blocked '+[x,dz])
+  check(!canWalk(-60.7,-154),'Civil round planter')
+  for(let x=-40;x>=-64;x-=.25)for(const dz of [-1.26,0,1.26])
+   if(dz||Math.abs(x+60.7)>1)check(canWalk(x,-154+dz),'pond-side CE gate blocked '+[x,dz])
+  for(let floor=0;floor<5;floor++)for(const [x,z] of [[-69,-133],[-69,-155],[-110,-171]])
+   check(!get().free({x,y:1.65+floor*3.52,z},.32,true),'Civil floors '+[floor,x,z])
   for(let x=-93;x>=-123;x-=.25)for(const dz of [-1.45,0,1.45])
    check(canWalk(x,-149+dz),'passage under Civil gallery '+[x,dz])
   check(!canWalk(-116,-143)&&!canWalk(-102.46,-144.58),'studio room and courtyard bus')
   check(!canWalk(-109.69,-145)&&!canWalk(-98.98,-135.15),'return stair and brick tree pit')
   for(let x=-75;x>=-109;x-=.25)check(canWalk(x,-132),'Architecture entrance '+x)
   for(let z=-142;z>=-165;z-=.25)check(canWalk(-113.92,z),'west colonnade '+z)
-  check(!get().free({x:-104,y:5,z:-132},.36,true)&&get().free({x:-104,y:9,z:-132},.36,true),'two-storey Architecture portico')
+  check(!get().free({x:-104,y:5,z:-132},.36,true)&&!get().free({x:-104,y:9,z:-132},.36,true)&&get().free({x:-104,y:12,z:-132},.36,true),'three-storey Architecture portico')
   for(let x=-46;x>=-71;x--)for(let z=-90;z>=-120;z--)check(canWalk(x,z),'former Architecture plot '+[x,z])
   for(let x=-54;x>=-74;x--)for(let z=-20;z>=-39;z--)check(canWalk(x,z),'former tower plot '+[x,z])
   for(let x=-43;x>=-96;x-=.5)check(canWalk(x,-43.6),'tower drive '+x)
@@ -544,7 +547,7 @@ try{
    get().step(delta)
   }
   check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 29 walking routes, 30660 source timestamps across 59 parts, 77 viewpoints, relocated Heat Engine Lab, lab gardens and planted pond banks, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 49-site distances, ten-storey East Block and both CME groves, unified ME, west administration return and pondside tower, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 30 walking routes, 30660 source timestamps across 59 parts, 78 viewpoints, relocated Heat Engine Lab, lab gardens and planted pond banks, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 50-site distances, ten-storey East Block and both CME groves, unified ME, west administration return and pondside tower, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  },{times,filmPTS,trees:[...labTrees,...bankTrees,...cmeTrees]}))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

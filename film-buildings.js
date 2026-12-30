@@ -1,7 +1,8 @@
 // Measured in game coordinates. West is -X. The office shares the north
 // return of Administration instead of being a free-standing map building.
-import {motorcycle} from './street.js'
-import {archX,archZ} from './arch-site.js'
+import {car,motorcycle} from './street.js'
+import {adminWest,adminBay} from './layout.js'
+import {archX,archZ,archKit} from './arch-site.js'
 const {PI}=Math,west=-PI/2,east=PI/2
 const cream=0xede9dc,ink=0x343b3c,pane=0x284550,steel=0x756c60,rust=0xa54b36
 
@@ -14,9 +15,26 @@ export function office(kit){
  block(-30,-51,10,22,14)
  box(cream,-30,14.14,-51,10.7,.32,22.7)
  box(ink,-30,.21,-51,10.12,.42,22.13)
- for(let side=0;side<2;side++){
-  const bay=(c,x,y,z,w,h,d)=>side?box(c,-35-z,y,-51+x,d,h,w):box(c,-30+x,y,-40+z,w,h,d)
-  const n=side?7:3,l=side?22:10,gap=l/n
+ // Repeat the yellow and mint grid on Administration's return, where
+ // the camera pans right on the red-earth stretch in V03.04–06.
+ const edge=-adminWest.far-.87,len=12+adminBay.length,axis=-62-len/2
+ concrete(lime,edge+.44,7,axis,.88,14,len+.06)
+ block(edge+.44,axis,.88,len,14)
+ concrete(lime,edge+4,11.34,axis,8,5.34,len)
+ block(edge+4,axis,8,len,5.34,8.67)
+ box(cream,edge+4,14.15,axis,8.68,.31,len+.63)
+ box(ink,edge,.22,axis,.21,.44,len)
+ for(const s of [-1,1]){
+  const end=axis+s*len/2
+  for(let i=0;i<3;i++){
+   const a=edge+1.15+i*2.67
+   rod(lime,[a,8.6,end+.11*s],[a,14.1,end+.11*s],.081)
+   box(ink,a+.5,12.17,end+.05*s,.54,.94,.126)
+  }
+ }
+ for(const [side,face,mid,n,l] of [[false,-30,-40,3,10],[true,-35,-51,8,22],[true,edge,axis,9,len]]){
+  const bay=(c,x,y,z,w,h,d)=>side?box(c,face-z,y,mid+x,d,h,w):box(c,face+x,y,mid+z,w,h,d)
+  const gap=l/n
   for(let i=0;i<=n;i++)bay(aqua,i*gap-l/2,7,.07,.18,14,.46)
   for(let j=0;j<4;j++){
    const h=3.5*j
@@ -24,12 +42,28 @@ export function office(kit){
    for(let i=0;i<n;i++){
     const x=(i+.5)*gap-l/2
     if(!side&&!i&&!j)continue
-    bay(pane,x,h+1.87,.04,2.05,1.59,.11)
-    for(let k=-3;k<=3;k++)bay(ink,x+k*.315,h+1.87,.117,.028,1.61,.04)
-    for(let k=-2;k<=2;k++)bay(steel,x,h+1.87+.32*k,.127,2.04,.031,.036)
+    const blind=j===1&&i!==0||side&&i===1
+    if(blind){
+     bay(steel,x,h+2.76,.05,.28,.17,.06)
+     for(let k=-1;k<=1;k++)bay(lime,x+k*.072,h+2.76,.085,.02,.18,.034)
+    }else{
+     const barred=j===0||j===2||!side&&!i
+     bay(0x302e32,x,h+1.87,.04,1.94,1.54,.11)
+     bay(ink,x,h+1.87,.12,.054,1.54,.04)
+     if(barred){
+      for(let k=-5;k<=5;k++)bay(steel,x+k*.182,h+1.87,.117,.023,1.57,.04)
+      for(let k=-4;k<=4;k++)bay(steel,x,h+1.87+.18*k,.127,1.98,.026,.036)
+     }
+    }
+    if(i===0||i===n-1)bay(lime,x+1.18,h+1.75,.23,.083,3.5,.09)
     if((i+j)%3===1&&j){
      bay(cream,x+.67,h+.67,.27,1.02,.65,.56)
      if(!side)add(cyl,steel,-30+x+.45,h+.67,-39.41,.24,.04,.24,PI/2)
+     else{
+      add(cyl,steel,face-.59,h+.67,mid+x+.45,.24,.05,.24,0,0,PI/2)
+      rod(ink,[face-.46,h+.6,mid+x+.9],[face-.39,h-.28,mid+x+1.16],.019)
+      rod(ink,[face-.39,h-.28,mid+x+1.16],[face-.15,h-.62,mid+x+1.09],.019)
+     }
      for(let m=-2;m<=2;m++)bay(steel,x+.88,h+.67+m*.086,.566,.36,.024,.027)
     }
    }
@@ -43,9 +77,20 @@ export function office(kit){
  box(lime,-33.18,3.02,-39.14,3.69,.74,1.92)
  label(-33.18,3.04,-38.16,3.51,.51,'প্রকৌশল দপ্তর','#292925')
  for(let i=0;i<3;i++)box(0xad7259,-33.19,.07+.13*i,-38.03-i*.27,3,.15,1.68-i*.27)
- box(0xbc997f,-30.44,.165,-38.94,5.12,.19,1.12,0,0,-.085)
+ box(0xbc7153,-33.19,.182,-37.64,.76,.095,2.41,.172)
+ box(0xb1755d,-29.66,.165,-38.94,4.46,.19,1.25,0,0,-.085)
+ box(0x574138,-36.22,2.9,-39.45,3.09,.12,2.73,0,0,.07)
+ for(const z of [-40.61,-38.31]){
+  rod(steel,[-37.63,0,z],[-37.63,2.85,z],.058)
+  block(-37.63,z,.13,.13,2.85)
+ }
+ motorcycle(kit,-36.3,-39.65,.19,ink,true)
+ for(const z of [-60.5,-60.76,-61.17])rod(cream,[-35.47,.3,z],[-35.47,13.84,z],.068)
  for(let j=0;j<=6;j++)rod(steel,[-31.6+j*.65,.1,-38.36],[-31.6+j*.65,1.18-j*.055,-38.36],.028)
  for(let j=0;j<3;j++)rod(steel,[-31.6,1.18-j*.29,-38.36],[-27.7,.85-j*.29,-38.36],.026)
+ // Cars in the clearing after the yellow wall.
+ car(kit,-72.47,-95.4,.01,0xf2f1e8)
+ car(kit,-72.47,-101.6,-.02,0x253342)
  // Gate sign beside the garage lane. The hoarding stands on the far road.
  box(0x226395,-52.75,1.65,-37.87,.14,1.55,2.71)
  label(-52.67,2.03,-37.87,1.85,.39,'RUET','#f4fcff',east)
@@ -191,6 +236,9 @@ export function filmDetails(kit){
   box(ink,x,1.03,z,.69,.088,.63)
   block(x,z,.7,.64,1.08)
  }
+ // Portico parking is local to Academic Building 5.
+ car(archKit(kit),-55.34,-71.73,east,0xb2b9b6)
+ motorcycle(archKit(kit),-56.94,-80.72,1.4,0x452c2b,true)
  // White posts and brick slats outside the Architecture garden (04).
  for(let i=0;i<19;i++){
   if(i>=9&&i<=13)continue // Keep the passage under the Civil gallery open.

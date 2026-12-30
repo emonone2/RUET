@@ -1,4 +1,4 @@
-import {filmRoutes,playFilm} from './film-routes.js'
+import {filmRoutes,playFilm,turnView} from './film-routes.js'
 import {gateTurn,ziaHall,heatLab} from './layout.js'
 import {hallPoint} from './hall-district.js'
 import {archPoint,archGate,towerSite} from './arch-site.js'
@@ -46,9 +46,19 @@ export const routes=[
   leg('Round Garden','পূর্বে হলের দিকে এগোন। গোল বাগান ও হেলানো গাছ থেকে ডান দিকে লন ঘেঁষে যান।','Drone · 00:22 / Part 3 · 00:30',[42,-44],[49,-44]),
   leg('Mural','লালচে হাঁটার পথ ধরে দক্ষিণ-পূর্বে মোড় নিন। অডিটোরিয়াম ও ক্যাফেটেরিয়ার মাঝে দেয়ালচিত্র।','Part 3 · 00:38 / Tour · 03:40',[54,-40],[57,-36],[64,-36]),
   leg('Cafeteria','ডানে দক্ষিণের পথ ধরুন। পশ্চিমমুখী সিঁড়ি আপনার বাঁয়ে। সামনের পথ আবার শহীদ মিনারের লনে মিশেছে।','Drone · 00:22 / Part 3 · 00:45',[64,-29],[65,-26],[65,-21.5])),
+ route('admin-civil','মূল ফটক → প্রশাসন → স্থাপত্য ও সিভিল',gate,[-65,-154],entrance,
+  leg('RUET Transport','বাসের সারি ডানে রেখে প্রশাসন ভবনের আগে বাঁয়ে ঘুরুন।','ভিডিও ২ ও মূল ফটকের পথ',[0,-36.2],[-20,-36.2]),
+  leg('Engineering Office','ডানে হলুদ প্রকৌশল দপ্তর। ঢালের পাশ দিয়ে পশ্চিমে এগোন।','৩.২–৩.৩',[-34.4,-34.5],gateTurn),
+  leg('Gate Tower','ডানে গিয়ে আবার বাঁয়ে। টিনের বেড়ার ফাঁকে সাদা দশতলা ভবন।','৩.৪',[-43,towerSite.lane],[-75,towerSite.lane]),
+  leg('Admin West','টাওয়ার বাঁয়ে, প্রশাসনের পশ্চিম অংশ ডানে। লালচে পথ ধরে উত্তরে যান।','৩.৫–৩.৬',[-75,-68],[-82,-88]),
+  leg('Academic Building 5','সিভিলের জালিঘেরা অংশ পেরিয়ে বাঁয়ে পামগাছের পেছনে স্থাপত্যের নামফলক।','৩.৭–৪.১',[-82,-116],[-87,-131]),
+  leg('Civil East','বিপরীতে লাল খুঁটি ও এসির সারি। বাঁয়ে ইটের বেড়া ঘেরা বাগান।','৪.১–৪.৩',[-83,-151]),
+  leg('Civil Engineering','বাঁয়ে সিভিলের সাদা ফ্রেমে ইটের পর্দা। একটু এগোলে ডানে লাল চত্বর ও টিনের ছাউনি।','৪.৩–৪.৫',[-85,-169],[-82,-181]),
+  inferred('Civil Gate','পূর্বের সংযোগপথ ধরে পুকুরপাড়ে এসে ডানে ঘুরুন। বাগানের ফটক ডানে।','৪.৫ ও ৫.১-এর সংযোগ',[-82,-184],[-43,-184],[-43,-154],[-48,-154]),
+  leg('Civil Garden','দুই পাশে গোলাপের টব। গোল চত্বরের সামনে এসে থামুন।','৫.১ · বিপরীত দিক থেকে',[-57,-154])),
  route('west-gate','মূল ফটক → দশতলা ভবন → বাস গ্যারেজ',gate,[-67,-11],entrance,
   leg('West Approach','লাল সিঁড়ি শেষ হলে প্রশাসন ভবনের আগে বাঁয়ে ঢুকুন।','চিহ্নিত গেটের রাস্তা',[0,-36.2],[-20,-36.2]),
-  leg('Gate Tower','মোড়ে ডানে ঘুরে একটু এগিয়ে বাঁয়ে পশ্চিমের রাস্তায় ঢুকুন। সোজা গিয়ে দেয়াল ও টিনের বেড়ার গেট পেরিয়ে সামনে কাচের দশতলা ভবন।','চিহ্নিত মানচিত্র',gateTurn,[-43,towerSite.lane],[-96,towerSite.lane]),
+  leg('Gate Tower','মোড়ে ডানে ঘুরে একটু এগিয়ে বাঁয়ে পশ্চিমের রাস্তায় ঢুকুন। সোজা গিয়ে দেয়াল ও টিনের বেড়ার গেট পেরিয়ে সামনে সাদা দশতলা ভবন।','চিহ্নিত মানচিত্র',gateTurn,[-43,towerSite.lane],[-96,towerSite.lane]),
   leg('Bus Garage','একই রাস্তায় ফিরে ডানে ছোট রাস্তায় ঢুকুন। হাইওয়ের দিকের সীমানার আগে ডানে খোলা গ্যারেজ।','চিহ্নিত মানচিত্র',[-49.6,towerSite.lane],[-49.6,-11],[-54,-11])),
  route('west','আর্কিটেকচার → সিভিল → URP',[-75,-75],[-59,-202],
   inferred('Architecture','পশ্চিমের চওড়া রাস্তা ধরে উত্তরে যান। বাঁয়ে রাস্তার একদম পাশেই আর্কিটেকচারের ইটের নামফলক ও সাদা পিলার।','চিহ্নিত মানচিত্র',[-75,archPoint(-44,-76)[1]],archPoint(-46,-76)),
@@ -103,8 +113,9 @@ export const routes=[
 
 // Track distance along the centre line. Aim across a short interval on
 // both sides of each corner so the camera turns before the next straight.
+export const walkSpeed=3.4
 export function followRoute(route){
- const {path,distances,total,look}=route,speed=3.4
+ const {path,distances,total,look}=route,speed=walkSpeed
  function at(d){
   d=Math.max(0,Math.min(total,d))
   let i=1
@@ -114,8 +125,34 @@ export function followRoute(route){
   return [x+(u-x)*t,z+(v-z)*t]
  }
  if(route.duration)return playFilm(route,at)
+ if(route.id==='admin-civil'){
+  // Each camera cue follows a fraction of one leg, independent of its length.
+  const angles=[
+   [[0,0,3],[.76,0,3],[1,51,5]],
+   [[.14,66,4],[.47,-82,4],[1,-86,5]],
+   [[.39,-41,14],[.55,0,16],[.87,-64,8]],
+   [[.18,0,4],[.33,-87,9],[.84,-90,21]],
+   [[.16,-106,22],[.38,6,5],[.63,77,19],[.88,22,3]],
+   [[.54,19,7],[.71,36,9],[.9,-56,15],[1,-77,14]],
+   [[.18,-88,14],[.52,71,20],[.64,71,21],[1,-26,10]],
+   [[.38,-42,19],[.58,-77,23],[.76,0,7],[.9,76,6]],
+   [[.08,92,4],[.48,91,4],[.59,179,4],[.83,182,5],[.94,255,3]],
+   [[0,270,3],[1,270,0]]
+  ]
+  const keys=angles.flatMap((cues,i)=>{
+   const {start,end}=route.steps[i]
+   return cues.map(([fraction,b,p])=>[start+(end-start)*fraction,-b*Math.PI/180,p*Math.PI/180])
+  })
+  return {route,duration:total/speed,fov:()=>68,
+   stepAt(t){return route.steps.find(s=>s.end>t*speed+1e-7)||route.steps.at(-1)},
+   sample(t){
+    const d=Math.min(total,t*speed),[x,z]=at(d)
+    return [x,1.72+.012*Math.sin(t*10),z,...turnView(keys,d)]
+   }
+  }
+ }
  return {route,duration:total/speed,
-  stepAt(t){return route.steps.find(step=>step.end>=t*speed)||route.steps.at(-1)},
+  stepAt(t){return route.steps.find(step=>step.end>t*speed+1e-7)||route.steps.at(-1)},
   sample(t){
    const d=Math.min(total,t*speed),[x,z]=at(d),[a,b]=at(d-2.4),[u,v]=at(d+3.6)
    const turn=Math.min(1,Math.max(0,(d-total+5)/5))

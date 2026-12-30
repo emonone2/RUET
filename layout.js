@@ -199,6 +199,7 @@ route(2,[58,-165],[eastBlock.entry,-165],[eastBlock.entry,eastBlock.south])
 route(3,[58,eastBlock.lobby],[eastBlock.west+4,eastBlock.lobby])
 route(2,[56.67,-225],[82,-225])
 route(3,[-43,ceLab.z],[ceLab.gate-ceLab.depth+8.4,ceLab.z])
+route(4,[-82,-184],[-59,-184])
 route(2,[-43,-176],[-63,-176])
 
 // West academic side. The three approaches end in different courtyards.
@@ -233,8 +234,8 @@ route(5,[-49.6,-4.5],[-49.6,towerSite.lane])
 // [name, x, z, width, depth, storeys, exterior family]
 export const buildings=[
  ['ADMINISTRATION · IPE',0,-68,67,12,2,'admin'],
- ['ARCHITECTURE',archX(-59),archZ(-77),22,17,2,'architecture5'],
- ['CIVIL ENGINEERING',archX(-59),archZ(-110),22,18,4,'civil'],
+ ['ARCHITECTURE',archX(-59),archZ(-77),22,17,3,'architecture5'],
+ ['CIVIL ENGINEERING',archX(-59),archZ(-110),22,18,5,'civil'],
  ['CE LAB',ceLab.gate-ceLab.depth/2,ceLab.z,ceLab.depth,ceLab.span,4,'civilCourt'],
  ['URP',urp.x,urp.z,urp.w,urp.d,2,'urp'],
  ['ME & METROLOGY',(me.west+me.east)/2,(me.front+me.north)/2,me.east-me.west,me.front-me.north,me.floors,'metrology'],
@@ -267,7 +268,9 @@ export const buildings=[
  ['STUDENT SHOPS',hallX(-2.1),-296,12,6,1,'shops'],
  ['EAST TOWER',71.5,-300,10.6,13,10,'eastTower'],
  ['GATE TOWER',towerSite.x,towerSite.z,towerSite.w,towerSite.d,10,'westTower'],
- ['BUS GARAGE',-67,-11,13.4,14.2,1,'busGarage']
+ ['BUS GARAGE',-67,-11,13.4,14.2,1,'busGarage'],
+ // This street side continues behind the existing Civil garden.
+ ['CIVIL EAST',-69.62,-144.25,6.76,41.5,5,'civilEast']
 ]
 export const landmarks=[
  ['ENGINEERING OFFICE',-30,-51],['MAIN GATE',0,1],['SHAHEED MINAR',36,-9],['AUDITORIUM',72,-51],
@@ -285,8 +288,8 @@ const shots=[
  ['CENTRAL AVENUE',0,1.8,-13,0,4.8,-57,62],
  ['ADMINISTRATION',-1.55,1.89,-106.2,-3,4.02,-74,49,49],
  ['ACADEMIC TOWERS',3,41,-40,0,14,-101,58],
- ['ARCHITECTURE',archX(-41.8),1.72,archZ(-62.92),archX(-52.6),4.16,archZ(-78.25),54,54],
- ['CIVIL ENGINEERING',archX(-49),1.86,archZ(-92),archX(-59),4.6,archZ(-108),62],
+ ['ARCHITECTURE',-88,1.73,-124,-102,4.73,-132,60,60],
+ ['CIVIL ENGINEERING',-90,1.86,-153,-105,8,-167,67],
  ['POND',-5.71,2.14,pond.z,-22,.21,-160,60,60],
  ['WATER TOWER',-14.8,3,-217,waterTower.x,10,waterTower.z,58,58],
  ['ME & METROLOGY',17,24,-50,29,17,-96,58,58],
@@ -342,7 +345,7 @@ const shots=[
  ['EEE COURTYARD',68.7,1.74,-150.04,90,5.36,-146.7,56,56],
  ['EAST LOBBY',57.8,1.9,eastBlock.lobby,74,8,eastBlock.lobby,78,78],
  ['EAST ROAD WALK',57.2,1.735,-198,74.2,9.2,-202,69,69],
- ['GATE TOWER',-61,15,-24,-108,16.5,-45,68,68],
+ ['GATE TOWER',-78,2.2,-43.8,-107,14,-44,68,68],
  ['BUS GARAGE',-47.25,2.07,-5.81,-65,2.67,-11,62,62],
  ['WEST APPROACH',11.88,78,-44,-44,0,-46,69,69],
  ['POND SIDE',-31.25,78,-96.59,-67.24,-7.5,-133.94,69,69],
@@ -354,7 +357,8 @@ const shots=[
  ['POND BANK',-6,32,-144,-17,0,-185,65,65],
  ['ENGINEERING OFFICE',-39,1.75,-34.1,-30,5.4,-41,65,64],
  ['INSTITUTE BUILDING',26.1,2,-251,35,10,-278,64,62],
- ['FITTING SHOP',6,1.74,-350,18,3.52,-349.45,63,60]
+ ['FITTING SHOP',6,1.74,-350,18,3.52,-349.45,63,60],
+ ['CIVIL EAST',-85,1.74,-129,-73,7.8,-139,67,67]
 ]
 export const views=shots.map(([name,x,y,z,u,v,w,f,tourFov=69])=>
  [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f,tourFov])

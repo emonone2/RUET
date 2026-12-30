@@ -23,6 +23,8 @@ export function area(p,yaw=0){
  if(p.x>=-adminWest.far&&p.x<=-33.5&&p.z>=-74-adminBay.length&&p.z<=-62)return 'ADMINISTRATION · IPE'
  if(p.x>=-124&&p.x<=-84&&p.z<=-24&&p.z>=-64)return 'GATE TOWER'
  if(p.x<=-46&&p.x>=-76&&p.z<=-3&&p.z>=-19)return 'BUS GARAGE'
+ if(p.x>=-85&&p.x<=-66&&p.z<=-123&&p.z>=-165)return 'CIVIL EAST'
+ if(p.x>=-127&&p.x<=-74&&p.z<=-22&&p.z>=-62)return 'GATE TOWER'
  if(p.x<-8&&p.x>-43&&Math.abs(p.z+35)<4.6)return 'WEST APPROACH'
  if(p.x>=55&&p.x<97&&Math.abs(p.z-eee.z)<14)return p.x>eee.gate&&Math.abs(p.z-eee.z)<9?'EEE COURTYARD':'EEE'
  if(p.x>=56&&p.x<=93&&p.z< -86&&p.z>=-124)return 'CSE & ETE'
@@ -127,6 +129,11 @@ function draw(c){
    continue
   }
   c.fillRect(x-w/2,z-d/2,w,d)
+  if(type==='westTower'){
+   c.fillRect(x-w/2,z-d/2-2.32,w,2.32)
+   for(const s of [-1,1])c.fillRect(x+w/2,z+s*(d/2-3.5)-3.5,4,7)
+   c.fillRect(x+w/2,z-7.48,4.5,14.96)
+  }
   if(type==='cme'){
    c.fillStyle='#a8b7ac';c.fillRect(x-w/2,z-2.25,w,4.5)
    c.fillStyle='#e5caa0'
@@ -247,7 +254,7 @@ export function directory(visit,follow){
   const offsets={0:[-3,4],1:[-50,17],2:[38,-9],4:[-15,-24],5:[0,-80],6:[academicTower.x,academicTower.z],16:[61,-239],18:hallPoint(-44,-373),21:[60,-79],23:[39,-83],22:[89,-75],24:[0,-56],25:[1,-147],26:[15,-31],27:[-24,-261],28:hallPoint(9,-275),29:hallPoint(0,-389),30:[0,-173],31:[-36,-11],
    32:hallPoint(10,-252),33:hallPoint(7,-302),34:[0,-122],35:[48,-56],36:hallPoint(-9,-341),37:hallPoint(-45,-324),
    38:hallPoint(28,-281),39:hallPoint(32,-315),50:[-91,16],51:[16,-5],54:hallPoint(-20,-383),55:[67,-300],56:[48,-262],57:[30,-207],59:archPoint(-39,-99),
-   14:[69,-140],60:[58,-115],61:[91,-146],46:[82,-174],47:[92,-205],62:[67,-202],63:[50,-219],66:gateTurn,67:[-39,-132],68:[-76,-245],69:archPoint(-77,-94),70:archPoint(-34,-62),71:[20,-68],72:[-21,-86]}
+   14:[69,-140],60:[58,-115],61:[91,-146],46:[82,-174],47:[92,-205],62:[67,-202],63:[50,-219],66:gateTurn,67:[-39,-132],68:[-76,-245],69:archPoint(-77,-94),70:archPoint(-34,-62),71:[20,-68],72:[-21,-86],77:[-62,-122]}
   const [u,v]=offsets[i]||(match?match.slice(1,3):[x,z])
   const btn=document.createElement('button'),pin=document.createElement('button')
   const num=String(i+1).padStart(2,'0')

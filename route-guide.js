@@ -1,5 +1,5 @@
 import {atlasBounds} from './layout.js'
-import {routes} from './routes.js'
+import {routes,walkSpeed} from './routes.js'
 
 const $=id=>document.getElementById(id)
 const bn=n=>Math.round(n).toLocaleString('bn-BD')
@@ -76,11 +76,11 @@ export function guide(c,base,play){
    row.querySelector('div div').textContent=text
    row.querySelector('small').textContent=(estimate?'আনুমানিক · ':'')+ref
    const step=route.steps[i]
-   if(step.part){
+   if(step.part||route.id==='admin-civil'){
     const jump=document.createElement('button')
     jump.type='button'
-    jump.textContent='▶ পার্ট '+bn(i+1)+' থেকে দেখুন'
-    jump.onclick=()=>play(route,step.begin)
+    jump.textContent=step.part?'▶ পার্ট '+bn(i+1)+' থেকে দেখুন':'▶ এখান থেকে হাঁটুন'
+    jump.onclick=()=>play(route,step.begin??step.start/walkSpeed)
     row.lastElementChild.append(jump)
    }
    steps.append(row)
