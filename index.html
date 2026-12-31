@@ -3,6 +3,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="icon" href="art/icon.png">
 <title>RUET Rescue • Take Back the Campus</title>
+<script>
+// Phones get the game inside a page that keeps it in landscape.
+if(self===top&&location.protocol.startsWith('http')&&matchMedia('(pointer:coarse)').matches){window.leaving=true;location.replace('phone.html'+location.hash)}
+</script>
 <style>/*CSS*/</style>
 <body>
 <div id="still"></div>
@@ -143,6 +147,7 @@
 <script>
 // The menu opens at once. Links to a place wait behind the loading screen.
 if(location.hash.length<2){document.getElementById('load').hidden=true;document.getElementById('menu').hidden=false;document.body.dataset.mode='menu'}
+if(window.frameElement)addEventListener('click',e=>{if(!e.target.closest?.('#full'))parent.wide?.()},{once:true,capture:true})
 // A button pressed too early is remembered and runs when the game is ready.
 addEventListener('click',e=>{
  const b=e.target.closest?.('button');if(!b||document.body.classList.contains('ready'))return

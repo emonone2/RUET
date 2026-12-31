@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a1727">
+<link rel="icon" href="art/icon.png">
+<title>RUET Rescue • Take Back the Campus</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0a1727;touch-action:none}iframe{position:fixed;left:0;top:0;border:0;transform-origin:0 0}</style>
+<body>
+<script>
+// Phones always play in landscape. Browsers will not turn the screen by
+// themselves, so the game runs in a frame that is turned while the phone is
+// held upright. The first tap also asks for the whole screen (Android).
+if(!matchMedia('(pointer:coarse)').matches)location.replace('./'+location.hash)
+else{
+ const root=document.documentElement,frame=document.createElement('iframe')
+ frame.title='RUET Rescue';frame.allow='fullscreen; autoplay';frame.src='./'+location.hash
+ const fit=()=>{const w=innerWidth,h=innerHeight,up=h>w;frame.style.width=(up?h:w)+'px';frame.style.height=(up?w:h)+'px';frame.style.transform=up?'translateX('+w+'px) rotate(90deg)':''}
+ addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));fit()
+ window.wide=()=>root.requestFullscreen?.({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})
+ frame.onload=()=>frame.contentWindow.focus();document.body.append(frame)
+}
+</script>
+</body></html>

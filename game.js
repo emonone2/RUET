@@ -218,8 +218,10 @@ $('guide').onclick=()=>{
  popup('guide','CONTROLS','Clear the masked guards from each building, then hold E beside the students to untie them.<p></p>'+rows.map(([a,b])=>'<div>'+a+'<span>'+b+'</span></div>').join(''),'GOT IT')
 }
 $('sound').onclick=()=>{unlock();muted=!muted;$('sound').querySelector('use').setAttribute('href',muted?'#mute':'#vol');beep(600)}
-if(!document.fullscreenEnabled)$('full').hidden=true
-$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})
+// On a phone the page around the game takes the screen, see phone.html.
+const outer=window.frameElement?parent.document:document
+if(!outer.fullscreenEnabled)$('full').hidden=true
+$('full').onclick=()=>outer.fullscreenElement?outer.exitFullscreen():window.frameElement&&parent.wide?parent.wide():outer.documentElement.requestFullscreen().catch(()=>{})
 function change(n){view=(view+n+demo.length)%demo.length;$('place').textContent=demo[view][0];beep(470,.06)}
 function browse(n){
  heldUntil=t+25;shade=1;change(n)

@@ -112,6 +112,7 @@ Run `node render-test.mjs` after building to check WebGL shader compilation in C
 - `models.js` contains the weapon and quadcopters.
 - `game.js` handles rendering, input, HUD, sound and simulation.
 - `index.html` and `style.css` provide the interface. Rebuild after edits.
+- `phone.html` holds the game on phones and keeps it in landscape.
 - `bake.mjs` draws the pictures in `art/` that stand in while the game loads (guns, first view). Run it after changing either, then build.
 - `build.mjs` inlines Three.js, Barlow, Barlow Condensed, Noto Sans Bengali and their license notices.
 

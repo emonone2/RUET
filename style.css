@@ -531,3 +531,5 @@ article,#atlasPanel{background:linear-gradient(160deg,#122a44f7,#0a1828fa)}
 .ready .warm{opacity:0}.ready .warm b{animation:none}
 .wanted{animation:wanted .7s ease-in-out infinite alternate!important}
 @keyframes wanted{from{filter:brightness(1)}to{filter:brightness(1.75)}}
+/* Phones lying down: RUN sits clear of the trigger. */
+@media(max-height:480px){.touch #lens{top:22%}.touch #run{position:fixed;right:calc(2.3vw + 172px);bottom:21vh;width:54px;height:54px;min-width:0;padding:0;border-radius:50%}}

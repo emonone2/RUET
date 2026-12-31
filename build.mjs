@@ -26,9 +26,10 @@ const patient={name:'patient',setup(b){b.onLoad({filter:/three\.module\.js$/},({
 export const bundle=(entry,minify=true)=>build({...entry,plugins:[patient],bundle:true,minify,write:false,legalComments:'inline'})
 const result=await bundle({entryPoints:['game.js']})
 // Let the menu reach the screen before the game takes the processor.
-const later=js=>'(()=>{let on;const go=()=>{if(on)return;on=1;setTimeout(()=>{'+js+'\n})};try{new PerformanceObserver(go).observe({type:"paint",buffered:true})}catch{}setTimeout(go,document.hidden?50:1500)})()'
+const later=js=>'(()=>{if(window.leaving)return;let on;const go=()=>{if(on)return;on=1;setTimeout(()=>{'+js+'\n})};try{new PerformanceObserver(go).observe({type:"paint",buffered:true})}catch{}setTimeout(go,document.hidden?50:1500)})()'
 const licenses=['three/LICENSE',...fonts.map(([,pkg])=>'@fontsource/'+pkg+'/LICENSE')].map(f=>read('node_modules/'+f,'utf8')).join('\n')
 mkdirSync('docs',{recursive:true})
 // Pictures travel inside the page, so it stays a single file.
 const art=text=>text.replace(/art\/([\w-]+)\.(webp|png)/g,(f,name,type)=>'data:image/'+type+';base64,'+read(f).toString('base64'))
 writeFileSync('docs/index.html',art(read('index.html','utf8')).replace('/*CSS*/',()=>art(read('style.css','utf8'))).replace('/*FONTS*/',()=>faces).replace('/*JS*/',()=>later(result.outputFiles[0].text))+'<!--\n'+licenses+'\n-->')
+writeFileSync('docs/phone.html',art(read('phone.html','utf8')))

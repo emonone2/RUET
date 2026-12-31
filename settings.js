@@ -11,13 +11,15 @@ export const presets={
 export const levels=Object.keys(presets)
 const defaults={
  quality:'auto',scale:100,shadows:'on',ao:'on',effects:'on',distance:100,particles:'on',fps:'off',
- time:'day',weather:'clear',cinematic:'on',
+ time:'evening',look:1,weather:'clear',cinematic:'on',
  fov:0,sensitivity:100,invert:'off',ammo:'unlimited',shake:'on',gun:0,
  volume:80,music:55
 }
 const key='ruet-skyguard'
 function read(){try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}}
 const stored=read()
+// Evening became the opening light; visits saved before that move over once.
+if(!stored.look)delete stored.time
 export const fresh=!stored.quality
 export const settings={...defaults}
 for(const [name,value] of Object.entries(stored))

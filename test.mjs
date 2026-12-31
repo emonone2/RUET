@@ -139,7 +139,9 @@ try{
   pick('time','cycle');for(let i=0;i<2000;i++){air.update(.1,worldCamera);if(!Number.isFinite(world.sun.intensity)){check(false,'day cycle');break}}
   pick('weather','rain');pick('weather','mist');click('resetOptions')
   for(let i=0;i<40;i++)air.update(.1,worldCamera)
-  check(settings.time==='day'&&Math.abs(world.sun.intensity-2.57)<1e-6&&world.sunFrom.distanceTo({x:59,y:91,z:64})<1e-6,'reset returns to day')
+  check(settings.time==='evening'&&Math.abs(world.sun.intensity-2.7)<1e-6&&world.sunFrom.distanceTo({x:-98,y:38,z:52})<1e-6,'reset returns to evening')
+  pick('time','day');for(let i=0;i<40;i++)air.update(.1,worldCamera)
+  check(Math.abs(world.sun.intensity-2.57)<1e-6&&world.sunFrom.distanceTo({x:59,y:91,z:64})<1e-6,'day light')
   pick('quality','low');key('Escape');check(get().state==='menu','settings close')
   click('zoomIn');for(let i=0;i<60;i++)step(1/60)
   check(Math.abs(get().lens-1.25)<.02,'menu zoom');click('zoomValue');for(let i=0;i<90;i++)step(1/60)
