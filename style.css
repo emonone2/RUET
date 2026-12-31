@@ -533,3 +533,7 @@ article,#atlasPanel{background:linear-gradient(160deg,#122a44f7,#0a1828fa)}
 @keyframes wanted{from{filter:brightness(1)}to{filter:brightness(1.75)}}
 /* Phones lying down: RUN sits clear of the trigger. */
 @media(max-height:480px){.touch #lens{top:22%}.touch #run{position:fixed;right:calc(2.3vw + 172px);bottom:21vh;width:54px;height:54px;min-width:0;padding:0;border-radius:50%}}
+#aim{right:calc(5% + 50px);bottom:calc(21% + 90px);width:64px;height:64px;min-width:0;padding:0;border:2px solid #fffa;border-radius:50%;background:#101d314f;display:grid;place-content:center;justify-items:center;gap:0;font-size:10px;letter-spacing:.06em}
+#aim svg{width:26px;height:26px}#aim[aria-pressed=true]{background:var(--hot);border-color:#fff}
+#hud:has(#combat[hidden]) #aim{display:none}
+@media(max-height:475px){#aim{right:calc(5% + 38px);bottom:calc(21% + 74px);width:56px;height:56px}#aim svg{width:22px;height:22px}}

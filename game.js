@@ -204,7 +204,7 @@ function toggleTorch(){torch=!torch;$('torch').setAttribute('aria-pressed',torch
 $('torch').onclick=toggleTorch
 function toggleAmmo(){panel.set('ammo',settings.ammo==='unlimited'?'magazine':'unlimited');say(settings.ammo==='unlimited'?'UNLIMITED AMMO':'MAGAZINE  •  RELOAD WITH R',1.6)}
 $('endless').onclick=toggleAmmo
-$('run').onclick=()=>{runToggle=!runToggle;$('run').setAttribute('aria-pressed',runToggle)}
+$('run').onclick=()=>{runToggle=!runToggle;if(runToggle)ads=false;$('run').setAttribute('aria-pressed',runToggle)}
 window.addEventListener('pointermove',e=>{pointer[0]=e.clientX/innerWidth*2-1;pointer[1]=e.clientY/innerHeight*2-1})
 $('menu').addEventListener('pointerover',e=>{
  const b=e.target.closest('button');if(b&&e.pointerType==='mouse'&&!b.contains(e.relatedTarget))beep(1150,.028,.012,900)
@@ -213,7 +213,7 @@ $('menu').addEventListener('pointerover',e=>{
 for(const type of ['pointerdown','keydown'])window.addEventListener(type,()=>unlock(),{once:true})
 $('guide').onclick=()=>{
  from=state
- const rows=touch?[['Move','Left joystick'],['Look','Swipe right side'],['Fire / reload','Target / R'],['Run','RUN'],['Unlimited ammo','∞'],['Fly up / down','↑ / ↓'],['Change gun','Tap a gun'],['Zoom','+ / −']]:
+ const rows=touch?[['Move','Left joystick'],['Look','Swipe right side'],['Fire / reload','Target / R'],['Aim','AIM, tap again to lower'],['Run','RUN'],['Unlimited ammo','∞'],['Fly up / down','↑ / ↓'],['Change gun','Tap a gun'],['Zoom','+ / −']]:
  [['Move','W A S D'],['Run','Hold Shift + W'],['Look','Mouse / drag / arrows'],['Fire / aim','Left / right click'],['Reload / jump','R / Space'],['Unlimited ammo','U'],['Change gun','1 – 6 / Q'],['Look at the gun','F'],['Free students / travel','Hold E / T'],['Fly up / down','Space / C'],['Zoom','Wheel or + / −'],['Torch','L'],['Pause','Esc / P']]
  popup('guide','CONTROLS','Clear the masked guards from each building, then hold E beside the students to untie them.<p></p>'+rows.map(([a,b])=>'<div>'+a+'<span>'+b+'</span></div>').join(''),'GOT IT')
 }
@@ -466,7 +466,13 @@ hold('action',(v,e)=>{
   fireDrag=v?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
  }
 })
-$('action').onpointermove=e=>{
+// A tap brings the sight up and the next one lowers it, so the thumb is free to
+// steer and fire. Dragging from the button steers as well.
+hold('aim',(v,e)=>{
+ if(v&&!tour){ads=!ads;if(ads)runToggle=false,$('run').setAttribute('aria-pressed',false)}
+ fireDrag=v?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
+})
+$('aim').onpointermove=$('action').onpointermove=e=>{
  if(state==='run'&&e.pointerId===fireDrag?.id){
   turn(e.clientX-fireDrag.x,e.clientY-fireDrag.y)
   fireDrag.x=e.clientX;fireDrag.y=e.clientY
@@ -745,6 +751,7 @@ function pace(ms){
 const forge=landing($('menu'))
 const focus=new V(),veil=$('veil'),lensText=[$('zoomValue'),$('lensValue')]
 function readouts(){
+ if(touch&&$('aim').getAttribute('aria-pressed')!==String(ads))$('aim').setAttribute('aria-pressed',ads)
  const o=Math.round(shade*50)/50,words=lens.toFixed(1)+'×'
  if(veil.style.opacity!==String(o))veil.style.opacity=o
  for(const e of lensText)if(e.textContent!==words)e.textContent=words
