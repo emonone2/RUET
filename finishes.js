@@ -265,9 +265,12 @@ export function finishes(texture,special,lite,clock){
     ${street?`
      float v=abs(g.x);
      float track=min(min(abs(v-3.2),abs(v-5.05)),abs(v-7.45));
-     float entrance=step(-41.,g.y)*step(g.y,5.5)*step(v,9.1);
+     // Worn concrete covers the whole forecourt and fades out along the west road.
+     float mouth=smoothstep(-24.,-8.,g.y)*step(v,20.);
+     float across=mix(step(v,9.1),1.-smoothstep(7.,13.,v),step(g.x,0.));
+     float entrance=step(-41.,g.y)*(1.-smoothstep(4.7,6.9,g.y))*max(across,mouth);
      float grit=texture2D(stone,g.yx*.12).r;
-     float dust=smoothstep(7.3,9.,v+grit-.71)*entrance;
+     float dust=smoothstep(7.3,9.,v+grit-.71)*(1.-smoothstep(9.,11.5,v))*entrance;
      diffuseColor.rgb*=1.-.14*(1.-smoothstep(.04,.74,track))*entrance;
      diffuseColor.rgb+=vec3(.112,.077,.042)*dust;
      float cseLane=smoothstep(48.,66.,g.x)*(1.-smoothstep(1.75,3.2,abs(g.y+82.)));
@@ -278,11 +281,14 @@ export function finishes(texture,special,lite,clock){
      float hallX=g.x-(${hallOffset.toFixed(1)});
      float hallAxis=9.+5.*smoothstep(-299.,-283.,g.y);
      float fieldLane=(1.-smoothstep(3.6,5.1,abs(hallX-hallAxis)))*smoothstep(-431.,-414.,g.y)*(1.-smoothstep(-254.,-247.,g.y));
-     float site=(1.-smoothstep(3.4,5.,abs(g.x)))*smoothstep(-147.,-124.,g.y)*(1.-smoothstep(-81.,-70.,g.y));
+     // The drive beside Administration carries the same sand off the avenue.
+     float front=(1.-smoothstep(3.7,4.4,abs(g.y+91.)))*step(g.x,-3.)*smoothstep(-22.,-17.,g.x);
+     front=max(front,step(g.x,-3.)*step(-8.6,g.x)*step(g.y,-89.)*smoothstep(-112.,-109.5,g.y));
+     float site=max(front,(1.-smoothstep(3.4,5.,abs(g.x)))*smoothstep(-147.,-124.,g.y)*(1.-smoothstep(-81.,-70.,g.y)));
      float eastBend=smoothstep(31.,43.,g.x)*(1.-smoothstep(55.,61.,g.x))*smoothstep(-75.,-68.,g.y)*(1.-smoothstep(-44.,-38.,g.y));
      float sand=max(max(site,eastBend),smoothstep(11.,18.,hallX)*(1.-smoothstep(31.,41.,hallX))*(1.-smoothstep(2.,3.6,abs(g.y+305.))));
      diffuseColor.rgb+=sand*vec3(.26,.192,.145)*(.58+grit*.92);
-     float drive=step(-261.,g.y)*(1.-smoothstep(-42.,-12.,g.y))*(1.-smoothstep(3.65,4.54,v));
+     float drive=max(front,step(-261.,g.y)*(1.-smoothstep(-42.,-12.,g.y))*(1.-smoothstep(3.65,4.54,v)));
      float wear=max(max(fieldLane,sand),max(drive,entrance));
      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.51+vec3(.32,.265,.224)*(.53+.68*grit),.83*wear);
      float driveway=smoothstep(-69.,-57.,g.y)*(1.-smoothstep(-35.,-17.,g.y))*(1.-smoothstep(7.,12.,v));
@@ -341,7 +347,7 @@ export function finishes(texture,special,lite,clock){
   }
  }
  groundShading(road,true);groundShading(lawn,false)
- return {panorama,generic,fittings,busWindow,vehicleGlass,surface,mosaic,marble,pavers,terrace,render,trunk,road,lawn,bowWindow,windowBox,
+ return {masonry,slabs,skyline,bark,panorama,generic,fittings,busWindow,vehicleGlass,surface,mosaic,marble,pavers,terrace,render,trunk,road,lawn,bowWindow,windowBox,
   walkway:new T.MeshLambertMaterial({map:path}),stoneMap,
   textured:g=>g!==generic&&g!==render}
 }

@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="icon" href="data:,">
-<title>RUET Skyguard • Campus Defense</title>
+<link rel="icon" href="art/icon.png">
+<title>RUET Rescue • Take Back the Campus</title>
 <style>/*CSS*/</style>
 <body>
+<div id="still"></div>
 <canvas id="scene"></canvas>
 <div id="overview" hidden></div>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
@@ -16,45 +17,87 @@
 <symbol id="plane" viewBox="0 0 24 24"><path d="M3 10l18-7-7 18-3-8zM11 13 21 3"/></symbol>
 <symbol id="pin" viewBox="0 0 24 24"><path d="M12 22S5 15 5 10a7 7 0 1 1 14 0c0 5-7 12-7 12"/><circle cx="12" cy="10" r="2"/></symbol>
 <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M4 6h9m5 0h2M4 12h2m5 0h9M4 18h9m5 0h2"/><circle cx="15.5" cy="6" r="2.3"/><circle cx="8.5" cy="12" r="2.3"/><circle cx="15.5" cy="18" r="2.3"/></symbol>
+<symbol id="steps" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="5" r="2.2"/><path d="M7.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/></symbol>
+<symbol id="sunrise" viewBox="0 0 24 24"><path d="M2 19h20M6.5 15a5.5 5.5 0 0 1 11 0M12 3v4M9.5 5.2 12 2.8l2.5 2.4M3.6 9.5l2 1.6m14.8-1.6-2 1.6"/></symbol>
+<symbol id="noon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2.6m0 14.8V22M2 12h2.6m14.8 0H22M5 5l1.8 1.8m10.4 10.4L19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></symbol>
+<symbol id="dusk" viewBox="0 0 24 24"><path d="M2 19h20M6.5 15a5.5 5.5 0 0 1 11 0M12 2.8v4M9.5 4.8 12 7.2l2.5-2.4M3.6 9.5l2 1.6m14.8-1.6-2 1.6"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5zM17 3v4m2-2h-4"/></symbol>
+<symbol id="beam" viewBox="0 0 24 24"><path d="M3 9.5h8l4-3v11l-4-3H3zM18.5 8l2.5-1.5M19 12h3m-3.5 4 2.5 1.5"/></symbol>
 </svg>
+<div id="veil"></div>
 <section id="menu" hidden>
+<canvas id="sky"></canvas>
+<div class="slab"></div>
+<h1 class="hero mech" aria-label="RUET Rescue"><i class="ring"></i><i class="still"></i><span class="warm"><span class="track"><i></i><b></b></span><span lang="bn">ক্যাম্পাস তৈরি হচ্ছে…</span></span></h1>
+<canvas id="emblem"></canvas>
+<canvas id="sparks"></canvas>
 <header>
-<div class="mark"><svg viewBox="0 0 58 46" fill="currentColor" stroke="none"><path d="M0 4h13l16 20L45 4h13L29 41z"/><path d="M20 4h18l-9 11zM4 19l11 6 9 12-13-7zM54 19l-11 6-9 12 13-7z" fill="var(--hot)"/></svg>CAMPUS DEFENSE</div>
 </header>
 <main>
-<div class="tag"><i></i> FIRST PERSON SHOOTER</div>
-<h1>RUET<span class="bars"></span><br>SKYGUARD</h1>
+<div class="tag"><i></i> TAKE BACK THE CAMPUS</div>
+<p class="motto" lang="bn">৮টা ভবন। বন্দী ছাত্র। <br><b>ভরসা শুধু আপনি।</b></p>
+<div id="record"><span>MISSION <b id="stage"></b></span><span>AMMO <b id="supply"></b></span></div>
 <div class="acts">
-<button id="play" class="primary"><svg viewBox="0 0 22 24" fill="currentColor" stroke="none"><path d="M4 2l16 10L4 22z"/></svg>PLAY NOW</button>
-<button id="tour"><svg><use href="#plane"/></svg>EXPLORE</button>
+<button id="rescue" class="primary"><svg viewBox="0 0 22 24" fill="currentColor" stroke="none"><path d="M4 2l16 10L4 22z"/></svg><span>RESCUE MISSION<small lang="bn" id="rescueNext">বন্দী ছাত্রদের মুক্ত করুন</small></span></button>
+<button id="play"><svg><use href="#target"/></svg><span>FREE ROAM<small lang="bn">মিশন ছাড়া ইচ্ছেমতো ঘুরুন</small></span></button>
+<button id="tour"><svg><use href="#plane"/></svg><span>EXPLORE<small lang="bn">ক্যাম্পাস ঘুরে দেখুন</small></span></button>
+<button id="walks"><svg><use href="#steps"/></svg><span>GUIDED WALKS<small lang="bn">ভিডিওর পথ ধরে হাঁটা</small></span></button>
+<button id="menuSettings"><svg><use href="#gear"/></svg><span>SETTINGS<small lang="bn">গ্রাফিক্স, শব্দ ও কন্ট্রোল</small></span></button>
 </div>
 </main>
-<footer><div><svg><use href="#pin"/></svg>RAJSHAHI, BANGLADESH</div>
+<footer>
+<div id="quick">
+<div class="set" id="quickQuality" role="group" aria-label="Graphics quality"><em>GRAPHICS</em><button data-set="quality" data-value="auto" aria-pressed="false">AUTO</button><button data-set="quality" data-value="low" aria-pressed="false">LOW</button><button data-set="quality" data-value="medium" aria-pressed="false">MEDIUM</button><button data-set="quality" data-value="high" aria-pressed="false">HIGH</button><button data-set="quality" data-value="max" aria-pressed="false">MAX</button><button data-set="quality" data-value="ultra" aria-pressed="false">ULTRA</button></div>
+<div class="set" role="group" aria-label="Time of day"><em>TIME</em><button data-set="time" data-value="morning" aria-pressed="false" title="Morning" aria-label="Morning"><svg><use href="#sunrise"/></svg></button><button data-set="time" data-value="day" aria-pressed="false" title="Day" aria-label="Day"><svg><use href="#noon"/></svg></button><button data-set="time" data-value="evening" aria-pressed="false" title="Evening" aria-label="Evening"><svg><use href="#dusk"/></svg></button><button data-set="time" data-value="night" aria-pressed="false" title="Night" aria-label="Night"><svg><use href="#moon"/></svg></button></div>
+<div class="set" role="group" aria-label="Zoom"><em>ZOOM</em><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomValue" title="Reset zoom">1.0×</button><button id="zoomIn" aria-label="Zoom in">+</button></div>
+</div>
 <div class="views"><span id="place"></span><button id="prev" aria-label="Previous view">‹</button><button id="next" aria-label="Next view">›</button></div>
 </footer>
 </section>
 <nav id="tools" hidden>
 <button id="openMap" title="Campus map (M)" aria-label="Campus map"><svg><use href="#fold"/></svg></button>
 <button id="guide" title="Controls" aria-label="Controls"><svg><use href="#help"/></svg></button>
+<button id="openSettings" title="Settings" aria-label="Settings"><svg><use href="#gear"/></svg></button>
 <button id="sound" title="Sound" aria-label="Toggle sound"><svg><use href="#vol"/></svg></button>
 <button id="full" title="Fullscreen" aria-label="Fullscreen"><svg><use href="#expand"/></svg></button>
 </nav>
 <div id="hud" hidden>
-<div id="hurt"></div>
 <div id="radarBox"><canvas id="radar" width="260" height="260"></canvas><div id="zone"></div></div>
 <div id="status"></div>
 <button id="tourMap" aria-label="Campus map"><svg><use href="#fold"/></svg> MAP</button>
 <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M8 5v14m8-14v14"/></svg></button>
+<div id="lens"><button id="closer" aria-label="Zoom in">+</button><button id="lensValue" title="Reset zoom">1.0×</button><button id="wider" aria-label="Zoom out">−</button><button id="torch" title="Torch (L)" aria-label="Torch" aria-pressed="false" hidden><svg><use href="#beam"/></svg></button><button id="endless" title="Unlimited ammo (U)" aria-label="Unlimited ammo">∞</button><button id="run" aria-label="Run" aria-pressed="false">RUN</button></div>
 <div id="combat">
-<div id="reticle"><b></b></div><div id="hit">╳</div>
-<div id="health"><span>✚</span> <strong id="hp"></strong><div><i id="meter"></i></div></div>
-<div id="gun"><small>VX-24 &nbsp; / &nbsp; AUTO</small><strong id="rounds"></strong> / 24</div>
+<div id="scope" hidden><i></i><b></b></div>
+<div id="reticle"><b></b></div>
+<div id="rack"><img src="art/gun-0.webp"><img src="art/gun-1.webp"><img src="art/gun-2.webp"><img src="art/gun-3.webp"><img src="art/gun-4.webp"><img src="art/gun-5.webp"></div>
+<div id="stamina">STAMINA<div><i id="meter"></i></div></div>
+<div id="gun"><small></small><strong id="rounds"></strong><span id="clip"> / 24</span></div>
 <div id="info"></div></div>
 <button id="seat" hidden></button>
 <div id="notice"></div>
+<div id="quest" lang="bn" hidden>
+<div id="objective"><b></b><span></span><i id="pips"></i></div>
+<div id="marker"><i></i><span></span></div>
+<div id="vital">HEALTH<div><i id="life"></i></div></div>
+<div id="wounds"></div><div id="wound"><i></i></div>
+<div id="hitmark"></div>
+<button id="untie" hidden><i></i><span></span></button>
+<button id="travel" hidden></button>
+</div>
 <div id="touch"><div id="stick"><i></i></div><button id="action"><svg><use href="#target"/></svg></button><button id="extra">R</button></div>
 </div>
-<div id="modal" hidden><article><div class="tag"><i></i>RUET SKYGUARD</div><h2></h2><div id="detail"></div><button class="primary" id="resume"></button><button id="back">MAIN MENU</button></article></div>
+<div id="modal" hidden><article><div class="tag"><i></i>RUET RESCUE</div><h2></h2><div id="detail"></div><button class="primary" id="resume"></button><button id="pauseSettings" hidden>SETTINGS</button><button id="fromFirst" lang="bn" hidden>প্রথম মিশন থেকে শুরু</button><button id="back">MAIN MENU</button></article></div>
+<div id="settings" role="dialog" aria-label="Settings" hidden>
+<div class="tag"><i></i>RUET RESCUE</div>
+<h2>SETTINGS</h2>
+<button id="closeSettings" aria-label="Close settings">×</button>
+<div id="optionTabs" role="tablist"></div>
+<div id="optionRows"></div>
+<div id="optionEnd"><button id="resetOptions">RESET ALL</button><span lang="bn">সব পরিবর্তন সাথে সাথে save হয়</span></div>
+</div>
+<div id="fps" hidden></div>
 <div id="directory" hidden>
 <div id="atlasPanel">
 <div id="plot"><canvas id="atlas" width="1120" height="2120"></canvas><span>↑ N</span><button id="zoomRoad" aria-expanded="false" aria-label="পথের ম্যাপ বড় করুন" hidden>⛶</button></div>
@@ -91,6 +134,21 @@
 </div>
 <button id="closeMap" aria-label="Close map">×</button>
 </div></div>
-<div id="load">LOADING CAMPUS…</div>
+<div id="load"><div class="boot">
+<div class="mech" role="img" aria-label="RUET Rescue"><i class="still"></i><i class="sheen"></i></div>
+<div class="track"><i></i><b></b></div>
+<div id="loadText">STARTING</div>
+<p lang="bn">Shift চেপে সামনে হাঁটলে দৌড়াবেন। দম ফুরালে একটু হেঁটে নিন।</p>
+</div></div>
+<script>
+// The menu opens at once. Links to a place wait behind the loading screen.
+if(location.hash.length<2){document.getElementById('load').hidden=true;document.getElementById('menu').hidden=false;document.body.dataset.mode='menu'}
+// A button pressed too early is remembered and runs when the game is ready.
+addEventListener('click',e=>{
+ const b=e.target.closest?.('button');if(!b||document.body.classList.contains('ready'))return
+ e.stopImmediatePropagation();window.wanted?.classList.remove('wanted');window.wanted=b;b.classList.add('wanted')
+},true)
+</script>
+<style>/*FONTS*/</style>
 <script>/*JS*/</script>
 </body></html>

@@ -8,17 +8,17 @@ const east=Math.PI/2
 
 function civilFront(kit){
  const {box,label,block,panel,rod,add,round,finish}=kit
- const g=ceLab.gate
+ const g=ceLab.gate,e=g,dz=ceLab.z+17.05+144.65
  // Four lines of raised metal letters on the southeast end wall.
- box(white,g+.06,4.41,-144.65,.17,2.1,5.98)
+ box(white,e+.06,4.41,-144.65+dz,.17,2.1,5.98)
  for(const [i,s] of ['একাডেমিক ভবন - ৪','Academic Building - 4','পুরকৌশল বিভাগ','Department of Civil Engineering'].entries()){
   const h=5.15-.48*i,w=[3,3.63,2.44,5.56][i]
-  label(g+.16,h-.038,-144.61,w,.46,s,'#433b35',east)
-  label(g+.18,h,-144.65,w,.46,s,'#fef6df',east)
+  label(e+.16,h-.038,-144.61+dz,w,.46,s,'#433b35',east)
+  label(e+.18,h,-144.65+dz,w,.46,s,'#fef6df',east)
  }
- for(let i=0;i<6;i++)box(iron,g+.1,3.47,-142.12-i*.97,.16,.117,.82)
+ for(let i=0;i<6;i++)box(iron,e+.1,3.47,-142.12+dz-i*.97,.16,.117,.82)
  // Low sign wall and its stepped flower trough sit south of the gate.
- const z=-149.29
+ const z=ceLab.z+4.95
  box(white,g+.19,1.02,z,.46,1.93,4.18)
  for(const y of [.13,.44,1.93])box(white,g+.25,y,z,.58,.135,4.25)
  for(const j of [-1,0,1])box(oxblood,g+.44,.28,z+j*1.38,.1,.16,1.27)
@@ -34,15 +34,11 @@ function civilFront(kit){
  block(g+.43,z,1.06,4.18,2)
  for(let i=0;i<18;i++)for(let j=-1;j<=1;j++)
   add(kit.leaf,[0x5c802a,0x9ab745,0xd4ca62][i%3],g+.67,.9+.04*Math.sin(i),z-1.97+i*.23,.076,.213,.065,j*.69,.5,i)
- for(let i=0;i<4;i++)motorcycle(kit,-53.4-i*1.57,-146.47,.17,i%2?red:iron,i<2)
- motorcycle(kit,g+.68,-143.66,.12,0x8c1917)
- add(round,0x2460ac,g+.6,.53,-146.41,.31,1,.31)
- box(0x173a61,g+.6,1,-146.41,.61,.09,.61)
- block(g+.6,-146.41,.62,.61,1.04)
- // Bare earth lane along the return and the parking opposite the sign.
- add(finish.render,0xcbaa89,-61,.014,-137.4,22.3,.041,2.7)
- for(const [i,color] of [0x2b2a32,white,0x445054].entries())
-  car(kit,-55.3-i*3.22,-132.85,-.25,color)
+ motorcycle(kit,e+.68,-143.66+dz,.12,0x8c1917)
+ add(round,0x2460ac,e+.6,.53,-146.41+dz,.31,1,.31)
+ box(0x173a61,e+.6,1,-146.41+dz,.61,.09,.61)
+ block(e+.6,-146.41+dz,.62,.61,1.04)
+ // Parking opposite the sign.
  car(kit,-41.72,-143.4,-.5,0x252a33)
  for(let i=0;i<2;i++)motorcycle(kit,-41.7-i*1.35,-157.15,.56,i?red:iron)
  // Raised brick tree seat, green metal cages and lamp poles behind the gate.

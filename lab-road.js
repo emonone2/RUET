@@ -6,7 +6,7 @@ const steel=0x655e55,glass=0x32424b,cement=0xb5b3ab,pale=0xd7d9d4
 
 // Sloping, overlapping sheets with horizontal ribs. A gap on the east
 // opens across the drive into the unfinished tower.
-function sheets({box,block},x,z,end,turn=false,dark=false){
+function sheets({box,block,group},x,z,end,turn=false,dark=false){
  const count=Math.ceil(Math.abs(end-(turn?x:z))/2.65)
  const step=(end-(turn?x:z))/count
  for(let j=0;j<count;j++){
@@ -14,10 +14,12 @@ function sheets({box,block},x,z,end,turn=false,dark=false){
   const length=Math.abs(step)+.024,h=1.76+.071*cos(j*3.6)
   const tone=dark?[0x716c65,0x898781,0x777773]:[0xb7b0a5,0xc9c7c1,0xaba39d,0x9b9083]
   const panel=(c,y,t,l,b)=>box(c,u,y,v,turn?l:b,t,turn?b:l)
+  group('tin',()=>{
   panel(tone[j%tone.length],h/2,h,length,.069)
   for(let i=0;i<17;i++)panel(i===2&&j%4===0?0x906448:dark?0x5e5b57:0x807870,h*(i+.37)/17,.044,length,.102)
-  box(steel,u-(turn?step/2:0),h*.56,v-(turn?0:step/2),.129,h*1.13,.126)
   block(u,v,turn?length:.13,turn?.13:length,h)
+  })
+  box(steel,u-(turn?step/2:0),h*.56,v-(turn?0:step/2),.129,h*1.13,.126)
  }
 }
 function channel({box},...points){
@@ -126,8 +128,8 @@ function flatbed({box,block,add,round,shadeSpots,vehicleWindow},x,z){
 }
 export function labRoad(kit){
  for(const row of labSheds)lowBlock(kit,...row)
- parkedBus(kit,93.36,-254.1)
- flatbed(kit,30.82,-245.46)
+ kit.group('bus',()=>parkedBus(kit,93.36,-254.1))
+ kit.group('car',()=>flatbed(kit,30.82,-246.6))
  const {box,block,add,stone,cyl,round,rod,label,panel,shadeSpots}=kit
  // West side of the road opposite CSE, behind the wall returning from the red hut.
  sheets(kit,54.02,-72,-128.96)
@@ -166,7 +168,7 @@ export function labRoad(kit){
   box(cement,62.95,.21,-130.98+s*.98,2.12,.46,.14)
   box(cement,62.95+s*.99,.21,-130.98,.14,.46,2.02)
  }
- rickshaw(kit,70.95,-129.31,1.56,0x236451)
+ rickshaw(kit,71.15,-129.2,1.56,0x236451)
  car(kit,39.61,-141.5,1.54,0x666668)
  box(0x393733,46,1.68,-144.1,3.06,3.33,.17)
  box(0x9b978a,46,.096,-143.15,3.3,.27,1.72,.132)
@@ -226,6 +228,6 @@ export function labRoad(kit){
  box(pale,35.31,3.06,-258.7,10.64,.26,1.99)
  box(0x9a503f,35.31,3.22,-258.7,10.72,.091,2.04)
  for(let i=0;i<4;i++)box(0xb0a397,45.41,.05+i*.08,-256.81-i*.31,5.33,.13,.36)
- motorcycle(kit,57.45,-256.96,1.21,0x732634)
+ motorcycle(kit,57.2,-256.96,1.21,0x732634)
  shadeSpots.push([35.4,-258,14,5])
 }

@@ -1,10 +1,12 @@
 import {hallX,westEdge,boundary} from './hall-district.js'
-import {archX,archZ,archPoint,towerPlant,inGroveCourt,inPark,keepClear} from './arch-site.js'
+import {archX,archZ,archPoint,towerPlant,inGroveCourt,inPark,keepClear,openStrip,inSouthGrove,westRoad,westLawn} from './arch-site.js'
 import {inYard} from './tin-fence.js'
+import {median} from './gate-walk.js'
 import {courtTreeBase} from './low-cg.js'
 import {foliage} from './foliage.js'
 import * as T from 'three'
-import {cmeTrees,labTrees,bankTrees,studio,ziaHall,ceLab,eee,pond,parkingTrees,court,buildings,roads,views} from './layout.js'
+import {cmeTrees,labTrees,bankTrees,soilTrees,lawnTrees,officeTrees,garageTrees,inGarageYard,onAdminDrive,onTowerApron,onOfficeDrive,civilWalk,studio,ziaHall,ceLab,eee,pond,parkingTrees,court,buildings,roads,formerRoads,newRoads,inCentralField,sportsCentre,fittingShop,views} from './layout.js'
+import {nearAdda,addaGarden,underCanopy} from './charu-adda.js'
 const {PI,sin,cos,hypot}=Math
 
 export function plant(kit){
@@ -67,7 +69,19 @@ export function plant(kit){
   add(blossom,c,x,y,z,.122,.127,.122,rx,ry)
   add(stone,0xffba3c,x,y+.013,z,.039,.04,.039)
  }
- function tree(x,z,size=1,kind='shade'){
+ // Cleared plants draw nothing but use up the same random numbers, so the
+ // trees around them do not move.
+ function unseen(place){
+  const live=[add,rod,block],n=shadeSpots.length
+  add=rod=block=()=>{}
+  place();shadeSpots.length=n;[add,rod,block]=live
+ }
+ // The central field, Charu Adda and the two buildings beside it stay clear.
+ const onPlot=(x,z,{x:a,z:b,w,d},m)=>Math.abs(x-a)<w/2+m&&Math.abs(z-b)<d/2+m
+ const bare=(x,z,m=2.4)=>inGarageYard(x,z,m)||onAdminDrive(x,z,Math.min(m,.4))||onTowerApron(x,z,Math.min(m,1.1))||onOfficeDrive(x,z,Math.min(m,.6))||inCentralField(x,z,m/2)||nearAdda(x,z)||onPlot(x,z,sportsCentre,m)&&z<-311||onPlot(x,z,fittingShop,m+.6)
+ const clearing=(plant,m)=>(x,z,...rest)=>bare(x,z,m)?unseen(()=>plant(x,z,...rest)):plant(x,z,...rest)
+ const tree=clearing(growTree),palm=clearing(growPalm),pine=clearing(growPine),hedge=clearing(growHedge,.4),shrub=clearing(growShrub,.4)
+ function growTree(x,z,size=1,kind='shade'){
   const gold=kind==='gold',painted=gold||kind==='whitewash'
   const lean=kind==='whitewash'?2.42:gold?-.72:0
   const far=kind==='far',flower=kind==='flower',marked=kind==='marked'||kind==='court'||painted
@@ -144,7 +158,7 @@ export function plant(kit){
    }
   }
  }
- function palm(x,z,h,scale=1){
+ function growPalm(x,z,h,scale=1){
   const lean=rand()-.5
   wood(0x947859,[x,0,z],[x+lean,h,z],.185*scale);block(x,z,.39,.39,h)
   shadeSpots.push([x,z,4,4])
@@ -156,7 +170,7 @@ export function plant(kit){
   for(let i=1;i<15;i++)add(kit.cyl,0x967952,x+lean*i/15,h*i/15,z,(.236-i*.004)*scale,.059*scale,(.236-i*.004)*scale)
   for(let i=0;i<4;i++)add(leaf,0x997732,x+lean+.32*cos(i*2),h-.4,z+.32*sin(i*2),.21,.25,.2)
  }
- function pine(x,z,h){
+ function growPine(x,z,h){
   const tilt=z===-49.35?1.31:0
   wood(0x795e46,[x,0,z],[x+tilt,h*.921,z],.14);block(x,z,.29,.29,h)
   for(let i=0;i<12;i++){
@@ -169,7 +183,7 @@ export function plant(kit){
    }
   }
  }
- function hedge(x,z,n,dx,dz,flower=false){
+ function growHedge(x,z,n,dx,dz,flower=false){
   for(let i=0;i<n;i++){
    const xx=x+dx*i,zz=z+dz*i,h=.56+rand()*.23
    add(crown,pick([0x62872b,0x8b9e2d,0x638d35]),xx,h*.64,zz,.65,h*.7,.65,rand(),rand())
@@ -182,8 +196,8 @@ export function plant(kit){
  }
  for(let side of [-1,1]){
    // End the grass before the benches and the turn into the west drive.
-   grass(side*10.99,side>0?-18.6:-4,side>0?29:49,0,side>0?-.73:-.58)
-   grass(side*12,side>0?-18.86:-5,side>0?26:44,0,side>0?-.77:-.62)
+   grass(side>0?10.99:-18.7,side>0?-18.6:-4,side>0?29:49,0,side>0?-.73:-.58)
+   grass(side>0?12:-19.7,side>0?-18.86:-5,side>0?26:44,0,side>0?-.77:-.62)
    for(let i=0;i<172;i++){
     const z=-85-i*.94
     if(side>0&&z< -124&&z> -165||[-133,-161,-165,-184,-202,-225].some(b=>Math.abs(b-z)<3.9))continue
@@ -196,6 +210,8 @@ export function plant(kit){
     if(junctions.some(v=>Math.abs(v-z)<=3.25))continue
     // Leave the turn clear and put this strip between the path and lab.
     if(side>0&&z< -176.2&&z> -187)grass(7.32,-179.73+(z+176.2)*.64,1,0,0)
+    // Tufts on the paved corner by the tower grow behind its fence instead.
+    else if(side<0&&z>-109)grass(-8.1,z>-97?-194-z:z,1,0,0)
     else grass(5.17*side,z,1,0,0)
    }
    grass(36+side*6,-16,10,0,-.77)
@@ -213,15 +229,18 @@ export function plant(kit){
   for(let z of [-8,-19,-31,-36])if(side===1||z!==-36){
    const x=side*(11.46+rand()),h=(z===-8?.98:1.24)+rand()*.16
    if(side>0&&z===-8)tree(...court.trees[0],h,'court')
+   else if(side<0&&z!==-36)tree(x+median.shift,z===-8?-8.5:z,h,'marked')
    else tree(x,z,h,'marked')
   }
   if(side===1){
    hedge(10.93,-4.28,8,.73,0)
    for(let z of [-22,-31])hedge(11,z,8,0,-.79)
   }
-  hedge(side*16,1.34,77,side*.83,0)
+  // The gate walls take the place of the first few plants.
+  const n=side<0?2:4
+  unseen(()=>hedge(side*16,1.34,n,side*.83,0));hedge(side*(16+.83*n),1.34,77-n,side*.83,0)
  }
- for(let [x,z,h] of [[17.2,-2.39,12],[22.1,-3.83,9.6],[-16,-4,11.6],[22,-35.4,10.6],[52,-28,11],[52,-17,8],[93,-29,12],[5,-239,13],[5,-222,11],[-13,-218,12],[-27,-214,13],[-23,-205,12]])palm(x,z,h)
+ for(let [x,z,h] of [[17.2,-2.39,12],[22.1,-3.83,9.6],[-20.2,-4,11.6],[22,-35.4,10.6],[52,-28,11],[52,-17,8],[93,-29,12],[5,-239,13],[5,-222,11],[-13,-218,12],[-27,-214,13],[-23,-205,12]])palm(x,z,h)
  for(let a of [-1,1]){
   hedge(53,-51+1.1*a,2,0,a*.72,true)
   hedge(56,-51+7*a,5,0,.53*a,true)
@@ -254,14 +273,20 @@ export function plant(kit){
  }
  for(let j=0;j<52;j++){
   const a=PI*j/26
-  add(spray,0x8ca631,5.63*cos(a),1.69,1.45+3.19*sin(a),1.96,1.31,1,-.71,PI/2-a,a)
+  // Rounded evergreens fill the island and part in front of the lettering.
+  for(const [r,y,size] of [[5.35,1.25,1.5],[4.6,1.62,1.7],[3.8,1.5,1.5]]){
+   const t=a+r,x=r*cos(t),z=1.45+r*.57*sin(t)
+   if(z<1.2&&Math.abs(x)<4.7||Math.abs(x)<1.1&&z>2)continue
+   add(crown,[0x3f6b2c,0x4d7a33,0x37602a][j%3],x,y-.28,z,.62,.6,.58,j,j*.7)
+   add(spray,[0x4f7d35,0x62913f,0x44702f][j%3],x,y+.1,z,size,size*.72,1,-.71,PI/2-t,t)
+  }
  }
  for(let j=0;j<16;j++){
   const a=j*PI/8
   if(j===0||j===2||j===5||j===8||j===12||j===15)continue
   // Keep the south bank trees off the road between the pond and tower.
   const z=pond.z+33*sin(a)
-  tree(pond.x+16*cos(a),Math.min(z,pond.z+pond.rz+.25),1.15)
+  tree(-21+16*cos(a),Math.min(z,pond.z+pond.rz+.25),1.15)
  }
  for(let i=0;i<2;i++)hedge(hallX(23+8*i),-434,8,0,-.75)
  for(let z of [-361,-374,-397,-407,-416,-424])tree(hallX(2.83),z,1.21,'marked')
@@ -296,17 +321,10 @@ export function plant(kit){
  for(let x of [-36.54,-38.47])for(let z of [-131,-144,-158,-172,-181])hedge(x,z,4,0,-1.04)
  // The former Architecture plot stays an open lawn. Keep its footprint, paths
  // and viewpoints out of the seeded planting below.
- const plots=[...buildings,[,-59,-77,22,17],[,-59,-110,22,18]]
- const spots=[...views,...[[-41.8,-62.92],[-49,-92],[-53.6,-103.3],[-50.85,-106.1],[-53.2,-99]].map(([x,z])=>[,x,,z])]
+ const plots=[...buildings.filter(([name])=>name!=='PHYSICAL EDUCATION'&&name!=='FITTING SHOP'&&name!=='BUS GARAGE'&&name!=='CHARU ADDA'),[,-32,-277,11,13],[,-67,-11,13.4,14.2],[,-31,-316,17,9],[,28,-349,20,15],[,-59,-77,22,17],[,-59,-110,22,18]]
+ const spots=[...views.filter(([name])=>name!=='FITTING SHOP'&&name!=='BUS GARAGE'&&name!=='CHARU ADDA'),[,hallX(14.41),,-271.85],[,-47.25,,-5.81],[,6,,-350],...[[-41.8,-62.92],[-49,-92],[-53.6,-103.3],[-50.85,-106.1],[-53.2,-99]].map(([x,z])=>[,x,,z])]
  // The west road counts at its former width, which these trees were set out by.
- const lanes=[...roads.filter(([a])=>a!==-82).map(([a,b,u,v,w])=>[a,b,u,v,a===-75&&u===-75?4:w]),[-75,-65,-75,-253,4],[-43,-108,-57,-108,2.8],[-57,-108,-57,-112,2.8],[-43,-76,-47,-76,2.7]]
- // Cleared trees draw nothing but use up the same random numbers, so the
- // trees around them do not move.
- function unseen(place){
-  const live=[add,rod,block]
-  add=rod=block=()=>{}
-  place();shadeSpots.pop();[add,rod,block]=live
- }
+ const lanes=[...formerRoads,...roads.filter(road=>!newRoads.includes(road)).filter(([a])=>a!==civilWalk.east&&a!==westRoad.x&&a!==westRoad.mouth.x).map(([a,b,u,v,w])=>[a,b,u,v,a===-75&&u===-75?4:w]),[-43,-122,-72.4,-122,3.8],[-75,-65,-75,-253,4],[-43,-108,-57,-108,2.8],[-57,-108,-57,-112,2.8],[-43,-76,-47,-76,2.7]]
  // Fill open verges while keeping the roads, lawns and camera approaches clear.
  function verge(x,z){
   if(x>3&&x<45&&z<-333&&z>-368||x>12&&x<41&&z<-255&&z>-270)return false
@@ -340,7 +358,7 @@ export function plant(kit){
  }
  // Frame the new entry and leave the turning apron clear of trunks.
  for(const z of [-7.3,-10.8,-42.6])palm(...towerPlant(-47.9,z),9.2)
- for(const z of [-8,-21,-31,-58,-64])tree(z< -40?-80.4:-78,z,1.08,'shade')
+ for(const z of [-8,-21,-31,-58,-64])unseen(()=>tree(z< -40?-80.4:-78,z,1.08,'shade'))
  for(let x of [21,28,34,43,49])tree(x,1.72,1.57)
  // Canopy along the administration drive. Keep both road forks and bus bays clear.
  for(const [x,z,h] of [[-6.34,-98.12,1.13],[-7.6,-92.41,1.38],[16.9,-53,1.26]])tree(x,z,h)
@@ -383,13 +401,13 @@ export function plant(kit){
  for(const x of [15,20,25,30,35,40])pine(x,-41,9.6)
  for(let x=-92;x<106;x+=8)tree(x,34+rand()*9,1.22,'far')
  for(let z=-6;z>-464;z-=6){
-  // Trees in front of the two porticoes stand behind the buildings instead.
-  const front=z<=-120&&z>=-144||z<=-36&&z>=-54
+  // Trees in front of the portico stand behind the building instead.
+  const front=z<=-120&&z>=-144
   const x=westEdge(z)-4-rand()*4-(front?42:0)
-  const gone=inYard(x,z)||keepClear(x,z)
+  const gone=inYard(x,z)||keepClear(x,z)||openStrip(x,z)
   if(gone)unseen(()=>tree(x,z,1.3,'far'))
   else tree(x,z,1.3,'far')
-  if(!gone&&(inGroveCourt(x,z)||inPark(x,z)))block(x,z,.8,.8,6)
+  if(!gone&&!bare(x,z)&&(inGroveCourt(x,z)||inPark(x,z)))block(x,z,.8,.8,6)
   tree(101+rand()*2,z,1.1,'far')
  }
  for(let x=-142;x<99;x+=8)tree(x+rand()*4,-465,1.1,'far')
@@ -454,7 +472,7 @@ export function plant(kit){
   }
   for(let i=0;i<3;i++)shrub(63.06,eee.z+s*(7.41+i*3.07),1.27,.47,0x547335)
  }
- function shrub(x,z,h,w,col){
+ function growShrub(x,z,h,w,col){
   wood(0x70503b,[x,0,z],[x,h*.69,z],h*.042)
   add(crown,col,x,h*.6,z,w,h*.4,w,0,x)
   for(let i=0;i<22;i++){
@@ -592,11 +610,11 @@ export function plant(kit){
   hedge(-94+s*4.02,-258.65,6,s*.73,0,true)
   shrub(-94+s*4.18,-258.14,1.1,.69,0x71892e)
  }
- shrub(-60.7,-154,2.08,.6,0x3d6f2a)
+ shrub(-60.7,ceLab.z,2.08,.6,0x3d6f2a)
  for(const side of [-1,1]){
-  hedge(-57.69,-154+side*2.07,10,.61,0,true)
+  hedge(-57.69,ceLab.z+side*2.07,10,.61,0,true)
   for(let j=0;j<10;j++){
-   const x=-57.69+j*.61,z=-154+side*1.95
+   const x=-57.69+j*.61,z=ceLab.z+side*1.95
    for(let k=0;k<3;k++)bloom(k%2?0xc8224f:0xf47191,x+.16*cos(k*2),.83+.13*sin(j+k),z+.15*sin(k*2),.79,j)
   }
  }
@@ -611,7 +629,7 @@ export function plant(kit){
   const z=-70.45-i*3.04
   if(Math.abs(z+82)>3.5)shrub(-74.19,archZ(z),1.27+.26*sin(i),.56,[0x9d4d29,0x897122,0x577132][i%3])
  }
- for(const z of [-65,-72])tree(-80.28,z,.92,'marked')
+ for(const z of [-65,-72])unseen(()=>tree(-80.28,z,.92,'marked'))
  for(const [x,z] of [[-71.98,-89.7],[-72.06,-107.7],[-71.97,-116.6],[-63.8,-176.6]])tree(x,z,1.08,'marked')
  for(let i=0;i<15;i++){
   const z=-122.6-i*3.18
@@ -635,10 +653,10 @@ export function plant(kit){
  for(let z=-238,row=0;z<-7;z+=8.6,row++)for(let x=-131+row%2*4.3;x<-92;x+=8.6){
   const xx=x+rand()*3.6-1.8,zz=z+rand()*3.6-1.8,h=.95+rand()*.5,n=rand()
   const place=()=>tree(xx,zz,h,n<.62?'far':n<.9?'shade':'flower')
-  if(inGroveCourt(xx,zz)||inYard(xx,zz)||keepClear(xx,zz))unseen(place)
+  if(inGroveCourt(xx,zz)||inYard(xx,zz)||keepClear(xx,zz)||openStrip(xx,zz))unseen(place)
   else{
    place()
-   if(n<.62&&inPark(xx,zz))block(xx,zz,.8,.8,6)
+   if(n<.62&&!bare(xx,zz)&&(inPark(xx,zz)||inSouthGrove(xx,zz)))block(xx,zz,.8,.8,6)
   }
  }
  // Sparse brush in the open lot before the unmarked house in V05 P14.
@@ -647,4 +665,44 @@ export function plant(kit){
   grass(x,z,5,.21,.21)
   if(i%6===0)shrub(x,z,.33+rand()*.37,.39,i%2?0x728542:0x8e823f)
  }
+ // Garden of the Civil court: a hedge along the fence and clipped domes.
+ for(const s of [-1,1]){
+  hedge(-52.6,ceLab.z+s*3.6,14,0,s*.8)
+  shrub(-55.2,ceLab.z+s*7.2,3,1.35,0x3f6a30)
+  shrub(-56.4,ceLab.z+s*10.4,2.3,1.1,0x4c7a35)
+  tree(-59.5,ceLab.z+s*11.6,.62,'shade')
+ }
+ // Marked trees, and grass over the former east side of the west road.
+ for(const [x,z,size,kind] of [...soilTrees,...lawnTrees])tree(x,z,size,kind)
+ for(let z=westLawn.south;z>westLawn.north;z-=1.7)for(let x=westLawn.west+.5;x<westLawn.east;x+=1.75){
+  // Tufts that would fall on the footpath grow beside it instead.
+  const xx=x+rand()*1.1,zz=z-rand()*1.1,off=zz+.37-civilWalk.z
+  grass(xx,Math.abs(off)<2.1?zz+Math.sign(off)*2.1-off:zz,2,.6*rand()-.3,.75)
+ }
+ for(const [x,z,size,kind] of officeTrees)tree(x,z,size,kind)
+ // Marked trees and low wild growth in front of the bus garage.
+ for(const [x,z,size,kind] of garageTrees)growTree(x,z,size,kind)
+ for(let i=0;i<34;i++){
+  const x=-103+i*.68,z=-28.6-3.4*Math.abs(sin(i*2.4))
+  growShrub(x,z,.42+.3*Math.abs(cos(i*1.7)),.36,[0x5f8f35,0x74a03c,0x4d7a30][i%3])
+ }
+ // Garden along the office drive: painted trunks, dark slim trees between them,
+ // clipped shrubs in the bare strip and yellow-green beds behind.
+ for(const [z,h] of [[-43.4,1.12],[-49.6,1.2],[-55.8,1.1]])growTree(-25.1,z,h,'marked')
+ for(const z of [-46.4,-52.8,-58.8])growPine(-25.4,z,9.4)
+ for(let i=0;i<7;i++)growShrub(-24.7,-41.2-i*3.05,.62+.2*Math.abs(sin(i*2.3)),.36,i%2?0x4d7a30:0x5f8f35)
+ for(let i=0;i<22;i++)growShrub(-27.3-.5*Math.abs(sin(i*2.7)),-41-i*.93,.6+.25*Math.abs(cos(i*1.9)),.46,[0xa3b83c,0x86a536,0xb9b244][i%3])
+ growTree(-17.1,-41.2,.5,'shade')
+ // Shade tree inside the opening in the tin fence.
+ tree(-97,-91.5,1.1,'shade')
+ // Charu Adda draws its own numbers, so everything placed after it stays put.
+ let own=4127
+ const shared=[rand,pick]
+ rand=()=>(own=own*16807%2147483647)/2147483647;pick=a=>a[Math.floor(rand()*a.length)]
+ const open=[add,rod],shade=(...a)=>{
+  add=(g,c,x,y,z,...rest)=>underCanopy(x,y,z)||open[0](g,c,x,y,z,...rest)
+  rod=(c,a,b,...rest)=>underCanopy(...a)||underCanopy(...b)||open[1](c,a,b,...rest)
+  growTree(...a);[add,rod]=open
+ }
+ addaGarden({add,wood,rod,spray,frond,growTree:shade,growShrub,rand,quaternion:kit.quaternion,box:kit.box,panel:kit.panel});[rand,pick]=shared
 }

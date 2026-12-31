@@ -1,7 +1,9 @@
 import {office,institute,fitting} from "./film-buildings.js"
 import {academicFive} from './academic-five.js'
 import {archKit,archX,archZ} from './arch-site.js'
-import {westTower,busGarage} from './west-approach.js'
+import {busGarage} from './west-approach.js'
+import {gateTower} from './gate-tower.js'
+import {charuAdda} from './charu-adda.js'
 import {hallOffset,hallKit} from './hall-district.js'
 import {surveyBuildings} from './survey-buildings.js'
 import {academicBlock} from './cme.js'
@@ -106,7 +108,8 @@ export function architecture(kit,bus){
   box(white,x,3.24,z+1.53*facing,w,.4,3.55)
   if(name)box(accent,x,3.69,z+3.22*facing,w,.94,.27)
   block(x,z+1.6*facing,w,3.46,1.2,3)
-  box(0xc7a480,x,.024,z+5.22*facing,w*.87,.07,5.4)
+  // The ground in front of the Academic Tower is lawn up to the steps.
+  if(name!=='ACADEMIC TOWER')box(0xc7a480,x,.024,z+5.22*facing,w*.87,.07,5.4)
   if(name)label(x,3.71,z+3.38*facing,w-.4,.61,name,'#fff9e8',angle)
   for(let j=0;j<3;j++)box(0xc8b5a2,x,.08+j*.114,z+(1.83-j*.29)*facing,w,.14,3.71-j*.59)
  }
@@ -115,7 +118,8 @@ export function architecture(kit,bus){
  for(const [name,x,z,w,d,n,type] of buildings){
   if(type==="institute"){institute(kit,strip,x,z,w,d,n);continue}
   if(type==="fitting"){fitting(kit,strip,x,z,w,d);continue}
-  if(type==='westTower'){westTower(kit,strip,x,z,w,d,n);continue}
+  if(type==='adda')continue
+  if(type==='westTower'){gateTower(kit,strip,x,z,w,d,n);continue}
   if(type==='busGarage'){busGarage(kit,bus,x,z,w,d);continue}
   if(type==='architecture5'){
    academicFive(archKit(kit),(c,x,y,z,...args)=>strip(c,archX(x),y,archZ(z),...args))
@@ -209,4 +213,5 @@ export function architecture(kit,bus){
  hallRoad(district)
  cafeteria(kit)
  library(kit)
+ charuAdda(kit,strip)
 }

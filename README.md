@@ -1,6 +1,6 @@
-# RUET Skyguard
+# RUET Rescue
 
-[Play RUET Skyguard](https://emonone2.github.io/RUET/)
+[Play RUET Rescue](https://emonone2.github.io/RUET/)
 
 [সিভিল থেকে হাঁটুন](https://emonone2.github.io/RUET/#film/05/02) · [ভিডিও ৫-এর ম্যাপ](https://emonone2.github.io/RUET/#roads/video-05) · [ইউআরপি](https://emonone2.github.io/RUET/#urp) · [বাগানের পরের ভবন](https://emonone2.github.io/RUET/#becm) · [জিয়া হলের মোড়](https://emonone2.github.io/RUET/#film/05/13) · [লাইব্রেরির দিকে](https://emonone2.github.io/RUET/#film/06/01)
 
@@ -53,7 +53,7 @@
 
 Explore মোডে কাছ থেকে জানালার পর্দা, বাসের কাচ, গাছের বাকল আর পথচারীদের পোশাক দেখুন। পুকুরে বিপরীত পাড়ের চলমান প্রতিফলন দেখা যায়। ভবন ও গাড়ির কাচে দেখার কোণ অনুযায়ী আঁকা আকাশ আর গাছের প্রতিফলন বদলায়।
 
-A stylized Three.js first-person drone defense game and free-flight campus tour. The scene is inspired by the supplied RUET map, photos and drone footage. Exterior geometry, the skyline and distances are approximate. The game bundles local geometry, fonts, procedural textures and synthesized effects. No external requests are needed to play.
+A stylized Three.js first-person campus game with free roaming, a rifle and a free-flight tour. The scene is inspired by the supplied RUET map, photos and drone footage. Exterior geometry, the skyline and distances are approximate. The game bundles local geometry, fonts, procedural textures and synthesized effects. No external requests are needed to play.
 
 [ভিডিওর পথ ধরে CSE Walk](https://emonone2.github.io/RUET/#cse-walk) · [টিনের গেট ও মেকানিক্যাল ভবন](https://emonone2.github.io/RUET/#me-east-front) · [প্রশাসনিক ভবন](https://emonone2.github.io/RUET/#administration) · [রুয়েট ক্যাফেটেরিয়া](https://emonone2.github.io/RUET/#cafeteria)
 
@@ -67,7 +67,7 @@ A stylized Three.js first-person drone defense game and free-flight campus tour.
 
 **M** চাপুন বা উপরের ম্যাপ আইকন খুলে ৭৯টি ভিউয়ের যেকোনো একটি বাছুন। ▶ চিহ্ন দেওয়া পথগুলোতে ক্যামেরা নিজে থেকে চলে। চলার কী চাপলে বা স্ক্রিনে টানলে নিজে নিয়ন্ত্রণ নিতে পারবেন। **R** চাপলে বা ম্যাপ থেকে একই পথ বাছলে আবার শুরু হবে। [ক্যাম্পাসের বিন্যাস ও ভিডিও বিশ্লেষণ](CAMPUS.md)।
 
-ব্রাউজারে গেমের HTML ফাইল খুলুন। WebGL 2 এবং হার্ডওয়্যার অ্যাক্সেলারেশন চালু থাকলে ভালো চলবে। **Play Now** দিয়ে তিন ওয়েভে ১২টি ড্রোন ধ্বংস করুন। লাল গোলাগুলো এড়িয়ে চলুন। **Explore** দিয়ে লড়াই ছাড়াই ক্যাম্পাসের ওপর দিয়ে উড়ুন। মেনুর ডানদিকের তীর দুটো বদলে বিভিন্ন জায়গা থেকে ঘোরা শুরু করতে পারবেন।
+ব্রাউজারে গেমের HTML ফাইল খুলুন। WebGL 2 এবং হার্ডওয়্যার অ্যাক্সেলারেশন চালু থাকলে ভালো চলবে। **Play** দিয়ে বন্দুক হাতে ক্যাম্পাসে হেঁটে বা দৌড়ে ঘুরুন। **U** চাপলে সীমাহীন গুলি চালু বা বন্ধ হয়। **Explore** দিয়ে লড়াই ছাড়াই ক্যাম্পাসের ওপর দিয়ে উড়ুন। মেনুর ডানদিকের তীর দুটো বদলে বিভিন্ন জায়গা থেকে ঘোরা শুরু করতে পারবেন।
 
 | কাজ | কম্পিউটার | টাচস্ক্রিন |
 | --- | --- | --- |
@@ -112,6 +112,7 @@ Run `node render-test.mjs` after building to check WebGL shader compilation in C
 - `models.js` contains the weapon and quadcopters.
 - `game.js` handles rendering, input, HUD, sound and simulation.
 - `index.html` and `style.css` provide the interface. Rebuild after edits.
+- `bake.mjs` draws the pictures in `art/` that stand in while the game loads (guns, first view). Run it after changing either, then build.
 - `build.mjs` inlines Three.js, Barlow, Barlow Condensed, Noto Sans Bengali and their license notices.
 
 ## Frame analysis
@@ -126,6 +127,6 @@ To update the site, run `npm run build` and `npm test`, then commit and push the
 
 ```sh
 git fetch origin gh-pages:refs/remotes/origin/gh-pages
-site=$(git commit-tree main:docs -p origin/gh-pages -m "Publish RUET Skyguard")
+site=$(git commit-tree main:docs -p origin/gh-pages -m "Publish RUET Rescue")
 git push origin "$site:refs/heads/gh-pages"
 ```

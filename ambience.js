@@ -118,13 +118,15 @@ function shuttle({scene,texture,finish},mini=false){
  return (t,camera)=>{
   const x=((t*9.4+132)%364)-184
   bus.visible=Math.abs(camera.x-x)<170&&camera.z>-150
-  bus.position.set(x,0,30.04)
+  bus.position.set(x,0,30.3)
   for(let wheel of wheels)wheel.rotation.z=-x/.54
  }
 }
 
 // Bake the same local model used for parking into one mobile mesh. Only
 // guided walks have timed traffic, so free flight and combat stay clear.
+// Slope of the lane change below, so the wheels follow the curve.
+const k0=z=>{const u=Math.min(1,Math.max(0,(z+49)/12.5));return u*(1-u)}
 function autoRickshaw(kit){
  const geometry=[],dummy=new T.Object3D(),up=new T.Vector3(0,1,0)
  function add(g,c,x,y,z,w,h,d,q){
@@ -142,7 +144,7 @@ function autoRickshaw(kit){
   const u=new T.Vector3(...a),v=new T.Vector3(...b),dir=v.clone().sub(u)
   add(kit.cyl,c,...u.lerp(v,.5),r,dir.length(),r,new T.Quaternion().setFromUnitVectors(up,dir.normalize()))
  }
- rickshaw({...kit,add,rod,box:(...args)=>add(cube,...args),block:()=>{},shadeSpots:[]},0,0,0,0x218765,true)
+ rickshaw({...kit,group:(kind,make)=>make(),add,rod,box:(...args)=>add(cube,...args),block:()=>{},shadeSpots:[]},0,0,0,0x218765,true)
  const auto=new T.Mesh(mergeGeometries(geometry),new T.MeshLambertMaterial({vertexColors:true}))
  auto.receiveShadow=true;auto.visible=false;auto.name='Passing auto'
  const shadow=kit.texture(64,64,c=>{
@@ -155,7 +157,7 @@ function autoRickshaw(kit){
   auto.visible=false
   if(t===null)return
   if(id===1&&t>=25&&t<43)auto.position.set(hallX(11.39),0,-352-4.04*(t-25))
-  else if(id===21&&t>=17&&t<32)auto.position.set(hallX(8.23),0,-287-3.75*(t-17))
+  else if(id===21&&t>=17&&t<32)auto.position.set(hallX(9),0,-287-3.75*(t-17))
   else if(id===22&&t>=26&&t<39)auto.position.set(hallX(12.56),0,-254-2.95*(t-26))
   else if(id===4&&t>49&&t<60)auto.position.set(1.36,0,-128.5+5.87*(t-56.8))
   else if(id===4&&t<5)auto.position.set(1.23,0,-73+2.96*t)
@@ -163,7 +165,11 @@ function autoRickshaw(kit){
   else if(id===71&&t>=17&&t<33)auto.position.set(56.13,0,-110.07-.25*(t-20))
   else if(id===71&&t>=33&&t<45)auto.position.set(59.52,0,-116.8+4.49*(t-38.9))
   else if(id===72&&t>45){auto.position.set(11+4.52*(t-46),0,-251.51);auto.rotation.y=PI/2;auto.visible=true;return}
-  else if(id===5&&t<23)auto.position.set(1.65,0,-57+2.29*t)
+  else if(id===5&&t<23){
+   // Keep left of the new divided gate, which starts at z=-34.
+   const z=-57+2.29*t,k=T.MathUtils.smoothstep(z,-49,-36.5)
+   auto.position.set(1.65+2.5*k,0,z);auto.visible=true;auto.rotation.y=Math.atan(2.5*6*k0(z)/12.5);return
+  }
   else return
   auto.visible=true;auto.rotation.y=id===5||id===4||id===71&&t>=33?0:PI
  }

@@ -1,9 +1,11 @@
 import {car,motorcycle} from './street.js'
 const white=0xf2f1e8,cream=0xefeac1,red=0x96363a,iron=0x394248,brick=0xae4931,glass=0x284550
-// Five shallow brick steps parallel to the western edge of the gate drive.
+// The planted terrace stands in the middle of the gate drive, with a road on
+// each side. Five shallow steps face the eastern road, a low wall the western.
+export const median={shift:10.2,west:-6.3,east:2.5,south:-7,north:-33}
 export function terraceHeight(x,z){
- if(z< -33||z> -7||x> -7.7||x< -20)return 0
- return .142*Math.min(5,Math.floor((-7.7-x)/.41)+1)
+ if(z<median.north||z>median.south||x>median.east||x<median.west)return 0
+ return .142*Math.min(5,Math.floor((median.east-x)/.41)+1)
 }
 export function gateWalk(kit){
  const {box,block,add,cyl,finish,label,panel,rod,shadeSpots}=kit
@@ -19,32 +21,36 @@ export function gateWalk(kit){
  label(-2.8,1.47,-4.05,1.21,.63,'ATM','#fff',Math.PI)
  motorcycle(kit,-5.98,-5.21,1.27,0x2756a2)
  for(let j=0;j<5;j++){
-  const y=(j+1)*.142,x=-7.7-j*.41
-  box(0xba5a48,(x-20)/2,y/2,-20,x+20,.142*(j+1),26)
+  const y=(j+1)*.142,x=median.east-j*.41
+  box(0xba5a48,(x+median.west)/2,y/2,-20,x-median.west,.142*(j+1),26)
   box(0xd5a286,x,y-.015,-20,.063,.036,26)
  }
- box(0xb9896d,-14.89,.719,-20,10.2,.04,26)
- for(const z of [-8,-19,-31]){
+ box(0xb9896d,-2.72,.719,-20,7.1,.04,26)
+ // Kerb wall along the western road.
+ box(brick,median.west,.5,-20,.26,1,26)
+ box(0xdfb8a1,median.west,1.03,-20,.34,.08,26.05)
+ block(median.west,-20,.26,26,1.05)
+ for(const z of [-8.5,-19,-31]){
   // Brick planters rise from the stair treads.
   for(const s of [-1,1]){
-   box(brick,-10.98,1.025,z+s*1.29,5.86,.88,.24)
-   box(0xdfb8a1,-10.98,1.5,z+s*1.29,5.92,.08,.29)
+   box(brick,-0.78,1.025,z+s*1.29,5.86,.88,.24)
+   box(0xdfb8a1,-0.78,1.5,z+s*1.29,5.92,.08,.29)
   }
-  box(brick,-8.14,.72,z,.24,1.46,2.58)
-  box(0xdfb8a1,-8.14,1.5,z,.29,.08,2.63)
-  box(0x796547,-10.96,1,z,5.62,.47,2.34)
-  block(-10.98,z,5.86,2.8,1.51)
+  box(brick,2.06,.72,z,.24,1.46,2.58)
+  box(0xdfb8a1,2.06,1.5,z,.29,.08,2.63)
+  box(0x796547,-0.76,1,z,5.62,.47,2.34)
+  block(-0.78,z,5.86,2.8,1.51)
  }
  for(const z of [-13.6,-25]){
-  box(white,-14,1.09,z,2.58,.78,7.32)
-  box(0x4794af,-14,1.486,z,2.26,.04,7)
-  block(-14,z,2.58,7.32,1.5)
-  for(const s of [-1,1])box(0xd7d9d4,-14,2.97,z+1.4*s,.42,3,.24)
-  box(0xd7d9d4,-14,4.58,z,.44,.26,3.05)
+  box(white,-3.8,1.09,z,2.58,.78,7.32)
+  box(0x4794af,-3.8,1.486,z,2.26,.04,7)
+  block(-3.8,z,2.58,7.32,1.5)
+  for(const s of [-1,1])box(0xd7d9d4,-3.8,2.97,z+1.4*s,.42,3,.24)
+  box(0xd7d9d4,-3.8,4.58,z,.44,.26,3.05)
  }
- for(const z of [-16.5,-12.5])box(iron,-16.27,2.32,z,.105,3.22,.105)
- box(iron,-16.27,3.13,-14.5,.147,2.05,4.46)
- panel(-16.18,3.13,-14.5,4.29,1.91,(c,w,h)=>{
+ for(const z of [-16.5,-12.5])box(iron,-6.07,2.32,z,.105,3.22,.105)
+ box(iron,-6.07,3.13,-14.5,.147,2.05,4.46)
+ panel(-5.98,3.13,-14.5,4.29,1.91,(c,w,h)=>{
   c.fillStyle='#e7e7d6';c.fillRect(0,0,w,h)
   c.fillStyle='#1c402e';c.fillRect(0,0,w,59)
   c.font='32px UI';c.fillStyle='#fff';c.fillText('RUET   •   CAMPUS MAP',197,41)

@@ -1,3 +1,4 @@
+import {civilCourt} from './civil-court.js'
 import {civilEast,condenser,westStreet} from './civil-street.js'
 // Models from part1–3. Local north is -Z. The shared detail mesh is culled
 // independently of the silhouette, so a railing costs little at long range.
@@ -87,117 +88,6 @@ export function surveyBuildings(kit,strip){
   }
   box(0xb0a397,x,.02,front-.66,w,.071,3.82)
   shadeSpots.push([x,front,w*1.47,16])
- }
- // Part 2, 00:33–00:41. The main galleries now run north-south on
- // the west of the court. Its open double gate faces the pond (+X).
- function civilCourt(x,z,w,d,n){
-  const rear=x-w/2,gate=x+w/2,face=rear+8
-  // Civil East provides the mass and collision behind this gallery.
-  for(let f=0;f<n;f++){
-   const y=f*3.32
-   for(let j=-3;j<=3;j++){
-    const u=z+j*3
-    glass(face-1.21,y+1.51,u,.12,2.39,2.57)
-    screen(face-1.12,y+1.51,u,2.54,2.34,true)
-    if(f)rail(face-.08,y,u,3,true)
-    else box(steel,face-1.02,1.39,u,.14,2.76,1.78)
-    for(let i=-2;i<=2;i++)wall(blue,face,y+2.85-.033*i*i,u+.6*i,.29,.91,.63,.11*i)
-   }
-   wall(blue,face-.58,y+3.26,z,1.65,.38,d)
-   for(const s of [-1,1])for(let j=0;j<2;j++){
-    glass(rear+1.52+j*3.85,y+1.64,z+s*d/2,2.04,1.78,.18)
-   }
-  }
-  block(face-.58,z,1.65,d,n*3.32-2.45,2.45)
-  for(let i=0;i<=7;i++){
-   const u=z+(i-3.5)*3
-   wall(rust,face+.1,n*1.66,u,.48,3.32*n,.29)
-   block(face,u,.46,.3,n*3.32)
-  }
-  wall(ivory,rear+4.25,n*3.32+.12,z,8.9,.34,d+.59)
-  box(blue,face+.22,6.24,z,.32,1.06,3.77)
-  label(face+.4,6.24,z,3.38,.56,'পুরকৌশল ভবন','#243a43',Math.PI/2)
-  for(const s of [-1,1]){
-   const a=z+s*(d/2-2.05),mid=(gate+face)/2
-   wall(blue,mid,3.42,a,gate-face,6.84,4.1)
-   block(mid,a,gate-face,4.1,6.84)
-   wall(rust,mid,3.22,a,gate-face+.58,.47,4.86)
-   for(let f=0;f<2;f++){
-    const y=1.6+3.28*f
-    for(let i=0;i<5;i++){
-     const v=gate-1.54-i*2.81
-     glass(v,y,a-2.05*s,2.44,1.87,.1)
-     screen(v,y,a-2.17*s,2.44,1.87)
-    }
-    // The road side is blind below the red band. The two outer
-    // corridors look into the south alley and the grove to the north.
-    if(f)for(const offset of [-1,1])glass(gate+.04,5.91,a+offset,.1,1.27,1.26)
-    const outside=a+s*2.05
-    for(let j=0;j<5;j++){
-     const u=gate-(j+.5)*(gate-face)/5,span=(gate-face)/5
-     glass(u,y+.14,outside+s*.04,2.15,1.95,.1)
-     screen(u,y+.18,outside+s*1.73,span-.21,f?2.06:3.07,false,0xa8997e,.157)
-     wall(ivory,u+span/2-.12,3.55,outside+s*1.64,.23,7.1,.31)
-     for(const h of [3.64,6.97])box(steel,u,h,outside+s*1.77,span-.31,.135,.11)
-    }
-    if(!f){
-     for(const [h,height] of [[3.98,1.51],[7.12,.85]]){
-      wall(ivory,mid,h,outside+s*1.61,gate-face,height,.29)
-      wall(ivory,gate-.09,h,outside+s*.83,.2,height,1.72)
-     }
-     wall(rust,mid,3.19,outside+s*.94,gate-face+.48,.4,2.42)
-     wall(ivory,mid,7.47,outside+s*.88,gate-face+.14,.26,1.98)
-     wall(blue,mid,.21,outside+s*1.61,gate-face,.42,.28)
-     box(cream,mid,.044,outside+s*.93,gate-face,.12,1.89)
-     block(mid,outside+s*1.62,gate-face,.24,7.6)
-     block(mid,outside+s*.88,gate-face,1.88,4.6,3)
-    }
-   }
-   const p=z+s*2.33
-   wall(0x9a493c,gate,1.36,p,.65,2.72,.65)
-   box(cream,gate+.328,1.32,p,.055,2.14,.38)
-   block(gate,p,.65,.65,2.72)
-   for(const h of [.15,2.6,2.74])box(cream,gate,h,p,.81,.1,.81)
-   add(round,0x877253,gate,2.85,p,.26,.13,.26)
-   add(cyl,0xf7d288,gate,3.08,p,.19,.42,.19)
-   for(let k=0;k<6;k++){
-    const ang=k*Math.PI/3
-    box(bronze,gate+.2*Math.cos(ang),3.08,p+.2*Math.sin(ang),.034,.46,.034)
-   }
-   add(round,bronze,gate,3.31,p,.25,.1,.25)
-   for(let i=-5;i<=5;i++){
-    strip(cream,gate-1.11+i*.18,1.08,p,.048,2.11,.049)
-   }
-   for(const y of [.12,1.33,1.98])box(cream,gate-1.1,y,p,2.14,.067,.062)
-   block(gate-1.08,p,2.15,.1,2.13)
-   for(let j=0;j<4;j++){
-    const u=gate-2.09+j*.5
-    for(const dir of [-1,1])rod(cream,[u,1.34+.31*dir,p],[u+.5,1.34-.31*dir,p],.02)
-   }
-   for(const side of [-1,1]){
-    for(const h of [.49,1.62])rod(cream,[gate-2.11,h+side*.31,p],[gate-.21,h-side*.31,p],.029)
-    rod(cream,[gate+side*.29,2.72,p],[gate,3.36,p],.023)
-   }
-   // End the fence at the inside edge of each wing.
-   const end=d/2-4.1,span=end-2.65,centre=z+s*(end-span/2)
-   wall(blue,gate,.41,centre,.3,.82,span)
-   block(gate,centre,.3,span,1.94)
-   for(let j=0;j<17;j++)strip(cream,gate,1.33,z+s*(2.75+j*.25),.047,1.38,.044)
-   for(const y of [.84,1.85])strip(cream,gate,y,centre,.078,.062,span)
-  }
-  // A circular paved island interrupts the straight path. Pass on either side.
-  add(cyl,0xb8a794,-60.7,.021,z,3.15,.064,3.15)
-  add(cyl,0x92887d,-60.7,.047,z,2.27,.031,2.27)
-  add(cyl,0xb15846,-60.7,.23,z,.59,.4,.59)
-  add(cyl,0x654533,-60.7,.431,z,.51,.024,.51)
-  block(-60.7,z,1.14,1.14,2.4)
-  for(let i=0;i<10;i++)for(const s of [-1,1]){
-   const a=-57.69+i*.61,b=z+s*1.95
-   add(cyl,0xab6043,a,.16,b,.19,.32,.19)
-   add(cyl,0xc4734a,a,.298,b,.224,.069,.224)
-   add(cyl,0x624031,a,.338,b,.185,.018,.185)
-  }
-  shadeSpots.push([face,z,18,d*1.43])
  }
  // Part 1, 00:45–00:53. Recessed entrance, brick spandrels and the
  // staggered screened balconies on the long side of the guest house.
@@ -553,5 +443,5 @@ export function surveyBuildings(kit,strip){
   block(bin,front+.89,.61,.61,1.15)
  }
  westStreet(kit)
- return {civil,civilEast:(...args)=>civilEast(kit,strip,...args),civilCourt,guest,eastTower,heat,service,zia,urp:(x,z,w,d)=>urp(x,z,w,d),becm:(x,z,w,d)=>urp(x,z,w,d,true)}
+ return {civil,civilEast:(...args)=>civilEast(kit,strip,...args),civilCourt:(...args)=>civilCourt(kit,strip,...args),guest,eastTower,heat,service,zia,urp:(x,z,w,d)=>urp(x,z,w,d),becm:(x,z,w,d)=>urp(x,z,w,d,true)}
 }

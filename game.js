@@ -1,21 +1,33 @@
 import {boundary,westEdge} from './hall-district.js'
-import {inGroveCourt,inPark,onWestRoad} from './arch-site.js'
+import {inSouthGrove,inGroveCourt,inPark,onWestRoad} from './arch-site.js'
 import {inYard} from './tin-fence.js'
+import {addaHeight} from './charu-adda.js'
 import {daylight} from './daylight.js'
 import {cafeteriaHeight} from './cafeteria.js'
-import {gateTowerHeight} from './west-approach.js'
 import {terraceHeight} from './gate-walk.js'
 import {memorialHeight} from './landmarks.js'
-import {views as demo,atlasBounds,pond,pondHeight,cme,benches,court} from './layout.js'
+import {views as demo,atlasBounds,pond,cme,benches,court} from './layout.js'
 import {routes,followRoute} from './routes.js'
 import {trace} from './route-guide.js'
 import {walks} from './walks.js'
 import {radarBackground,directory,area,overviewLabels} from './navigator.js'
+import {settings,save,presets,levels,graphics,profile,fresh} from './settings.js'
+import {options} from './options.js'
+import {atmosphere} from './atmosphere.js'
+import {score} from './score.js'
+import {shots as scenes,pose,curtain} from './cinema.js'
 import * as T from 'three'
 import {campus} from './campus.js'
-import {drone,weapon} from './models.js'
+import {armory} from './armory.js'
+import {ballistics} from './ballistics.js'
+import {impacts} from './impacts.js'
+import {destruction} from './destruction.js'
+import {gunfire} from './gunfire.js'
+import {rescue} from './mission.js'
+import {landing} from './landing.js'
+import {interiors,indoors} from './interior.js'
 const $=id=>document.getElementById(id), canvas=$('scene'), V=T.Vector3
-const {sin,cos,PI,random,hypot}=Math,clamp=T.MathUtils.clamp
+const {sin,cos,PI,random,hypot,exp}=Math,clamp=T.MathUtils.clamp
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1
 if(touch)document.body.classList.add('touch')
 const testGL=document.createElement('canvas').getContext('webgl2')
@@ -27,7 +39,11 @@ try{
  renderer=new T.WebGLRenderer({canvas,antialias:!lite,powerPreference:'high-performance'})
 }catch(e){$('load').textContent='WebGL 2 required. Enable hardware acceleration or try another browser.';throw e}
 renderer.autoClear=false
-const drawWorld=daylight(renderer,lite,touch)
+// Asking for the log of every shader takes long; keep that for the tests.
+renderer.debug.checkShaderErrors=!!lite
+const pipeline=daylight(renderer)
+// The level that suits this machine, used while the quality is on Auto.
+let device=lite?'low':touch?'medium':'high',quality=profile(device)
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFShadowMap
 renderer.shadowMap.autoUpdate=false
@@ -35,27 +51,54 @@ renderer.shadowMap.needsUpdate=true
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(66,1,.045,480),worldCamera=cam.position
 cam.rotation.order='YXZ'
 const arms=new T.Scene(),eye=new T.PerspectiveCamera(59,1,.015,6)
-arms.add(new T.HemisphereLight(0xe4f5ff,0xffd2bd,1.81))
+const armSky=new T.HemisphereLight(0xe4f5ff,0xffd2bd,1.81);arms.add(armSky)
 const glint=new T.DirectionalLight(0xfff2dc,2.04)
-glint.position.set(-3,6,2);arms.add(glint)
-const {root:gun,flash}=weapon();arms.add(gun)
+glint.position.set(-.55,1.2,.35);arms.add(glint)
+// The guns are lit by a small studio of soft lights and shade themselves.
+let store,gun,flash,guns
+glint.castShadow=!lite;glint.shadow.mapSize.set(1024,1024);Object.assign(glint.shadow.camera,{left:-.75,right:.75,top:.75,bottom:-.75,near:.01,far:3});glint.shadow.bias=-.0008;glint.shadow.normalBias=.0018
+let held=0,arm,mags,swap=0,swapTo=null,shown=false,ejected=true
 function resize(){
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.85,Math.sqrt((lite?640000:touch?1620000:2920000)/(innerWidth*innerHeight))))
+ const {ratio,oversample=1,scale}=quality,pixels=lite&&settings.quality==='auto'?640000:quality.pixels
+ renderer.setPixelRatio(Math.min(devicePixelRatio*oversample,ratio,Math.sqrt(pixels/(innerWidth*innerHeight)))*scale)
  renderer.setSize(innerWidth,innerHeight,false)
  cam.aspect=eye.aspect=innerWidth/innerHeight;eye.fov=cam.aspect<.8?78:59;cam.updateProjectionMatrix();eye.updateProjectionMatrix()
 }
 resize();window.addEventListener('resize',resize)
-const hero=drone();scene.add(hero)
+// Menu camera: the running shot, or a viewpoint picked by hand for a while.
+let scenery=0,sceneTime=.9,heldUntil=0,shade=0
+const pointer=[0,0],drift=[0,0]
+// Magnification set by the zoom buttons, the wheel and + / -.
+let lens=1,lensGoal=1,torch=false,torchLevel=0
+let air,music,panel,warming=false
 let walkTime=null,walk=null,walkStart=0
 let selected=1,world,view=0,state='menu',tour=false,audio,muted=false,t=0,last=0,yaw=0,pitch=0,fire=false,ads=false,zoom=0,recoil=0,bob=0
-let hp,ammo,delay,reload,damage,mark,wave,points,rest,notice,vy,alt,elapsed
-let down={},enemies=[],shots=[],effects=[],stick=[0,0],drag=null,shadowAt=new V(0,0,-24)
-const ray=new T.Ray(),tmp=new V(),axis=new V()
+let ammo,delay,reload,shotsFired,trigger=0,notice,vy,alt,stamina,tired
+// Motion on foot carries momentum. `run` blends from walking to sprinting.
+let vx=0,vz=0,run=0,runToggle=false,stride=0,dip=0,climb=0,drift2=0,jolt=0,tremor=0,spread=0,blast=0,steps=0
+let sounds,marks,rubble,quest,untying=false
+const ear=new V()
+// Place a sound left or right of the player and fade it with distance.
+function noise(kind,p,vol=1,material){
+ if(kind==='drop')kind={glass:'crack',tin:'tin',metal:'metal',wood:'wood'}[material]||'stone',vol*=.35
+ ear.subVectors(p,worldCamera);const d=ear.length()
+ if(d<75)gunSound()?.strike(kind,clamp(ear.dot(right)/Math.max(1,d),-1,1)*.8,vol/(1+d*.07))
+}
+// An exploding vehicle shakes the ground and pushes back whoever is close.
+function quake(p,power){
+ const d=Math.max(1.5,ear.subVectors(worldCamera,p).setY(0).length())
+ tremor=Math.max(tremor,Math.min(6,16*power/(d+1)))
+ quest?.blast(p,power)
+ if(!tour&&state==='run'&&d<9){const k=power*9/d;ear.normalize();vx+=ear.x*k;vz+=ear.z*k}
+}
+let down={},stick=[0,0],drag=null,shadowAt=new V(0,0,-24)
+const tmp=new V()
 const map=$('radar').getContext('2d'),chart=radarBackground()
 function beep(freq,duration=.08,vol=.04,to=freq,type='sine'){
  if(!audio||muted)return
  let osc=audio.createOscillator(),gain=audio.createGain(),at=audio.currentTime
  osc.type=type;osc.frequency.setValueAtTime(freq,at);osc.frequency.exponentialRampToValueAtTime(to,at+duration)
+ vol*=settings.volume/80;if(!vol)return
  gain.gain.setValueAtTime(vol,at);gain.gain.exponentialRampToValueAtTime(.0001,at+duration)
  osc.connect(gain).connect(audio.destination);osc.start();osc.stop(at+duration)
 }
@@ -63,16 +106,25 @@ function unlock(){
  if(!audio&&window.AudioContext)audio=new AudioContext()
  audio?.resume()
 }
-function soundShot(){beep(152,.18,.21,28,'triangle');beep(1300,.078,.044,82,'sawtooth');beep(370,.096,.072,44,'square')}
-let activeLock=false
+function gunSound(){
+ if(!audio||muted)return
+ return sounds??=gunfire(audio)
+}
+// A start asked for during loading can come too late for the browser to hand
+// over the mouse. The first click in the game then asks again.
+let activeLock=false,owed=false
 function lock(){
  if(!touch&&canvas.requestPointerLock)try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
 }
 function ui(mode,auto=false){
- state=mode
+ state=mode;document.body.dataset.mode=mode
  $('menu').hidden=mode!=='menu'
  $('tools').hidden=mode!=='menu'&&mode!=='pause'
- $('modal').hidden=['menu','run','map'].includes(mode)
+ $('modal').hidden=['menu','run','map','settings'].includes(mode)
+ $('settings').hidden=mode!=='settings'
+ $('pauseSettings').hidden=mode!=='pause';$('modal').dataset.kind=mode;$('fromFirst').hidden=mode!=='pause'||!quest?.active||!quest.index
+ $('quest').hidden=!quest?.active;untying=false
+ if(mode==='menu')scoreboard()
  $('directory').hidden=mode!=='map'
  $('tourMap').hidden=!tour
  $('hud').hidden=mode!=='run'
@@ -84,21 +136,95 @@ function ui(mode,auto=false){
  else if(document.pointerLockElement){activeLock=false;document.exitPointerLock()}
 }
 function popup(mode,title,detail,btn){
- ui(mode);document.querySelector('h2').textContent=title;$('detail').innerHTML=detail
+ ui(mode);$('modal').querySelector('h2').textContent=title;$('detail').innerHTML=detail
  $('resume').textContent=btn;$('back').hidden=mode==='guide'
 }
 let from
+// Menu readouts and the settings panel.
+function scoreboard(){
+ if(quest){
+  const {index,missions}=quest;$('stage').textContent=(index+1)+' / '+missions.length;$('rescueNext').textContent='লক্ষ্য: '+missions[index].bn+' মুক্ত করুন'
+ }
+ $('supply').textContent=settings.ammo==='unlimited'?'UNLIMITED':'MAGAZINE'
+ $('endless').setAttribute('aria-pressed',settings.ammo==='unlimited')
+}
+function quick(){
+ for(const b of document.querySelectorAll('#quick [data-set]'))b.setAttribute('aria-pressed',settings[b.dataset.set]===b.dataset.value)
+ $('fps').hidden=settings.fps!=='on'
+ scoreboard()
+}
+function applyGraphics(){
+ quality=profile(device)
+ pipeline.quality(quality)
+ const {sun}=world,size=Math.min(quality.shadows?quality.shadow:512,renderer.capabilities.maxTextureSize)
+ if(sun.shadow.mapSize.x!==size){
+  sun.shadow.mapSize.setScalar(size);sun.shadow.map?.dispose();sun.shadow.map=null
+  sun.shadow.radius=1.75*size/3072
+ }
+ sun.shadow.intensity=quality.shadows?1:0;renderer.shadowMap.needsUpdate=true
+ world.range=quality.range;air.particles(quality.particles);resize()
+}
+function preset(){
+ const p=presets[settings.quality==='auto'?device:settings.quality]
+ Object.assign(settings,{scale:100,distance:100,shadows:'on',particles:'on',ao:p.ao?'on':'off',effects:p.effects?'on':'off'})
+}
+function changed(name){
+ if(name==='quality'||name==='reset')preset()
+ if(name==='quality'||name==='reset'||graphics.includes(name))applyGraphics()
+ if(name==='time'||name==='weather'||name==='reset')air.choose(settings.time,settings.weather)
+ if(name==='cinematic')heldUntil=0
+ if(name==='volume')beep(620,.05,.05)
+ quick()
+}
+function describe(){
+ const {x,y}=renderer.getDrawingBufferSize(new T.Vector2())
+ return (settings.quality==='auto'?'Auto is using '+device.toUpperCase()+'  •  ':'')+x+' × '+y+' pixels  •  shadow map '+(quality.shadows?quality.shadow:'off')
+}
+function openSettings(){
+ if(state!=='menu'&&state!=='pause')return
+ from=state;ui('settings');panel.refresh();$('closeSettings').focus({preventScroll:true})
+}
+function closeSettings(){
+ if(from==='pause'){state='run';pause()}else ui('menu')
+}
+$('openSettings').onclick=$('menuSettings').onclick=$('pauseSettings').onclick=openSettings
+$('closeSettings').onclick=closeSettings
+for(const b of document.querySelectorAll('#quick [data-set]'))b.onclick=()=>{panel.set(b.dataset.set,b.dataset.value);beep(660,.05,.03)}
+$('walks').onclick=()=>{openMap();$('roadsTab').click()}
+// One zoom for the menu and for play.
+function magnify(factor){
+ if(state!=='menu'&&state!=='run')return
+ lensGoal=clamp(factor?lensGoal*factor:1,1,4)
+ if(lensGoal<1.03)lensGoal=1
+}
+for(const [id,factor] of [['zoomIn',1.25],['zoomOut',.8],['closer',1.25],['wider',.8]])$(id).onclick=()=>{magnify(factor);beep(factor>1?760:520,.05,.03)}
+$('zoomValue').onclick=$('lensValue').onclick=()=>magnify(0)
+window.addEventListener('wheel',e=>{if(!e.ctrlKey)magnify(Math.exp(-clamp(e.deltaY,-240,240)*.0016))},{passive:true})
+function toggleTorch(){torch=!torch;$('torch').setAttribute('aria-pressed',torch);beep(torch?900:500,.04,.04,300,'square')}
+$('torch').onclick=toggleTorch
+function toggleAmmo(){panel.set('ammo',settings.ammo==='unlimited'?'magazine':'unlimited');say(settings.ammo==='unlimited'?'UNLIMITED AMMO':'MAGAZINE  •  RELOAD WITH R',1.6)}
+$('endless').onclick=toggleAmmo
+$('run').onclick=()=>{runToggle=!runToggle;$('run').setAttribute('aria-pressed',runToggle)}
+window.addEventListener('pointermove',e=>{pointer[0]=e.clientX/innerWidth*2-1;pointer[1]=e.clientY/innerHeight*2-1})
+$('menu').addEventListener('pointerover',e=>{
+ const b=e.target.closest('button');if(b&&e.pointerType==='mouse'&&!b.contains(e.relatedTarget))beep(1150,.028,.012,900)
+})
+// Browsers allow sound only after the first touch or key.
+for(const type of ['pointerdown','keydown'])window.addEventListener(type,()=>unlock(),{once:true})
 $('guide').onclick=()=>{
  from=state
- const rows=touch?[['Move','Left joystick'],['Look','Swipe right side'],['Fire / reload','Target / R'],['Fly up / down','↑ / ↓']]:
- [['Move / sprint','W A S D / Shift'],['Look','Mouse / drag / arrows'],['Fire / aim','Left / right click'],['Reload / jump','R / Space'],['Fly up / down','Space / C'],['Pause','Esc / P']]
- popup('guide','CONTROLS','Destroy three waves of drones. Dodge their red bolts. Use M or the map icon to pick a free-flight viewpoint.<p></p>'+rows.map(([a,b])=>'<div>'+a+'<span>'+b+'</span></div>').join(''),'GOT IT')
+ const rows=touch?[['Move','Left joystick'],['Look','Swipe right side'],['Fire / reload','Target / R'],['Run','RUN'],['Unlimited ammo','∞'],['Fly up / down','↑ / ↓'],['Change gun','Tap a gun'],['Zoom','+ / −']]:
+ [['Move','W A S D'],['Run','Hold Shift + W'],['Look','Mouse / drag / arrows'],['Fire / aim','Left / right click'],['Reload / jump','R / Space'],['Unlimited ammo','U'],['Change gun','1 – 6 / Q'],['Look at the gun','F'],['Free students / travel','Hold E / T'],['Fly up / down','Space / C'],['Zoom','Wheel or + / −'],['Torch','L'],['Pause','Esc / P']]
+ popup('guide','CONTROLS','Clear the masked guards from each building, then hold E beside the students to untie them.<p></p>'+rows.map(([a,b])=>'<div>'+a+'<span>'+b+'</span></div>').join(''),'GOT IT')
 }
 $('sound').onclick=()=>{unlock();muted=!muted;$('sound').querySelector('use').setAttribute('href',muted?'#mute':'#vol');beep(600)}
 if(!document.fullscreenEnabled)$('full').hidden=true
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})
 function change(n){view=(view+n+demo.length)%demo.length;$('place').textContent=demo[view][0];beep(470,.06)}
-$('prev').onclick=()=>change(-1);$('next').onclick=()=>change(1)
+function browse(n){
+ heldUntil=t+25;shade=1;change(n)
+}
+$('prev').onclick=()=>browse(-1);$('next').onclick=()=>browse(1)
 let returnTo='menu'
 const showLabels=overviewLabels()
 const markView=directory(i=>{view=i;change(0);start(true,demo[i])},(route,offset)=>start(true,null,false,route,offset))
@@ -110,19 +236,18 @@ function openMap(){
 $('openMap').onclick=$('tourMap').onclick=openMap
 $('closeMap').onclick=()=>ui(returnTo)
 function pause(){
- if(state==='run')popup('pause','PAUSED',tour?'Free flight • Explore the campus':'Wave '+wave+' of 3 &nbsp; / &nbsp; '+points+' points','RESUME')
+ if(state==='run')popup('pause','PAUSED',tour?'Free flight • Explore the campus':quest.active?'Mission '+(quest.index+1)+' of '+quest.missions.length+' • '+quest.here.name:'Free roam • '+shotsFired+' shots fired','RESUME')
 }
 $('pause').onclick=pause
 $('resume').onclick=()=>{
  if(state==='guide'){if(from==='pause'){state='run';pause()}else ui('menu')}
  else if(state==='pause')ui('run')
+ else if(state==='failed')startRescue()
+ else if(state==='won')$('back').click()
  else start(false)
 }
-function clear(){
- for(let a of [...enemies,...shots,...effects])scene.remove(a.m)
- enemies=[];shots=[];effects=[]
-}
-$('back').onclick=()=>{clear();ui('menu');hero.visible=true;flash.visible=false;zoom=recoil=0}
+function clear(){marks.clear();rubble.reset()}
+$('back').onclick=()=>{clear();quest.stop();ui('menu');heldUntil=0;sceneTime=0;shade=1;lensGoal=1;flash.visible=false;zoom=recoil=0}
 function say(text,time=2){$('notice').textContent=text;notice=time}
 // Only offer a seat during manual exploration, within reach of the slab.
 let standingPosition=null
@@ -161,12 +286,15 @@ function toggleSeat(){
  seatHint()
 }
 seat.onclick=toggleSeat
-function start(explore,shot,auto=false,route=null,offset=0){
+function start(explore,shot,auto=false,route=null,offset=0,mission=false){
+ if(mission)quest.begin();else quest.stop()
  standingPosition=null;seat.hidden=true
  if(!auto)unlock()
  walkTime=walk=null;walkStart=offset
- clear();tour=explore;hero.visible=false;flash.visible=false
- hp=100;ammo=24;delay=reload=damage=mark=wave=points=rest=notice=vy=alt=elapsed=zoom=recoil=bob=0
+ clear();tour=explore;flash.visible=false
+ shade=auto?0:1;lens=lensGoal=1;torch=settings.time==='night';$('torch').setAttribute('aria-pressed',torch)
+ mags=guns.map(g=>g.size);swap=0;swapTo=null;shown=false;ejected=true;store.hands(true);wield(settings.gun);ammo=arm.size;stamina=1;tired=runToggle=false;$('run').setAttribute('aria-pressed',false)
+ delay=reload=trigger=shotsFired=notice=vy=alt=zoom=recoil=bob=vx=vz=run=stride=dip=climb=drift2=jolt=tremor=spread=blast=steps=0
  if(tour){
    selected=route?0:shot?view:view||1
    walk=route?followRoute(route):walks[demo[selected][0]]
@@ -176,21 +304,76 @@ function start(explore,shot,auto=false,route=null,offset=0){
    $('status').textContent='FREE FLIGHT'
    if(walkTime===null)say(touch?'DRAG TO LOOK  •  ↑ ↓ ALTITUDE':'WASD TO FLY  •  SPACE / C ALTITUDE',4)
  }else{
-   worldCamera.set(-5.8,1.72,20);yaw=.015;pitch=.103;nextWave()
+   worldCamera.set(-5.8,1.72,20);yaw=.015;pitch=.103
+   if(mission){travel();say(quest.here.bn+' মুক্ত করুন',3.5)}
+   else say(touch?'':'SHIFT TO RUN  •  U FOR UNLIMITED AMMO',3)
  }
  ui('run',auto)
 }
-$('play').onclick=()=>start(false);$('tour').onclick=()=>start(true)
-function finish(win){
- beep(win?390:160,.63,.1,win?1200:35,'triangle')
- popup('end',win?'CAMPUS CLEAR':'SIGNAL LOST','Wave '+wave+' / 3 &nbsp; • &nbsp; '+points+' points &nbsp; • &nbsp; '+Math.round(elapsed)+'s','PLAY AGAIN')
+// The rescue mission. The logic lives in mission.js; this is what is shown.
+const startRescue=()=>start(false,null,false,null,0,true)
+function travel(){
+ const {start:[x,z],hold}=quest.here
+ worldCamera.set(x,1.72+ground(x,z),z);yaw=Math.atan2(x-hold[0],z-hold[1]);pitch=0;vx=vz=run=alt=vy=0;shade=1
 }
+// Straight to the next building, once this one is free.
+function onward(){
+ if(!quest.active||state!=='run'||$('travel').hidden)return
+ if(quest.phase==='freed')quest.advance()
+ travel();say(quest.here.bn+' মুক্ত করুন',3)
+}
+$('rescue').onclick=startRescue;$('travel').onclick=onward
+$('fromFirst').onclick=()=>{quest.restart();startRescue()}
+const set=(id,key,value)=>{const e=$(id);if(e[key]!==value)e[key]=value},spotAt=new V()
+function questHud(dt){
+ for(const e of quest.events.splice(0)){
+  if(e==='kill')say('শত্রু বাকি '+quest.foes.filter(f=>!f.dead).length+(quest.rushed?'  •  ভেতর থেকে আরও বেরিয়ে আসছে!':''),quest.rushed?2.2:1.2)
+  if(e==='clear')say('এলাকা নিরাপদ  •  বন্দীদের মুক্ত করুন',3)
+  if(e==='hurt'){jolt=Math.min(1.5,jolt+.5);beep(150,.12,.09,70,'triangle')}
+  if(e==='freed'){
+   for(const [i,n] of [523,659,784,1047].entries())setTimeout(()=>beep(n,.28,.06),i*130)
+   if(quest.index+1<quest.missions.length)say(quest.here.bn+' মুক্ত!',4)
+   else{quest.finishing=5;say('পুরো ক্যাম্পাস মুক্ত!',5)}
+  }
+  if(e==='down'){popup('failed','MISSION FAILED','<p lang="bn">আপনি আহত হয়ে পড়েছেন। '+quest.here.bn+' এখনো শত্রুর দখলে।</p>','TRY AGAIN');return}
+ }
+ const {phase,here,foes,held,missions,index}=quest,left=foes.filter(f=>!f.dead).length,safe=phase!=='assault'
+ if(phase==='freed'){
+  if(index+1<missions.length){if(quest.time-(quest.since??=quest.time)>10){quest.since=undefined;quest.advance();say('পরের লক্ষ্য: '+quest.here.bn,3);return}}
+  else if((quest.finishing-=dt)<=0){
+   const {kills,heads}=quest;quest.advance()
+   popup('won','CAMPUS FREE','<p lang="bn">অভিনন্দন! সব কটি ভবন শত্রুমুক্ত, সব ছাত্রছাত্রী নিরাপদ।</p><div>Enemies stopped<span>'+kills+'</span></div><div>Headshots<span>'+heads+'</span></div>','MAIN MENU');$('back').hidden=true;return
+  }
+ }else quest.since=undefined
+ const far=Math.round(quest.distance)
+ set('objective','className',safe?'safe':'')
+ const [title,line,pips]=$('objective').children
+ const words='মিশন '+(index+1)+'  •  '+here.bn,detail=phase==='assault'?'শত্রু বাকি '+left+' / '+quest.total+'  •  বন্দী '+held.length+' জন':phase==='free'?'বন্দীদের কাছে গিয়ে মুক্ত করুন':'মুক্ত হয়েছে '+held.length+' জন'+(index+1<missions.length?'  •  পরের লক্ষ্য: '+missions[index+1].bn:'')
+ if(title.textContent!==words){title.textContent=words;pips.innerHTML=missions.map((m,i)=>'<u class="'+(i<index?'done':i===index?'now':'')+'"></u>').join('')}
+ if(line.textContent!==detail)line.textContent=detail
+ // The marker hangs over the students and waits at the edge of the screen.
+ const mark=$('marker'),within=indoors(worldCamera.x,worldCamera.z)?.id===here.id,[hx,hz]=within||phase==='freed'?here.hold:here.gate;spotAt.set(hx,2.6+Math.min(3,far*.03)+(held[0]?.y||0),hz)
+ const behind=tmp.copy(spotAt).sub(worldCamera).applyQuaternion(cam.quaternion.clone().invert()).z>0;spotAt.project(cam)
+ let mx=spotAt.x,my=spotAt.y;if(behind){mx=-mx;my=-1}if(behind||Math.abs(mx)>.92)mx=clamp(mx>0?9:-9,-.92,.92);my=clamp(my,-.62,.62)
+ mark.style.transform='translate('+((mx*.5+.5)*innerWidth).toFixed(1)+'px,'+((.5-my*.5)*innerHeight).toFixed(1)+'px) translate(-50%,-50%)';mark.className=safe?'safe':'';mark.hidden=phase==='freed'||far<5
+ mark.lastChild.textContent=within?far+' m':'প্রবেশপথ '+Math.round(hypot(hx-worldCamera.x,hz-worldCamera.z))+' m'
+ $('life').style.transform='scaleX('+quest.health.toFixed(3)+')';$('life').style.background=quest.health<.35?'#ff4530':''
+ $('wounds').style.opacity=Math.min(1,quest.hurt*.5+Math.max(0,.45-quest.health)*1.6).toFixed(2)
+ $('wound').style.opacity=quest.hurt>.05?Math.min(1,quest.hurt*1.6).toFixed(2):0
+ $('wound').style.transform='rotate('+(PI-(quest.hurtFrom-yaw)).toFixed(3)+'rad)'
+ $('hitmark').style.opacity=quest.kill>0?1:quest.hit>0?.9:0;set('hitmark','className',quest.kill>0?'kill':'')
+ const untie=$('untie');untie.hidden=!quest.near;if(quest.near){untie.firstChild.style.transform='scaleX('+quest.progress.toFixed(3)+')';const text=(touch?'':'E  ')+'চেপে ধরে রাখুন  •  বাঁধন খুলুন';if(untie.lastChild.textContent!==text)untie.lastChild.textContent=text}
+ const go=$('travel');go.hidden=!(phase==='freed'&&index+1<missions.length||phase==='assault'&&far>105&&!foes.some(f=>f.state!=='guard'&&!f.dead))
+ if(!go.hidden){const text=(touch?'':'T  •  ')+(phase==='freed'?missions[index+1].bn:here.bn)+'-এ দ্রুত যান';if(go.textContent!==text)go.textContent=text}
+}
+$('play').onclick=()=>start(false);$('tour').onclick=()=>start(true)
 function load(){
- if(!tour&&!reload&&ammo<24){reload=1.32;beep(261,.2,.05,63,'square')}
+ if(!tour&&!reload&&!swap&&ammo<arm.size&&settings.ammo!=='unlimited'){reload=1.32;gunSound()?.reload()}
 }
 function turn(dx,dy){
  if(dx||dy)walkTime=null
- const speed=(touch?.0045:.00245)*(1-zoom*.44)
+ const speed=(touch?.0045:.00245)*(1-zoom*.44)*settings.sensitivity/100/lens/scoping()
+ if(settings.invert==='on')dy=-dy
  yaw-=dx*speed;pitch=clamp(pitch-dy*speed,-1.48,1.48)
 }
 document.addEventListener('keydown',e=>{
@@ -200,10 +383,17 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Escape'||e.code==='KeyM')ui(returnTo)
   return
  }
+ if(state==='settings'){
+  if(e.code==='Escape')closeSettings()
+  return
+ }
  if(e.code==='KeyM'){openMap();return}
+ if(['Equal','NumpadAdd'].includes(e.code))magnify(1.25)
+ if(['Minus','NumpadSubtract'].includes(e.code))magnify(.8)
+ if(['Digit0','Numpad0'].includes(e.code))magnify(0)
  if(state==='menu'){
-   if(e.code==='ArrowLeft'||e.code==='ArrowRight')change(e.code==='ArrowLeft'?-1:1)
-   if(e.code==='Enter'&&document.activeElement===document.body)start(false)
+   if(e.code==='ArrowLeft'||e.code==='ArrowRight')browse(e.code==='ArrowLeft'?-1:1)
+   if(e.code==='Enter'&&document.activeElement===document.body)startRescue()
    return
  }
  if(state!=='run')return
@@ -211,6 +401,13 @@ document.addEventListener('keydown',e=>{
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()
  if(['KeyP','Escape'].includes(e.code))pause()
  if(e.code==='KeyE')toggleSeat()
+ if(e.code==='KeyL')toggleTorch()
+ if(e.code==='KeyT')onward()
+ if(e.code==='KeyU'&&!tour)toggleAmmo()
+ if(!tour&&!e.repeat){
+  const n=guns.findIndex((_,i)=>e.code==='Digit'+(i+1));if(n>=0)change1(n);if(e.code==='KeyQ')change1((settings.gun+1)%guns.length)
+  if(e.code==='KeyF'&&!swap){swap=SWAP;swapTo=null;shown=!shown;gunSound()?.swap()}
+ }
  if(e.code==='KeyR'){
   if(tour&&walk){standingPosition=null;walkTime=walkStart}
   else load()
@@ -227,12 +424,17 @@ document.addEventListener('pointerlockchange',()=>{
 window.addEventListener('blur',pause)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 canvas.oncontextmenu=e=>e.preventDefault()
+// Pointer events report only the first button held, so firing while aiming
+// needs the mouse events, which report each button on its own.
+canvas.onmousedown=e=>{
+ if(state!=='run')return
+ if(owed){owed=false;if(!document.pointerLockElement){lock();return}}
+ if(e.button===0){fire=true;trigger=.3}
+ if(e.button===2)ads=true
+}
+window.addEventListener('mouseup',e=>{if(e.button===0)fire=false;if(e.button===2)ads=false})
 canvas.onpointerdown=e=>{
  if(state!=='run')return
- if(e.pointerType==='mouse'){
-  if(e.button===0)fire=true
-  if(e.button===2)ads=true
- }
  if(e.isTrusted&&!document.pointerLockElement){
   canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY}
  }
@@ -243,7 +445,7 @@ canvas.onpointermove=e=>{
  turn(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY
 }
 function release(e){
- if(e.pointerType==='mouse'){if(e.button===0)fire=false;if(e.button===2)ads=false}
+ if(e.type==='pointercancel')fire=ads=false
  if(e.pointerId===drag?.id)drag=null
 }
 window.addEventListener('pointerup',release)
@@ -253,12 +455,12 @@ function hold(id,fn){
  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);fn(true,e)}
  el.onlostpointercapture=e=>fn(false,e)
 }
-// Let one thumb track a moving drone while holding fire.
+// Let one thumb steer the aim while holding fire.
 let fireDrag
 hold('action',(v,e)=>{
  if(tour)down.Space=v
  else {
-  fire=v
+  fire=v;if(v)trigger=.3
   fireDrag=v?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
  }
 })
@@ -268,6 +470,7 @@ $('action').onpointermove=e=>{
   fireDrag.x=e.clientX;fireDrag.y=e.clientY
  }
 }
+hold('untie',v=>{untying=v})
 hold('extra',v=>{if(tour)down.KeyC=v;else if(v)load()})
 function moveStick(e){
  const r=$('stick').getBoundingClientRect(),x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2
@@ -276,18 +479,12 @@ function moveStick(e){
 }
 hold('stick',(v,e)=>{if(v)moveStick(e);else{stick=[0,0];$('stick').firstChild.style.transform=''}})
 $('stick').onpointermove=e=>{if($('stick').hasPointerCapture(e.pointerId))moveStick(e)}
-// Ray tests use the same bounds for enemy visibility, shots and body movement.
-function limit(origin,dir,max){
- ray.set(origin,dir)
- for(let b of world.solid)if(ray.intersectBox(b,tmp))max=Math.min(max,tmp.distanceTo(origin))
- return max
-}
 function free(v,r=.38,fly=false){
- if(fly?(v.x>113||v.x<boundary.residential-13||v.z>82||v.z< -477):(v.x>98||v.x<westEdge(v.z)+1&&!inGroveCourt(v.x,v.z)&&!inYard(v.x,v.z)&&!inPark(v.x,v.z)&&!onWestRoad(v.x,v.z)||v.z>28||v.z< -459))return false
+ if(fly?(v.x>113||v.x<boundary.residential-13||v.z>82||v.z< -477):(v.x>98||v.x<westEdge(v.z)+1&&!inGroveCourt(v.x,v.z)&&!inSouthGrove(v.x,v.z)&&!inYard(v.x,v.z)&&!inPark(v.x,v.z)&&!onWestRoad(v.x,v.z)||v.z>28||v.z< -459))return false
  if(!fly&&(((v.x-pond.x)/pond.rx)**2+((v.z-pond.z)/pond.rz)**2<1||v.x**2/41+(v.z-1.45)**2/14<1))return false
  return !(fly?world.solid:world.blockers).some(b=>b.min.x-r<v.x&&b.max.x+r>v.x&&b.min.z-r<v.z&&b.max.z+r>v.z&&(!fly||v.y+r>b.min.y&&v.y-r<b.max.y))
 }
-function ground(x,z){return gateTowerHeight(x,z)+memorialHeight(x,z)+terraceHeight(x,z)+cafeteriaHeight(x,z)+pondHeight(x,z)}
+function ground(x,z){return addaHeight(x,z)+memorialHeight(x,z)+terraceHeight(x,z)+cafeteriaHeight(x,z)}
 function move(dt){
  const k=c=>down[c]?1:0
  turn((k('ArrowRight')-k('ArrowLeft'))*dt*720,(k('ArrowDown')-k('ArrowUp'))*dt*600)
@@ -307,141 +504,143 @@ function move(dt){
   }
  }
  const p=worldCamera,base=ground(p.x,p.z)
- let speed=dt*(tour?(p.y-base<4?6:21):6.9)*(k('ShiftLeft')?1.65:1)*(1-.45*zoom)/Math.max(1,hypot(r,f))
- let dx=(r*cos(yaw)-f*sin(yaw))*speed,dz=(-f*cos(yaw)-r*sin(yaw))*speed
+ let dx,dz
+ if(tour){
+  const speed=dt*(p.y-base<4?6:21)*(k('ShiftLeft')?1.65:1)/Math.max(1,hypot(r,f))
+  dx=(r*cos(yaw)-f*sin(yaw))*speed;dz=(-f*cos(yaw)-r*sin(yaw))*speed
+ }else [dx,dz]=onFoot(dt,f,r)
  if(tour){
   let prev=p.y;p.y=clamp(p.y+(k('Space')-k('KeyC'))*dt*13,1.65+base,215)
   if(!free(p,.36,true))p.y=prev
  }else{
-  bob+=hypot(dx,dz)*1.67
-  vy-=dt*15;alt=Math.max(0,alt+vy*dt);if(!alt)vy=0
-  p.y=1.72+base+alt+sin(bob)*.036
+  const airborne=alt>0
+  vy-=dt*15;alt=Math.max(0,alt+vy*dt)
+  if(!alt){if(airborne){dip=Math.min(.16,-vy*.022);gunSound()?.land(Math.min(1,-vy/6))}vy=0}
+  dip*=exp(-dt*7.5)
+  p.y=1.72+base+alt-dip-(.5+.5*cos(stride))*(.026+.05*run)*pace01()
  }
  const sub=Math.max(1,Math.ceil(hypot(dx,dz)/.45))
  for(let i=0;i<sub;i++){
-  p.x+=dx/sub;if(!free(p,.37,tour))p.x-=dx/sub
-  p.z+=dz/sub;if(!free(p,.37,tour))p.z-=dz/sub
+  p.x+=dx/sub;if(!free(p,.37,tour)){p.x-=dx/sub;vx=0}
+  p.z+=dz/sub;if(!free(p,.37,tour)){p.z-=dz/sub;vz=0}
  }
  const step=ground(p.x,p.z)-base
  if(!tour||p.y<=1.65+base+.01)p.y+=step
- cam.rotation.set(pitch+recoil*.009,yaw,0,'YXZ')
+ // The view climbs with the recoil, trembles briefly and rolls with each stride.
+ const shake=settings.shake==='on'?jolt+tremor:0,sway=tour?0:pace01()*(.0025+.009*run)
+ cam.rotation.set(clamp(pitch+climb+shake*.0088*sin(t*97),-1.5,1.5),yaw+drift2+shake*.0026*sin(t*83+1.7),shake*.0125*sin(t*71+.6)+sway*sin(stride/2),'YXZ')
 }
-const pool=Array.from({length:6},drone)
-function deploy(e,angle){
- let v=e.m.position
- for(let i=0;i<64;i++){
-   let d=i<36?12+random()*14:5+random()*6
-   let a=yaw+angle+(i===0?0:(random()-.5)*Math.min(6.28,i*.26))
-   v.set(worldCamera.x-d*sin(a),2.7+random()*2.8,worldCamera.z-d*cos(a))
-   if(!free(v,1.1,true))continue
-   let dir=axis.subVectors(v,worldCamera),length=dir.length()
-   if(limit(worldCamera,dir.normalize(),length)<length-.4)continue
-   if(enemies.every(o=>o===e||o.m.position.distanceTo(v)>3))break
+// How much of a full walking pace the player moves at.
+const pace01=()=>Math.min(1,hypot(vx,vz)/4.6)
+function onFoot(dt,f,r){
+ const size=Math.max(1,hypot(f,r)),grounded=alt<=0
+ // Running needs breath and a forward direction, and gives way to the trigger.
+ const wants=(down.ShiftLeft||down.ShiftRight||runToggle)&&f>.3&&!ads&&!fire&&trigger<=0&&!reload&&!tired
+ run+=((wants?1:0)-run)*Math.min(1,dt*(wants?4.2:7.5))
+ if(run<.002)run=0
+ if(wants&&pace01()>.5)stamina-=dt/16;else stamina+=dt/(pace01()>.2?11:6)
+ stamina=clamp(stamina,0,1)
+ if(!stamina)tired=true;else if(tired&&stamina>.3)tired=false
+ // Speed builds up and bleeds off, slower at a run and hardly at all in the air.
+ const top=(5.2+4*run)*(f<0?.72:1)*(f===0?.88:1)*(1-.45*zoom)
+ const gx=(r*cos(yaw)-f*sin(yaw))/size*top,gz=(-f*cos(yaw)-r*sin(yaw))/size*top
+ const moving=f||r,grip=grounded?(moving?9.5-4.5*run:8-3.2*run):1.1,k=1-exp(-dt*grip)
+ vx+=(gx-vx)*k;vz+=(gz-vz)*k
+ const speed=hypot(vx,vz)
+ if(!moving&&speed<.04)vx=vz=0
+ if(grounded){
+  stride+=speed*dt*(2.25-.35*run);bob=stride/2
+  // One foot lands every full cycle.
+  const n=Math.floor(stride/(2*PI))
+  if(n>steps){steps=n;if(speed>1.2)gunSound()?.step(run>.4,n%2)}
  }
- e.m.scale.setScalar(1);e.origin=v.clone();e.lost=0;e.cd=2.3+random()*2.4
+ return [vx*dt,vz*dt]
 }
-function nextWave(){
- wave++;hp=Math.min(100,hp+24);ammo=24;reload=0;rest=0
- for(let i=0;i<wave+2;i++){
-   let e={m:pool[i],life:wave===3?4:3,id:i,lost:0}
-   deploy(e,[0,.52,-.58,1.1,-1.22][i])
-   scene.add(e.m);enemies.push(e)
- }
- say('WAVE 0'+wave+'  /  03',1.75);beep(310,.44,.08,610)
+const right=new V(),SWAP=.56
+function wield(n){held=n;arm=store.use(n);const info=$('gun').firstChild;info.textContent=arm.name+' / '+(arm.auto?'AUTO':arm.scope?'BOLT':'SEMI');$('clip').textContent=' / '+arm.size;for(const [i,b] of [...$('rack').children].entries())b.setAttribute('aria-pressed',i===n)}
+// Put one gun away and take out another.
+function change1(n){
+ if(tour||swap&&swapTo===n||n===held&&!swap)return
+ settings.gun=n;save();swap=swap||SWAP;if(swap<SWAP/2)swap=SWAP-swap;swapTo=n;reload=0;trigger=0;say(guns[n].name+'  •  '+guns[n].bn,1.4);gunSound()?.swap()
 }
-const spark=new T.Mesh(new T.IcosahedronGeometry(.09),new T.MeshBasicMaterial({color:0xffad38}))
-const bolt=new T.Mesh(new T.SphereGeometry(.154,8,6),new T.MeshBasicMaterial({color:0xff270a}))
-const line=new T.Mesh(new T.BoxGeometry(.022,.022,1),new T.MeshBasicMaterial({color:0xffe688}))
-function burst(p,count){
- for(let i=0;i<count;i++){
-   let m=spark.clone();m.position.copy(p);scene.add(m)
-   effects.push({m,life:.13+random()*.26,vel:new V(random()-.5,random()-.25,random()-.5).multiplyScalar(8)})
- }
-}
-function tracer(a,b,life){
- let m=line.clone();m.position.lerpVectors(a,b,.5);m.scale.z=a.distanceTo(b);m.lookAt(b)
- scene.add(m);effects.push({m,life})
+// How far the telescopic sight has taken over the view.
+const scoped=()=>arm.scope&&!swap&&!shown?clamp((zoom-.72)/.24,0,1):0,scoping=()=>1+((arm.scope||1)-1)*scoped()
+function eject(){
+ const dir=new V(0,0,-1).applyQuaternion(cam.quaternion),top=new V(0,1,0).applyQuaternion(cam.quaternion);right.set(1,0,0).applyQuaternion(cam.quaternion)
+ const port=worldCamera.clone().addScaledVector(dir,.47).addScaledVector(right,.15*(1-.6*zoom)).addScaledVector(top,-.12)
+ marks.shell(port,right.clone().multiplyScalar(1.7+random()*.9).addScaledVector(top,1.5+random()*.8).addScaledVector(dir,random()*.5-.35).add(new V(vx,0,vz)),arm.id==='pistol'?.75:.85)
 }
 function shoot(){
- if(reload||delay>0)return
- if(!ammo){load();return}
- delay=.102;ammo--;recoil=1;flash.visible=true;soundShot()
- const dir=cam.getWorldDirection(new V()),origin=worldCamera
- let range=limit(origin,dir,99),target
- if(dir.y<0)range=Math.min(range,-origin.y/dir.y)
- for(let e of enemies){
-  let dif=e.m.position.clone().sub(origin),along=dir.dot(dif)
-  if(along<0||along>range)continue
-  let radius=(touch?1.27:.97)+along*.006
-  if(dif.addScaledVector(dir,-along).lengthSq()<radius*radius){range=along;target=e}
+ if(shown&&!swap){swap=SWAP;swapTo=null;shown=false}
+ if(reload||swap||delay>0||run>.35)return
+ const endless=settings.ammo==='unlimited'
+ if(!ammo&&!endless){load();return}
+ // Keep the rhythm exact when a frame is longer than the gap between shots.
+ delay=Math.max(delay,-.05)+arm.gap;if(!endless)ammo--
+ shotsFired++;recoil=1;blast=1;jolt=Math.min(1.5,jolt+.75*arm.kick);gunSound()?.shot(arm.id)
+ store.burst()
+ // The bullet follows the middle of the picture as it is seen, shaking or not.
+ const dir=new V(0,0,-1).applyQuaternion(cam.quaternion),origin=worldCamera.clone(),wide=arm.wide*(spread*.0035+pace01()*.004)*(1-.85*zoom),a=random()*6.28,q=wide*Math.sqrt(random())
+ right.set(1,0,0).applyQuaternion(cam.quaternion);const top=new V(0,1,0).applyQuaternion(cam.quaternion)
+ dir.addScaledVector(right,cos(a)*q).addScaledVector(top,sin(a)*q).normalize()
+ spread=Math.min(1,spread+.16)
+ climb=Math.min(.075,climb+arm.kick*(.006+random()*.0025)*(1-.35*zoom)*(1-.55*scoped()));drift2=clamp(drift2+(random()-.5)*.0016*arm.kick,-.008,.008)
+ // The road and lawns lie flat. Raised floors are part of the solid campus.
+ let range=180,floor=false,from=origin,surface=null
+ const y=ground(origin.x,origin.z)>.2?-1:.05
+ if(dir.y<0&&y>0&&(y-origin.y)/dir.y<range){range=(y-origin.y)/dir.y;floor=true}
+ const {ballistics:aim}=world
+ // A guard in the line of fire stops the bullet unless a wall does first.
+ let foe=quest.active?quest.shoot(origin,dir,range,arm.quiet):null
+ if(foe){range=foe.distance;floor=false}
+ // Thin sheet does not stop a bullet, so follow it through up to two panels.
+ for(let i=0,start=0;i<3;i++){
+  surface=aim.solidHit(from,dir,range-start)
+  if(!surface)break
+  surface.distance+=start
+  const {point,distance}=surface
+  if(!rubble.strike(surface,dir)){range=distance;foe=null;break}
+  start=distance+.22;from=point.clone().addScaledVector(dir,.22);surface=null
+  if(start>=range)break
  }
- let end=origin.clone().addScaledVector(dir,range)
- let start=new V(.18*(1-zoom),-.17,-.95).applyQuaternion(cam.quaternion).add(origin)
- tracer(start,end,.049)
- if(range<95)burst(end,3)
- if(target){
-  mark=.135;target.life--;beep(720,.065,.075,1260)
-  if(!target.life){
-    burst(target.m.position,26);scene.remove(target.m);enemies.splice(enemies.indexOf(target),1)
-    points+=100;beep(115,.41,.21,24,'sawtooth')
-    if(!enemies.length){
-      if(wave===3){finish(true);return}
-      rest=3.1;say('WAVE CLEAR   +'+Math.min(24,100-hp)+' HP')
-    }
-  }
- }
- if(!ammo)load()
+ const passing=rubble.traffic(origin,dir,range)
+ if(passing){range=passing;floor=false;foe=null}
+ const end=origin.clone().addScaledVector(dir,range)
+ for(const e of aim.leaves(origin,dir,range))rubble.leaf(e,origin.clone().addScaledVector(dir,e.distance))
+ if(foe)quest.wound(foe,end,dir,arm.power)
+ if(!surface&&floor)rubble.floor(end.clone())
+ const muzzle=new V(0,0,arm.muzzle).applyEuler(gun.rotation).add(gun.position),same=Math.tan(cam.fov*PI/360)/Math.tan(eye.fov*PI/360)
+ muzzle.x*=same;muzzle.y*=same;muzzle.applyQuaternion(cam.quaternion).add(origin)
+ marks.fly(muzzle,end,arm.trail)
+ if(arm.scope)for(const s of [-1,1])marks.puff(muzzle,right.clone().multiplyScalar(s*2.6).addScaledVector(dir,1.1),.08,1,.75,.3,0xd5d8da)
+ if(arm.quiet||shotsFired%2)marks.puff(muzzle,dir.clone().multiplyScalar(1.6).addScaledVector(right,.2),.05,arm.quiet?.9:.7,arm.quiet?.8:.55,arm.quiet?.27:.2,0xd9dcde)
+ if(!arm.quiet)marks.sparks(muzzle,dir,arm.scope?7:3)
+ if(arm.scope)ejected=false;else eject()
+ if(!ammo&&!endless)load()
 }
-function animateDrone(m,time){
- m.userData.spin.forEach((b,i)=>b.rotation.y=time*38*(i%2?1:-1))
- m.lookAt(worldCamera);m.rotateZ(sin(time*2.7)*.106);m.rotateX(.08)
-}
+const reticle=$('reticle')
 function combat(dt){
- elapsed+=dt;delay-=dt;damage-=dt;mark-=dt
- if(rest>0&&(rest-=dt)<=0)nextWave()
- if(reload>0&&(reload-=dt)<=0){ammo=24;beep(340,.13,.05,820,'square')}
- if(fire)shoot()
- if(state!=='run')return
- for(let e of enemies){
-   let p=e.m.position,a=elapsed+e.id*7
-   let test=e.origin.clone().add(new V(sin(a*1.07)*1.72,cos(a*1.42)*.61,sin(a*.7)*1.35))
-   if(free(test,.73,true))p.copy(test)
-   animateDrone(e.m,a)
-   let dir=new V().subVectors(worldCamera,p),d=dir.length();dir.normalize()
-   if(d>38||limit(p,dir,d)<d-.16){
-    e.lost+=dt;if(e.lost>3.2)deploy(e,(random()-.5)*2.5)
-    continue
-   }
-   e.lost=0;e.cd-=dt
-   if(e.cd<.48)e.m.scale.setScalar(1+.12*Math.sin(e.cd*9))
-   else e.m.scale.setScalar(1)
-   if(e.cd<0){
-    e.cd=4.6-wave*.48+random()*1.45
-    let m=bolt.clone();m.position.copy(p);m.scale.z=2.84;m.lookAt(worldCamera);scene.add(m)
-    shots.push({m,dir,life:5});beep(430,.18,.05,114,'triangle')
-   }
- }
- shots=shots.filter(b=>{
-   let p=b.m.position,step=dt*(8+wave*1.25)
-   if((b.life-=dt)<=0||limit(p,b.dir,step)<step){scene.remove(b.m);return false}
-   p.addScaledVector(b.dir,step)
-   if(p.distanceTo(worldCamera)<.82){
-    hp=Math.max(0,hp-10);damage=.44;beep(143,.19,.13,42,'sawtooth');scene.remove(b.m);return false
-   }
-   return true
- })
- if(hp<=0){finish(false);return}
- effects=effects.filter(e=>{
-  if((e.life-=dt)<=0){scene.remove(e.m);return false}
-  if(e.vel){e.vel.y-=dt*12;e.m.position.addScaledVector(e.vel,dt);e.m.scale.setScalar(e.life*3)}
-  return true
- })
- $('status').textContent='WAVE 0'+wave+' / 03　 •　'+points+' PTS'
- $('hp').textContent=hp;$('meter').style.width=hp+'%'
- $('rounds').textContent=String(ammo).padStart(2,'0')
- $('info').textContent=reload>0?'RELOADING…':ammo<6?'LOW AMMO':''
- $('hit').style.opacity=mark>0?1:0
- $('hurt').style.opacity=Math.max(0,damage*2.2)
+ if(swap>0){
+  const before=swap;swap=Math.max(0,swap-dt)
+  if(before>=SWAP/2&&swap<SWAP/2){if(swapTo!==null){mags[held]=ammo;wield(swapTo);ammo=mags[held];shown=false;delay=0;ejected=true;swapTo=null}store.hands(!shown)}
+ }else if(held!==settings.gun)change1(settings.gun)
+ delay-=dt
+ if(reload>0&&(reload-=dt)<=0){reload=0;ammo=arm.size}
+ if(!ejected&&delay<arm.gap-.42){ejected=true;eject()}
+ if(arm.scope&&delay>0&&delay<=arm.gap-.3&&delay+dt>arm.gap-.3)gunSound()?.bolt()
+ // A quick tap still fires once, even when the rifle first has to come up.
+ trigger-=dt
+ if(arm.auto&&fire||arm.scope&&fire&&delay<=0||trigger>0){const n=shotsFired;shoot();if(shotsFired>n)trigger=0}
+ if(delay<-.05)delay=-.05
+ // The muzzle settles once the trigger is released.
+ jolt*=exp(-dt*9);tremor*=exp(-dt*2.6);blast*=exp(-dt*34);spread*=exp(-dt*(fire?.8:5))
+ const settle=exp(-dt*(fire?1.6:6.5));climb*=settle;drift2*=settle
+ const endless=settings.ammo==='unlimited'
+ $('status').textContent='FREE ROAM  •  '+shotsFired+' SHOTS'
+ $('meter').style.width=(stamina*100).toFixed(0)+'%';$('meter').style.background=tired?'#ff8a4a':''
+ $('rounds').textContent=endless?'∞':String(ammo).padStart(2,'0');$('clip').hidden=endless
+ $('info').textContent=reload>0?'RELOADING…':!endless&&ammo<arm.size*.25?'LOW AMMO':''
+ reticle.style.setProperty('--gap',(1+spread*.9+pace01()*.5+run).toFixed(2));reticle.style.opacity=shown||scoped()>.4?0:Math.max(0,1-run*.8);reticle.classList.toggle('aimed',zoom>.55)
 }
 function radar(){
  const p=worldCamera,c=map
@@ -456,9 +655,14 @@ function radar(){
  if(tour&&walk?.route){
   c.save();c.scale(s,s);c.translate(-p.x,-p.z);trace(c,walk.route,1.75);c.restore()
  }
- for(let e of enemies){
-  let x=e.m.position.x-p.x,z=e.m.position.z-p.z,r=Math.min(s,115/hypot(x,z))
-  c.fillStyle='#ff512c';c.beginPath();c.arc(x*r,z*r,9,0,7);c.fill()
+ if(!tour||tour&&indoors(p.x,p.z)){
+  // Rooms and doorways of the buildings that can be entered.
+  c.fillStyle='#d9cfae';for(const o of interiors)if(hypot(o.entrance[0]-p.x,o.entrance[1]-p.z)<95)for(const [x0,z0,x1,z1] of o.cuts)c.fillRect((x0-p.x)*s,(z0-p.z)*s,(x1-x0)*s,(z1-z0)*s)
+ }
+ if(quest.active){
+  const dot=(x,z,color,r)=>{let a=(x-p.x)*s,b=(z-p.z)*s;const d=hypot(a,b);if(d>116){a*=116/d;b*=116/d}c.fillStyle=color;c.beginPath();c.arc(a,b,r,0,7);c.fill();c.lineWidth=2;c.strokeStyle='#041018';c.stroke()}
+  for(const f of quest.foes)if(!f.dead&&hypot(f.x-p.x,f.z-p.z)<40)dot(f.x,f.z,'#ff3b24',7)
+  if(quest.phase!=='freed')dot(...quest.here.hold,quest.phase==='free'?'#43e597':'#ffb03a',10)
  }
  c.restore();c.fillStyle='#fff';c.beginPath();c.moveTo(130,111);c.lineTo(143,145);c.lineTo(130,139);c.lineTo(117,145);c.fill()
  const [name,x,y,z]=demo[selected],zone=area(p,yaw)
@@ -468,25 +672,39 @@ function radar(){
   $('status').textContent=standingPosition?'SEATED':walkTime!==null?(walk.route?walk.stepAt(walkTime).place.toUpperCase():name)+'  •  '+stamp(Math.floor(walkTime))+' / '+stamp(Math.ceil(walk.duration)):'FREE FLIGHT  •  '+Math.round(p.y)+' M'
  }
 }
-function showcase(){
- const [,x,y,z,a,b,fov]=demo[view],portrait=cam.aspect<1&&y<190
- worldCamera.set(x+sin(t*.24)*.38,y+sin(t*.61)*.055,z)
- cam.rotation.set(b-(portrait?.185:0),a+sin(t*.22)*.01-(portrait&&view===0?.196:0),0,'YXZ')
+function showcase(dt){
+ const cine=settings.cinematic==='on'&&t>=heldUntil&&state!=='guide'
+ let x,y,z,a,b,fov
+ if(cine){
+  sceneTime+=dt
+  if(sceneTime>scenes[scenery].length){scenery=(scenery+1)%scenes.length;sceneTime=0}
+  if(view!==scenes[scenery].view){view=scenes[scenery].view;$('place').textContent=demo[view][0]}
+  ;[x,y,z,a,b,fov]=pose(scenes[scenery],sceneTime);shade=curtain(scenes[scenery],sceneTime)
+ }else{
+  [,x,y,z,a,b,fov]=demo[view];shade=Math.max(0,shade-dt*1.6)
+  x+=sin(t*.24)*.38;y+=sin(t*.61)*.055
+ }
+ const portrait=cam.aspect<1&&y<190,panelOpen=state==='settings'
+ // The view leans towards the pointer.
+ for(let i=0;i<2;i++)drift[i]+=((touch||panelOpen?0:pointer[i])-drift[i])*Math.min(1,dt*2.4)
+ worldCamera.set(x,y,z)
+ cam.rotation.set(b-(portrait?.185:0)-drift[1]*.022,a+sin(t*.22)*.01-(portrait&&view===0?.196:0)-drift[0]*.045,sin(t*.31)*.0035,'YXZ')
  cam.fov=fov+(portrait?16:0)
- const d=portrait?13:9.8,h=Math.tan(cam.fov*PI/360)*d
- hero.position.set(h*cam.aspect*(portrait?.41:.569)+.19*cos(t*.61),h*(portrait?.62:.45)+sin(t*1.6)*.19,-d).applyQuaternion(cam.quaternion).add(worldCamera)
- animateDrone(hero,t);hero.rotateY(.32);hero.rotateZ(-.14)
 }
+const onMenu=()=>state==='menu'||(state==='guide'||state==='settings')&&from==='menu'
 function step(dt){
  t+=dt
- const menu=state==='menu'||state==='guide'&&from==='menu'
- if(menu)showcase()
+ lens+=(lensGoal-lens)*Math.min(1,dt*9)
+ const menu=onMenu()
+ if(menu)showcase(dt)
  else if(state==='run'){
   zoom+=((ads&&!tour?1:0)-zoom)*Math.min(dt*14,1)
-  recoil*=Math.exp(-dt*21)
+  recoil*=exp(-dt*21)
   move(dt)
   if(!tour)combat(dt)
-  else {$('hurt').style.opacity=0;seatHint()}
+  else seatHint()
+  if(quest.active){quest.update(dt,pace01(),down.KeyE||untying);questHud(dt);if(state!=='run')return true}
+  rubble.update(dt,worldCamera,air.look.night);marks.update(dt,worldCamera,right.set(1,0,0).applyQuaternion(cam.quaternion),air.look.night)
   radar()
   const portrait=cam.aspect<.8?14:0
   let fov=72+portrait
@@ -500,39 +718,165 @@ function step(dt){
    if(name==='ZIA HALL'||name==='URP'||name==='GATE TOWER'||name==='BUS GARAGE'||name==='WEST APPROACH'||name==='EEE'||name==='EEE COURTYARD'||name==='CAFETERIA'||name===court.name||name===cme.name)entry=clamp(2*T.MathUtils.radToDeg(Math.atan(.58/cam.aspect)),entry,105)
    fov=T.MathUtils.lerp(entry,69+portrait,T.MathUtils.smoothstep(offset,1,12))
   }
-  cam.fov=fov-zoom*26
+  cam.fov=clamp(fov+(settings.fov&&!(tour&&walkTime!==null)?settings.fov:0)+(tour?0:7*run*pace01()),40,110)-zoom*26
+  shade=Math.max(0,shade-dt*1.7)
   if((notice-=dt)<=0)$('notice').textContent=''
- }else return false
+ }else if(state!=='settings')return false
+ if(!menu&&!tour&&scoped()>0)cam.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan(cam.fov*PI/360)/scoping()))
+ if(lens>1.001&&(menu||state==='run'))cam.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan(cam.fov*PI/360)/lens))
  cam.near=clamp(worldCamera.y*.018,.19,2.5)
  cam.updateProjectionMatrix()
  return true
 }
+// Count frames, and step Auto down when this machine cannot keep up.
+let paces=[],soundAt=0,settle=0,counted=0
+function pace(ms){
+ if(document.hidden||ms>400){paces=[];return}
+ paces.push(ms);counted+=ms
+ if(paces.length<80)return
+ const middle=paces.sort((a,b)=>a-b)[40];paces=[]
+ $('fps').textContent=Math.round(1000/middle)+' FPS'
+ if(settle++<1||settings.quality!=='auto'||middle<31||!['menu','run'].includes(state))return
+ const i=levels.indexOf(device)
+ if(i>0){device=levels[i-1];settle=0;preset();applyGraphics()}
+}
+const forge=landing($('menu'))
+const focus=new V(),veil=$('veil'),lensText=[$('zoomValue'),$('lensValue')]
+function readouts(){
+ const o=Math.round(shade*50)/50,words=lens.toFixed(1)+'×'
+ if(veil.style.opacity!==String(o))veil.style.opacity=o
+ for(const e of lensText)if(e.textContent!==words)e.textContent=words
+ const dark=air.look.night>.4;if($('torch').hidden===dark)$('torch').hidden=!dark
+}
 function frame(ms){
  requestAnimationFrame(frame)
- const dt=Math.min(.08,(ms-last)*.001);last=ms
- if(!step(dt))return
- const menu=state==='menu'||state==='guide'&&from==='menu'
- world.sky.position.copy(worldCamera);world.cull(worldCamera,t,tour&&!menu,walk?.id,walkTime)
- if(worldCamera.distanceToSquared(shadowAt)>28*28&&worldCamera.y<35){
-  shadowAt.copy(worldCamera);world.sunlight(shadowAt.x,shadowAt.z);renderer.shadowMap.needsUpdate=true
+ const dt=Math.min(.08,(ms-last)*.001);pace(ms-last);last=ms;forge.frame(ms)
+ if(audio&&ms>soundAt){soundAt=ms+200;music??=score(audio);music(onMenu(),muted||document.hidden,{night:air.look.night,rain:settings.weather==='rain'?1:0})}
+ if(step(dt))picture(dt)
+}
+function picture(dt){
+ const menu=onMenu()
+ world.sky.position.copy(worldCamera);world.cull(worldCamera,t,!quest.active,menu?undefined:walk?.id,menu?null:walkTime)
+ if(air.update(dt,worldCamera)){world.sunlight(shadowAt.x,shadowAt.z);renderer.shadowMap.needsUpdate=true}
+ readouts();world.rooms.cull(worldCamera,air.look.night)
+ focus.copy(worldCamera)
+ // Aerial menu shots look far ahead, so light the ground they show.
+ if(menu&&focus.y>20){cam.getWorldDirection(tmp);focus.addScaledVector(tmp,Math.min(75,focus.y*1.25)/Math.max(.3,hypot(tmp.x,tmp.z)))}
+ if(focus.distanceToSquared(shadowAt)>28*28&&(worldCamera.y<35||menu)){
+  shadowAt.copy(focus);world.sunlight(shadowAt.x,shadowAt.z);renderer.shadowMap.needsUpdate=true
  }
  scene.fog.density=.0069-.00285*clamp((worldCamera.y-10)/54,0,1)-.00265*clamp((worldCamera.y-82)/90,0,1)
- drawWorld(scene,cam)
+ scene.fog.density*=air.look.haze/(1+(quality.range-1)*.35)
+ torchLevel+=((torch&&!menu?air.look.night:0)-torchLevel)*Math.min(1,dt*12)
+ // Each shot throws a little warm light on what is close.
+ pipeline.world(scene,cam,air.look,torchLevel+(menu||tour?0:blast*(.012+.3*air.look.night)))
  showLabels(tour&&!menu&&demo[selected][0]==='CAMPUS OVERVIEW',cam)
  if(!tour||menu){
-  const lift=reload>0&&!menu?sin(reload/1.32*PI):0
-  const compact=Math.min(cam.aspect/1.55,1)
-  gun.position.set(((menu?.312:.257)+sin(bob*.5)*.009)*compact*(1-zoom),(menu?-.339:-.296)+.11*zoom+.005*sin(t*2)+.006*cos(bob)-lift*.2,-.551+.048*recoil)
-  gun.rotation.set(.083*(1-zoom)+recoil*.064+lift*.4,.193*(1-zoom)*compact,-.085*(1-zoom)+lift*.84)
-  flash.visible=!menu&&delay>.052
-  if(!menu||cam.aspect>=1&&view===0){
-    renderer.clearDepth();renderer.render(arms,eye)
+  const dark=air.look.night,scope=menu?0:scoped();armSky.intensity=.85*(1-.7*dark);glint.intensity=2.7*(1-.8*dark)
+  arms.environmentIntensity=1.9*(1-.78*dark);arms.environmentRotation.y=-yaw*.6
+  store.lit.intensity=menu?0:blast*arm.flash*.9
+  const lift=reload>0&&!menu?sin(reload/1.32*PI):0,away=swap>0&&!menu?sin(PI*swap/SWAP):0,cycle=arm.scope&&!menu?clamp((arm.gap-delay-.3)/.68,0,1):0
+  store.pose(menu?0:recoil,cycle,menu?0:reload/1.32,ammo??arm.size,settings.ammo==='unlimited'||menu)
+  const compact=Math.min(cam.aspect/1.55,1),work=cycle>0&&cycle<1?sin(cycle*PI):0
+  // At a run the rifle is carried low across the body and swings with the arms.
+  const carry=menu?0:run,swing=menu?0:pace01()*(1-zoom*.8)*(1+1.9*carry)
+  const [hx,hy,hz]=arm.hip,k=arm.kick**.6
+  if(shown&&!menu){
+   // Turned side-on in front of the eyes, slowly moving in the light.
+   gun.position.set(arm.id==='pistol'?-.04:.02,(arm.id==='pistol'?.05:.025)-away*.6,arm.id==='pistol'?-.42:-.86);gun.rotation.set(.12+.05*sin(t*.7),PI/2-.38+.3*sin(t*.45),0)
+  }else{
+   gun.position.set((hx+(menu?.05:0)+sin(bob)*.0085*swing-.04*carry)*compact*(1-zoom),hy+(-arm.sight-hy)*zoom+(menu?-.03:0)+.004*sin(t*2)*(1-.8*zoom)-.0065*cos(2*bob)*swing-lift*.1-.045*carry-dip*.3-away*.42-work*.02,hz+(arm.aim-hz)*zoom+(.036-.012*zoom)*recoil*k+.03*carry)
+   // At rest the barrel is parallel to the line of sight, so a shot leaves along it.
+   gun.rotation.set(recoil*(.016-.008*zoom)*k+lift*.32-.2*carry-away*.75,.62*carry+.026*swing*sin(bob)+work*.05,-.035*(1-zoom)+lift*.5+recoil*.01*sin(shotsFired*2.4)+.17*carry+away*.3-work*.12)
+  }
+  flash.visible=warming||!menu&&!shown&&blast>.22
+  const glass=scope>.5;if($('scope').hidden===glass)$('scope').hidden=!glass;if(glass)$('scope').style.transform='translate('+(drift2*900).toFixed(1)+'px,'+(climb*700+recoil*16).toFixed(1)+'px)'
+  if(warming||!menu||cam.aspect>=1&&view===0&&state!=='settings'){
+    if(!glass){
+     renderer.clearDepth();renderer.toneMapping=T.ACESFilmicToneMapping;renderer.shadowMap.needsUpdate=!lite;renderer.render(arms,eye);renderer.toneMapping=T.NoToneMapping
+    }
   }
  }
 }
+// The menu is on screen from the first moment (see index.html) and the game is
+// built behind it in short steps, so that the page stays alive meanwhile.
+const channel=new MessageChannel(),resting=[]
+channel.port1.onmessage=()=>resting.shift()()
+// Drawing the page has its own cost, so it gets a turn a few times a second.
+let rested=0
+async function breathe(){
+ if(performance.now()-rested<300)return
+ await new Promise(done=>{resting.push(done);channel.port2.postMessage(0)});rested=performance.now()
+}
+async function stageLoad(part,text){
+ document.body.style.setProperty('--load',part);if(text)$('loadText').textContent=text
+ await breathe()
+}
+async function build(job,from,to,steps){
+ for(let n=1,r;;n++){
+  if((r=job.next()).done)return r.value
+  await stageLoad(from+(to-from)*Math.min(1,n/steps))
+ }
+}
+// The graphics card starts on the surfaces of the campus, the shadows and the
+// picture effects while the buildings are still being put together. The lights
+// must be of the same kinds as in the campus, or other shaders would be made.
+function early(special){
+ const s=new T.Scene(),sun=new T.DirectionalLight(),spots=new T.PointLight(0xffffff,0),one=new T.Matrix4().makeScale(.01,.01,.01).setPosition(0,0,-3),white=new T.Color(1,1,1),look={warm:new V(1,1,1),color:new V(1,1,1),direction:new V(0,0,-1),rays:1,night:0}
+ s.fog=new T.FogExp2(0xd3e0ef,.0083);sun.castShadow=true;sun.position.set(0,5,0);s.add(new T.HemisphereLight(),sun,sun.target,spots)
+ const plain=new T.BoxGeometry(),meshes=[[plain,new T.MeshLambertMaterial()],...special].map(([g,m])=>{
+  const o=new T.InstancedMesh(g,m,1);o.setMatrixAt(0,one);o.setColorAt(0,white);o.frustumCulled=false
+  o.castShadow=!!m.userData.canopy||!m.alphaTest&&!m.userData.range;o.receiveShadow=true;s.add(o);return o
+ })
+ const eye=new T.PerspectiveCamera(66,1,.1,50)
+ renderer.patient=true;renderer.waiting=0;renderer.shadowMap.needsUpdate=true
+ pipeline.quality(quality);pipeline.world(s,eye,look)
+ for(const {material:m} of meshes)if(m.map)renderer.initTexture(m.map)
+ renderer.patient=false;renderer.shadowMap.needsUpdate=true
+ for(const o of meshes)o.dispose();sun.dispose()
+}
+// Every shader is handed to the driver at once and drawn when it is ready.
+// Drawing them one by one would wait for each in turn, several seconds in all.
+// `patient` and `waiting` are added to the renderer by build.mjs.
+async function warm(){
+ const end=performance.now()+9000;pipeline.compile(scene,cam)
+ warming=renderer.patient=true
+ do{
+  renderer.waiting=0;renderer.shadowMap.needsUpdate=true;picture(0)
+  if(forge.warm()&&!renderer.waiting)break
+  await new Promise(done=>setTimeout(done,12))
+ }while(performance.now()<end)
+ warming=renderer.patient=false;flash.visible=false;renderer.shadowMap.needsUpdate=true
+}
 async function init(){
- await Promise.all(['UI','Bangla','Display'].map(f=>document.fonts.load('24px '+f)))
- world=campus(scene,lite);change(0);ui('menu')
+ await stageLoad(.06,'LOADING FONTS')
+ await Promise.all(['UI','Bangla','Display','Text'].map(f=>document.fonts.load('24px '+f)))
+ await stageLoad(.1,'PREPARING THE GEAR')
+ store=await build(armory(),.1,.3,7);({rack:gun,flash,list:guns}=store);arms.add(gun)
+ arm=guns[0];mags=guns.map(g=>g.size)
+ await stageLoad(.3,'BUILDING THE CAMPUS')
+ world=await build(campus(scene,lite,lite?null:early),.3,.8,16)
+ await stageLoad(.8,'SETTING THE LIGHT')
+ // Work for the graphics card comes last: it may still be waking up before.
+ arms.environment=store.studio(renderer);await breathe()
+ if(!lite){forge.make();await breathe()}
+ air=atmosphere(scene,world,world.clock)
+ if(fresh)preset()
+ panel=options(changed,describe);applyGraphics();await breathe()
+ world.ballistics=ballistics(world.tiles);marks=impacts(scene,ground,gunSound)
+ rubble=destruction(world,scene,ground,marks,noise,()=>{renderer.shadowMap.needsUpdate=true},quake)
+ await breathe()
+ quest=rescue({scene,world,ground,free,marks,noise,camera:worldCamera,shot:p=>noise('rifle',p,1.7)})
+ air.choose(settings.time,settings.weather,true);world.sunlight(shadowAt.x,shadowAt.z)
+ // Small pictures of the guns for the selection bar.
+ $('rack').innerHTML=[...$('rack').children].map(e=>e.src).map((src,i)=>'<button aria-label="'+guns[i].name+'"><b>'+(i+1)+'</b><img alt="" src="'+src+'"><small>'+guns[i].kind+'</small></button>').join('')
+ for(const [i,b] of [...$('rack').children].entries()){b.onpointerdown=e=>e.stopPropagation();b.onclick=e=>{change1(i);b.blur()}}
+ wield(settings.gun);quick();change(0);ui('menu')
+ if(!lite){
+  await stageLoad(.9,'PREPARING GRAPHICS')
+  await warm()
+ }
+ forge.ready();document.body.style.setProperty('--load',1)
  const destination=({
   '#east-construction':'#east-lobby','#electrical-machines':'#east-block','#electrical-measurements':'#east-block',
   '#lab-annex':'#heat-engine-lab','#gce-mte':'#lab-gardens','#new-block':'#me-east-front','#west-tower':'#east-tower','#urp-ce-lab':'#urp'})[location.hash]||location.hash
@@ -545,6 +889,8 @@ async function init(){
  else if(initial>=0){view=initial;change(0);start(true,demo[initial],true)}
  else if(destination==='#roads'||destination.startsWith('#roads/')){openMap();$('roadsTab').click()}
  else if(location.hash==='#distances'){openMap();$('compareTab').click()}
- $('load').hidden=true;requestAnimationFrame(frame)
+ $('load').hidden=true;document.body.classList.add('ready');requestAnimationFrame(frame)
+ // A button pressed while the campus was still being built.
+ window.wanted?.classList.remove('wanted');if(window.wanted){window.wanted.click();window.wanted=null;owed=state==='run'&&walkTime===null}
 }
 init().catch(e=>{$('load').textContent='Load error: '+e.message;console.error(e)})

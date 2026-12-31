@@ -43,7 +43,11 @@ export function metrology(kit,strip,doorway){
  const plan=new Shape(meOutline.map(([u,v])=>new Vector2(u-x,front-v)))
  const shell=new ExtrudeGeometry(plan,{bevelEnabled:false,depth:1}).rotateX(-Math.PI/2)
  special.set(shell,special.get(finish.render))
- add(shell,0xffffff,x,0,front,1,h,1)
+ // The ground floor is plain blocks, so that its rooms can be cut out.
+ const low=3.14
+ add(shell,0xffffff,x,low,front,1,h-low,1)
+ add(finish.render,0xffffff,x,low/2,(front+rear)/2,w,low,front-rear)
+ add(finish.render,0xffffff,(west+shoulder)/2,low/2,(north+rear)/2,shoulder-west,low,rear-north)
  add(shell,0xedefef,x,h,front,1,.15,1)
  block(x,(front+rear)/2,w,front-rear,h+.45)
  block((west+shoulder)/2,(north+rear)/2,shoulder-west,rear-north,h+.45)

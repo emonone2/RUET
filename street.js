@@ -18,7 +18,8 @@ function vehicle({box,add,rod,block,shadeSpots,vehicleWindow},x,z,angle,w,d,h){
  block(x,z,wide,deep,h);shadeSpots.push([x,z,wide*1.76,deep*1.65])
  return {part,bar,shape}
 }
-export function car(kit,x,z,angle,paint){
+export const car=(kit,x,z,angle,paint)=>kit.group('car',()=>carParts(kit,x,z,angle,paint),angle)
+function carParts(kit,x,z,angle,paint){
  const {part,shape}=vehicle(kit,x,z,angle,1.81,4.43,1.56)
  const {cyl,round}=kit
  part(paint,0,.642,0,1.83,.61,4.38)
@@ -44,7 +45,8 @@ export function car(kit,x,z,angle,paint){
   }
  }
 }
-export function motorcycle(kit,x,z,angle,paint,cycle=false){
+export const motorcycle=(kit,x,z,angle,paint,cycle=false)=>kit.group('bike',()=>motorcycleParts(kit,x,z,angle,paint,cycle),angle,cycle)
+function motorcycleParts(kit,x,z,angle,paint,cycle=false){
  const {shape,bar,part}=vehicle(kit,x,z,angle,.57,1.93,1.17)
  const {cyl,leaf}=kit
  for(let s of [-1,1]){
@@ -108,7 +110,7 @@ export function parking(kit){
  shelter(kit,94.91,-76.24,5.32,8.53,1)
  car(kit,94.9,-78.85,PI/2,white);car(kit,94.9,-75.21,PI/2,0x222634)
  for(let i=0;i<9;i++)motorcycle(kit,79+i*1.47,-74.34,.18+i*.08,[0x136593,iron,red,0x22222e][i%4],i>=6)
- for(const [x,z,a,color,bike] of [[68.91,-84.52,1.25,iron],[71.23,-84.51,1.22,0x552327],[78.8,-78.35,.43,0x235375],[80.54,-78.29,.32,red],[82.54,-78.65,.72,iron],[78.62,-76.5,1.69,grey],[86.72,-85.64,-1.3,red],[77,-86.12,.39,iron,true],[88.56,-86.53,1.38,iron,true]])
+ for(const [x,z,a,color,bike] of [[68.91,-84.52,1.25,iron],[71.23,-84.51,1.22,0x552327],[78.8,-78.35,.43,0x235375],[80.54,-78.29,.32,red],[82.54,-78.65,.72,iron],[78.62,-76.5,1.69,grey],[86.72,-85.64,-1.3,red],[77.55,-85.6,.39,iron,true],[88.56,-86.53,1.38,iron,true]])
   motorcycle(kit,x,z,a,color,bike)
  // Stainless ramp rail by the red bin.
  for(let y of [.54,.81,1.06])rod(grey,[84,y,-87.89],[90,y-.29,-87.89],.026)
@@ -118,7 +120,8 @@ export function parking(kit){
 }
 
 // Three-wheeler with a curved hood, open sides, spare tyre and painted tail.
-export function rickshaw(kit,x,z,angle,paint,driver=false){
+export const rickshaw=(kit,x,z,angle,paint,driver=false)=>kit.group('car',()=>rickshawParts(kit,x,z,angle,paint,driver),angle)
+function rickshawParts(kit,x,z,angle,paint,driver=false){
  const {part,shape,bar}=vehicle(kit,x,z,angle,1.47,2.68,2.05)
  const {cyl,round}=kit,trim=0xe2ab4c,hood=0x203233
  part(paint,0,.513,-.12,1.41,.36,2.07)

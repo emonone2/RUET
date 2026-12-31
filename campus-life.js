@@ -1,9 +1,10 @@
 import {hallX} from './hall-district.js'
+import {addaSeats} from './charu-adda.js'
 import * as T from 'three'
 const {sin,cos,PI,hypot}=Math
 const hair=0x251e22,shoe=0x21222a,denim=0x324055,strap=0x282830
 // Each row defines a short fictional walk between two corners of the model.
-// These silhouettes only appear during exploration. They have no hit boxes.
+// They walk in every mode. They have no hit boxes, and shots pass them by.
 const paths=[
  [-48,-170,-48,-209,[0x656a73,0x823b48]],
  [-49.48,-223,-49.48,-247,[0x9c958b]],
@@ -21,29 +22,31 @@ const paths=[
  [3.09,-125,3.09,-183,[0x152746,0x302936,0x433644]],
  [-2.79,-113,-2.79,-184,[0x2367aa],true],
  [hallX(7.42),-356,hallX(7.42),-423,[0x243752,0x5a3d58,0x1c1932,0x364238]],
- [hallX(12.87),-358,hallX(12.87),-403,[0x7f3741,0x16394f,0xc08c53]],
+ [hallX(12.3),-358,hallX(12.3),-403,[0x7f3741,0x16394f,0xc08c53]],
  [-1.75,-181,-1.75,-254,[0x252331,0x344560,0x222633,0x403450]],
  [2.83,-181,2.83,-250,[0x327bbb,0x433151]],
  [.91,-196,.91,-250,[0x263743],true],
- [-1.93,-8,-1.93,-45,[0x892d5b,0x1a3b64,0xb4863c]],
- [4.15,-7,4.15,-39,[0x725553,0x524860,0x26678e]],
+ [-8.4,-7,-8.4,-34,[0x892d5b,0x1a3b64,0xb4863c]],
+ [5.2,-7,5.2,-39,[0x725553,0x524860,0x26678e]],
  [-.92,-92,-.92,-53,[0x3363c6,0x2998ae,0x9b574a]],
  [12.9,-15.1,32,-30.46,[0x34497f,0x232332,0x994b44]],
- [10,-15.47,33,-33.7,[0x4e3647],true],
+ [10,-15.2,33,-33.4,[0x4e3647],true],
  [-38,-32.2,-9,-34.12,[0x173750,0xd99a40]],
- [-45.6,-35,-45.6,-62,[0x42555c,0x9c473a,0x273050]],
+ [-45.6,-91,-45.6,-118,[0x42555c,0x9c473a,0x273050]],
  [hallX(16.61),-256,hallX(16.61),-282,[0x201f2e,0x9b4236,0x245589,0x938065]],
  [hallX(12.25),-259,hallX(12.25),-281,[0x8d3228,0x175870,0x28313d]],
  [hallX(11.72),-298,hallX(11.72),-355,[0x363947,0x874031,0x3c2951,0x854736]],
  [hallX(7.17),-302,hallX(7.17),-354,[0x508644,0x784056,0x605d79]],
  [hallX(8.43),-303,hallX(8.43),-349,[0x375472],true],
- [2.65,-76,2.65,-119,[0x953e53,0x2d4565,0x28313d]],
+ [2.5,-76,2.5,-119,[0x953e53,0x2d4565,0x28313d]],
  [-1.83,-76,-1.83,-119,[0x245589],true],
  [47.77,-58,48.41,-43,[0xd86899,0x303533]],
  [31.56,-21,42.16,-32,[0x6e4978,0xb87952]],
  [-73.25,-51,-73.25,-86,[0x364352]],
  [-86.4,-119,-86.4,-173,[0x242939,0x965d47]],
- [-80.4,-112,-80.4,-188,[0x204052],true]
+ [-82,-112,-82,-188,[0x204052],true],
+ [-19.4,-41,-19.4,-79,[0x3c5a80,0x9b4236]],
+ [-22.1,-41,-22.1,-79,[0x486b4a]]
 ]
 export function campusLife({scene,texture}){
  const group=new T.Group()
@@ -148,16 +151,16 @@ export function campusLife({scene,texture}){
  const locks=pool(new T.SphereGeometry(1,8,5),520)
  const detail=pool(new T.SphereGeometry(1,8,5),820)
  const zip=pool(new T.CylinderGeometry(1,1,1,6),840)
- function person(p,coat,ride,style,motor=false,gap=0){
+ function person(p,coat,ride,style,motor=false,gap=0,sit=false){
   const close=gap<14,mid=gap<27
-  const swing=sin(p),base=ride?1.003:.907-.017*cos(p*2)
+  const swing=sit?0:sin(p),base=sit?.09+.004*sin(p):ride?1.003:.907-.017*cos(p*2)
   const lean=ride?.146:.018,pants=[0x343439,denim,0x3e494e,0x293039][style%4]
   const skin=[0xb87856,0xcd9068,0xa96440,0xb87951,0xc58960][style%5]
   const scarf=!ride&&(coat===0x884c6b||coat===0x563584)
   const tuft=scarf?0x402941:[hair,0x241e1e,0x362722,0x1b1b22][style%4]
   const bag=[0x293141,0x443132,0x1e3942,0x35363a][style%4]
   const short=!scarf&&!ride&&style%3===2
-  shape(shadow,0xffffff,0,.058,0,1.31,ride?2.58:1.48,1,-PI/2)
+  if(!sit)shape(shadow,0xffffff,0,.058,0,1.31,ride?2.58:1.48,1,-PI/2)
   if(ride)bike(p,motor)
   shape(shirt,coat,0,base,0,1,1,1,lean*2.1)
   if(scarf)shape(oval,coat,0,base-.155,0,.222,.411,.17)
@@ -201,8 +204,8 @@ export function campusLife({scene,texture}){
   }
   for(let s of [-1,1]){
    const a=p+(s===1?0:PI)
-   const wrist=ride?[s*.247,1.025,.354]:[s*.24,base-.095+.06*swing*swing,-s*.212*swing+.082]
-   const elbow=ride?[s*.271,1.24,.201]:[s*.243,base+.159,-s*.112*swing]
+   const wrist=sit?[s*.13,base+.16,.36]:ride?[s*.247,1.025,.354]:[s*.24,base-.095+.06*swing*swing,-s*.212*swing+.082]
+   const elbow=sit?[s*.245,base+.17,.1]:ride?[s*.271,1.24,.201]:[s*.243,base+.159,-s*.112*swing]
    const shoulder=[s*.184,base+.416,lean*.85]
    shape(oval,skin,s*.102,y-.006,h+.004,.019,.032,.019)
    shape(oval,tuft,s*.091,y+.06,h+.014,.021,.068,.073)
@@ -230,13 +233,13 @@ export function campusLife({scene,texture}){
     bar(0x26334d,[s*.048,base+.401,lean+.134],[0,base+.263,lean*.57+.153],.008,zip)
     if(close){
      shape(oval,skin,wrist[0]-s*.026,wrist[1]-.034,wrist[2]+.036,.015,.028,.018)
-     shape(shadow,0x101412,s*.104,.017,.27*sin(a),.319,.491,1,-PI/2)
+     if(!sit)shape(shadow,0x101412,s*.104,.017,.27*sin(a),.319,.491,1,-PI/2)
     }
    }
    const lift=Math.max(0,cos(a))
-   const ankle=motor?[s*.188,.393,-.092]:ride?[s*.144,.423+.157*sin(a),.149*cos(a)-.058]:
+   const ankle=sit?[s*.12,-.36,.4]:motor?[s*.188,.393,-.092]:ride?[s*.144,.423+.157*sin(a),.149*cos(a)-.058]:
       [s*.098,.096+.131*lift*lift,.298*sin(a)]
-   const knee=[s*.104,base-.383+(ride&&!motor?.14*sin(a):0),motor?.265:ride?.212+.094*cos(a):.155*sin(a)+.033+.166*lift]
+   const knee=sit?[s*.13,.08,.42]:[s*.104,base-.383+(ride&&!motor?.14*sin(a):0),motor?.265:ride?.212+.094*cos(a):.155*sin(a)+.033+.166*lift]
    bar(pants,[s*.092,base,-lean*.61],knee,.087)
    shape(oval,pants,...knee,.082,.081,.081)
    bar(pants,knee,ankle,.065)
@@ -267,6 +270,13 @@ export function campusLife({scene,texture}){
     pose.scale.setScalar(ride?1:.975+.032*(i%3));pose.updateMatrix()
     person(time*(ride?5.77:5.64)+2.15*i,coats[i],ride,(coats[i]+i)%23,false,gap)
    }
+  }
+  // Students at the tables of Charu Adda. They only breathe and look about.
+  for(const [i,[x,y,z,a,coat]] of addaSeats.entries()){
+   const gap=hypot(cam.x-x,cam.y-y,cam.z-z)
+   if(gap<1.2||gap>45)continue
+   pose.position.set(x,y,z);pose.rotation.y=a+.16*sin(time*.31+i*2.1);pose.scale.setScalar(1);pose.updateMatrix()
+   person(time*1.7+i,coat,false,(i*5+3)%23,false,gap,true)
   }
   // Frame 960, then the red bikes crossing at the CME fork (3270–3310).
   if(tower){

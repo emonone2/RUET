@@ -1,10 +1,11 @@
 import {hallX,hallKit,boundary} from './hall-district.js'
-import {towerGate,wallReturn,copyShops} from './arch-site.js'
+import {wallReturn,copyShops,westRoad} from './arch-site.js'
 import {photocopy} from './copy-shops.js'
 import {tinFence} from './tin-fence.js'
 import {pondBank} from './pond.js'
+import {soil} from './soil.js'
 import {memorial} from './landmarks.js'
-import {roads,pond,waterTower} from './layout.js'
+import {towerApron,roads,gateDrive,officeDrive,pond,waterTower,centralField,fieldEast} from './layout.js'
 import * as T from 'three'
 const white=0xf3f2e9,grey=0xb5b3ab,brick=0xa64532,steel=0x4a5451
 const {PI,cos,sin,hypot}=Math
@@ -18,14 +19,18 @@ export function grounds(kit){
   const mx=(x+u)/2,mz=(z+v)/2
   const arr=path?areas.path:areas.drive
   arr.push([mx,mz,w,l+w*.32,a])
-  const west=x===-82
-  if(w>=21||w===10||west){
-   for(let j=west?102:2;j<l;j+=5)box(0xffefb5,x+j*sin(a),.021,z+j*cos(a),.12,.013,2.2,0,a)
+  const mouth=x===westRoad.mouth.x&&w===westRoad.mouth.width,west=mouth||x===westRoad.x&&w===westRoad.width
+  if(w>=21||w===10||west&&!mouth){
+   for(let j=west?92.5:2;j<l;j+=5)box(0xffefb5,x+j*sin(a),.021,z+j*cos(a),.12,.013,2.2,0,a)
   }
-  if(w===18&&!west||w>=21||w<4||(x===58&&z<=-82)||(z===-133&&u===58))continue
+  if(gateDrive.some(([a,b])=>a===x&&b===z)||w===18&&!west||w>=21||w<4||(x===58&&z<=-82)||(z===-133&&u===58))continue
   for(let side of [-1,1])for(let j=1;j<l-1;j+=1.5){
    const dx=x+j*sin(a)+(w/2+.58)*side*cos(a),dz=z+j*cos(a)-(w/2+.58)*side*sin(a)
    if(west&&dz> -180||x===-75&&z>=-68&&u===-75)continue
+   // The office drive has its own sheeting and planted edge.
+   if(x===officeDrive.x)continue
+   // The avenue widens to the sheet fence in front of the tower.
+   if(dx<-3&&dx>-5.5&&dz<-90.5&&dz>-107.2)continue
    // Buses cross this edge between the garage apron and its access road.
    if(dx< -51&&dx> -59&&dz< -3.5&&dz> -18.6)continue
    // The administration parking apron opens directly onto the east fork.
@@ -68,6 +73,20 @@ export function grounds(kit){
    }
    indices.push(i,i+1,i+2,i,i+2,i+3)
   }
+  // Rounded mouth where the Administration drive leaves the avenue.
+  if(name==='drive')for(let i=0;i<=12;i++){
+   const t=i/12,w=1.8+1.1*(1-Math.sqrt(1-t*t)),X=-5.2+1.9*t,z=-89.75
+   for(const s of [-1,1]){
+    lane.push(s*w,w,0,2);pos.push(X,.0135,z+s*w);uv.push(X/11,(z+s*w)/11)
+   }
+   if(i){const k=pos.length/3-4;indices.push(k,k+1,k+2,k+1,k+3,k+2)}
+  }
+  if(name==='drive')towerApron.outer.forEach((outer,i)=>{
+   for(const [X,Z] of [outer,towerApron.inner[i]]){
+    lane.push(0,3,0,20);pos.push(X,.0132,Z);uv.push(X/11,Z/11)
+   }
+   if(i){const k=pos.length/3-4;indices.push(k,k+1,k+2,k+1,k+3,k+2)}
+  })
   const g=new T.BufferGeometry()
   g.setAttribute('laneData',new T.Float32BufferAttribute(lane,4))
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals()
@@ -75,10 +94,10 @@ export function grounds(kit){
   m.receiveShadow=true;scene.add(m)
  }
  for(let side of [-1,1]){
-  for(let x=14;x<104;x++)box(0xd3ab8b,side*x,.06,4.44,.999,.14,2.19)
+  for(let x=side<0?17:15;x<104;x++)box(0xd3ab8b,side*x,.06,4.44,.999,.14,2.19)
   for(let i=0;i<(side>0?34:36);i++){
    let z=-4-i
-   if(side<0&&z<=-7&&z>=-39||side>0&&z< -5&&z> -21)continue
+   if(side<0&&z>=-39||side>0&&z< -5&&z> -21)continue
    box(0xbb866e,9.81*side,.055,z,1.61,.14,.994)
    box(i%2?white:0x465357,9*side,.12,z,.22,.22,.997)
   }
@@ -86,8 +105,9 @@ export function grounds(kit){
  // Concrete gullies and inspection covers on the main avenue.
  for(let s of [-1,1]){
   for(let z of [-9,-21,-34]){
-   box(0x2e3231,8.56*s,.022,z,.51,.026,1.05)
-   for(let j=-5;j<=5;j++)box(0x6b6f6e,8.56*s,.046,z+j*.091,.51,.033,.042)
+   const x=s<0?z===-9?-15.1:-17.1:8.56
+   box(0x2e3231,x,.022,z,.51,.026,1.05)
+   for(let j=-5;j<=5;j++)box(0x6b6f6e,x,.046,z+j*.091,.51,.033,.042)
   }
   for(let z of [-7,-26,-38]){
    const x=s*7.21
@@ -129,7 +149,7 @@ export function grounds(kit){
  for(let s of [-1,1])rod(steel,[tx+s*.39,0,tz+4.73],[tx+s*.39,20,tz+4.73],.043)
  for(let y=.35;y<20;y+=.329)rod(steel,[tx-.39,y,tz+4.73],[tx+.39,y,tz+4.73],.029)
  block(tx,tz,8.8,8.8,4.8,14.45)
- pondBank(kit)
+ pondBank(kit);soil(kit)
  sportsField(hallKit(kit))
  // The western boundary steps out only around the residential district.
  function wall(xx,a,b){
@@ -138,18 +158,11 @@ export function grounds(kit){
   for(let k=a-4;k>b;k-=8)box(white,xx,.95,k,.67,1.95,.56)
  }
  wall(99,0,-460)
- const {academic,residential,turn}=boundary
- // Split at the tower gate. It ends where the west road broadens.
- wall(academic,0,towerGate.z+towerGate.half)
- wall(academic,towerGate.z-towerGate.half,-70)
+ const {residential,turn}=boundary
  {
   const {z,east,west}=wallReturn,len=east-west,x=(east+west)/2
   box(0xa45b45,x,.8,z,len,1.6,.49);block(x,z,len,.49,1.65)
   box(white,east,.95,z,.67,1.95,.67)
- }
- for(const s of [-1,1]){
-  const z=towerGate.z+s*towerGate.half
-  box(white,academic,1.35,z,.8,2.7,.8);block(academic,z,.8,.8,2.7)
  }
  wall(residential,turn,-460)
  // The same outer line carries on south to the highway frontage.
@@ -167,28 +180,15 @@ export function grounds(kit){
 }
 
 function sportsField({box,block,rod,label}){
- // North sports field, gates and a steel canopy over the bleachers.
- const lawn=0x89ac4b
- for(let i=0;i<10;i++)box(i%2?lawn:0x87a749,46,.004,-418+i*6,42,.03,6)
- for(let side of [-1,1]){
-  for(let post of [-3.74,3.74])box(white,46+post,1.27,-391+30*side,.115,2.56,.115)
-  box(white,46,2.53,-391+30*side,7.59,.14,.14)
-  box(white,46,.026,-391+30*side,42,.017,.097)
-  box(white,46+21*side,.026,-391,.097,.017,60)
-  box(white,46,.026,-391+22*side,21,.017,.09)
-  for(let i of [-1,1])box(white,46+i*10.5,.026,-391+26*side,.09,.017,8)
+ // Central field: nothing but mown grass inside the fence. Narrow rows follow
+ // the slanting road at the south-east corner.
+ const {west,south,north}=centralField,left=west+57
+ for(let z=south,i=0;z>north;i++){
+  const deep=z>-353?1:Math.min(5.5,z-north),east=fieldEast(z-(z>-353?0:deep/2))+57
+  const band=z>-353?Math.floor((south-z)/5.5):i
+  box(band%2?0x89ac4b:0x87a749,(left+east)/2,.004,z-deep/2,east-left,.03,deep)
+  z-=deep
  }
- box(white,46,.026,-391,42,.017,.09)
- for(let i=0;i<40;i++)box(white,46+5.3*cos(i*PI/20),.026,-391+5.3*sin(i*PI/20),.088,.017,.85,0,-i*PI/20)
- for(let i=0;i<6;i++)box(grey,71+i*.9,.23+i*.35,-391,1,.46+i*.025,25)
- box(0xcacfbf,73,5.81,-391,11.8,.16,26,0,0,-.14);block(73,-391,11.7,26,.25,5.8)
- for(let j=-12;j<=12;j+=4){
-  rod(steel,[76,0,-391+j],[76,5.33,-391+j],.11)
-  rod(steel,[68,6.36,-391+j],[76,5.33,-391+j],.079)
-  rod(steel,[68,6.36,-391+j],[76,4.25,-391+j],.081)
-  block(76,-391+j,.26,.26,5.35)
- }
- block(73.6,-391,5.75,25,2)
  for(let i=0;i<23;i++){
   const zz=-357-i*3
   if(Math.abs(zz+390)<5)continue

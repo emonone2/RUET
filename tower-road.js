@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {car,motorcycle} from './street.js'
-import {academicTower,me,cme,parkingTrees} from './layout.js'
+import {towerFence,eastFence,westFence,academicTower,me,cme,parkingTrees} from './layout.js'
 import {utility} from './streetscape.js'
 const {PI,sin,cos}=Math
 const iron=0x635950,white=0xe2e0d5,blue=0x2374ad
@@ -32,19 +32,49 @@ function lawnLetters({add,box,block,shadeSpots}){
  shadeSpots.push([x+.82,mid,5,9])
 }
 export function towerRoad(kit){
- const {add,cyl,round,stone,box,block,rod,label,shadeSpots,finish}=kit
+ const {add,cyl,round,stone,box,block,rod,label,shadeSpots,finish,group}=kit
  // Creased metal sheets in short, slightly overlapping sections.
- function hoarding(x,from,count){
-  for(let j=0;j<count;j++){
-   const z=from-j*2.64,a=x+.049*sin(j*31),h=1.58+.1*cos(j*1.7)
+ function sheet(j,x,z,length,turn=0){
+  const h=1.58+.1*cos(j*1.7),color=[0xafa79e,0x995f46,0xb2aea6,0x878b8f,0x9c9387][j%5]
+  box(color,x,h*.5,z,.063,h,length+.02,0,turn)
+  for(let k=0;k<16;k++)box(k%2?0x71635b:color,x,h*(k+.5)/16,z,.099,.057,length+.02,0,turn,.41)
+  return h
+ }
+ function hoarding(x,from,count,first=0){
+  for(let j=first;j<count;j++){
+   const z=from-j*2.64,a=x+.049*sin(j*31)
    box(iron,a,1,z+1.27,.073,2.04,.082)
-   block(a,z,.18,2.64,h)
-   const color=[0xafa79e,0x995f46,0xb2aea6,0x878b8f,0x9c9387][j%5]
-   box(color,a,h*.5,z,.063,h,2.66)
-   for(let k=0;k<16;k++)box(k%2?0x71635b:color,a,h*(k+.5)/16,z,.099,.057,2.66,0,0,.41)
+   group('tin',()=>block(a,z,.18,2.64,sheet(j,a,z,2.64)))
   }
  }
- hoarding(6.46,-87.9,16)
+ function sandbags(x,z,size,turn=0){
+  for(let k=0;k<18;k++){
+   const a=2.4*k,r=Math.sqrt(k/17),u=.78*r*cos(a),v=1.21*r*sin(a)
+   add(stone,k%4?0xcbb397:0xb8a387,x+u*cos(turn)+v*sin(turn),.42*(1-r),z-u*sin(turn)+v*cos(turn),size*.69,.1+.47*(1-r),.79,0,a+turn)
+  }
+ }
+ // The same sheets close off the ground around the tower and the avenue.
+ for(const line of [towerFence,eastFence,westFence])for(let i=1,j=1;i<line.length;i++){
+  const [a,b]=line[i-1],[u,v]=line[i],l=Math.hypot(u-a,v-b),n=Math.max(1,Math.round(l/2.64))
+  const turn=Math.atan2(u-a,v-b)
+  for(let k=0;k<n;k++,j++){
+   const at=t=>[a+(u-a)*t/n,b+(v-b)*t/n],[x,z]=at(k+.5),[p,q]=at(k)
+   group('tin',()=>{
+   const h=sheet(j,x,z,l/n,turn)
+   for(let s=0;s<4;s++){
+    const [e,f]=at(k+(s+.5)/4)
+    block(e,f,Math.abs(u-a)/n/4+.18,Math.abs(v-b)/n/4+.18,h)
+   }
+   })
+   box(iron,p,1,q,.082,2.04,.082,0,turn)
+  }
+ }
+ for(const [x,z,size,turn] of [[-13.4,-93.05,1,PI/2],[4.4,-90.2,1,0],[4.4,-97.2,1.15,0],[4.4,-102.4,1,0],[6.05,-83,.95,0],[-38.95,-91.6,1,0],[-39,-97.4,1,0],[-10.9,-93.05,.95,PI/2],[-6.6,-98.3,1.2,0],[-6.45,-102.6,1,0]]){
+  sandbags(x,z,size,turn)
+  block(x,z,turn?2.4:x<-30?.8:1.4,turn?1.3:2.4,.86)
+ }
+ // Its first panels gave way to the line drawn closer to the avenue.
+ hoarding(6.46,-87.9,16,8)
  // Keep the south bank crossing open from the tower to the avenue.
  hoarding(-4.94,-110.4,3)
  hoarding(-4.94,-126.24,1)
@@ -103,10 +133,7 @@ export function towerRoad(kit){
   const z=-108.55-j*3.81
   if(Math.abs(z+122)<3.9)continue
   const size=1.08+.3*sin(j*5)
-  for(let k=0;k<18;k++){
-   const a=2.4*k,r=Math.sqrt(k/17)
-   add(stone,k%4?0xcbb397:0xb8a387,-4.88+.78*r*cos(a),.42*(1-r),z+1.21*r*sin(a),size*.69,.1+.47*(1-r),.79,0,a)
-  }
+  sandbags(-4.88,z,size)
   block(-4.91,z,1.73,2.63,.86)
  }
  const x=-5.37
@@ -115,20 +142,17 @@ export function towerRoad(kit){
  label(x,1.31,-107.22,2,.34,'নির্মাণ কাজ চলছে','#352217')
  block(x,-107.32,2.16,.25,2.28)
  for(let s of [-1,1])box(iron,x+s*.8,.53,-107.32,.084,1.06,.073)
- // Dirt margin, new rebar mat and a construction board with a drawing of the tower.
- box(0xae9981,-5.73,.003,-90.36,3.81,.055,8.11)
- for(let i=0;i<24;i++)box(iron,-5.66,.067,-86.64-i*.319,3.62,.022,.024)
- for(let i=0;i<13;i++)box(iron,-3.92-i*.296,.084,-90.32,.023,.019,7.52)
- for(let s of [-1,1])box(iron,-5.52+s*1.44,1.97,-94.45,.12,3.94,.14)
- box(blue,-5.52,2.52,-94.45,3.54,3.28,.127)
- block(-5.52,-94.45,3.54,.14,4.17)
- label(-5.52,3.83,-94.37,3.18,.39,'RUET   •   ACADEMIC BUILDING','white')
- box(0xb0d6de,-5.52,2.71,-94.37,3.21,1.68,.035)
+ // Construction board with a drawing of the tower, seen over the fence.
+ for(let s of [-1,1])box(iron,-12.1+s*1.44,1.97,-95.2,.12,3.94,.14)
+ box(blue,-12.1,2.52,-95.2,3.54,3.28,.127)
+ block(-12.1,-95.2,3.54,.14,4.17)
+ label(-12.1,3.83,-95.12,3.18,.39,'RUET   •   ACADEMIC BUILDING','white')
+ box(0xb0d6de,-12.1,2.71,-95.12,3.21,1.68,.035)
  for(let j=-1;j<=1;j++){
-  box(white,-5.52+j*.55,2.67,-94.34,.52,1.52,.037)
-  for(let k=0;k<8;k++)box(0x476c80,-5.52+j*.55,2.17+.153*k,-94.31,.41,.088,.027)
+  box(white,-12.1+j*.55,2.67,-95.09,.52,1.52,.037)
+  for(let k=0;k<8;k++)box(0x476c80,-12.1+j*.55,2.17+.153*k,-95.06,.41,.088,.027)
  }
- for(let j=0;j<5;j++)box(white,-5.67,1.74-j*.144,-94.37,2.27+.4*cos(j),.021,.026)
+ for(let j=0;j<5;j++)box(white,-12.25,1.74-j*.144,-95.12,2.27+.4*cos(j),.021,.026)
  // A shallow open drain, a row of utility covers and shaded paved parking.
  for(let i=0;i<19;i++){
   const z=-139.5-i*1.97
@@ -146,7 +170,7 @@ export function towerRoad(kit){
  }
  car(kit,18.7,-172.53,1.64,0x1e2331)
  car(kit,19.37,-175.77,1.67,0x432832)
- motorcycle(kit,9.05,-168.65,-.66,0x1486a9)
+ motorcycle(kit,8.6,-169.1,-.66,0x1486a9)
  for(let j=0;j<4;j++)motorcycle(kit,26.91,-165.21-j*1.16,-1.14,j%2?0x343634:0x315486)
  // Red bin in its steel cage, slim solar lamp and taped notices on the palm.
  const lamp=8.51,line=-157.17
@@ -183,7 +207,7 @@ export function towerRoad(kit){
   box(0x8d7e76,-2.48+.21*i,.078+j*.142,-70+i*.079,.205,.137,.38)
  block(-2.06,-69.84,1.06,.79,.61)
  add(round,0x646565,-1.08,.036,-68.3,1.13,.012,1.95)
- for(let j=0;j<3;j++)motorcycle(kit,2.55,-71.21+j*1.43,-1.07,[iron,0x8f2128,0x34436a][j])
+ for(let j=0;j<3;j++)motorcycle(kit,3.22,-71.21+j*1.43,-1.07,[iron,0x8f2128,0x34436a][j])
  // Blue litter bin and low planted beds by the auditorium.
  add(cyl,0x245d99,50.63,.56,-40.51,.37,1.12,.37)
  add(cyl,blue,50.63,1.17,-40.51,.42,.13,.42)

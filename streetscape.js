@@ -41,7 +41,7 @@ export function streetscape(kit){
  rod(iron,[66.6,6.81,-79.54],[68,7.08,-89.5],.02)
  // The parked pair next to the lawn sits clear of both entrance lanes.
  motorcycle(kit,20.1,-3.99,-.52,0x15538d)
- motorcycle(kit,14.64,-3.52,.84,0x323940)
+ motorcycle(kit,14.84,-2.5,.84,0x323940)
  // A strip of raised bank and one continuous footway opposite the pond.
  for(let j=0;j<45;j++){
   const z=-127-1.35*j
@@ -64,5 +64,5 @@ export function streetscape(kit){
  box(0x446675,hallX(-4.18),1.56,-361.65,.115,2.8,1.67)
  utility(hallKit(kit),[[4,-364.93],[3.54,-374],[3.39,-392.56],[3.64,-407]])
  utility(kit,[[5.22,-197],[5.4,-216],[5.66,-234],[6,-249]])
- car(kit,10.27,-206,.16,0xacae9f)
+ car(kit,9.9,-206,.16,0xacae9f)
 }

@@ -11,7 +11,8 @@ export const cafe={front:73.5,axis:-21.5}
 // V05. The garden gate, both blue cornices and the pump share one lane.
 // The road past the food stalls starts slightly east of its T-junction.
 export const civilLane=-48.8
-export const ceLab={gate:-51.2,z:-154,depth:21.8,span:22}
+// The gate is on the centre line of the blue Civil court, see civil-court.js.
+export const ceLab={gate:-51.2,z:-144.6,depth:21.8,span:38.2}
 // Studio and gallery measurements are local to the group, see arch-site.js.
 export const studio={face:-51.7,palmX:-48.98,planters:[-73.9,-79.15,-83.74],bus:[-51.87,-88.5],busScale:.8,busYaw:Math.PI-.42}
 export const civilLink={west:-70,east:-62,north:-101,south:-85.5}
@@ -27,13 +28,8 @@ export const laneBuildings=[
  ['POND HUT',-40.1,-181.4,3.6,3.3]
 ]
 export const waterTower={x:-20,z:-241}
-export const pond={x:-21,z:-155,rx:14.5,rz:30,level:.065}
-export const treads=[.103,.181,.263,.263,.18,.099]
-export function pondHeight(u,v){
- if(Math.abs(v-pond.z)>2.81)return 0
- const index=Math.floor((u-(pond.x+pond.rx-.05))/.48)
- return index>=0&&index<treads.length?treads[index]+.025:0
-}
+// The east bank is filled in with earth, over the old landing.
+export const pond={x:-23,z:-155,rx:12.5,rz:30,level:.065}
 export const cme={name:'CME',front:28.5,z:-159.2,depth:25.92,width:12.6,lettersX:10.2}
 // Heat Engine Lab keeps its full length and faces the CME parking court.
 export const heatLab={x:21.25,z:-182.4,w:26,d:7.6,walkX:5.55}
@@ -46,6 +42,23 @@ export const labTrees=[
  [44.13,-185.19,1.3,'flower'],[48.83,-190.63,.93],[49.68,-180.66,1.15],
  [46.87,-176.02,.82,'marked'],[43.55,-192.74,.82,'marked']
 ]
+// Trees on the filled ground: the former cross road north of the pond, then
+// the east bank. Each entry is [x, z, scale, optional variety].
+export const soilTrees=[
+ [-40.6,-192.9,.98],[-34.2,-193.3,1.05,'flower'],[-27.6,-192.6,1.02],[-20.6,-193.2,1.08],
+ [-14.2,-192.8,.98],[-7.6,-192.4,1.02],
+ [-11.7,-176.3,1],[-9.9,-168,1.06],[-9,-161.4,.96,'flower'],[-8.7,-154.9,1.04],[-9.2,-148.3,.98],[-10.3,-141.8,1.02]
+]
+// Two open lawns: beside the water tower and south of the Civil lane.
+export const lawnTrees=[
+ [-31.6,-233.9,1.12],[-28.6,-230.6,1.02],[-14.1,-244.4,1.08],[-9.4,-233.6,1.12,'flower'],[-32.4,-225,1.05],[-24.6,-225.4,1.1],
+ [-58.2,-114.6,1.05],[-61.4,-110,1.12],[-62,-101.8,1.02],[-51.4,-104,1.14,'flower'],[-55.2,-98.8,1.05]
+]
+// Trees over the closed south end of the avenue and beside both offices.
+export const officeTrees=[
+ [-55,-46,.86],[-54.2,-53.6,.9,'flower'],[-46.6,-48.8,1.06],[-42.4,-42.8,1],[-40.6,-52.4,.95],[-50,-58,.82],[-48.8,-41.2,.9],
+ [-31,-44.6,.95],[-29.8,-51,1,'flower'],[-29,-57.4,.88]
+]
 export const bankTrees=[
  [-37.17,-187.27,1.11],[-31.64,-188.24,1.18,'marked'],[-28.52,-183.76,.98],
  [-23.58,-187.5,1.14,'flower'],[-18.86,-188.07,.9],[-10.63,-187.74,1.1,'marked'],
@@ -57,7 +70,7 @@ export const bankTrees=[
 ]
 export const parkingTrees=[[18,-168.8],[22.7,-171.2],[11.6,-175.5]]
 // The tower retains its 23 x 19 m plan, leaving room for the pond road.
-export const academicTower={x:pond.x,z:pond.z+pond.rz+16,w:23,d:19,floors:9}
+export const academicTower={x:-21,z:pond.z+pond.rz+16,w:23,d:19,floors:9}
 // One building, with a rear return alongside the low lab shed. Use the
 // same outline for the model, its roof, the radar and the survey map.
 export const me={west:8.5,east:53.5,north:-120,front:-84.5,shoulder:31.1,rear:-102.5,
@@ -67,10 +80,34 @@ export const meOutline=[
  [me.shoulder,me.rear],[me.shoulder,me.north],[me.west,me.north]
 ]
 // The administration return covers the western approach and both bus bays.
-// Upper floors continue west across the avenue. The carriageway stays open
-// between the two ground-floor blocks. Distances are measured west of x = 0.
-export const adminWest={near:33.5,far:67,open:[37.7,48.3]}
+// It continues west to the far lane, solid from the ground up beyond `infill`.
+// The two signs span `open`. Distances are measured west of x = 0.
+export const adminWest={near:33.5,far:67,infill:28.75,open:[37.7,48.3]}
 export const adminBay={firstPost:4.35,width:4.52,length:13.86,postWidth:.46}
+// The ground floor is open from the passage to this wall, measured the same way.
+export const adminOpen=24.2
+// Drive beside the pillared offices. It passes under Administration, whose
+// south face is at `front`, and meets the road below the upper floor.
+export const officeDrive={x:-20.75,width:6,south:-39.4,front:-62,north:-79}
+export const onOfficeDrive=(x,z,m=0)=>x>-23.75-m&&x<-16.5&&z<-38&&z>-80
+// Short drive from the avenue along the north front of Administration, up to
+// the sheet fence that closes off the ground in front of the tower.
+export const adminDrive=[-5.2,-8,-11,-14,-16.5].map(x=>[x,-89.75])
+export const onAdminDrive=(x,z,m=0)=>x<-3.3&&x>-5.2&&Math.abs(z+89.75)<2.6+m||adminDrive.some(([u,v],i)=>{
+ if(!i)return false
+ const [a,b]=adminDrive[i-1],t=Math.max(0,Math.min(1,((x-a)*(u-a)+(z-b)*(v-b))/((u-a)**2+(v-b)**2)))
+ return Math.hypot(x-a-t*(u-a),z-b-t*(v-b))<1.8+m
+})
+// Widened corner of the avenue in front of the tower: the sheet fence behind it,
+// and the edge of the paving that it meets.
+export const towerFence=[[-17.2,-88.05],[-17.1,-91.4],[-16.2,-93],[-14.6,-93.6],[-9.6,-93.6],[-8,-94.4],[-7.2,-96.2],[-6.7,-106.7],[-4.94,-109.08]]
+// The same sheets run along the east side of the avenue, from Administration to
+// the older hoarding, and beside the west avenue along the tower's plot.
+export const eastFence=[[6.2,-74.15],[6.65,-77],[6.65,-81],[6.2,-84.5],[5,-87.8],[4.95,-105.4],[6.46,-107.7]]
+export const westFence=[[-38.25,-88.05],[-38.45,-101.6]]
+export const towerApron={outer:[[-17.1,-93.5],[-9.6,-93.5],[-8,-94.3],[-7.15,-96.2],[-6.65,-106.7],[-4.9,-109]],
+ inner:[[-17.1,-91.4],[-9.6,-91.4],[-5,-91.2],[-3.2,-92.4],[-3.2,-106.7],[-3.2,-109]]}
+export const onTowerApron=(x,z,m=0)=>x<-3.3&&z<-91+m&&(x>-7.2-m&&z>-108.5-m||x>-17.2-m&&z>-93.6-m)
 // A single block between the EEE lane and the Electronics Lab lane.
 export const eastBlock={west:65,east:96.5,north:-219,south:-169.5,lobby:-202,entry:84,floors:10}
 // Tree positions in the two marked strips. The first wraps the bend
@@ -101,29 +138,53 @@ export const atlasBounds=[-150,-486,280,530]
 // Gate drive runs between the raised terrace and the admin passage. It
 // turns north along the existing west avenue, opposite Architecture.
 export const gateTurn=[-43,-33.6]
-export const busBays=[-4.6,0,4.6]
+// Shed at the south end of the west road, its floor in front, and the bays (x)
+// where the three buses stand. The other bays are empty.
+export const garage={x:-88,z:-11,w:31,d:12}
+export const busBays=[-80.25,-90.58,-95.75]
+export const inGarageYard=(x,z,m=0)=>x>-104.5-m&&x<-68.5+m&&z<-1&&z>-27-m||Math.abs(x+75)<3.6+m&&z<-20&&z>-36
+// Old trees west of the road, in front of the garage.
+export const garageTrees=[[-83,-31.4,1.12,'marked'],[-92.6,-33,1.2,'marked'],[-101.5,-31.2,1.05,'marked']]
+export const civilWalk={z:-120.2,east:-46.4,west:-80.6,width:2.2}
 export const roads=[]
+// Roads that gave way to the central field. The seeded planting still counts
+// them, so the trees outside the field stay where they were.
+export const formerRoads=[],newRoads=[]
+// Main gate: extent of the IN pillar, the two openings, and the centre line
+// and width of the west road between the opening and its straight run.
+export const gatePlan={pillar:[-16.5,-14.6],inEnd:-12.2,outStart:10.9,outEnd:15.5,
+ drive:Array.from({length:15},(_,i)=>{const t=i/14,s=t*t*(3-2*t);return [-9.4-3.9*s,-.3-15.7*t,5.7+2.9*s]})}
+export const gateDrive=[]
 function route(width,...points){
- for(let i=1;i<points.length;i++)roads.push([...points[i-1],...points[i],width])
+ for(let i=1;i<points.length;i++)roads.push([...points[i-1].slice(0,2),...points[i].slice(0,2),width])
 }
 // Highway, campus frontage and avenue. The admin block ends the first axis.
 route(26,[-190,18.5],[180,18.5])
 route(10,[109,18.5],[109,-271],[120,-381],[159,-477])
 route(18,[0,6],[0,-42])
+// Second way in, through the west side of the gate past the planted median.
+// It leaves the IN opening and eases out to its own line in one curve.
+swap(()=>route(8.6,[-13.3,1],[-13.3,-34]),()=>{
+ const {drive}=gatePlan
+ drive.forEach(([x,z,w],i)=>{if(i)route((w+drive[i-1][2])/2,drive[i-1],[x,z])})
+ gateDrive.push(...roads.slice(-drive.length+1))
+ route(8.6,drive.at(-1),[-13.3,-34])
+})
 route(6.2,[0,-36.2],[-20,-36.2],gateTurn)
-route(8,gateTurn,[-43,-65],[-43,-122])
+// The avenue starts at the north front of Administration.
+swap(()=>route(8,[-43,-62.5],[-43,-122]),()=>route(8,[-43,-89.4],[-43,-122]))
 route(5.4,[-43,-122],[civilLane,-139],[civilLane,-156])
 route(3.15,[civilLane,-156],[civilLane,-253])
-route(2.7,[civilLane,-137.4],[-72,-137.4])
 // The engineering wing closes the old cut-through. Use the west corner.
-route(3,[-21,-36.1],[-21,-56])
-route(2.5,[-30,-35],[-30,-40])
-route(3.8,[-43,-122],[-75,-122])
+swap(()=>route(3,[-21,-36.1],[-21,-56]),()=>route(officeDrive.width,[officeDrive.x,-38],[officeDrive.x,-80]))
+route(2.5,[-64,-34],[-64,-39.5])
+// Footpath along the south side of the Civil court, out to the west road.
+route(civilWalk.width,[civilWalk.east,civilWalk.z],[civilWalk.west,civilWalk.z])
 route(7,[0,-41],[17,-41],[31,-54])
 route(9,[31,-54],[42,-67],[50,-67],[56.5,-69],[58,-74],[58,-82])
 route(4.9,[58,-82],[58,-211],[54,-253])
 // The west spur now ends at the bus bays, with a foot passage along the wall.
-route(6,[-43,-82],[-15,-82])
+swap(()=>route(6,[-43,-82],[-15,-82]),()=>route(6,[-27.6,-82],[-15,-82]))
 route(2,[-16,-82],[-16,-76.2],[0,-76.2])
 route(6,[0,-79.5],[29,-79.5])
 route(7,[0,-82],[0,-256])
@@ -139,26 +200,38 @@ route(4,[0,-189],[17,-189])
 // Turn off the pond road onto the lab frontage, then north to the gardens.
 route(2.1,[0,-178],[heatLab.walkX,-178],[heatLab.walkX,-189])
 route(2.1,[heatLab.walkX,-178],[heatLab.x-heatLab.w/2+1,-178])
-route(3,[civilLane,-193],[0,-193])
 // Library junction. The sign in 3.mp4 (frame 1989) points east to
 // Transport and the Guest House, west to Architecture, BECM and Zia Hall.
 route(7,hallPoint(-75,-253),[95,-253])
 // The library and the circular tree court stay east of the turn.
+function swap(before,after){
+ const n=roads.length
+ before();formerRoads.push(...roads.splice(n))
+ after();newRoads.push(...roads.slice(n))
+}
 function hallLane(w,...points){route(w,...points.map(([x,z])=>hallPoint(x,z)))}
 route(2.6,[-24.2,-253],[-24.2,-287],[-23,-296],[-23,-305])
 hallLane(7,[14,-253],[14,-283],[9,-299],[9,-432])
-hallLane(4,[-28,-305],[9,-305],[42,-305],[42,-311])
+hallLane(4,[-28,-305],[9,-305],[42,-305])
+// The sports centre now stands across this short spur.
+swap(()=>hallLane(4,[42,-305],[42,-311]),()=>{})
 hallLane(3,[-28,-305],[-28,-315])
 hallLane(4,[9,-315],[-28,-315],[-28,-353])
 hallLane(4,[9,-341],[-16,-341])
-hallLane(3,[9,-326],[21,-326],[21,-357])
+swap(()=>hallLane(3,[9,-326],[21,-326],[21,-357]),()=>hallLane(3,[9,-326],[21,-326],[21,-331]))
 hallLane(3,[14,-264],[21,-264])
 hallLane(3,[14,-279],[19,-279])
 // The field gate faces the cross lane. Traffic skirts the workshop's south wall.
-route(6,hallPoint(-78,-353),[12,-353],[15,-345],[15,-337],[44,-337],[44,-353],[79,-353])
-route(3.8,[6,-353],[6,-350],[15,-345.75],[18,-345.75])
-route(3.6,[7.5,-353],[7.5,-357.5])
-route(4,[15,-305],[15,-337])
+swap(()=>{
+ route(6,hallPoint(-78,-353),[12,-353],[15,-345],[15,-337],[44,-337],[44,-353],[79,-353])
+ route(3.8,[6,-353],[6,-350],[15,-345.75],[18,-345.75])
+ route(3.6,[7.5,-353],[7.5,-357.5])
+ route(4,[15,-305],[15,-337])
+},()=>{
+ route(6,hallPoint(-78,-353),hallPoint(9,-353))
+ route(4,[15,-305],[15,-327])
+ route(3.8,[15,-312.75],[18,-312.75])
+})
 route(4,[11,-253],[11,-305])
 route(2.5,[27,-253],[27,-259])
 route(5,hallPoint(-76,-427),[84,-427])
@@ -171,7 +244,8 @@ route(3,[81,-253],[81,-260])
 route(2.5,[45.4,-253],[45.4,-258])
 route(4,[61,-302],[42,-305],hallPoint(42,-305))
 // The west road narrows beside Administration, then turns east for the gate.
-route(6,[-75,towerSite.lane],[-75,westRoad.south])
+route(6,[-75,towerSite.lane],[-75,westRoad.mouth.south])
+route(westRoad.mouth.width,[westRoad.mouth.x,westRoad.mouth.south],[westRoad.mouth.x,westRoad.south])
 route(westRoad.width,[westRoad.x,westRoad.south],[westRoad.x,westRoad.north])
 route(6,[-75,-68],[-87.5,-89])
 route(7,[-76,-72],[-80,-88])
@@ -186,7 +260,7 @@ route(3,[22,-133],[22,-139])
 route(3,[58,-161],[45,-161],[45,-176])
 route(3,[14,-195],[21,-195],[21,-201.2],[42,-201.2])
 route(3,[14,-225],[33,-225],[33,-230])
-route(3,[academicTower.x,-82],[academicTower.x,academicTower.z+academicTower.d/2])
+swap(()=>route(3,[academicTower.x,-82],[academicTower.x,academicTower.z+academicTower.d/2]),()=>{})
 route(3,[civilLane,-184],[-59,-184])
 
 hallLane(3,[-42,-353],[-42,-365])
@@ -211,7 +285,7 @@ route(2,[58,-165],[eastBlock.entry,-165],[eastBlock.entry,eastBlock.south])
 route(3,[58,eastBlock.lobby],[eastBlock.west+4,eastBlock.lobby])
 route(2,[56.67,-225],[82,-225])
 route(3,[-43,ceLab.z],[ceLab.gate-ceLab.depth+8.4,ceLab.z])
-route(4,[-82,-184],[-59,-184])
+route(4,[-72.4,-184],[-59,-184])
 route(2,[civilLane,-176],[-63,-176])
 
 // West academic side. The three approaches end in different courtyards.
@@ -219,7 +293,7 @@ route(4,archPoint(-62,-93),archPoint(-73,-93))
 route(2.8,archPoint(-44,-108),archPoint(-57,-108),archPoint(-57,-112))
 route(2.8,archPoint(-44,-76),archPoint(-44,-108))
 route(2.8,archPoint(-44,-93),archPoint(-62,-93))
-route(2.3,[civilLane,-217],[-75,-217])
+route(2.3,[civilLane,-217],[-72.6,-217])
 route(2.8,[-59,-184],[-59,urp.front-1])
 route(2.2,[-59,-217],[-59,blueNorth.front-1])
 route(2.3,[0,-253],[0,-266])
@@ -227,7 +301,7 @@ route(2.3,[-5.7,-266],[-5.7,-270])
 route(2.6,[82,-225],[82,-230])
 hallLane(2.4,[26,-305],[26,-311])
 hallLane(2.5,[15,-326],[30,-326])
-hallLane(2.8,[9,-390],[24,-390])
+swap(()=>hallLane(2.8,[9,-390],[24,-390]),()=>hallLane(2.8,[9,-390],[15.5,-390]))
 route(4.4,[ziaHall.x,-253],[ziaHall.x,ziaHall.front+1])
 route(2.2,[-43,-263],[ziaHall.x,-263],[ziaHall.x-26,-263])
 route(3,[0,-266],[-14,-266])
@@ -239,10 +313,23 @@ hallLane(3,[-21,-391],[-21,-368])
 route(4,[-90,archZ(-76)],archPoint(-47,-76))
 route(4,[-90,archGate.z],[-94,archGate.z])
 for(const track of groveTracks)route(2,...track)
-route(6,[-75,towerSite.lane],[-43,towerSite.lane])
-route(4,[-75,towerSite.lane],[-99,towerSite.lane])
-// Bus access to the garage beside the highway frontage.
-route(5,[-49.6,-4.5],[-49.6,towerSite.lane])
+// The Engineering Office stands across the old lane. Go round its south end.
+route(6,gateTurn,[-49.6,-33],[-72,-33],[-75,-36],[-75,towerSite.lane])
+route(3.6,[-80,towerSite.z],[-104,towerSite.z])
+// The garage lane beside the frontage is lawn again. The west road runs straight
+// on to the apron of the new garage instead.
+swap(()=>route(5,[-49.6,-4.5],[-49.6,-33]),()=>route(6,[-75,-36],[-75,-25.6]))
+swap(()=>{},()=>{
+ // The rounded corners at the avenue are added in grounds.js.
+ route(3.6,[-3.2,-89.75],...adminDrive)
+})
+// Central field: open grass from the hall road fence to the east road, whose
+// slanting stretch cuts off the south-east corner.
+export const centralField={west:-41.5,south:-331,north:-423.5,east:80}
+export const fieldEast=z=>z>-353?57+(-302-z)*23/51:centralField.east
+export const inCentralField=(x,z,m=0)=>x>centralField.west-m&&x<fieldEast(z)+m&&z<centralField.south+m&&z>centralField.north-m
+export const sportsCentre={x:-18.28,z:-316,w:42.44,d:9,door:-31}
+export const fittingShop={x:28,z:-316,w:20,d:15}
 // [name, x, z, width, depth, storeys, exterior family]
 export const buildings=[
  ['ADMINISTRATION · IPE',0,-68,67,12,2,'admin'],
@@ -263,7 +350,7 @@ export const buildings=[
  ['ELECTRONICS LAB',82,-239,23,16,2,'lab'],
  ['ACADEMIC TOWER',academicTower.x,academicTower.z,academicTower.w,academicTower.d,academicTower.floors,'tower'],
  ['GUEST HOUSE',88,-300,18,13,4,'guest'],
- ['PHYSICAL EDUCATION',hallX(26),-316,17,9,1,'sports'],
+ ['PHYSICAL EDUCATION',sportsCentre.x,sportsCentre.z,sportsCentre.w,sportsCentre.d,1,'sports'],
  ['BLUE WING',hallX(-13),-388,13,30,4,'field'],
  ['SERVICE BLOCK',50.5,-264,18,11,2,'service'],
  ['TRANSPORT',80.5,-269,33,17,2,'garage'],
@@ -272,23 +359,23 @@ export const buildings=[
  ['RESIDENCE',hallX(-2),-450,39,18,7,'tower'],
  ['RESIDENCE',hallX(-46),-450,33,17,8,'sand'],
  ['INSTITUTE BUILDING',39.5,-285,36,26,9,'institute'],
- ['FITTING SHOP',28,-349,20,15,1,'fitting'],
+ ['FITTING SHOP',fittingShop.x,fittingShop.z,fittingShop.w,fittingShop.d,1,'fitting'],
  ['RESIDENCE',hallX(65),-446,29,16,5,'hall'],
  ['SHAHID ABDUL HAMID HALL',hallX(-48),-325,34,27,4,'hall'],
  ['TINSHED HALL',hallX(-12),-330,20,12,1,'tin'],
  ['TINSHED ANNEX',hallX(-12),-348,20,8,1,'tin'],
- ['FOOD COURT',hallX(25),-277,11,13,1,'food'],
+ ['CHARU ADDA',-30.85,-289.4,12.5,21.6,1,'adda'],
  ['STUDENT SHOPS',hallX(-2.1),-296,12,6,1,'shops'],
  ['EAST TOWER',71.5,-300,10.6,13,10,'eastTower'],
  ['GATE TOWER',towerSite.x,towerSite.z,towerSite.w,towerSite.d,10,'westTower'],
- ['BUS GARAGE',-67,-11,13.4,14.2,1,'busGarage'],
+ ['BUS GARAGE',garage.x,garage.z,garage.w,garage.d,1,'busGarage'],
  // This street side continues behind the existing Civil garden.
- ['CIVIL EAST',-69.62,-144.25,6.76,41.5,5,'civilEast']
+ ['CIVIL EAST',-69.62,-144.25,6.76,41.5,4,'civilEast']
 ]
 export const landmarks=[
- ['ENGINEERING OFFICE',-30,-51],['MAIN GATE',0,1],['SHAHEED MINAR',36,-9],['AUDITORIUM',72,-51],
+ ['ENGINEERING OFFICE',-64,-51],['MAIN GATE',0,1],['SHAHEED MINAR',36,-9],['AUDITORIUM',72,-51],
  ['CAFETERIA',82,-21],['POND',pond.x,pond.z],['WATER TOWER',waterTower.x,waterTower.z],
- ['POND BANK',pond.x,-187.5],['LAB GARDENS',43,-183.8],
+ ['POND BANK',-21,-187.5],['LAB GARDENS',43,-183.8],
  ['CENTRAL LIBRARY',-7,-282],['SPORTS FIELD',hallX(46),-391],
  ...buildings.map(([name,x,z])=>[name,x,z])
 ]
@@ -298,12 +385,12 @@ const shots=[
  ['CAMPUS AERIAL',-31,78,68,1,0,-53,63],
  ['SHAHEED MINAR',36,2.6,-27,36,4.29,-8,56],
  ['AUDITORIUM',43,2.1,-49,61,4.15,-51,59],
- ['CENTRAL AVENUE',0,1.8,-13,0,4.8,-57,62],
+ ['CENTRAL AVENUE',5.9,1.8,-8,3,4.8,-57,62],
  ['ADMINISTRATION',-1.55,1.89,-106.2,-3,4.02,-74,49,49],
  ['ACADEMIC TOWERS',3,41,-40,0,14,-101,58],
  ['ARCHITECTURE',-88,1.73,-124,-102,4.73,-132,60,60],
  ['CIVIL ENGINEERING',-90,1.86,-153,-105,8,-167,67],
- ['POND',-5.71,2.14,pond.z,-22,.21,-160,60,60],
+ ['POND',-5.71,1.85,pond.z,-22,.21,-160,60,60],
  ['WATER TOWER',-14.8,3,-217,waterTower.x,10,waterTower.z,58,58],
  ['ME & METROLOGY',17,24,-50,29,17,-96,58,58],
  ['LAB AVENUE',58,2,-158,57,5,-245,64],
@@ -325,14 +412,14 @@ const shots=[
  ['HALL ROAD',hallX(15.7),1.75,-248.9,hallX(14),2.92,-278,67,67],
  ['FIELD WALK',hallX(10.82),1.735,-355.9,hallX(4), .63,-375,56,56],
  ['LIBRARY WALK',-.72,1.735,-129,1.78,2.1,-149,55,55],
- ['GATE WALK',-3.68,1.735,-11.61,.98,3.31,-1.61,59,59],
+ ['GATE WALK',6,1.735,-11.61,10.66,3.31,-1.61,59,59],
  ['FOOD COURT WALK',hallX(13.46),1.735,-253.7,hallX(14),1.81,-270,59,59],
  ['TINSHED WALK',hallX(9.81),1.735,-299.1,hallX(9.2),1.38,-315,58,58],
  ['TOWER WALK',.17,1.735,-65.12,0,1.72,-83,60,60],
  ['AUDITORIUM WALK',42.72,1.735,-61.03,43,3.51,-79,60,60],
  ['TINSHED HALL',hallX(8.9),1.71,-340.94,hallX(-8),2.23,-341,56],
  ['SHAHID ABDUL HAMID HALL',hallX(7.99),1.85,-313.36,hallX(-5),2.62,-315,58],
- ['FOOD COURT',hallX(14.41),1.71,-271.85,hallX(24),1.82,-276,59],
+ ['CHARU ADDA',hallX(12.9),1.71,-287.6,-30,3,-289.2,72,72],
  ['PHYSICAL EDUCATION',hallX(25.9),1.72,-304.3,hallX(26),2.08,-312,65],
  ['CE LAB',-45.33,1.82,ceLab.z,-65,3.7,ceLab.z,68,68],
  ['URP',-48.73,1.84,-191.8,-55.7,3.7,-198,64,64],
@@ -356,10 +443,10 @@ const shots=[
  ['CIVIL GALLERY',archX(-53.6),1.71,archZ(-103.3),archX(-66),3.87,archZ(-108),68,68],
  ['CSE TO EEE',58.3,1.735,-70.21,35,3.05,-71.48,59,59],
  ['EEE COURTYARD',68.7,1.74,-150.04,90,5.36,-146.7,56,56],
- ['EAST LOBBY',57.8,1.9,eastBlock.lobby,74,8,eastBlock.lobby,78,78],
+ ['EAST LOBBY',57.8,1.9,eastBlock.lobby,76,9,-195.5,78,78],
  ['EAST ROAD WALK',57.2,1.735,-198,74.2,9.2,-202,69,69],
- ['GATE TOWER',-78,2.2,-43.8,-107,14,-44,68,68],
- ['BUS GARAGE',-47.25,2.07,-5.81,-65,2.67,-11,62,62],
+ ['GATE TOWER',-84.5,2,-79.6,-118,12.6,-79,84,84],
+ ['BUS GARAGE',-75.4,2.07,-43,-83,3.1,-17,62,62],
  ['WEST APPROACH',11.88,78,-44,-44,0,-46,69,69],
  ['POND SIDE',-31.25,78,-96.59,-67.24,-7.5,-133.94,69,69],
  ['ZIA AND URP',7.88,78,-221.58,-55.99,3.27,-239.93,69,69],
@@ -368,9 +455,9 @@ const shots=[
  ['ADMIN AND POND',58.41,78,-31.78,41.95,0,-122.5,69,69],
  ['PONDSIDE TOWER',-11.36,78,-50.86,-16.46,0,-103.76,69,69],
  ['POND BANK',-6,32,-144,-17,0,-185,65,65],
- ['ENGINEERING OFFICE',-39,1.75,-34.1,-30,5.4,-41,65,64],
+ ['ENGINEERING OFFICE',-74,1.75,-33.6,-64,5.4,-41,65,64],
  ['INSTITUTE BUILDING',26.1,2,-251,35,10,-278,64,62],
- ['FITTING SHOP',6,1.74,-350,18,3.52,-349.45,63,60],
+ ['FITTING SHOP',6,1.74,-317,18,3.52,-316.45,63,60],
  ['CIVIL EAST',-85,1.74,-129,-73,7.8,-139,67,67],
  ['BECM',-48.8,1.72,-215.75,-54.2,3.59,-222,64,64]
 ]

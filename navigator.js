@@ -1,6 +1,7 @@
 import {hallX,hallPoint} from './hall-district.js'
 import {archOffset,archX,archZ,archPoint,copyShops,westAnnex} from './arch-site.js'
-import {laneBuildings,civilLane,cmeTrees,eastBlock,labTrees,bankTrees,heatLab,me,meOutline,academicTower,studio,waterTower,ziaHall,civilLink,gateTurn,busBays,atlasBounds,labSheds,eee,cme,court,benches,cafe,adminBay,adminWest,roads,pond,landmarks,buildings,views} from './layout.js'
+import {towerApron,centralField,fieldEast,inCentralField,officeTrees,garageTrees,soilTrees,lawnTrees,laneBuildings,civilLane,cmeTrees,eastBlock,labTrees,bankTrees,heatLab,me,meOutline,academicTower,studio,waterTower,ziaHall,civilLink,gateTurn,busBays,atlasBounds,labSheds,eee,cme,court,benches,cafe,adminBay,adminWest,roads,pond,landmarks,buildings,views} from './layout.js'
+import {nearAdda} from './charu-adda.js'
 import {fenceRuns} from './tin-fence.js'
 import {sites,measure} from './survey.js'
 import {guide} from './route-guide.js'
@@ -8,8 +9,10 @@ import {walks} from './walks.js'
 const [left,top,width,height]=atlasBounds
 const $=id=>document.getElementById(id)
 export function area(p,yaw=0){
- if(p.x>-40&&p.x< -24&&p.z<-33&&p.z>-62)return 'ENGINEERING OFFICE'
- if(p.x>=5&&p.x<=38&&p.z< -339&&p.z> -357)return 'FITTING SHOP'
+ if(p.x>-74&&p.x< -57&&p.z<-33&&p.z>-62)return 'ENGINEERING OFFICE'
+ if(p.x>=5&&p.x<=38&&p.z< -306&&p.z> -324)return 'FITTING SHOP'
+ if(inCentralField(p.x,p.z))return 'SPORTS FIELD'
+ if(nearAdda(p.x,p.z))return 'CHARU ADDA'
  if(p.x>=16&&p.x<46&&p.z<=-249&&p.z>=-257)return 'INSTITUTE ROAD'
  if(p.x>=20&&p.x<59&&p.z< -270&&p.z> -301)return 'INSTITUTE BUILDING'
  if(p.x>=eastBlock.west-4&&p.x<=eastBlock.east&&p.z>=eastBlock.north&&p.z<=eastBlock.south+5)return 'EAST BLOCK'
@@ -21,17 +24,16 @@ export function area(p,yaw=0){
  if(Math.abs(p.x-copyShops.x)<8&&p.z<-240&&p.z>-251)return 'PHOTOCOPY SHOPS'
  if(Math.abs(p.x-ziaHall.x)<=ziaHall.w/2&&p.z<=-250&&p.z>=ziaHall.z-ziaHall.d/2)return 'ZIA HALL'
  if(p.x>=-adminWest.far&&p.x<=-33.5&&p.z>=-74-adminBay.length&&p.z<=-62)return 'ADMINISTRATION · IPE'
- if(p.x>=-124&&p.x<=-84&&p.z<=-24&&p.z>=-64)return 'GATE TOWER'
- if(p.x<=-46&&p.x>=-76&&p.z<=-3&&p.z>=-19)return 'BUS GARAGE'
+ if(p.x>=-138&&p.x<=-84&&p.z<=-51&&p.z>=-106)return 'GATE TOWER'
+ if(p.x<=-68&&p.x>=-105&&p.z<=-3&&p.z>=-29)return 'BUS GARAGE'
  if(Math.abs(p.x-civilLane)<5.4){
-  if(p.z<=-138&&p.z>=-165)return 'CE LAB'
+  if(p.z<=-129&&p.z>=-165)return 'CE LAB'
   if(p.z< -165&&p.z>=-185)return 'POND WALK'
   if(p.z< -185&&p.z>=-217)return 'URP'
   if(p.z< -217&&p.z>=-238)return 'BECM'
   if(p.z< -238&&p.z>=-251)return 'PUMP CORNER'
  }
  if(p.x>=-85&&p.x<=-66&&p.z<=-123&&p.z>=-165)return 'CIVIL EAST'
- if(p.x>=-127&&p.x<=-74&&p.z<=-22&&p.z>=-62)return 'GATE TOWER'
  if(p.x<-8&&p.x>-43&&Math.abs(p.z+35)<4.6)return 'WEST APPROACH'
  if(p.x>=55&&p.x<97&&Math.abs(p.z-eee.z)<14)return p.x>eee.gate&&Math.abs(p.z-eee.z)<9?'EEE COURTYARD':'EEE'
  if(p.x>=56&&p.x<=93&&p.z< -86&&p.z>=-124)return 'CSE & ETE'
@@ -58,7 +60,7 @@ export function area(p,yaw=0){
 }
 function draw(c){
  c.fillStyle='#164136';c.fillRect(...atlasBounds)
- for(const [x,z,size,kind] of [...labTrees,...bankTrees,...cmeTrees]){
+ for(const [x,z,size,kind] of [...labTrees,...bankTrees,...cmeTrees,...soilTrees,...lawnTrees,...officeTrees,...garageTrees]){
   c.fillStyle=kind==='marked'?'#477c4c':'#356c47'
   c.beginPath();c.arc(x,z,3.33*size,0,2*Math.PI);c.fill()
  }
@@ -78,7 +80,9 @@ function draw(c){
  }
  c.fillStyle='#2d8caa';c.beginPath();c.ellipse(pond.x,pond.z,pond.rx,pond.rz,0,0,7);c.fill()
  c.fillStyle='#f4efe0';c.fillRect(cme.lettersX,cme.z-2.9,1.9,5.8)
- c.fillStyle='#63954c';c.fillRect(hallX(21),-420,51,60)
+ c.fillStyle='#63954c';c.beginPath()
+ c.moveTo(centralField.west,centralField.south);c.lineTo(fieldEast(centralField.south),centralField.south);c.lineTo(centralField.east,-353)
+ c.lineTo(centralField.east,centralField.north);c.lineTo(centralField.west,centralField.north);c.fill()
  c.fillStyle='#e5caa0'
  c.fillRect(copyShops.x-copyShops.width-.3,copyShops.front,copyShops.width*2+.6,copyShops.depth)
  for(const [,x,z,w,d] of laneBuildings)c.fillRect(x-w/2,z-d/2,w,d)
@@ -99,7 +103,7 @@ function draw(c){
   if(type==='busGarage'){
    c.fillStyle='#7998a5';c.fillRect(x-w/2,z-d/2,w,d)
    c.fillStyle='#fff0cd'
-   for(const dz of busBays)c.fillRect(x-4.4,z+dz-1.35,9.6,2.7)
+   for(const u of busBays)c.fillRect(u-1.35,z-4.65,2.7,9.6)
    c.fillStyle='#e5caa0'
    continue
   }
@@ -137,28 +141,36 @@ function draw(c){
    for(const s of [-1,1])c.fillRect(x-w/2+8,z+s*(d/2-2)-2,w-8,4)
    continue
   }
-  c.fillRect(x-w/2,z-d/2,w,d)
-  if(type==='westTower'){
-   c.fillRect(x-w/2,z-d/2-2.32,w,2.32)
-   for(const s of [-1,1])c.fillRect(x+w/2,z+s*(d/2-3.5)-3.5,4,7)
-   c.fillRect(x+w/2,z-7.48,4.5,14.96)
+  if(type==='eastBlock'){
+   c.fillRect(x-w/2+15,z-d/2,w-15,d)
+   for(const s of [-1,1])c.fillRect(x-w/2,z+s*(d/2-5.2)-5.2,w,10.4)
+   continue
   }
+  if(type==='westTower'){
+   // Two wings around the court.
+   c.fillRect(x-w/2,z-d/2,w-15,d)
+   for(const s of [-1,1])c.fillRect(x-w/2,z+s*(d/2-5.2)-5.2,w,10.4)
+   continue
+  }
+  c.fillRect(x-w/2,z-d/2,w,d)
   if(type==='cme'){
    c.fillStyle='#a8b7ac';c.fillRect(x-w/2,z-2.25,w,4.5)
    c.fillStyle='#e5caa0'
   }
   if(type==='admin'){
    const {firstPost,length,postWidth}=adminBay
-   const {near,far,open:[a,b]}=adminWest
+   const {near,far,infill}=adminWest
    c.fillRect(-far,z-d/2-length,far-near,d+length)
-   c.save();c.fillStyle='#a8b7ac';c.fillRect(-b+1.3,z-d/2-length,b-a-2.6,d+length);c.restore()
    c.fillRect(x-w/2,z-d/2,w/2-firstPost+postWidth/2,-length)
    c.fillRect(-16,-62,12,22)
    c.fillRect(-35,-62,10,22)
    // The roadway continues under the administration building.
    c.save()
    c.fillStyle='#a8b7ac';c.fillRect(x-3,z-d/2,6,d)
-   c.fillRect(x-w/2,-84,w/2-15,4)
+   c.fillRect(-infill,-84,infill-15,4)
+   c.fillRect(-23.7,-80,6,18.5)
+   c.beginPath();for(const p of [...towerApron.outer,...towerApron.inner.toReversed()])c.lineTo(...p)
+   c.fill()
    c.restore()
   }
  }
@@ -296,7 +308,7 @@ export function directory(visit,follow){
 export function overviewLabels(){
  const layer=$('overview'),marks=[]
  for(const [side,names] of [
-  [-1,['SHAHID ABDUL HAMID HALL','FOOD COURT','WATER TOWER','POND','CIVIL ENGINEERING','ADMINISTRATION · IPE','MAIN GATE']],
+  [-1,['SHAHID ABDUL HAMID HALL','CHARU ADDA','WATER TOWER','POND','CIVIL ENGINEERING','ADMINISTRATION · IPE','MAIN GATE']],
   [1,['SPORTS FIELD','PHYSICAL EDUCATION','CENTRAL LIBRARY','ELECTRONICS LAB','CME','CSE & ETE','AUDITORIUM','SHAHEED MINAR']]
  ]){
   for(const name of names){

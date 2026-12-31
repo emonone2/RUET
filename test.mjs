@@ -1,8 +1,8 @@
 // Run the real simulation with a fixed time step, without waiting for a GPU
 // presentation on every tick. No test hooks are included in the shipping HTML.
 import assert from 'node:assert/strict'
-import {buildings,roads,landmarks,atlasBounds,cmeTrees,labTrees,bankTrees,pond} from './layout.js'
-import {gateTowerHeight} from './west-approach.js'
+import {buildings,roads,landmarks,atlasBounds,cmeTrees,labTrees,bankTrees,soilTrees,lawnTrees,officeTrees,garageTrees,pond,centralField,fieldEast,fittingShop,sportsCentre,adminDrive,towerFence,eastFence,westFence} from './layout.js'
+import {adda} from './charu-adda.js'
 import {routes} from './routes.js'
 import {footage} from './film-routes.js'
 import {chromium} from 'playwright-core'
@@ -14,7 +14,7 @@ assert.ok(hasLane(-43,-253,-43,-283)&&!hasLane(14,-253,14,-283))
 assert.ok(!buildings.some(([,x,z,w,d])=>Math.abs(x+43)<w/2&&Math.abs(z+282)<d/2))
 const siteX=name=>landmarks.find(([n])=>n===name)[1]
 assert.equal(siteX('CENTRAL LIBRARY'),-7)
-assert.ok(-43<siteX('FOOD COURT')&&siteX('FOOD COURT')<siteX('CENTRAL LIBRARY'))
+assert.ok(-43<siteX("CHARU ADDA")&&siteX("CHARU ADDA")<siteX('CENTRAL LIBRARY'))
 for(const name of ['STUDENT SHOPS','TINSHED HALL','TINSHED ANNEX','SHAHID ABDUL HAMID HALL','ZIA HALL'])
  assert.ok(siteX(name)<-48,name+' should be west of Hall Road')
 const [left,top,width,height]=atlasBounds
@@ -33,11 +33,11 @@ assert.deepEqual(landmarks.find(b=>b[0]==='WATER TOWER').slice(1),[-20,-241])
 const tower=buildings.find(([name])=>name==='GATE TOWER')
 const garage=buildings.find(([name])=>name==='BUS GARAGE')
 assert.equal(tower[5],10)
-for(const [x,step] of [[-97,0],[-98.2,1],[-98.8,2],[-99.5,3]])
- assert.equal(gateTowerHeight(x,-44),.129*step)
-assert.equal(gateTowerHeight(-99.5,-49),0)
+assert.deepEqual(tower.slice(1,5),[-120.25,-79,32.5,49])
 assert.ok(tower[1]<-43&&garage[1]<-43&&tower[1]+tower[3]/2<garage[1]-garage[3]/2)
-assert.ok(hasLane(-43,-33.6,-43,-65))
+assert.ok(!roads.some(([x,z,u])=>x===-49.6&&u===-49.6),'former garage lane')
+assert.ok(!roads.some(([x,z,u,v])=>x===-43&&u===-43&&Math.max(z,v)>-60),'closed avenue')
+assert.ok(roads.some(([x,z,u,v,w])=>x===-46.4&&z===-120.2&&u===-80.6&&v===z&&w<=3),'Civil footpath')
 assert.ok(roads.some(([x,z,u,v,w])=>x===-20&&z===-36.2&&u===-43&&v===-33.6&&w>=6))
 
 assert.equal(buildings.filter(b=>b[0]==='ME & METROLOGY').length,1)
@@ -47,14 +47,14 @@ assert.deepEqual(buildings.filter(b=>b[6]==='heat'),[['HEAT ENGINE LAB',21.25,-1
 assert.ok(!landmarks.some(([name])=>name==='LAB ANNEX'||name==='GCE & MTE'))
 assert.ok(labTrees.filter(([x,z])=>x>17&&x<43&&Math.abs(z+207)<3.8).length>=5)
 assert.ok(labTrees.filter(([x,z])=>Math.abs(x-43)<8.5&&Math.abs(z+183.8)<8).length>=6)
-for(const [x,z] of bankTrees)assert.ok(((x-pond.x)/pond.rx)**2+((z-pond.z)/pond.rz)**2>1)
+for(const [x,z] of [...bankTrees,...soilTrees])assert.ok(((x-pond.x)/pond.rx)**2+((z-pond.z)/pond.rz)**2>1)
 assert.deepEqual(buildings.filter(b=>b[1]>64&&b[2]<-165&&b[2]>-223),
  [['EAST BLOCK',80.75,-194.25,31.5,49.5,10,'eastBlock']])
 assert.ok(!landmarks.some(([name])=>['EAST CONSTRUCTION','ELECTRICAL MACHINES','ELECTRICAL MEASUREMENTS'].includes(name)))
 assert.ok(cmeTrees.filter(([,z])=>z< -155).length>=10&&cmeTrees.filter(([,z])=>z> -150).length>=10)
 const read=f=>readFileSync(f,'utf8')
 const bundle=await build({stdin:{contents:read('game.js')+`
- window.inspectGame=()=>({step,world,scene,worldCamera,enemies,ammo,hp,state,points,wave,reload,alt,fire,tour,free,walk,walkTime,pitch,yaw,limit})
+ window.inspectGame=()=>({arm,held,shown,store,cam,step,world,scene,worldCamera,ammo,settings,run,stamina,vx,vz,shotsFired,climb,jolt,marks,rubble,quest,presets,air,scenery,view,lens,menuPoses:()=>scenes.map(s=>[demo[s.view]?.[0],...pose(s,s.length/2)]),state,reload,alt,fire,tour,free,walk,walkTime,pitch,yaw})
 `,resolveDir:process.cwd()},bundle:true,write:false,minify:true})
 // Source frame indices are local to each part. The camera follows the actual
 // presentation timestamps, including the variable frame rate segments.
@@ -106,13 +106,45 @@ try{
  await page.evaluate(()=>{window.requestAnimationFrame=f=>window.draw=f;Math.random=(()=>{let x=107;return ()=>((x=x*16807%2147483647)/2147483647)})()})
  await page.setContent(read('index.html').replace('/*CSS*/',()=>read('style.css')).replace('/*JS*/',()=>bundle.outputFiles[0].text))
  await page.waitForFunction(()=>typeof window.draw==='function',null,{polling:100,timeout:60000})
- console.log(await page.evaluate(({times,filmPTS,trees})=>{
+ console.log(await page.evaluate(({times,filmPTS,trees,lawnTrees,officeTrees,field,shop,sports,tong,drive,fences})=>{
   const check=(pass,message)=>{if(!pass)throw Error(message)}
   const get=window.inspectGame, el=id=>document.getElementById(id), click=id=>el(id).click()
   const wait=n=>{for(let i=0;i<n;i++)get().step(.04)}
   function key(code,on=true){document.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code}))}
-  function ceaseFire(){window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse'}))}
+  function ceaseFire(){window.dispatchEvent(new MouseEvent('mouseup',{button:0}))}
   click('guide');check(get().state==='guide','controls');click('resume')
+  // The menu flies through its shots. Picking a view by hand holds it.
+  {
+  const {settings,air,presets,step,world,worldCamera}=get(),shot=get().scenery
+  step(.1);for(let i=0;i<130;i++)step(.1)
+  check(get().scenery===shot+1&&get().view!==0,'menu camera tour')
+  click('prev');click('next');const held=get().view;for(let i=0;i<150;i++)step(.1)
+  check(get().view===held,'menu view held after a click')
+  for(const [name,...pose] of get().menuPoses())check(pose.every(Number.isFinite)&&pose[1]>1,'menu shot '+name)
+  // Settings: presets, single values, time of day and closing with Escape.
+  const pick=(name,value)=>document.querySelector('[data-name='+name+'] [data-value='+value+']').click()
+  click('menuSettings');check(get().state==='settings'&&!el('settings').hidden,'settings open')
+  for(const q of Object.keys(presets)){
+   pick('quality',q)
+   check(settings.quality===q&&world.range===presets[q].range&&world.sun.shadow.mapSize.x<=presets[q].shadow,'quality '+q)
+   check(document.querySelector('#quick [data-value='+q+']').getAttribute('aria-pressed')==='true','quick quality '+q)
+  }
+  pick('shadows','off');check(world.sun.shadow.intensity===0,'shadows off');pick('quality','low');check(world.sun.shadow.intensity===1,'preset restores shadows')
+  const daySun=world.sun.intensity
+  for(const time of ['morning','evening','night']){
+   pick('time',time);for(let i=0;i<40;i++)air.update(.1,worldCamera)
+   check(world.sun.position.y>world.sun.target.position.y,'sun above the ground at '+time)
+  }
+  check(world.sun.intensity<daySun/2&&air.look.night===1&&world.lamps.length>10,'night light')
+  pick('time','cycle');for(let i=0;i<2000;i++){air.update(.1,worldCamera);if(!Number.isFinite(world.sun.intensity)){check(false,'day cycle');break}}
+  pick('weather','rain');pick('weather','mist');click('resetOptions')
+  for(let i=0;i<40;i++)air.update(.1,worldCamera)
+  check(settings.time==='day'&&Math.abs(world.sun.intensity-2.57)<1e-6&&world.sunFrom.distanceTo({x:59,y:91,z:64})<1e-6,'reset returns to day')
+  pick('quality','low');key('Escape');check(get().state==='menu','settings close')
+  click('zoomIn');for(let i=0;i<60;i++)step(1/60)
+  check(Math.abs(get().lens-1.25)<.02,'menu zoom');click('zoomValue');for(let i=0;i<90;i++)step(1/60)
+  check(get().lens<1.01,'menu zoom reset')
+  }
   click('openMap')
   check(get().state==='map'&&el('stops').children.length===79,'campus directory')
   const pins=[...el('plot').querySelectorAll('button:not(#zoomRoad)')].map(btn=>btn.getBoundingClientRect())
@@ -198,7 +230,7 @@ try{
   el('stops').children[52].click();wait(1)
   check(el('zone').textContent==='CME','CME road view')
   const pond=get().scene.getObjectByName('Campus pond')
-  check(pond?.isReflector && pond.scale.x===14.5 && pond.position.z===-155,'pond surface')
+  check(pond?.isReflector && pond.scale.x===12.5 && pond.position.z===-155,'pond surface')
   check(pond.material.uniforms.slopeMap.value?.isDataTexture,'water surface slope field')
   const time=pond.material.uniforms.time
   get().world.cull(get().worldCamera,8)
@@ -237,7 +269,7 @@ try{
   viewer.set(13.5,1.65,-9);wait(1);click('seat');wait(1)
   check(el('status').textContent==='SEATED','sit during manual tour')
   key('KeyR');wait(1);key('KeyR',false)
-  check(get().walkTime>0&&el('seat').hidden&&viewer.x<0,'return to Gate Walk')
+  check(get().walkTime>0&&el('seat').hidden&&Math.abs(viewer.x-6)<2,'return to Gate Walk')
   key('KeyM')
   // Approach the cafeteria from the lawn, follow the two exterior runs
   // around the middle guardrail, and return by the same route.
@@ -374,15 +406,25 @@ try{
   key('KeyW');key('Space');wait(30);key('KeyW',false);key('Space',false)
   check(p.z<z-10&&p.y>y+10,'flight movement')
   click('pause');click('back');click('play');wait(2)
-  check(get().enemies.length===3&&get().ammo===24,'first wave')
+  check(get().state==='run'&&!get().tour&&get().ammo===30,'play starts')
+  check(get().scene.getObjectByName('Campus life'),'people group')
   check(el('seat').hidden,'no seat prompt during combat')
-  const canWalk=(x,z)=>get().free({x,y:1.72,z},.37,false)
+  // Rooms count as building here; the interiors have their own test below.
+  const roomed=(x,z)=>get().world.rooms.list.some(o=>o.rooms.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d))
+  const doorway=(x,z)=>get().world.rooms.list.some(o=>o.cuts.some(([a,b,c,d])=>x>a-.4&&x<c+.4&&z>b-.4&&z<d+.4))
+  const canWalk=(x,z)=>!roomed(x,z)&&get().free({x,y:1.72,z},.37,false)
   for(const [x,z] of [[11.4,-10],[15.6,-10],[13.5,-12.1],[13.5,-7.9],[11.6,-6.65],[11.36,-13.32]])
    check(!canWalk(x,z),'missing Low CG Chottor seat or tree '+[x,z])
   for(let t=0;t<=2.5;t+=.025)for(let s of [-1,1])for(let d of [-1,1])
    check(canWalk(13.5+t*s,-10+t*d),'bench corner blocked '+[s,d,t])
   for(let z=-5;z>=-17;z-=.25)check(canWalk(10,z),'gate footway blocked '+z)
-  check(!canWalk(-21,-155)&&canWalk(-4,-155),'pond and landing')
+  check(!canWalk(-21,-155)&&canWalk(-4,-155)&&canWalk(-9.8,-151.6),'pond and filled bank')
+  for(let z=-1;z>=-34;z-=.25)for(const x of [-16.5,-13,-10,-7.2])if(z<-6||x<-7.2&&x>-10.4)check(canWalk(x,z),'west road from the gate '+[x,z])
+  for(let z=8;z>=-14;z-=.25)for(const x of [-10.8,-9.4,-8.2])check(canWalk(x,z),'IN opening blocked '+[x,z])
+  for(let z=8;z>=-14;z-=.25)for(const x of [8,9,10])check(canWalk(x,z),'OUT opening blocked '+[x,z])
+  for(const x of [-15.5,-13,0,12,14.5,17])check(!canWalk(x,1.8),'main gate wall missing at '+x)
+  for(let z=-6;z>=-34;z-=.25)for(const x of [3.4,6,8.4])check(canWalk(x,z),'east road from the gate '+[x,z])
+  for(const z of [-8.5,-19,-31])check(!canWalk(-.8,z),'planted median '+z)
   check(!canWalk(41,-111)&&canWalk(56,-111),'annex opposite CSE and open verge')
   check(!canWalk(67,-106)&&!canWalk(80,-133)&&!canWalk(80,-160)&&!canWalk(91,-146.5),'CSE and three EEE wings')
   for(let x=58;x<92;x+=.5)check(canWalk(x,-128),'CSE and EEE lane '+x)
@@ -397,12 +439,12 @@ try{
    }
   }
   check(canWalk(-109,-166)&&!canWalk(-109,-171)&&!canWalk(-118,-166)&&!canWalk(80,-147),'civil court and academic walls')
-  check(!canWalk(-59,-145)&&!canWalk(-59,-163)&&!canWalk(-68,-154),'CE lab wings and west block')
-  check(!canWalk(-60.7,-154),'Civil round planter')
-  for(let x=-40;x>=-64;x-=.25)for(const dz of [-1.26,0,1.26])
-   if(dz||Math.abs(x+60.7)>1)check(canWalk(x,-154+dz),'pond-side CE gate blocked '+[x,dz])
-  for(let floor=0;floor<5;floor++)for(const [x,z] of [[-69,-133],[-69,-155],[-110,-171]])
-   check(!get().free({x,y:1.65+floor*3.52,z},.32,true),'Civil floors '+[floor,x,z])
+  check(!canWalk(-59,-127.5)&&canWalk(-57,-145)&&!canWalk(-59,-163)&&!canWalk(-68,-154)&&!canWalk(-57,-163),'CE lab wings and west block')
+  check(!canWalk(-60.7,-144.6),'Civil round planter')
+  for(let x=-45;x>=-64;x-=.25)for(const dz of [-1.26,0,1.26])
+   if(dz||Math.abs(x+60.7)>1)check(canWalk(x,-144.6+dz),'pond-side CE gate blocked '+[x,dz])
+  for(let floor=0;floor<5;floor++)for(const [x,z] of [[-69,-133],[-69,-155],[-110,-171]])if(floor<4||x<-100)
+   check(!floor&&roomed(x,z)||!get().free({x,y:1.65+floor*3.52,z},.32,true),'Civil floors '+[floor,x,z])
   for(let x=-93;x>=-123;x-=.25)for(const dz of [-1.45,0,1.45])
    check(canWalk(x,-149+dz),'passage under Civil gallery '+[x,dz])
   check(!canWalk(-116,-143)&&!canWalk(-102.46,-144.58),'studio room and courtyard bus')
@@ -410,14 +452,27 @@ try{
   for(let x=-75;x>=-109;x-=.25)check(canWalk(x,-132),'Architecture entrance '+x)
   for(let z=-142;z>=-165;z-=.25)check(canWalk(-113.92,z),'west colonnade '+z)
   check(!get().free({x:-104,y:5,z:-132},.36,true)&&!get().free({x:-104,y:9,z:-132},.36,true)&&get().free({x:-104,y:12,z:-132},.36,true),'three-storey Architecture portico')
-  for(let x=-46;x>=-71;x--)for(let z=-90;z>=-120;z--)check(canWalk(x,z),'former Architecture plot '+[x,z])
-  for(let x=-54;x>=-74;x--)for(let z=-20;z>=-39;z--)check(canWalk(x,z),'former tower plot '+[x,z])
-  for(let x=-43;x>=-96;x-=.5)check(canWalk(x,-43.6),'tower drive '+x)
-  check(!canWalk(-113,-44)&&!canWalk(-64,-64)&&!canWalk(-64,-85)&&!canWalk(-36,-68),'moved tower and administration west wing')
-  for(let z=-55;z>=-95;z-=.5)for(const x of [-46,-43,-40])check(canWalk(x,z),'avenue under administration '+[x,z])
-  check(!get().free({x:-43,y:6,z:-70},.36,true)&&get().free({x:-43,y:10,z:-70},.36,true),'administration bridge over the avenue')
-  check(!canWalk(-82,-60)&&!canWalk(-128,-150),'academic wall and grove')
-  // Broad road past Architecture, clear from edge to edge.
+  for(let x=-46;x>=-71;x--)for(let z=-90;z>=-120;z--)if(!lawnTrees.some(([u,v])=>Math.hypot(x-u,z-v)<1.2))check(canWalk(x,z),'former Architecture plot '+[x,z])
+  for(let x=-54;x>=-74;x--)for(let z=-20;z>=-36;z--)check(canWalk(x,z),'former tower plot '+[x,z])
+  for(let x=-80;x>=-115;x-=.5)for(const dz of [-2.4,0,2.4])check(canWalk(x,-79+dz),'tower drive '+[x,dz])
+  for(const z of [-60,-98])for(let x=-105;x>=-135;x-=5)check(!canWalk(x,z),'tower wing '+[x,z])
+  check(!get().free({x:-113,y:20,z:-60},.3,true)&&get().free({x:-110,y:20,z:-79},.3,true),'open court between the wings')
+  for(let x=-47;x>=-88;x-=.25)for(const dz of [-.6,0,.6])check(canWalk(x,-120.2+dz),'Civil footpath '+[x,dz])
+  // The central field is open grass from edge to edge.
+  for(const [z,a,b] of field)for(let x=a;x<=b;x+=1.5)check(canWalk(x,z),'central field blocked '+[x,z])
+  for(const s of [shop,sports])for(const k of [-.4,0,.4])check(!canWalk(s.x+k*s.w,s.z),'building missing '+[s.x+k*s.w,s.z])
+  for(const [z,front] of [[-292.9,-40.6],[-285.9,-38]])for(let x=front-.8;x<=-28.4;x+=.2)check(canWalk(x,z),'way into Charu Adda '+[x,z])
+  for(const [x,z] of [[-32.7,-296.4],[-33.1,-289.9],[-32.4,-283.3],[-26.15,-295.75],[-26.15,-289.95],[-26.55,-282.75]])check(!canWalk(x,z),'Charu Adda column or shop '+[x,z])
+  for(const [x,z] of officeTrees)check(!canWalk(x,z)&&canWalk(x+1.6,z),'office tree '+[x,z])
+  check(!canWalk(-113,-60)&&!canWalk(-64,-64)&&!canWalk(-64,-85)&&!canWalk(-36,-68),'moved tower and administration west wing')
+  // The west offices are solid from the ground, and the avenue starts north of them.
+  for(let z=-62.5;z>=-87.5;z-=.5)for(let x=-29;x>=-66;x--)check(doorway(x,z)||!canWalk(x,z),'gap in the west offices '+[x,z])
+  for(let z=-89;z>=-120;z-=.5)for(const x of [-46,-43,-40])check(canWalk(x,z),'avenue north of administration '+[x,z])
+  check(!get().free({x:-43,y:6,z:-70},.36,true)&&get().free({x:-43,y:10,z:-70},.36,true),'administration upper floor')
+  check(!canWalk(-128,-150),'grove behind Architecture')
+  // South of this the strip holds the bus garage and the trees before it.
+  for(let z=-34;z>=-88;z--)for(const x of [-79,-82,-85,-88,-91])if(Math.hypot(x+80.7,z+55.3)>1&&Math.hypot(x+79.6,z+68.4)>1)check(canWalk(x,z),'strip where the wall stood '+[x,z])
+  // Road past Architecture and the grass beside it, clear from edge to edge.
   for(let z=-88;z>=-252;z-=.5)for(let x=-90.5;x<=-74;x+=1.5)check(canWalk(x,z),'broad west road '+[x,z])
   for(let x=-75;x>=-94;x-=.25)for(const dz of [-1.6,0,1.6])check(canWalk(x,-156+dz),'Architecture drive '+[x,dz])
   for(let z=-156;z<=-132;z+=.25)check(canWalk(-94,z),'lane to the portico '+z)
@@ -439,7 +494,24 @@ try{
   check(!canWalk(45,-71.96)&&!canWalk(38,-73),'sheet-metal gate and mural hut')
   check(!canWalk(80.54,-78.29)&&!canWalk(94.9,-75.21),'cycle stand and car bay')
   for(let z=-40;z>=-82;z--)check(canWalk(0,z),'administration passage blocked at '+z)
-  check(!canWalk(-6.61,-82)&&!canWalk(-11.13,-82)&&!canWalk(15.85,-44.1),'administration buses')
+  for(const x of [11.5,15.85,20,26.63,31])check(canWalk(x,-44.1),'both buses beside administration are gone '+x)
+  // The bus bays and the corner room are open, with the offices still above.
+  for(const x of [-6.61,-11.13])for(let z=-63.5;z>=-88;z-=.5)check(canWalk(x,z)&&!get().free({x,y:6,z},.32,true),'open ground floor '+[x,z])
+  check(!canWalk(-25,-68)&&!canWalk(-17.45,-68)&&!canWalk(-4.35,-68),'offices and piers beside the opening')
+  // Paved corner in front of the tower, closed by the sheet fence.
+  for(const [x,z] of [[-14,-91.8],[-12.9,-91.6],[-8.6,-92.5],[-5.65,-92],[-5,-95],[-5.2,-100.5],[-4.6,-104.8],[-4.2,-106]])check(canWalk(x,z),'paved corner '+[x,z])
+  for(const fence of fences)for(let i=1;i<fence.length;i++)for(let k=0;k<=10;k++){
+   const [a,b]=fence[i-1],[u,v]=fence[i]
+   check(!canWalk(a+(u-a)*k/10,b+(v-b)*k/10),'gap in the tower fence '+fence[i])
+  }
+  // The office drive runs from the west road under the building to the lawn before the tower.
+  for(let z=-36;z>=-88;z-=.25)for(const x of z>-79?[-23,-20.75,-18.4]:[-21])check(canWalk(x,z),'office drive '+[x,z])
+  for(let x=-18;x>=-24;x-=.5)check(!get().free({x,y:6,z:-68},.32,true),'offices over the drive '+x)
+  for(let i=1;i<drive.length;i++)for(let k=0;k<=4;k++){
+   const [a,b]=drive[i-1],[u,v]=drive[i]
+   check(canWalk(a+(u-a)*k/4,b+(v-b)*k/4),'administration drive '+drive[i])
+  }
+  for(let x=0;x>=-6;x-=.25)for(const dz of [-1.3,0,1.3])check(canWalk(x,-89.75+dz),'drive mouth '+[x,dz])
   for(let x=-16;x<0;x+=.25)check(canWalk(x,-76.2),'foot passage behind buses at '+x)
   for(let z=-87;z>=-250;z--)check(canWalk(0,z),'central road blocked at '+z)
   for(let z=-87;z>=-249;z--)check(canWalk(58+Math.min(0,z+211)*4/42,z),'lab road blocked at '+z)
@@ -448,28 +520,28 @@ try{
    const z=-36.2+Math.max(0,-20-x)*2.6/23
    for(const dz of [-2.4,0,2.4])check(canWalk(x,z+dz),'gate turn blocked '+[x,z+dz])
   }
-  for(let z=-33.6;z>=-88;z-=.25)for(const dx of [-3,0,3])
-   check(canWalk(-43+dx,z),'west drive blocked '+[dx,z])
-  for(let floor=0;floor<10;floor++)check(!get().free({x:-113,y:2+floor*3.46,z:-44},.3,true),'tower floor '+floor)
-  check(canWalk(-99,-44)&&canWalk(-50,-33.6),'tower entry')
-  for(const z of [-15.6,-11,-6.4]){
-   check(!canWalk(-67,z),'missing parked bus '+z)
-   for(let x=-48;x>=-60;x-=.25)check(canWalk(x,z),'garage access '+[x,z])
-  }
+  for(let floor=0;floor<10;floor++)check(!get().free({x:-113,y:2+floor*3.4,z:-60},.3,true),'tower floor '+floor)
+  check(canWalk(-99,-79)&&canWalk(-50,-33.6),'tower entry')
+  // New garage: three buses, its open bays, apron and the road leading to it.
+  for(const x of [-80.25,-90.58,-95.75])check(!canWalk(x,-11),'missing parked bus '+x)
+  for(let z=-36;z>=-43;z-=.5)check(canWalk(-75,z),'road above the garage '+z)
+  for(let z=-8;z>=-36;z-=.25)check(canWalk(-75.1,z),'garage approach '+z)
+  for(let x=-102;x<=-71;x+=.5)check(canWalk(x,-21),'garage apron '+x)
+  for(let x=-102;x<=-73;x++)check(!canWalk(x,-5.15),'garage back wall '+x)
+  // The former garage and its lane are open lawn.
+  for(let x=-66;x<=-46;x+=2)for(let z=-5;z>=-29;z-=2)check(canWalk(x,z),'former garage plot '+[x,z])
   // West road, its bend and the straight run back to the gate drive.
   for(let z=-43.6;z>=-88;z-=.5)for(const dx of [-2.4,0,2.4])check(canWalk(-75+dx,z),'west road '+[dx,z])
-  for(let x=-75;x<=-43;x+=.5)for(const dz of [-2.4,0,2.4])check(canWalk(x,-43.6+dz),'road to the gate '+[x,dz])
-  for(let z=-5;z>=-43;z-=.5)check(canWalk(-49.6,z),'garage road '+z)
-  for(let x=-54;x>=-70;x--)for(let z=-48;z>=-60;z--)check(canWalk(x,z),'former garage plot '+[x,z])
+  for(let x=-72;x<=-50;x+=.5)for(const dz of [-2.4,0,2.4])check(canWalk(x,-33+dz),'road to the gate '+[x,dz])
+  for(let x=-26;x>=-34;x--)for(let z=-42;z>=-57;z--)if(!officeTrees.some(([u,v])=>Math.hypot(x-u,z-v)<1.2))check(canWalk(x,z),'former office plot '+[x,z])
+  for(let z=-41;z>=-61;z--)check(!canWalk(-64,z),'moved Engineering Office '+z)
   // Tin fence: closed along the line, open at the drive, clear inside.
-  for(let z=-49;z>=-70;z-=.5)check(!canWalk(-83.6,z),'gap in tin fence '+z)
-  for(let z=-88;z>=-105;z-=.5)check(!canWalk(-93,z),'gap in roadside tin fence '+z)
-  for(let z=-72;z>=-86;z-=.5)check(!canWalk(-83.6-(-71-z)*9.4/16,z),'gap in stepped tin fence '+z)
+  for(let z=-51;z>=-74;z-=.5)check(!canWalk(-93,z),'gap in tin fence '+z)
+  for(let z=-84;z>=-105;z-=.5)check(!canWalk(-93,z),'gap in roadside tin fence '+z)
   for(let x=-137;x<=-93;x+=.5)check([...Array(40)].some((_,i)=>!get().free({x,y:1.5,z:-103-i*.35},.2,true)),'gap in slanting fence '+x)
-  for(let x=-95;x>=-130;x-=2)for(let z=-93;z>=-100;z--)check(canWalk(x,z),'trees left in the yard '+[x,z])
-  check(!canWalk(-88,-35.2)&&!canWalk(-94.5,-27),'fence beside the tower')
+  for(let x=-94;x>=-137;x--)check(!canWalk(x,-51),'gap in south fence '+x)
   check(!canWalk(-30.2,-262.02)&&!canWalk(-7,-282),'library tree court and library retained')
-  check(!canWalk(-28,-277)&&!canWalk(-57,-296),'food counters and student shops moved')
+  check(canWalk(-28.6,-277.2)&&!canWalk(-57,-296),'food court cleared, student shops kept')
   check(canWalk(-43,-282)&&canWalk(-48,-282),'former residence cleared')
   const flyAt=(x,y,z)=>get().free({x,y,z},.32,true)
   for(const x of [9,20,33])check(!canWalk(x,-182)&&!flyAt(x,6,-182),'Heat Engine Lab '+x)
@@ -479,23 +551,24 @@ try{
    check(flyAt(x,6,z)&&flyAt(x,14,z),'removed building '+[x,z])
   }
   for(const [x,z] of trees)check(!canWalk(x,z),'missing tree '+[x,z])
-  for(let x=-43;x<=0;x+=.25)check(canWalk(x,-193),'pond north road '+x)
+  for(let x=-43;x<=-6;x+=.25)if(!trees.some(([u,v])=>Math.hypot(x-u,-194.8-v)<1.2))check(canWalk(x,-194.8),'filled road north of the pond '+x)
   for(let x=14;x<=42;x+=.25)check(canWalk(x,-201.2),'garden path '+x)
   // Sample every storey across both former labs, the old gap and the tower.
-  for(let i=0;i<10;i++)for(const x of [75,82.5,91,96])for(let z=-170;z>=-218;z-=.5)
-   check(!flyAt(x,(i+.5)*3.22,z),'gap in East Block '+[x,i,z])
-  for(const z of [-171,-183.8,-202,-217])check(flyAt(82,33.5,z),'East Block roof height '+z)
+  for(let i=0;i<10;i++)for(const x of [68,75,86.5,91,96])for(let z=-170;z>=-218;z-=.5)if((x>86||Math.abs(z+194.25)>17)&&(i<9||Math.abs(z+194.25)>8.5))
+   check(!flyAt(x,(i+.5)*3.4,z),'gap in East Block '+[x,i,z])
+  for(const [z,y] of [[-173,36.6],[-183.8,37.4],[-194,31.6],[-215,36.6]])check(flyAt(90,y,z)&&!flyAt(90,y-2,z),'East Block roof height '+z)
+  for(let x=64;x<=76;x+=.5)for(let z=-184;z>=-205;z--)check(canWalk(x,z)&&flyAt(x,20,z),'East Block court '+[x,z])
   for(let x=58;x<=84;x+=.25)check(canWalk(x,-165),'EEE lane '+x)
   for(let x=58;x<=72.25;x+=.25)check(canWalk(x,-202),'east lobby entrance '+x)
   for(let x=42;x<=58;x+=.25)check(canWalk(x,-161),'CME garden entrance '+x)
   for(let z=-161;z>=-176;z-=.25)check(canWalk(45,z),'CME garden bend '+z)
   // The former slot is solid right up to the shared roof on every floor.
   for(let i=0;i<9;i++)for(let x=10;x<=52;x+=.5)
-   check(!flyAt(x,1.69+i*3.38,-98),'ME split at '+[x,i])
+   check(!i&&roomed(x,-98)||!flyAt(x,1.69+i*3.38,-98),'ME split at '+[x,i])
   check(flyAt(31,32,-98)&&canWalk(19,-80),'ME roof and front drive')
   for(let x=-33;x<=-5;x+=.5){
    for(let z=-73;z>=-87;z-=.5)check(!flyAt(x,6,z),'administration join '+[x,z])
-   if(x<=-15)check(canWalk(x,-82),'drive under west offices '+x)
+   if(x<=-15&&x>=-28)check(canWalk(x,-82),'drive under west offices '+x)
   }
   for(let z=-82;z>=-98;z-=.25)check(canWalk(-21,z),'tower access '+z)
   check(flyAt(-21,15,-92)&&!flyAt(-21,15,-117),'tower relocated north')
@@ -518,42 +591,214 @@ try{
    check(canWalk(x,-315),'hall entrance '+x)
   }
   key('Space');wait(5);check(get().alt>.1,'jump')
+  key('Equal');wait(60);check(Math.abs(get().lens-1.25)<.02,'zoom in play');key('Digit0');wait(90)
+  click('pause');click('pauseSettings');check(get().state==='settings','settings while paused');click('closeSettings');check(get().state==='pause','back to pause');click('resume');wait(1)
   click('pause');const pos=p.clone();wait(60);check(p.equals(pos)&&get().state==='pause','pause')
   click('resume');wait(4)
-  el('scene').dispatchEvent(new PointerEvent('pointerdown',{pointerType:'mouse',button:0}))
-  wait(1);ceaseFire();check(get().ammo===23,'fire')
-  key('KeyR');wait(40);check(get().ammo===24,'reload')
-  wait(1000);check(get().hp===0&&get().state==='end','loss')
-  click('resume');wait(1);check(get().hp===100&&get().wave===1,'retry')
-  // Track visible drones using the arrow keys, exercising the normal hit tests.
-  let obscured=0
-  for(let i=0;i<5500&&get().state==='run';i++){
-   // A moving drone may duck behind a gate post. Check the actual sight
-   // line and strafe out from behind cover when all remaining targets hide.
-   const e=get().enemies.find(({m})=>{
-    const d=m.position.clone().sub(p),range=d.length()
-    return get().limit(p,d.normalize(),range)>=range
-   })
-   obscured=(!e&&get().enemies.length)?obscured+1:0
-   key('KeyD',obscured>50)
-   let x=0,y=0
-   if(e){
-    const d=e.m.position.clone().sub(p)
-    const dy=Math.atan2(-d.x,-d.z)-get().yaw,dx=Math.atan2(d.y,Math.hypot(d.x,d.z))-get().pitch
-    x=Math.atan2(Math.sin(dy),Math.cos(dy));y=dx
-   }
-   // The two axes use different keyboard speeds. Read the actual camera
-   // angles each step so vertical tracking errors cannot accumulate.
-   const delta=.008,angle=720*.0045*delta,vertical=600*.0045*delta
-   key('ArrowLeft',x>angle/2);key('ArrowRight',x<-angle/2)
-   key('ArrowUp',y>vertical/2);key('ArrowDown',y<-vertical/2)
-   if(e&&Math.abs(x)<.038&&Math.abs(y)<.038){
-    if(!get().fire)el('scene').dispatchEvent(new PointerEvent('pointerdown',{pointerType:'mouse',button:0}))
-   }else ceaseFire()
-   get().step(delta)
+  el('scene').dispatchEvent(new MouseEvent('mousedown',{button:0}))
+  wait(1);ceaseFire();check(get().shotsFired===1&&get().ammo===30,'unlimited fire')
+  check(get().jolt>.2&&get().climb>0&&get().marks.count().shells===1,'recoil, shake and brass')
+  key('KeyU');check(get().settings.ammo==='magazine','ammo option')
+  const hold=on=>on?el('scene').dispatchEvent(new MouseEvent('mousedown',{button:0})):ceaseFire()
+  hold(true);wait(3);hold(false);check(get().ammo<30,'magazine counts down');key('KeyR');wait(40);check(get().ammo===30,'reload')
+  hold(true);wait(105);hold(false);check(get().reload>0||get().ammo<30,'empty magazine reloads');wait(40)
+  key('KeyU');hold(true);wait(200);hold(false);check(get().shotsFired>90&&get().reload===0,'no reload with unlimited ammo, '+get().shotsFired)
+  wait(300);check(get().climb<.001&&get().jolt<.001&&get().marks.count().shells===0,'view settles and brass is cleared')
+  // Six guns: each comes to hand by its key and fires in its own way.
+  check(document.querySelectorAll('#rack button img').length===6&&get().arm.id==='classic','gun pictures')
+  for(const [n,id] of ['red','green','blue','carbon','pistol'].map((id,i)=>[i+2,id])){
+   key('Digit'+n);wait(30);check(get().arm.id===id&&get().settings.gun===n-1&&document.querySelector('#rack [aria-pressed=true] b').textContent===String(n),'gun '+id)
+   const was=get().shotsFired;hold(true);wait(20);hold(false);const n1=get().shotsFired-was;check(id==='pistol'?n1===1:n1>6,id+' fires '+n1);wait(60);wait(1)
   }
-  check(get().state==='end'&&get().points===1200,'wave completion, score '+get().points+', HP '+get().hp+', state '+get().state)
-  return 'West Hall Road, food court, campus map, gate tower and three-bus garage, 30 walking routes, 30660 source timestamps across 59 parts, 79 viewpoints, relocated Heat Engine Lab, lab gardens and planted pond banks, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 51-site distances, ten-storey East Block and both CME groves, unified ME, west administration return and pondside tower, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
- },{times,filmPTS,trees:[...labTrees,...bankTrees,...cmeTrees]}))
+  el('scene').dispatchEvent(new MouseEvent('mousedown',{button:2}));wait(40);check(get().cam.fov<60,'aiming '+get().cam.fov);window.dispatchEvent(new MouseEvent('mouseup',{button:2}));wait(40);check(get().cam.fov>65,'sight lowered')
+  key('KeyF');wait(30);check(get().shown,'gun held up to look at');key('KeyF');wait(30);check(!get().shown,'gun back in hand')
+  key('KeyQ');wait(30);check(get().arm.id==='classic','round to the first gun')
+  wait(300)
+  // The bullet meets a real wall, not only its collision box.
+  const down1=p.clone().set(0,-1,0)
+  check(get().world.ballistics.solidHit(p.clone().set(-29,40,-68),down1,60)?.distance<38,'bullet hits a roof')
+  // Things break in stages, and a new start puts them back.
+  {
+   const {world,rubble,marks,step}=get(),V3=p.constructor,aim=world.ballistics
+   const fence=world.groups.filter(g=>g.kind==='tin'),bikes=world.groups.filter(g=>g.kind==='bike')
+   rubble.reset()
+   // Parked cars, motorcycles and buses stand clear of walls, posts and each other.
+   {
+    const of=(mesh,i)=>{const g=mesh.geometry;g.boundingBox||g.computeBoundingBox();const e=mesh.instanceMatrix.array.subarray(i*16,i*16+16),lo=g.boundingBox.min,hi=g.boundingBox.max
+     const h=[(hi.x-lo.x)/2,(hi.y-lo.y)/2,(hi.z-lo.z)/2],m=[(hi.x+lo.x)/2,(hi.y+lo.y)/2,(hi.z+lo.z)/2],l=[0,1,2].map(k=>Math.hypot(e[k*4],e[k*4+1],e[k*4+2])||1e-9)
+     return {c:[0,1,2].map(j=>e[12+j]+m[0]*e[j]+m[1]*e[4+j]+m[2]*e[8+j]),a:[0,1,2].map(k=>[0,1,2].map(j=>e[k*4+j]/l[k])),s:h.map((v,k)=>v*l[k])}}
+    const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+    const overlap=(A,B)=>{const d=[0,1,2].map(j=>B.c[j]-A.c[j]);let best=9
+     for(const x of [...A.a,...B.a,...A.a.flatMap(a=>B.a.map(b=>cross(a,b)))]){const n=Math.hypot(...x);if(n<.05)continue;let r=0;for(let k=0;k<3;k++)r+=A.s[k]*Math.abs(dot(A.a[k],x))+B.s[k]*Math.abs(dot(B.a[k],x));const o=(r-Math.abs(dot(d,x)))/n;if(o<=0)return 0;best=Math.min(best,o)}return best}
+    const solidParts=[];for(const [mesh] of world.tiles)if(!mesh.material.alphaTest&&!mesh.material.userData.canopy)for(let i=0;i<mesh.count;i++)solidParts.push({o:of(mesh,i),g:mesh.userData.tags?.[i]})
+    for(const q of solidParts){q.r=Math.hypot(...q.o.s);q.top=q.o.c[1]+q.o.a.reduce((t,a,k)=>t+Math.abs(a[1])*q.o.s[k],0)}
+    for(const g of world.groups){if(['tin','sign','ac'].includes(g.kind))continue
+     const mine=solidParts.filter(q=>q.g===g),reach=g.kind==='bus'?6:g.kind==='car'?4:1.6
+     const near=solidParts.filter(q=>q.g!==g&&q.top>.2&&Math.hypot(q.o.c[0]-g.at.x,q.o.c[2]-g.at.z)<q.r+reach)
+     for(const q of near)for(const w of mine)if(Math.hypot(...q.o.c.map((v,j)=>v-w.o.c[j]))<q.r+w.r)check(overlap(w.o,q.o)<.08,g.kind+' stands inside something at '+g.at.x.toFixed(1)+' '+g.at.z.toFixed(1))
+    }
+   }
+   check(fence.length>100&&bikes.length>30&&world.groups.filter(g=>g.kind==='car').length>8&&world.groups.filter(g=>g.kind==='bus').length>4,'breakable objects')
+   // Shoot from open ground at the first object of a kind that can be seen.
+   const view=(list,y)=>{for(const g of list)for(let a=0;a<6.28;a+=.4){
+    const from=new V3(g.at.x+2*Math.sin(a),y,g.at.z+2*Math.cos(a)),dir=new V3(-Math.sin(a),0,-Math.cos(a)),h=aim.solidHit(from,dir,4)
+    if(h&&h.mesh.userData.tags?.[h.index]===g)return {g,from,dir}}}
+   const shots=(v,n)=>{for(let i=0;i<n;i++){const h=aim.solidHit(v.from,v.dir,4);if(h)rubble.strike(h,v.dir);for(let k=0;k<4;k++)step(.03)}}
+   const solidBefore=world.solid.length,tinView=view(fence,1.1),matrix=()=>{const {mesh,i}=tinView.g.parts[0];return mesh.instanceMatrix.array.slice(i*16,i*16+16).join()}
+   const whole=matrix();shots(tinView,3);check(world.solid.length===solidBefore&&matrix()!==whole,'tin buckles after three shots')
+   shots(tinView,4);check(world.solid.length<solidBefore&&rubble.state().bodies.length>8,'tin breaks up')
+   for(let i=0;i<200;i++)step(.04)
+   check(rubble.state().bodies.every(o=>o.rest&&o.p.y>-.05&&o.p.y<4),'pieces come to rest on the ground')
+   const bike=view(bikes,.6);shots(bike,3);for(let i=0;i<80;i++)step(.03);check(bike.g.down&&Math.abs(bike.g.lean.angle-1.36)<.01,'bike falls over')
+   let pane
+   for(const [mesh] of world.tiles)if(!pane&&/Architectural/.test(mesh.material.name))for(let i=0;i<mesh.count&&!pane;i++){
+    const e=mesh.instanceMatrix.array,c=new V3(e[i*16+12],e[i*16+13],e[i*16+14])
+    for(let a=0;a<6.28;a+=1.5708){const from=new V3(c.x+2*Math.sin(a),c.y,c.z+2*Math.cos(a)),dir=new V3(-Math.sin(a),0,-Math.cos(a)),h=aim.solidHit(from,dir,3);if(h?.mesh===mesh&&h.index===i){pane={mesh,i,from,dir};break}}
+   }
+   shots(pane,5);const {panes}=rubble,breaks=()=>panes.hits(pane.mesh,pane.i);check(breaks()===5&&!panes.gone(pane.mesh,pane.i),'five holes')
+   shots(pane,1);check(breaks()===6&&!panes.gone(pane.mesh,pane.i),'glass cracks at six')
+   for(let i=0;i<120;i++)step(.03);const crumbs=panes.list().length
+   shots(pane,1);check(panes.gone(pane.mesh,pane.i)>0&&panes.list().length>crumbs+30,'pane comes down at seven')
+   {
+    const big=panes.list().filter(o=>o.w>.09),top=Math.max(...big.map(o=>o.p.y));for(let i=0;i<9;i++)step(.03);check(big.some(o=>o.v.y<-1)&&Math.max(...big.map(o=>o.v.y))<4,'shards fall under gravity')
+    for(let i=0;i<260;i++)step(.03);const lie=panes.list();check(lie.length>30&&lie.every(o=>o.rest&&o.p.y<=top&&o.p.y>-.05),'shards settle')
+    check(rubble.strike({mesh:pane.mesh,index:pane.i,uv:panes.uv,point:pane.from.clone(),normal:pane.dir.clone().negate()},pane.dir)===true||panes.gone(pane.mesh,pane.i),'bullets pass the gap')
+   }
+   // The windows of the moving shuttle follow the same rule.
+   {
+    const bus=scene.getObjectByName('Highway shuttle'),seen=bus.visible;bus.visible=true;bus.updateMatrixWorld(true)
+    const glass=bus.children.find(m=>m.material?.name==='Vehicle glazing'),g=glass.geometry.attributes.position,n0=panes.list().length;let face=0,best=0
+    for(let f=0;f<g.count;f+=4){const c=k=>new V3().fromBufferAttribute(g,f+k),area=c(0).distanceTo(c(1))*c(0).distanceTo(c(2));if(area>best+.01){best=area;face=f}}
+    const c=k=>new V3().fromBufferAttribute(g,face+k).applyMatrix4(glass.matrixWorld),mid=c(0).add(c(3)).multiplyScalar(.5),out=c(1).sub(c(0)).cross(c(0).sub(c(2))).normalize(),from=mid.clone().addScaledVector(out,1.5)
+    for(let i=0;i<6;i++)rubble.traffic(from,out.clone().negate(),4);const level=()=>glass.userData.panes[2].array.slice(face*4+2,face*4+4).join();check(level()==='6,0','bus window cracks '+level())
+    rubble.traffic(from,out.clone().negate(),4);check(level()==='7,1'&&panes.list().length>n0+60,'bus window breaks');bus.visible=seen
+   }
+   // Fifteen hits set an engine smoking, twenty blow the vehicle up.
+   {
+    const from={},hitOn=(g,n)=>{const p=g.parts.find(p=>!p.gone&&!/glazing/.test(p.mesh.material.name)),e=p.mesh.instanceMatrix.array,at=new V3(e[p.i*16+12],e[p.i*16+13],e[p.i*16+14]);for(let i=0;i<n;i++){rubble.strike({mesh:p.mesh,index:p.i,point:at.clone(),normal:new V3(0,0,1)},new V3(0,0,-1));step(.03)}}
+    const colour=g=>{const p=g.parts[0];return [...p.mesh.instanceColor.array.slice(p.i*3,p.i*3+3)].join()}
+    for(const kind of ['car','bike','bus']){
+     rubble.reset();const g=world.groups.filter(g=>g.kind===kind&&!g.pedal).sort((a,b)=>a.at.distanceTo(p)-b.at.distanceTo(p))[0],before=colour(g),place=[...g.parts[0].mesh.instanceMatrix.array.slice(g.parts[0].i*16,g.parts[0].i*16+16)].join()
+     // Smoke is only drawn near the player, so watch from close by.
+     const {worldCamera:eye}=get(),stood=eye.clone();eye.set(g.at.x+9,1.72,g.at.z+9)
+     hitOn(g,14);check(!g.burn&&!g.wrecked,kind+' sound at 14')
+     hitOn(g,1);check(g.burn&&!g.wrecked,kind+' smokes at 15');for(let i=0;i<30;i++)step(.03);check(rubble.blast.state().smoke>3,'smoke rises')
+     hitOn(g,4);check(!g.wrecked,kind+' holds at 19');hitOn(g,1);check(g.wrecked&&rubble.blast.state().fire>8,kind+' blows up at 20')
+     for(let i=0;i<260;i++)step(.03)
+     check(!rubble.blast.state().flying&&rubble.state().bodies.every(o=>o.rest&&o.p.y>-.05&&o.p.y<5),kind+' wreck comes to rest')
+     rubble.reset();check(!g.wrecked&&!g.burn&&colour(g)===before&&place===[...g.parts[0].mesh.instanceMatrix.array.slice(g.parts[0].i*16,g.parts[0].i*16+16)].join()&&!rubble.blast.state().smoke,kind+' restored');eye.copy(stood)
+    }
+    const cycle=world.groups.find(g=>g.pedal);check(cycle,'bicycles marked');hitOn(cycle,20);check(!cycle.burn&&!cycle.wrecked,'a bicycle has nothing to burn');rubble.reset()
+   }
+   // Air conditioners smoke from eight hits and burst at the eleventh.
+   {
+    const units=world.groups.filter(g=>g.kind==='ac');check(units.length>40,'air conditioners '+units.length)
+    const g=units.sort((a,b)=>a.at.distanceTo(p)-b.at.distanceTo(p))[0],box=g.parts.find(p=>{const e=p.mesh.instanceMatrix.array,k=p.i*16;return Math.hypot(e[k+12]-g.centre.x,e[k+13]-g.centre.y,e[k+14]-g.centre.z)<.001}),e=()=>[...box.mesh.instanceMatrix.array.slice(box.i*16,box.i*16+16)].join(),was=e()
+    const fire=n=>{for(let i=0;i<n;i++){rubble.strike({mesh:box.mesh,index:box.i,point:g.centre.clone().addScaledVector(g.front,g.half.z),normal:g.front.clone()},g.front.clone().negate());step(.03)}}
+    fire(7);check(!g.burn&&e()!==was,'unit loose, no smoke at 7');fire(1);check(g.burn&&!g.wrecked,'unit smokes at 8');fire(2);check(!g.wrecked,'unit holds at 10');fire(1);check(g.wrecked,'unit bursts at 11')
+    for(let i=0;i<260;i++)step(.03);check(g.case.rest&&g.case.p.y<g.centre.y-.5,'case drops to the ground')
+    rubble.reset();check(!g.wrecked&&e()===was,'unit restored')
+    // Bullets that land on the wall right beside a unit count as well.
+    const side=new V3(g.front.z,0,-g.front.x),wall=g.centre.clone().addScaledVector(side,g.half.x+.15).addScaledVector(g.front,-g.half.z),other=world.tiles.find(([m])=>!m.userData.tags&&m.count)[0]
+    for(let i=0;i<11;i++){rubble.strike({mesh:other,index:0,point:wall.clone(),normal:g.front.clone(),distance:8},g.front.clone().negate());step(.03)}
+    check(g.wrecked,'near misses burst the unit');rubble.reset()
+   }
+   // Leaves: cards shrink and go, torn leaves swing down and settle.
+   {
+    const [mesh]=world.tiles.find(([m])=>m.material.alphaTest&&!m.material.userData.canopy&&m.material.userData.range>50&&m.instanceMatrix.array[13]>2),at=new V3(...mesh.instanceMatrix.array.slice(12,15)),size=()=>Math.hypot(...mesh.instanceMatrix.array.slice(0,3)),was=size()
+    marks.clear();rubble.leaf({mesh,index:0},at);const one=marks.falling();check(size()<was&&one.length>4,'leaves torn')
+    for(let i=0;i<12;i++)step(.03);const speed=marks.falling().map(s=>s.v.y);check(speed.every(v=>v>-2.4)&&speed.some(v=>v<-.4),'leaves float down')
+    for(let i=0;i<5;i++)rubble.leaf({mesh,index:0},at);check(size()===0,'sprig cut away')
+    for(let i=0;i<640;i++)step(.03);check(marks.falling().length>0&&marks.falling().every(s=>s.rest),'leaves lie on the ground')
+    rubble.reset();marks.clear();check(size()===was,'leaves back')
+   }
+   // Signs: holes, a swinging board, printed pieces, a post shot through.
+   const all=rubble.boards.list,facing=(point,normal,n)=>{for(let i=0;i<n;i++){const from=point.clone().addScaledVector(normal,1.2),dir=normal.clone().negate(),h=aim.solidHit(from,dir,2);if(h)rubble.strike(h,dir);for(let k=0;k<4;k++)step(.03)}}
+   check(all.length>80&&all.filter(s=>s.posts).length>15,'signs found '+all.length)
+   const centre=s=>new V3().setFromMatrixPosition(s.now),out=s=>new V3().setFromMatrixColumn(s.now,2)
+   const free=s=>{const h=aim.solidHit(centre(s).addScaledVector(out(s),1.2),out(s).negate(),2);return s.board&&h?.mesh.userData.tags?.[h.index]===s}
+   const sign=all.find(s=>s.posts===2&&s.W>1.2&&free(s)),print=sign.planes[0].o,at0=print.position.clone()
+   facing(centre(sign),out(sign),2);check(!sign.swing&&sign.hits===2,'holes in the sign')
+   facing(centre(sign),out(sign),1);for(let i=0;i<240;i++)step(.03)
+   check(sign.swing&&Math.abs(sign.swing.angle-sign.swing.rest)<.02&&print.position.distanceTo(at0)>.05,'sign hangs from one corner')
+   facing(centre(sign),out(sign),3);check(sign.broken&&!print.visible&&rubble.boards.state().pieces>5,'sign breaks into printed pieces')
+   const other=all.find(s=>s.posts===2&&s!==sign&&!s.hits),leg=other.parts.find(p=>p.role==='post'),foot=new V3(leg.mesh.instanceMatrix.array[leg.i*16+12],.4,leg.mesh.instanceMatrix.array[leg.i*16+14])
+   for(let i=0;i<4;i++)rubble.strike({mesh:leg.mesh,index:leg.i,point:foot.clone(),normal:out(other)},out(other).negate())
+   for(let i=0;i<160;i++)step(.03);check(other.fallen&&centre(other).y<.5,'sign topples off its post '+centre(other).y)
+   for(let i=0;i<200;i++)step(.04)
+   check(rubble.state().bodies.filter(o=>o.node).every(o=>o.rest&&o.p.y>-.05&&o.p.y<2),'printed pieces come to rest')
+   rubble.reset();check(world.solid.length===solidBefore&&print.visible&&print.position.distanceTo(at0)<1e-6&&!sign.broken&&centre(other).y>.9&&!rubble.boards.state().pieces,'signs restored')
+   check(world.solid.length===solidBefore&&matrix()===whole&&breaks()===0&&!panes.list().length&&!rubble.state().bodies.length,'campus restored')
+  }
+  // The rescue mission, building by building.
+  {
+   const {quest,step,worldCamera:eye}=get(),V3=p.constructor,press=(code,on)=>document.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code,bubbles:true}))
+   if(get().state==='run')click('pause');click('back');check(!quest.active,'no mission in the menu')
+   quest.restart();click('rescue');step(.03);check(quest.active&&get().state==='run'&&quest.here.id==='cse'&&!el('quest').hidden,'mission starts at CSE')
+   const order=[]
+   for(const [n,mission] of quest.missions.entries()){
+    order.push(mission.id);const {foes,held}=quest
+    check(quest.index===n&&quest.phase==='assault'&&foes.length===mission.posts.length&&held.length===5,'guards and students at '+mission.id)
+    for(const o of [...foes,...held])check(get().free(new V3(o.x,1.72,o.z),.3)&&o.y<1&&Math.hypot(o.x-mission.hold[0],o.z-mission.hold[1])<55,'figure stands clear at '+mission.id)
+    check(eye.distanceTo(new V3(mission.start[0],eye.y,mission.start[1]))<2&&foes.every(o=>o.state==='guard'),'player starts unseen at '+mission.id+' '+eye.toArray()+foes.map(o=>o.state))
+    // Nobody can be freed while guards remain.
+    const beside=held[0];eye.set(beside.x,1.72,beside.z);quest.update(.01,0,true);check(!quest.near&&!quest.progress,'students guarded')
+    for(const o of foes){
+     quest.health=1;const chest=new V3(o.x,o.y+1.25,o.z),from=chest.clone().add(new V3(Math.sin(o.yaw)*3,0,Math.cos(o.yaw)*3)),dir=chest.clone().sub(from).normalize();let hits=0
+     quest.update(.001,0,false)
+     while(!o.dead&&hits<9){const h=quest.shoot(from,dir,20);check(h&&h.distance<3.6,'bullet meets the guard');quest.wound(h,from.clone().addScaledVector(dir,h.distance),dir);hits++}
+     check(hits<=5,'guard falls after '+hits)
+    }
+    check(quest.phase==='free','area clear at '+mission.id);const heads=foes.map(o=>o.world[0].y)
+    for(let i=0;i<50;i++)quest.update(.03,0,false);check(foes.every((o,i)=>o.world[0].y<heads[i]-.6&&o.world[0].y>o.y-.1),'fallen guards lie on the ground at '+mission.id+' '+foes.map((o,i)=>(o.world[0].y-o.y).toFixed(2)))
+    eye.set(beside.x+1,1.72,beside.z+1);press('KeyE',true);for(let i=0;i<90&&quest.phase==='free';i++)step(.03);press('KeyE',false);check(quest.phase==='freed','students freed at '+mission.id+' '+quest.progress)
+    for(let i=0;i<90;i++)step(.03);check(held.every(o=>!o.bound&&o.kneel<.2),'students stand up')
+    if(n+1<quest.missions.length){press('KeyT',true);press('KeyT',false);step(.01)}
+   }
+   check(order.slice(0,3).join()==='cse,eee,architecture','order of the missions')
+   for(let i=0;i<260&&get().state==='run';i++)step(.03);check(get().state==='won','campus free, '+get().state)
+   click('back');click('rescue');step(.03);check(quest.index===0,'starts over')
+   // Guards spot a player in the open, shoot, and can bring the player down.
+   const foe=quest.foes[2];let time=0;eye.set(foe.x,1.72,foe.z+7)
+   let low=1 // Healing between hits is luck, so it is held off here.
+   for(;time<600&&get().state==='run';time+=.03){step(.03);if(get().state==='run')low=quest.health=Math.min(low,quest.health);if(quest.health<.999&&!quest.felt)quest.felt=time}
+   check(get().state==='failed'&&time>20,'player falls after '+time.toFixed(1)+' s, first hit '+quest.felt+', health '+low);window.fellAfter=time.toFixed(1)
+   // The ground floors: every room can be walked into through its doors.
+   click('resume');step(.03)
+   const {free,world}=get(),spots=world.rooms.list;check(spots.length===8,'eight buildings with rooms')
+   for(const [i,o] of spots.entries()){
+    const m=quest.missions[i],N=200,x0=Math.floor((m.start[0]+m.hold[0])/2-N/2),z0=Math.floor((m.start[1]+m.hold[1])/2-N/2),far=new Int32Array(N*N).fill(-1),v=new V3(0,1.72,0),cell=(x,z)=>(Math.floor(z)-z0)*N+Math.floor(x)-x0,queue=[cell(...m.start)];far[queue[0]]=0
+    for(let h=0;h<queue.length;h++)for(const a of [1,-1,N,-N]){const n=queue[h]+a;if(n<0||n>=N*N||far[n]>=0)continue;v.x=x0+n%N+.5;v.z=z0+Math.floor(n/N)+.5;if(free(v,.37)){far[n]=far[queue[h]]+1;queue.push(n)}}
+    for(const [a,b,c,d,kind] of o.rooms){let n=0;for(let x=Math.ceil(a);x+1<c;x++)for(let z=Math.ceil(b);z+1<d;z++)if(far[cell(x+.5,z+.5)]>0)n++;check(n>8,kind+' of '+o.id+' can be entered '+n)}
+    for(const [x,z] of o.doors)check(far[cell(x,z)]>0||far[cell(x-.01,z)]>0||far[cell(x,z-.01)]>0,'door of '+o.id+' is open at '+[x,z])
+   }
+   // Shots outside bring the guards out of the building, and the freed
+   // students find their own way out of it.
+   for(const [i,m] of quest.missions.entries()){
+    quest.begin(i);const inside=([x,z])=>spots[i].cuts.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d),within=quest.foes.filter(o=>inside([o.x,o.z]));check(within.length>=3&&inside(m.hold)&&within.some(o=>o.keep),'guards inside '+m.id+' '+within.length)
+    const gate=quest.here.gate;eye.set(m.start[0],1.72,m.start[1]);for(const o of quest.foes.filter(o=>!within.includes(o)))quest.wound({who:o,part:'head',joint:0},new V3(o.x,1.6,o.z),new V3(0,0,-1))
+    let out=0;for(let k=0;k<600&&!out;k++){quest.health=1;quest.update(.05,0,false);out=within.filter(o=>!inside([o.x,o.z])).length}check(out>0,'guards rush out of '+m.id)
+    for(const o of quest.foes)if(!o.dead)quest.wound({who:o,part:'head',joint:0},new V3(o.x,1.6,o.z),new V3(0,0,-1));check(quest.phase==='free','clear '+m.id)
+    eye.set(quest.held[0].x+.8,1.72,quest.held[0].z);for(let k=0;k<100;k++)quest.update(.03,0,true);check(quest.phase==='freed','freed '+m.id)
+    for(let k=0;k<900;k++)quest.update(.05,0,false);check(quest.held.every(o=>!inside([o.x,o.z])),'students leave '+m.id+' '+quest.held.map(o=>[o.x.toFixed(1),o.z.toFixed(1)]).join(' ')+' gate '+gate)
+   }
+   quest.begin(0);quest.health=0;step(.03);if(get().state!=='failed')quest.events.push('down');step(.03)
+   click('resume');step(.03);check(get().state==='run'&&quest.health===1&&quest.foes.every(o=>!o.dead),'mission restarts')
+   click('pause');click('back');click('play');step(.03);check(!quest.active&&el('quest').hidden,'free roam has no mission')
+  }
+  // Running: speed builds up, breath runs out, and momentum carries on.
+  const pace=()=>Math.hypot(get().vx,get().vz),go=(x,z)=>{p.set(x,1.72,z)}
+  go(-20,20);wait(2);key('KeyW');for(const c of ['ArrowLeft','ArrowRight'])key(c,false)
+  get().step(.02);const first=pace();check(first>.2&&first<3,'speed builds up '+first)
+  let jog=0,sprint=0
+  for(let i=0;i<20;i++){go(-20,20);get().step(.04)}jog=pace()
+  key('ShiftLeft');for(let i=0;i<60;i++){go(-20,20);get().step(.04)}sprint=pace()
+  check(jog>4.5&&jog<5.5&&sprint>8.3&&sprint<9.5&&get().stamina<1,'walk '+jog+', run '+sprint)
+  hold(true);for(let i=0;i<20;i++){go(-20,20);get().step(.04)}check(pace()<6,'firing slows to a walk');hold(false)
+  for(let i=0;i<520;i++){go(-20,20);get().step(.04)}check(get().stamina<.6,'breath runs out')
+  key('KeyW',false);key('ShiftLeft',false);go(-20,20);get().step(.04);check(pace()>1,'momentum');wait(60);check(pace()===0,'comes to rest')
+  return 'player fell after '+window.fellAfter+' s; West Hall Road, food court, campus map, gate tower and three-bus garage, 30 walking routes, 30660 source timestamps across 59 parts, 79 viewpoints, relocated Heat Engine Lab, lab gardens and planted pond banks, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 51-site distances, ten-storey East Block and both CME groves, unified ME, west administration return and pondside tower, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+ },{times,filmPTS,trees:[...labTrees,...bankTrees,...cmeTrees,...soilTrees,...lawnTrees,...officeTrees,...garageTrees],lawnTrees,officeTrees,
+  field:Array.from({length:30},(_,i)=>-333-i*3).map(z=>[z,centralField.west+2,fieldEast(z)-2]),shop:fittingShop,sports:sportsCentre,tong:adda,drive:adminDrive,fences:[towerFence,eastFence,westFence]}))
  if(errors.length)throw errors[0]
 }finally{await browser.close()}

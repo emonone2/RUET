@@ -1,12 +1,15 @@
+import {officeDrive} from './office-drive.js'
 import {filmDetails} from "./film-buildings.js"
 import {studio} from './layout.js'
 import {boundary,hallX} from './hall-district.js'
 import {archKit,archPoint} from './arch-site.js'
 import {labRoad} from './lab-road.js'
 import {towerRoad} from './tower-road.js'
+import {mainGate} from './main-gate.js'
 import {gateWalk} from './gate-walk.js'
 import {roadside} from './walk-landmarks.js'
 import {campusLife} from './campus-life.js'
+import {carve,furnish} from './interior.js'
 import {streetscape} from "./streetscape.js"
 import {ambience} from './ambience.js'
 import {finishes} from './finishes.js'
@@ -14,7 +17,7 @@ import {plant} from './planting.js'
 import {architecture} from './architecture.js'
 import {grounds} from './grounds.js'
 import * as T from 'three'
-const PI=Math.PI, {sin,cos}=Math, V=T.Vector3
+const PI=Math.PI, {sin,cos,hypot,min}=Math, V=T.Vector3
 let seed=173
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 function pick(a){return a[Math.floor(rand()*a.length)]}
@@ -23,13 +26,22 @@ function texture(w,h,paint){
  paint(c.getContext('2d',{willReadFrequently:true}),w,h)
  const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t
 }
-export function campus(scene,lite){
+// Built in steps: the caller lets the page breathe at every yield.
+// The surfaces go to `early` before anything is made of them.
+export function* campus(scene,lite,early){
  seed=173
  const special=new Map(),tiles=[]
  const shadeSpots=[],blockers=[],solid=[], batches=new Map(),mat=new T.MeshLambertMaterial(),dummy=new T.Object3D()
  const cyl=new T.CylinderGeometry(1,1,1,12),round=new T.CylinderGeometry(1,1,1,48),leaf=new T.DodecahedronGeometry(1),stone=new T.IcosahedronGeometry(1,0)
  const up=new V(0,1,0)
  const clock={value:0},finish=finishes(texture,special,lite,clock)
+ // Parts made inside a group belong to one object: a car, a bike or a sheet.
+ const groups=[];let tag=null
+ function group(kind,make,turn=0,pedal=false){
+  if(tag)return make()
+  tag={kind,turn,pedal,parts:[],blocks:[]};groups.push(tag)
+  try{return make()}finally{tag=null}
+ }
  function add(g,c,x,y,z,w,h,d,rx=0,ry=0,rz=0){
   dummy.position.set(x,y,z);dummy.scale.set(w,h,d)
   if(rx.isQuaternion)dummy.quaternion.copy(rx);else dummy.rotation.set(rx,ry,rz)
@@ -39,9 +51,12 @@ export function campus(scene,lite){
   if(g===finish.generic&&Math.max(w*h,w*d,h*d)<.16&&Math.min(w,h,d)<.08)g=finish.fittings
   let key=g.id+' '+Math.floor(x/48)+' '+Math.floor((z+24)/48)
   if(!batches.has(key)) batches.set(key,{g,list:[]})
-  batches.get(key).list.push([dummy.matrix.clone(),new T.Color(c)])
+  batches.get(key).list.push([dummy.matrix.clone(),new T.Color(c),tag])
  }
+ // Lamp heads and ceiling lights are the only parts in these colours.
+ const lamps=[],lampColors=new Set([0xfff2b8,0xfff4d3,0xfdf6dc,0xfff5cf])
  function box(c,x,y,z,w,h,d,...rot){
+  if(lampColors.has(c))lamps.push([x,y-.06,z])
   const g=finish.surface(c,w,h,d)
   add(g,finish.textured(g)?0xffffff:c,x,y,z,w,h,d,...rot)
  }
@@ -52,6 +67,7 @@ export function campus(scene,lite){
  function block(x,z,w,d,h=20,y=0){
   let bounds=new T.Box3(new V(x-w/2,y,z-d/2),new V(x+w/2,h+y,z+d/2))
   solid.push(bounds);if(y<1.8)blockers.push(bounds)
+  tag?.blocks.push(bounds)
  }
  function panel(x,y,z,w,h,paint,angle=0){
    const width=Math.min(768,Math.round(1536*w/h))
@@ -65,6 +81,7 @@ export function campus(scene,lite){
   },angle)
  }
  const {road,lawn}=finish
+ early?.(special);yield
  function land(material,x,y,z,w,d){
    const g=new T.PlaneGeometry(w,d);let uv=g.attributes.uv
    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/9,uv.getY(i)*d/9)
@@ -73,95 +90,24 @@ export function campus(scene,lite){
  land(lawn,0,-.05,-180,1400,1400)
  const white=0xf2f1e8,grey=0xd7d9d4,brick=0xae4931,glass=0x284757,metal=0x526475
  const vehicleWindow=(...args)=>add(finish.busWindow,0xffffff,...args)
- const kit={finish,vehicleWindow,clock,box,block,add,cyl,round,rod,label,panel,shadeSpots,rand,pick,leaf,stone,texture,scene,road,special,lite}
+ const kit={group,finish,vehicleWindow,clock,box,block,add,cyl,round,rod,label,panel,shadeSpots,rand,pick,leaf,stone,texture,scene,road,special,lite}
+ kit.quaternion=(...q)=>new T.Quaternion(...q)
  kit.reseed=value=>{seed=value}
- grounds(kit)
- // Gate, elliptical island and guard house
- for(let [r,y,h,c] of [[7.45,.09,.2,0xd4a78c],[6.9,.19,.14,0xe18866],[6.05,.42,.5,brick],[6.08,.68,.065,0xe6a281],[6,.74,.12,0x476d2e]]){
-   add(round,c,0,y,1.45,r,h,r*.57)
- }
- for(let i=0;i<28;i++){
-  let a=i*PI/14
-  rod(grey,[6*cos(a),.68,1.45+3.42*sin(a)],[6*cos(a),1.36,1.45+3.42*sin(a)],.026)
-  for(let j=0;j<4;j++)rod(white,[6*cos(a),.85+j*.17,1.45+3.42*sin(a)],[6*cos(a+PI/14),.85+j*.17,1.45+3.42*sin(a+PI/14)],.018)
- }
- for(let i=0;i<125;i++){
-  let a=rand()*PI*2,r=4.15+rand()*1.08
-  add(leaf,pick([0x73942a,0x639626,0x88aa34,0x407a33]),r*cos(a),1.3+rand()*.22,1.45+.57*r*sin(a),.82,.71,.67,a,a)
- }
- block(0,1.4,11,5.9,1.75)
- box(grey,0,2,-.5,7.55,4,3.3);block(0,-.5,7.55,4,4.3)
- for(let s of [-1,1]){
-   box(glass,s*2.65,2.24,1.18,1.62,1.85,.075)
-   box(white,s*2.65,2.2,1.25,.06,1.9,.08);box(white,s*2.65,2.3,1.25,1.66,.07,.08)
-   box(glass,s*3.8,2.24,-.5,.08,1.85,2.66)
- }
- // Curved concrete return at the guard room, with a rising outer lip.
- for(let j=0;j<21;j++){
-   const a=(j+.5)*PI/21,x=3.39+1.17*sin(a),z=-.49+1.89*cos(a)
-   const h=1.81+2.07*j/20
-   box(white,x,h/2,z,.37,h,.294,0,Math.atan2(1.89*sin(a),1.17*cos(a)))
- }
- for(let s of [-1,1]){
-   box(white,s*2.65,1.28,1.26,1.91,.101,.25)
-   box(white,s*3.85,2.25,-.5,.091,1.98,.079)
-   box(white,s*3.85,2.38,-.51,.091,.073,2.71)
-   for(let j=0;j<7;j++)box(metal,s*2.62,2.73+j*.083,1.237,1.47,.019,.034)
- }
- box(white,0,3.34,-.42,8.4,.16,4.4)
- box(0xe3e2dd,0,3.96,1.8,2.92,7.92,1.62)
- block(0,1.8,2.92,1.62,8)
- box(0xb1b5ae,0,7.22,1.79,3.12,.14,1.72)
- label(0,6.72,2.62,2.57,.26,'প্রভু হে জ্ঞান দাও')
- panel(0,6,2.63,.73,.73,(ctx,w)=>{
-  for(let [r,c] of [[380,'#b67a32'],[347,'#fff6cf'],[300,'#1a527e'],[214,'#86cdeb'],[140,'#eb7c47']]){
-    ctx.fillStyle=c;ctx.beginPath();ctx.arc(w/2,w/2,r,0,7);ctx.fill()
-  }
-  ctx.fillStyle='white';ctx.font='154px UI';ctx.textAlign='center';ctx.fillText('RUET',384,451)
- })
- ;['রাজশাহী','প্রকৌশল ও প্রযুক্তি','বিশ্ববিদ্যালয়'].forEach((a,i)=>label(0,5.13-i*.56,2.63,[1.6,2.66,2.32][i],.53,a))
- label(0,3.2,2.63,1.52,.4,'RUET','#9b582a')
- // Tapered sweeping arch
- let shape=new T.Shape()
- const arc=(t,r)=>[r*sin(t),1.55+r*.392*cos(t)]
- for(let j=0;j<=64;j++){let a=-.18+1.99*j/64;let p=arc(a,15.55);j?shape.lineTo(...p):shape.moveTo(...p)}
- for(let j=64;j>=0;j--)shape.lineTo(...arc(-.18+1.99*j/64,14.52))
- shape.closePath()
- let arch=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:1.97,bevelEnabled:false}),new T.MeshLambertMaterial({color:0xf8fbff,map:finish.stoneMap}))
- const bandUV=arch.geometry.attributes.uv
- for(let i=0;i<bandUV.count;i++)bandUV.setXY(i,bandUV.getX(i)/3,bandUV.getY(i)/3)
- arch.position.z=.82;arch.castShadow=arch.receiveShadow=true;scene.add(arch)
- for(let j=0;j<32;j++){let [x,y]=arc(j*1.75/32,15);block(x,1.8,.95,2,1.05,y-.54)}
- box(white,-13.2,3,1.7,1.62,6,2.74);block(-13.2,1.7,1.62,2.74,6)
- for(let s of [-1,1]){
-   box(grey,s*11.95,1.25,1.6,2.16,2.5,2.5);block(s*11.95,1.6,2.16,2.5,2.5)
-   label(s*11.75,2,2.87,1.22,.46,s===1?'OUT':'IN')
-   for(let j=0;j<17;j++){
-    let x=s*(16+j*4.4)
-    box(brick,x,1,.3,4.4,2,.42);box(grey,x,2.54,.3,4.45,.16,.55)
-    box(white,x,1.33,.31,.34,2.66,.6)
-    for(let y=1.98;y<2.5;y+=.14)box(metal,x,y,.32,4.4,.04,.09)
-   }
-   block(51*s,.3,74,.57,2.6)
- }
- for(let z of [1,2.34]){
-  for(let y of [6.12,6.83])box(grey,-7,y,z,12.7,.09,.09)
-  for(let i=0;i<36;i++){
-   let x=-13.33+i*.35
-   rod(white,[x,6.12+(i%2)*.71,z],[x+.35,6.83-(i%2)*.71,z],.035)
-   if(i%2===0)rod(grey,[x,6.12,1],[x,6.83,2.34],.045)
-  }
- }
- architecture(kit,bus)
- streetscape(kit)
+ grounds(kit);yield
+ mainGate(kit);yield
+ // The former hedge drew 500 numbers here. Everything planted later counts on it.
+ for(let i=0;i<500;i++)rand()
+ architecture(kit,bus);yield
+ streetscape(kit);yield
  labRoad(kit)
- towerRoad(kit)
+ towerRoad(kit);yield
  gateWalk(kit)
- roadside(kit)
- plant(kit)
+ roadside(kit);yield
+ plant(kit);yield
  filmDetails(kit)
- function bus(x,z){
-  busBody(kit,x,z,false)
+ officeDrive(kit);yield
+ function bus(x,z,to=kit){
+  group('bus',()=>busBody(to,x,z,false))
  }
  function busBody({box,block,add,rod,label,vehicleWindow},x,z,old){
    block(x,z,9.6,2.7,3.15)
@@ -236,21 +182,13 @@ export function campus(scene,lite){
    label(x,1.54,z+1.39,6,.42,'রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়')
  }
  bus(74,-265);bus(89,-265)
- busBody(studioBus(archKit(kit)),0,0,true)
+ group('bus',()=>busBody(studioBus(archKit(kit)),0,0,true))
  shadeSpots.push([...archPoint(...studio.bus),11.8,6.07])
- for(const x of [15.85,26.63]){
-  const z=-44.1
-  bus(x,z)
-  shadeSpots.push([x,z,13.4,5.61])
-  box(0x762635,x,.846,z,9.71,.661,2.83)
-  for(const s of [-1,1])box(0x762635,x,1.252,z+1.392*s,9.71,.13,.035)
-  vehicleWindow(x-4.91,2.34,z,.08,1.4,2.52)
-  box(0xd0ae6f,x-4.927,1.443,z,.08,.408,2.44)
-  label(x-4.98,1.47,z,.91,.23,'RUET','#453b35',-PI/2)
- }
  for(let s of [-1,1])for(let z of [-4.85,-36,-93,-140,-210,-235]){
   if(s<0&&z>-60||z===-235||z===-140)continue
-  let x=s*(z>-60?9.5:4.7);rod(metal,[x,0,z],[x,6.5,z],.082);rod(metal,[x,6,z],[x-s*1.66,6.78,z],.08)
+  // One lamp stands behind the fence at the paved corner by the tower.
+  if(s<0&&z===-93)z=-96
+  let x=z===-96?-8.7:s*(z>-60?9.5:4.7);rod(metal,[x,0,z],[x,6.5,z],.082);rod(metal,[x,6,z],[x-s*1.66,6.78,z],.08)
   box(0x293745,x-1.8*s,6.74,z,.93,.14,.43)
   box(0xfff2b8,x-1.8*s,6.65,z,.78,.05,.34)
   box(0x135065,x+s*.61,4.1,z,1.16,2.73,.057)
@@ -265,6 +203,8 @@ export function campus(scene,lite){
    if(z<boundary.turn&&x<0)x=hallX(x)
    const h=5+rand()*19,w=9+rand()*8
    // Neighbouring blocks stay outside the western boundary wall.
+   // Nor do they stand on the highway, where the shuttle runs.
+   if(Math.abs(z-30)<11)z=z<30?19:41
    if(x<0&&z>boundary.turn-7&&z<7)x=Math.min(x,boundary.residential-w/2-3)
    box(pick([0xffefd9,0xcfab97,0xb0cfda,0xd8d4cd]),x,h/2,z,w,h,12)
    for(let f=3;f<h;f+=3)box(0x638090,x,f,z,w+.12,1.35,12.1)
@@ -296,13 +236,21 @@ export function campus(scene,lite){
    dummy.position.set(x,y,z);dummy.rotation.set(-PI/2,0,0);dummy.scale.set(w,d,1);dummy.updateMatrix();ao.setMatrixAt(i,dummy.matrix)
  })
  scene.add(ao)
+ yield;settle();yield;coolers();yield
+ // Rooms are cut out last, so nothing planted or parked before is moved.
+ const walled=[...blockers],outside=(x,z)=>!walled.some(b=>b.min.x<x&&b.max.x>x&&b.min.z<z&&b.max.z>z)
+ carve({batches,blockers,solid});const rooms=furnish({...kit,batches,blockers},outside);yield
  for(const {g,list} of batches.values()){
   const m=new T.InstancedMesh(g,special.get(g)||mat,list.length)
-  list.forEach(([matrix,color],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,color)})
+  list.forEach(([matrix,color,owner],i)=>{
+   m.setMatrixAt(i,matrix);m.setColorAt(i,color)
+   if(owner){(m.userData.tags??=[])[i]=owner;owner.parts.push({mesh:m,i})}
+  })
   m.castShadow=!!m.material.userData.canopy||(!m.material.alphaTest&&!m.material.userData.range);m.receiveShadow=true;scene.add(m)
   m.computeBoundingSphere()
-  tiles.push([m,m.material.userData.range??(lite?193:253)])
+  tiles.push([m,m.material.userData.range??253])
  }
+ yield
  // Sky dome with fractal cloud banks
  const skyTexture=texture(2048,512,(ctx,w,h)=>{
   const data=ctx.createImageData(w,h),n=Float32Array.from({length:65536},rand)
@@ -323,30 +271,120 @@ export function campus(scene,lite){
   }
   ctx.putImageData(data,0,0)
  })
- const animate=ambience(kit)
+ yield
+ const animate=ambience(kit);yield
  const sky=new T.Mesh(new T.SphereGeometry(340,56,28,0,PI*2,0,PI*.55),new T.MeshBasicMaterial({map:skyTexture,side:T.BackSide,fog:false,depthWrite:false}))
  sky.renderOrder=-2;scene.add(sky)
  scene.background=new T.Color(0xdbeaff);scene.fog=new T.FogExp2(0xd3e0ef,.0083)
- scene.add(new T.HemisphereLight(0xd9e8ff,0xffdfbc,1.72))
+ const hemi=new T.HemisphereLight(0xd9e8ff,0xffdfbc,1.72)
+ scene.add(hemi)
  const sun=new T.DirectionalLight(0xfff0d9,2.57)
  sun.castShadow=true;sun.shadow.mapSize.setScalar(lite?1536:3072)
  Object.assign(sun.shadow.camera,{near:1,far:265,left:-56,right:56,top:56,bottom:-56})
  sun.shadow.radius=1.75;sun.shadow.normalBias=.028;sun.shadow.bias=-.00015
  scene.add(sun,sun.target)
- function sunlight(x,z){
-  sun.position.set(x+59,91,z+64);sun.target.position.set(x,0,z)
+ const sunFrom=new V(59,91,64)
+ // Air conditioners are built in many places from a box, a round fan and
+ // slats. Find each by its fan, so that a unit can be shot to pieces whole.
+ function coolers(){
+  const items=[],cells=new Map(),fans=[],key=(x,z)=>Math.floor(x/3)+' '+Math.floor(z/3)
+  for(const {g,list} of batches.values()){
+   if(!g.boundingBox)g.computeBoundingBox()
+   const half=g.boundingBox.getSize(new V()).multiplyScalar(.5),tube=g===cyl||g===round
+   if(!tube&&g.type!=='BoxGeometry')continue
+   for(const entry of list){
+    if(entry[2])continue
+    const e=entry[0].elements,s=[0,4,8].map((k,j)=>hypot(e[k],e[k+1],e[k+2])*half.getComponent(j));if(Math.max(...s)>.75)continue
+    const o={entry,tube,s,c:new V(e[12],e[13],e[14]),reach:axis=>[0,4,8].reduce((t,k,j)=>t+Math.abs(e[k]*axis.x+e[k+1]*axis.y+e[k+2]*axis.z)*half.getComponent(j),0)}
+    const k=key(e[12],e[14]);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(o);items.push(o)
+    if(tube&&Math.abs(s[0]-s[2])<.01&&s[0]>.17&&s[0]<.32&&s[1]<.034&&Math.abs(e[5])<.02&&e[13]>.9)fans.push({o,axis:new V(e[4],e[5],e[6]).normalize()})
+   }
+  }
+  // A window unit has no round fan, only a stack of slats across its face.
+  for(const list of [...cells.values()])for(const o of list){
+   if(o.tube||o.entry[2]||o.c.y<1.4)continue
+   const e=o.entry[0].elements,flat=[0,8].map((k,j)=>({k,half:o.s[j?2:0]})).sort((a,b)=>a.half-b.half)
+   if(Math.abs(e[1])+Math.abs(e[9])>.02||flat[0].half<.1||flat[0].half>.36||flat[1].half<.36||flat[1].half>.7||o.s[1]<.24||o.s[1]>.46)continue
+   const axis=new V(e[flat[0].k],0,e[flat[0].k+2]).normalize(),across=new V(axis.z,0,-axis.x),i=Math.floor(o.c.x/3),j=Math.floor(o.c.z/3);let slats=0,front=0
+   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const q of cells.get((i+a)+' '+(j+b))||[]){
+    const d=q.c.clone().sub(o.c),out=d.dot(axis);if(q.tube||q.entry[2]||q.s[1]>.03||q.reach(across)<.2||q.reach(across)>flat[1].half||Math.abs(d.y)>o.s[1]||Math.abs(d.dot(across))>.25||Math.abs(Math.abs(out)-flat[0].half)>.08)continue
+    slats++;front+=out
+   }
+   if(slats>3&&!fans.some(f=>f.o.c.distanceTo(o.c)<.8))fans.push({o:{c:o.c.clone().addScaledVector(axis,Math.sign(front)*flat[0].half),entry:[]},axis})
+  }
+  for(const {o:fan,axis} of fans){
+   if(fan.entry[2])continue
+   const near=[],i=Math.floor(fan.c.x/3),j=Math.floor(fan.c.z/3);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)near.push(...cells.get((i+a)+' '+(j+b))||[])
+   const across=new V(axis.z,0,-axis.x)
+   const body=near.find(o=>{
+    if(o.tube||o.entry[2])return false
+    const d=fan.c.clone().sub(o.c),depth=o.reach(axis),wide=o.reach(across),tall=o.reach(up)
+    return depth>.13&&depth<.36&&wide>.36&&wide<.7&&tall>.24&&tall<.46&&Math.abs(Math.abs(d.dot(axis))-depth)<.09&&Math.abs(d.dot(across))<wide&&Math.abs(d.y)<.12
+   });if(!body)continue
+   const front=axis.clone().multiplyScalar(Math.sign(fan.c.clone().sub(body.c).dot(axis))||1)
+   const unit={kind:'ac',turn:0,parts:[],blocks:[],front,centre:body.c.clone(),half:new V(body.reach(across),body.reach(up),body.reach(axis))};groups.push(unit)
+   for(const o of near){
+    if(o.entry[2])continue
+    const d=o.c.clone().sub(body.c)
+    if(Math.abs(d.dot(across))+o.reach(across)<unit.half.x+.08&&Math.abs(d.y)+o.reach(up)<unit.half.y+.1&&d.dot(front)>-unit.half.z-.02&&d.dot(front)<unit.half.z+.14)o.entry[2]=unit
+   }
+  }
  }
- sunlight(0,-24)
+ // Stand every parked car and motorcycle on the slab or paving beneath it.
+ function settle(){
+  const e=new T.Matrix4(),p=new V(),size=new V(),floors=[],parked=new Map()
+  for(const {g,list} of batches.values()){
+   if(!g.boundingBox)g.computeBoundingBox()
+   const box=g.type==='BoxGeometry'
+   for(const [matrix,,owner] of list){
+    if(owner){
+     if(owner.kind!=='car'&&owner.kind!=='bike')continue
+     if(!parked.has(owner))parked.set(owner,{list:[],box:new T.Box3()})
+     const o=parked.get(owner);o.list.push(matrix);o.box.union(new T.Box3().copy(g.boundingBox).applyMatrix4(matrix));continue
+    }
+    const a=matrix.elements
+    if(!box||a[13]>.6||Math.abs(a[5])<.01||hypot(a[4],a[6])>.02)continue
+    size.setFromMatrixScale(matrix)
+    const top=a[13]+size.y/2;if(top>0&&top<.6&&min(size.x,size.z)>.5)floors.push([top,matrix,hypot(size.x,size.z)/2])
+   }
+  }
+  for(const {list,box} of parked.values()){
+   // Two of five spots decide: a joint does not matter, nor one corner of a kerb.
+   const spots=[[.5,.5],[.3,.3],[.7,.7],[.3,.7],[.7,.3]].map(([a,b])=>[box.min.x+(box.max.x-box.min.x)*a,box.min.z+(box.max.z-box.min.z)*b,0])
+   box.getCenter(p)
+   const reach=hypot(box.max.x-box.min.x,box.max.z-box.min.z)/2
+   for(const [top,matrix,half] of floors){
+    if(hypot(matrix.elements[12]-p.x,matrix.elements[14]-p.z)>half+reach+.01)continue
+    e.copy(matrix).invert()
+    for(const s of spots)if(top>s[2]){
+     size.set(s[0],top,s[1]).applyMatrix4(e)
+     if(Math.abs(size.x)<.5&&Math.abs(size.z)<.5)s[2]=top
+    }
+   }
+   const y=spots.map(s=>s[2]).sort((a,b)=>b-a)[1],rise=y+.004-box.min.y
+   for(const matrix of list)matrix.elements[13]+=rise
+  }
+ }
+ function sunlight(x,z){
+  sun.position.set(x,0,z).add(sunFrom);sun.target.position.set(x,0,z)
+ }
+ sunlight(0,-24);yield
  const students=campusLife(kit)
  function cull(camera,time,explore=false,id,seconds=null){
   students(seconds??time,camera,explore,seconds!==null&&id===4)
   clock.value=time;animate(time,camera,explore?id:null,seconds)
   for(const [m,max] of tiles){
    const {center,radius}=m.boundingSphere
-   m.visible=center.distanceTo(camera)<radius+max+(max>120?camera.y*1.6:0)
+   m.visible=center.distanceTo(camera)<radius+max*world.range+(max>120?camera.y*1.6:0)
   }
  }
- return {blockers,solid,sky,sunlight,cull}
+ // The middle of each object on the ground, found from its parts.
+ for(const o of groups){
+  o.at=new V()
+  for(const {mesh,i} of o.parts){const e=mesh.instanceMatrix.array,k=i*16;o.at.x+=e[k+12]/o.parts.length;o.at.z+=e[k+14]/o.parts.length}
+ }
+ const world={rooms,finish,groups,blockers,solid,sky,sunlight,cull,sun,hemi,lamps,sunFrom,clock,tiles,range:1}
+ return world
 }
 
 // The older bus is shorter and parked at an angle. Keep the fleet's glass,

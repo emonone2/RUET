@@ -7,7 +7,10 @@ export const archZ=z=>z+archOffset[1]
 export const archPoint=(x,z)=>[archX(x),archZ(z)]
 // The broad west road runs right along the Architecture frontage, from the
 // library road to the corner of Administration.
-export const westRoad={x:-82,width:18,south:-86.5,north:-253}
+// Only its south end keeps the full width. Past `lawn` the eastern side is
+// grass up to the Civil buildings, and the carriageway stays on the west.
+export const westRoad={x:-85.5,width:11,south:-96,north:-253,mouth:{x:-82,width:18,south:-86.5}}
+export const westLawn={west:-80,east:-73,south:-99,north:-249.5}
 export const onWestRoad=(x,z)=>x>-95&&x<-80&&z<-68&&z>-250
 // Second way in, level with the lawn. The first is on the portico axis.
 export const archGate={z:-156}
@@ -34,13 +37,16 @@ export const keepClear=(x,z)=>inClearing(x,z)||nearTrack(x,z)||Math.abs(x-copySh
 export const archCourt={west:-127,east:-81,north:-182,south:-117}
 export const inArchCourt=(x,z)=>x>archCourt.west&&x<archCourt.east&&z>archCourt.north&&z<archCourt.south
 
-// The ten-storey tower stands further back in the same grove. Its drive skirts
-// the former plot, along the bus garage, and has a gate of its own.
-export const towerSite={x:-113,z:-44,w:20,d:36,lane:-43.6}
-export const towerGate={z:-44,half:4}
-export const towerPlant=(x,z)=>[x+towerSite.x+64,z+towerSite.z+24]
-export const inTowerCourt=(x,z)=>x>-127&&x<-81&&z>-69&&z<-19
-export const inGroveCourt=(x,z)=>inArchCourt(x,z)||inTowerCourt(x,z)
+// The new academic building stands in the cleared yard west of the road bend.
+// Its dirt drive passes the opening in the tin fence. `lane` is the end of the
+// north-south stretch of the west road, level with the tower's former plot.
+export const towerSite={x:-120.25,z:-79,w:32.5,d:49,lane:-43.6}
+export const towerPlant=(x,z)=>[x-50.3,z+towerSite.z+24]
+// The academic wall and its trees are gone south of the bend. The strip is open
+// lawn, and the grove behind it can be walked up to the outer wall.
+export const openStrip=(x,z)=>x>-93.5&&x<-76.5&&z>-92&&z<0
+export const inSouthGrove=(x,z)=>x>-138.2&&x<-80&&z>-50.6||x>-92.6&&x<-80&&z>-70
+export const inGroveCourt=inArchCourt
 
 export function archKit(kit){
  const point=([x,y,z])=>[archX(x),y,archZ(z)]

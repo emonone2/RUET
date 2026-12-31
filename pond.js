@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {Reflector} from 'three/addons/objects/Reflector.js'
-import {pond,treads} from './layout.js'
+import {pond} from './layout.js'
 const {cos,sin,PI}=Math
 const {x,z,rx,rz,level}=pond
 
@@ -11,9 +11,11 @@ function slopes(){
  for(let k=0;k<31;k++){
   const a=k*2.4,frequency=3+k*.94
   const u=Math.round(frequency*cos(a)),v=Math.round(frequency*.58*sin(a))
-  for(let i=0;i<size*size;i++){
-   const s=sin(2*PI*(u*(i%size)+v*Math.floor(i/size))/size+a)/(frequency*(3+.1*k))
-   field[i*2]+=s*u;field[i*2+1]+=s*v
+  const wave=(n,shift)=>Float64Array.from({length:size},(_,i)=>shift(2*PI*n*i/size)),scale=1/(frequency*(3+.1*k))
+  const su=wave(u,q=>sin(q+a)),cu=wave(u,q=>cos(q+a)),sv=wave(v,sin),cv=wave(v,cos)
+  for(let y=0,i=0;y<size;y++)for(let x=0;x<size;x++,i+=2){
+   const s=(su[x]*cv[y]+cu[x]*sv[y])*scale
+   field[i]+=s*u;field[i+1]+=s*v
   }
  }
  const bytes=Uint8Array.from(field,v=>T.MathUtils.clamp(128+v*73,0,255))
@@ -30,7 +32,7 @@ function slopes(){
 function surface({scene,clock,lite,finish}){
  const shader={
   name:'Pond ripples',
-  uniforms:{...Reflector.ReflectorShader.uniforms,time:{value:0},grain:{value:null},slopeMap:{value:null},mirror:{value:0}},
+  uniforms:{...Reflector.ReflectorShader.uniforms,time:{value:0},grain:{value:null},slopeMap:{value:null},mirror:{value:0},light:{value:new T.Vector3(1,1,1)}},
   vertexShader:`
    uniform mat4 textureMatrix;
    varying vec4 projected;
@@ -44,7 +46,7 @@ function surface({scene,clock,lite,finish}){
    }
   `,
   fragmentShader:`
-   uniform float time,mirror;
+   uniform float time,mirror; uniform vec3 light;
    uniform sampler2D tDiffuse,grain,slopeMap;
    varying vec4 projected;
    varying vec3 world;
@@ -80,7 +82,7 @@ function surface({scene,clock,lite,finish}){
     float glint=dot(reflect(-view,n),normalize(vec3(59.,91.,64.)));
     water+=vec3(1.,.94,.78)*pow(max(.0,glint),170.);
     water+=vec3(.25,.32,.34)*smoothstep(.43,.69,abs(slope.x+slope.y))*(.17+grazing);
-    water*=1.-shoal*.43;
+    water*=light*(1.-shoal*.43);
     gl_FragColor=vec4(water,1.);
     #include <colorspace_fragment>
    }
@@ -112,25 +114,14 @@ function surface({scene,clock,lite,finish}){
  scene.add(mesh)
 }
 
-// The low brick landing crosses the open drain and drops to the near shore.
-// Its centre is left clear so the water is visible even at walking height.
+// Earth, wet stones and rushes around the water. The east side was filled in
+// over the former landing, see soil.js.
 export function pondBank(kit){
- const {add,box,stone,finish,rod,special}=kit
- const edge=x+rx
+ const {add,stone,finish,rod,special}=kit
  surface(kit)
  const bank=new T.CylinderGeometry(1,1.05,1,144,1,true)
  special.set(bank,new T.MeshLambertMaterial({map:finish.stoneMap}))
  add(bank,0x927557,x,.013,z,rx+.05,.124,rz+.08)
- for(let j=0;j<treads.length;j++){
-  const u=edge+.19+.48*j,y=treads[j]
-  box(0xa45b45,u,y/2,z,.48,y,5.62)
-  box(0xb3a99a,u,y+.008,z,.48,.035,5.65)
-  for(let k=-3;k<=3;k++)box(0x827d6a,u,y+.026,z+(k+.5*(j%2))*.765,.478,.005,.012)
- }
- for(const s of [-1,1]){
-  box(0xae4931,edge+1.53,.187,z+s*2.84,2.79,.405,.21)
-  box(0xb3a99a,edge+1.53,.406,z+s*2.84,2.85,.069,.27)
- }
  // Rushes and wet stones follow the ellipse, with uneven pockets of pads.
  let seed=417
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)

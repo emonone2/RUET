@@ -24,7 +24,7 @@ export function civilEast(kit,strip,x,z,w,d,n){
  for(let f=0;f<n;f++){
   for(let j=0;j<12;j++){
    const a=south-(j+.5)*bay
-   if(a< -143&&f<4)continue
+   if(f<4)continue // behind the blue gallery
    glass(x+w/2+.04,f*level+1.83,a,.13,1.89,bay-.57)
    strip(iron,x+w/2+.119,f*level+1.83,a,.041,1.89,.053)
   }
@@ -79,23 +79,6 @@ export function civilEast(kit,strip,x,z,w,d,n){
  }
  for(const a of [baseX-1,baseX+5.1])for(const b of [.31,1.91])rod(steel,[a,0,south+b],[a,h-level,south+b],.068)
  block(baseX+2.05,south+1.06,6.22,1.81,h-level+.62)
- // The inset mesh and red cornice return along the south end.
- const returnX=x+w/2+6.55
- wall(mint,returnX,3.69,south-2.86,13.1,7.38,5.72)
- block(returnX,south-2.86,13.1,5.72,7.38)
- for(let i=0;i<5;i++){
-  const a=returnX+(i-2)*2.62
-  for(let f=0;f<2;f++){
-   const y=1.53+3.54*f
-   box(0x594639,a,y,south+.035,2.65,2.59,.11)
-   for(let j=-7;j<=7;j++)strip(0xc8af93,a+j*.177,y,south+.126,.023,2.56,.04)
-   for(let j=-7;j<=7;j++)strip(0xc8af93,a,y+j*.171,south+.13,2.62,.025,.04)
-   box(mint,a-1.26,y,south+.16,.15,3.43,.32)
-  }
-  box(mint,a,3.38,south+.15,2.64,1.31,.29)
-  box(red,a,2.91,south+.42,2.64,.41,.82)
-  box(white,a,7.09,south+.19,2.64,1.16,.38)
- }
  shadeSpots.push([x,z,w*3,d*1.28])
 }
 

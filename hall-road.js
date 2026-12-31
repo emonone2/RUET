@@ -3,6 +3,7 @@
 import {motorcycle,car} from './street.js'
 import {utility} from './streetscape.js'
 import {notices} from './walk-landmarks.js'
+const hallDoor=26
 const {PI,sin,cos}=Math
 const ink=0x2e3337,ivory=0xe8e6da,iron=0x54524c,red=0xb63430,blue=0x2367a1,teal=0x518687
 const east=PI/2,west=-east
@@ -76,23 +77,24 @@ export function roadsideBuilding(kit,x,z,w,d,type){
   return
  }
  if(type==='sports'){
+  // One long building. The entrance keeps its place opposite the path.
+  const door=hallDoor,last=10
   add(finish.render,0xb3c7cc,x,1.96,z,w,3.93,d)
   block(x,z,w,d,3.93)
   box(0x85746b,x,4.02,z,w+.61,.2,d+.82)
-  for(let j=-2;j<=2;j++){
-   const a=x+3.18*j
+  for(let j=-2;j<=last;j++){
+   const a=door+3.18*j
    box(j?0x284550:ink,a,j?1.86:1.47,-311.42,2.22,j?1.58:2.94,.21)
    box(ivory,a+1.37,1.98,-311.25,.31,4,.58)
    for(let k=-4;k<=4;k++)box(iron,a+k*.241,j?1.86:1.47,-311.28,.035,j?1.58:2.94,.04)
   }
-  for(let i of [-2,-1,1,2])box(0xa9503c,x+3.18*i,2.72,-311.11,2.37,.125,.79)
-  box(0x975b4a,x,3.05,-310.69,5.05,.19,1.9)
-  box(0x2e5892,x,3.63,-311.12,4.93,.96,.15)
-  label(x,3.74,-311.03,4.54,.44,'শারীরিক শিক্ষা কেন্দ্র','white')
-  label(x,3.39,-311.03,4.47,.26,'PHYSICAL EDUCATION','white')
-  for(let j=-1;j<=1;j++)box(0x284550,17.45,1.83,z+j*2.54,.12,1.61,1.83)
-  for(let s of [-1,1]){
-   const a=x+5.52*s
+  for(let i=-2;i<=last;i++)if(i)box(0xa9503c,door+3.18*i,2.72,-311.11,2.37,.125,.79)
+  box(0x975b4a,door,3.05,-310.69,5.05,.19,1.9)
+  box(0x2e5892,door,3.63,-311,4.93,.96,.15)
+  label(door,3.74,-310.91,4.54,.44,'শারীরিক শিক্ষা কেন্দ্র','white')
+  label(door,3.39,-310.91,4.47,.26,'PHYSICAL EDUCATION','white')
+  for(let j=-1;j<=1;j++)for(const s of [-1,1])box(0x284550,x+s*(w/2+.05),1.83,z+j*2.54,.12,1.61,1.83)
+  for(const a of [door-5.52,...[0,1,2,3].map(k=>door+5.52+7.08*k)]){
    box(0xae4931,a,.27,-309.86,7.08,.52,.33)
    for(let j=-3;j<=3;j++)box(0xae4931,a+j*1.16,.64,-309.86,.21,1.29,.26)
    for(let j=0;j<39;j++)box(iron,a-3.42+j*.18,1,-309.86,.03,.97,.031)
@@ -243,18 +245,17 @@ export function hallRoad(kit){
  stall(kit,3.54,-321.63,red)
  stall(kit,3.14,-331.51,0x707887)
  for(let i=0;i<4;i++)stall(kit,18.6+i*3.17,-302.2,i%2?0x24689c:0x28528a)
- for(let i=0;i<7;i++)motorcycle(kit,16.16+i*1.12,-307.85,-.46, i%2?red:ink)
- for(let i=0;i<3;i++)for(let j=0;j<2;j++)seating(kit,21.4+2.94*j,-280.7+i*3.67,true)
+ for(let i=0;i<7;i++)motorcycle(kit,15.75+i*1.12,-307.65,-.46, i%2?red:ink)
  for(let x of [21.64,24.47])seating(kit,x,-269,true)
  seating(kit,6.08,-285.48,false)
- car(kit,29,-297.15,.1,0x313339)
- for(const [x,z] of [[8.6,-270],[18.36,-290.61],[14.35,-300],[14.35,-322],[14.35,-347]]){
+ car(kit,43,-299,.1,0x313339)
+ for(const [x,z] of [[8.6,-270],[14.35,-300],[14.35,-322],[14.35,-347]]){
   box(0xaf9680,x,.53,z,.61,.14,2.52)
   for(let s of [-1,1])box(ivory,x,.24,z+s*.84,.47,.48,.29)
   block(x,z,.61,2.52,.64);shadeSpots.push([x,z,2.12,4.75])
  }
- for(let z of [-286,-296,-318,-346]){
-  const x=z===-286?17.97:14.87
+ for(let z of [-296,-318,-346]){
+  const x=14.87
   for(let i=0;i<2;i++){
    const a=z+i*.72
    add(cyl,i?ink:red,x,.57,a,.317,1.12,.317)
