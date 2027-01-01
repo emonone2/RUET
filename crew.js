@@ -101,10 +101,11 @@ export function crew(scene){
  const blob=(color,p,r)=>{m.makeScale(r,r,r).setPosition(p);put(ball,color)}
  // A part placed inside a frame, for what is worn on the chest or the head.
  const worn=(mesh,color,X,Y,Z,w,h,d,rx=0,ry=0,rz=0)=>{f.compose(a.set(X,Y,Z),q.setFromEuler(turn.set(rx,ry,rz)),s.set(w,h,d));m.multiplyMatrices(frame,f);put(mesh,color)}
- const turn=new T.Euler()
+ const turn=new T.Euler(),soft=[]
  function basis(origin,X,Y){x.copy(X).normalize();z.crossVectors(x,Y).normalize();y.crossVectors(z,x);frame.makeBasis(x,y,z).setPosition(origin)}
  function draw(o){
-  const b=o.world,foe=o.foe,[top,leg]=o.colors
+  // In slow motion a fall is drawn between its steps.
+  const b=o.blend&&o.dead?o.world.map((p,i)=>(soft[i]??=new V()).lerpVectors(o.dead.old[i],p,Math.min(1,o.dead.left*60))):o.world,foe=o.foe,[top,leg]=o.colors
   hipM.addVectors(b[PL],b[PR]).multiplyScalar(.5);e.addVectors(b[SL],b[SR]).multiplyScalar(.5)
   m.makeScale(o.dead?1.3:1,1,o.dead?1.3:1).setPosition(hipM.x,o.y+.028,hipM.z);put(shade,0xffffff)
   // Legs, then arms.

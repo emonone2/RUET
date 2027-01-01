@@ -17,6 +17,8 @@ export const missions=[
  {id:'zia',name:'ZIA HALL',bn:'জিয়া হল',start:[-88,-222],hold:[-113,-286],posts:[[-100,-266],[-86,-258],[-110,-267],[-93.5,-276],[-85.5,-276],[-101.5,-276],[-80,-281],[-93.5,-286],[-117.5,-284,'k'],[-109,-287,'k']]},
  {id:'admin',name:'ADMINISTRATION',bn:'প্রশাসনিক ভবন',start:[-34,-24],hold:[-58,-82],posts:[[-18,-75],[-6,-78],[-20,-65],[-9,-85],[-32.5,-82],[-42.5,-80],[-35.5,-68],[-46.5,-70],[-58.5,-69],[-62,-79,'k'],[-53,-84,'k']]}
 ]
+// Full health counts as 200%. What is lost stays lost until the next building.
+export const HEALTH=2
 const key='ruet-skyguard-rescue'
 const load=()=>{try{const n=JSON.parse(localStorage.getItem(key));return Number.isInteger(n)&&n>=0&&n<missions.length?n:0}catch{return 0}}
 const store=n=>{try{localStorage.setItem(key,JSON.stringify(n))}catch{}}
@@ -25,8 +27,8 @@ const bearing=(a,b)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return
 
 export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
  const team=crew(scene),aim=()=>world.ballistics
- const quest={active:false,index:load(),phase:'idle',health:1,hurt:0,hurtFrom:0,progress:0,foes:[],held:[],kills:0,heads:0,hit:0,kill:0,time:0,events:[]}
- let here=missions[0],cells=new Uint8Array(N*N),toPlayer=new Int16Array(N*N),leave=new Int16Array(N*N),flowAt=0,x0=0,z0=0,clock=0,safe=9,tokens=0,noiseAt=-9
+ const quest={active:false,index:load(),phase:'idle',health:HEALTH,hurt:0,hurtFrom:0,progress:0,foes:[],held:[],kills:0,heads:0,hit:0,kill:0,time:0,events:[]}
+ let here=missions[0],cells=new Uint8Array(N*N),toPlayer=new Int16Array(N*N),leave=new Int16Array(N*N),flowAt=0,x0=0,z0=0,clock=0,tokens=0,noiseAt=-9
  const from=new V(),to=new V(),tmp=new V(),down=new V(0,-1,0)
  const cell=(x,z)=>{const i=floor(x-x0),j=floor(z-z0);return i<0||j<0||i>=N||j>=N?-1:j*N+i}
  const open=(x,z)=>{const k=cell(x,z);return k>=0&&cells[k]===1}
@@ -63,7 +65,7 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
  }
  const figure=(x,z,yaw,more)=>({x,z,y:floorAt(x,z),yaw,phase:random()*6,speed:0,crouch:0,aim:0,pitch:0,local:newBody(),world:newBody(),front:new V(),gone:false,dead:null,...more})
  function deploy(index){
-  quest.index=index;here=missions[index];survey();quest.foes=[];quest.held=[];quest.phase='assault';quest.progress=0;tokens=0;quest.waves=0
+  quest.index=index;here=missions[index];survey();quest.foes=[];quest.held=[];quest.phase='assault';quest.progress=0;quest.health=HEALTH;tokens=0;quest.waves=0
   const taken=[]
   for(const [i,[a,b]] of [[0,0],[1.4,.2],[-1.4,.2],[.7,1.2],[-.7,1.2]].entries()){
    const p=spot(here.hold[0]+a,here.hold[1]+b,taken,.95);if(!p)continue
@@ -97,7 +99,7 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
   o.hp=0;if(o.token){o.token=false;tokens--}
   o.dead=fall(o.world,push,at,tmp.copy(o.front).multiplyScalar(o.speed));o.dead.v=0
   const g=o.gun;g.free=true;g.v=new V(push.x*.25+random()-.5,1.4+random(),push.z*.25+random()-.5);g.w=new V(random()*6-3,random()*6-3,random()*6-3);g.rest=false
-  quest.kills++;quest.kill=.5;alarm(o.x,o.z,28)
+  quest.kills++;quest.kill=.5;quest.last={who:o,at:at.clone()};alarm(o.x,o.z,28)
   // Each loss outside brings help out of the building, two at a time.
   if(!indoors(camera.x,camera.z)){const help=quest.foes.filter(f=>!f.dead&&f.inside&&!f.keep&&!f.rush).sort((a,b)=>hypot(a.x-camera.x,a.z-camera.z)-hypot(b.x-camera.x,b.z-camera.z)).slice(0,2);for(const f of help){f.rush=true;rouse(f,.2);f.lost=2}quest.rushed=help.length}else quest.rushed=0
   if(!quest.foes.some(f=>!f.dead)){quest.phase='free';quest.events.push('clear')}else quest.events.push('kill')
@@ -111,10 +113,13 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
   alarm(origin.x,origin.z,hush?13:GUARD);if(!best)for(const o of quest.foes){tmp.set(o.x-origin.x,o.y+1.2-origin.y,o.z-origin.z);const t=tmp.dot(dir);if(t>0&&tmp.addScaledVector(dir,-t).length()<4)rouse(o)}
   return best&&{...best,who}
  }
+ const harm=(part,power)=>part==='head'?100:part==='body'?36*power:22*power
+ // Whether this blow would bring down the last guard.
+ const lethal=({who,part},power=1)=>!who.dead&&who.hp<=harm(part,power)&&!quest.foes.some(o=>o!==who&&!o.dead)
  function wound({who:o,part,joint},point,dir,power=1){
   marks.dust(point,tmp.copy(dir).negate(),part==='head'?0x55585e:0x3c3e44,.8);noise(part==='head'?'metal':'earth',point,.8)
   if(o.dead){o.dead.still=0;o.dead.age=min(o.dead.age,3);o.dead.old[joint].addScaledVector(dir,-.05);return}
-  quest.hit=.22;o.hp-=part==='head'?100:part==='body'?36*power:22*power;o.flinch=1;rouse(o,.25);alarm(o.x,o.z,18)
+  quest.hit=.22;o.hp-=harm(part,power);o.flinch=1;rouse(o,.25);alarm(o.x,o.z,18)
   if(part==='head')marks.sparks(point,tmp.copy(dir).negate(),5)
   if(o.hp<=0){if(part==='head')quest.heads++;kill(o,tmp.copy(dir).multiplyScalar(part==='head'?6:4.6).add(new V(0,.9,0)).clone(),point.clone())}
  }
@@ -131,15 +136,15 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
   to.copy(camera);to.y-=.25
   if(!hits){const a=random()*6.28,r=.45+random()*(.4+d*.03);to.x+=cos(a)*r;to.z+=sin(a)*r;to.y+=(random()-.35)*r}
   const dir=to.clone().sub(muzzle).normalize()
-  if(hits&&sees(o)){marks.fly(muzzle,to.clone().addScaledVector(dir,-min(3,d*.4)));damage(.0075+random()*.0045,o)}
+  if(hits&&sees(o)){marks.fly(muzzle,to.clone().addScaledVector(dir,-min(3,d*.4)));damage(.015+random()*.009,o)}
   else{
    const h=aim().solidHit(muzzle,dir,70),end=h?h.point:muzzle.clone().addScaledVector(dir,dir.y<0?min(70,-(muzzle.y-ground(muzzle.x,muzzle.z))/dir.y):70);marks.fly(muzzle,end)
    if(h){marks.dust(h.point,h.normal,0xb9b0a0,.8);marks.chips(h.point,h.normal,3,0x9a9184);noise('stone',h.point,.6)}else if(dir.y<0){marks.dust(end,new V(0,1,0),0x8d8474,.8);noise('earth',end,.5)}
   }
  }
  function damage(n,o){
-  if(quest.health<=0||!quest.active)return
-  quest.health=max(0,quest.health-n);quest.hurt=1;quest.hurtFrom=atan2(o.x-camera.x,o.z-camera.z);safe=0;quest.events.push(quest.health?'hurt':'down')
+  if(quest.health<=0||!quest.active||o.blend)return
+  quest.health=max(0,quest.health-n);quest.hurt=1;quest.hurtFrom=atan2(o.x-camera.x,o.z-camera.z);quest.events.push(quest.health?'hurt':'down')
  }
  function walk(o,x,z,speed,dt){
   const dx=x-o.x,dz=z-o.z,d=hypot(dx,dz);if(d<.12){o.want=0;return true}
@@ -197,8 +202,7 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
  function stand(o,dt){if((o.probe=(o.probe||0)-dt)<=0&&o.speed>.1){o.probe=.22;o.level=floorAt(o.x,o.z)}if(o.level!==undefined)o.y+=(o.level-o.y)*min(1,dt*9)}
  function update(dt,moving,holding){
   if(!quest.active)return
-  clock+=dt;quest.time+=dt;safe+=dt;quest.hurt*=exp(-dt*1.9);quest.hit-=dt;quest.kill-=dt
-  if(safe>4.5&&quest.health>0)quest.health=min(1,quest.health+dt*.2)
+  clock+=dt;quest.time+=dt;quest.hurt*=exp(-dt*1.9);quest.hit-=dt;quest.kill-=dt
   if((flowAt-=dt)<=0){flowAt=.45;if(!field(camera.x,camera.z))toPlayer.set(leave)}
   sheltered=!!indoors(camera.x,camera.z)
   const near=quest.distance=hypot(camera.x-here.hold[0],camera.z-here.hold[1])
@@ -243,8 +247,8 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
  function away(o){let best=0,score=-1;for(let k=0;k<16;k++){const a=k*PI/8;let r=0;while(r<24&&open(o.x+sin(a)*r,o.z+cos(a)*r)&&!indoors(o.x+sin(a)*r,o.z+cos(a)*r))r++;const s=r+4*cos(bearing(a,atan2(here.start[0]-o.x,here.start[1]-o.z)))+random();if(s>score){score=s;best=a}}return best}
  Object.defineProperty(quest,'here',{get:()=>here})
  return Object.assign(quest,{
-  missions,wound,shoot,blast,
-  begin(index=quest.index){quest.active=true;team.group.visible=true;quest.health=1;quest.hurt=0;safe=9;quest.kills=quest.index===index&&quest.phase!=='idle'?quest.kills:0;quest.events.length=0;deploy(index);flowAt=0;update(.001,0,false)},
+  missions,lethal,wound,shoot,blast,
+  begin(index=quest.index){quest.active=true;team.group.visible=true;quest.hurt=0;quest.kills=quest.index===index&&quest.phase!=='idle'?quest.kills:0;quest.events.length=0;deploy(index);flowAt=0;update(.001,0,false)},
   // The next building, or null once the whole campus is free.
   advance(){const n=quest.index+1;if(n>=missions.length){store(0);quest.index=0;quest.phase='won';return null}store(n);deploy(n);return here},
   stop(){quest.active=false;quest.phase='idle';team.group.visible=false},

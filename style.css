@@ -552,3 +552,10 @@ body.touch[data-mode=run] #maker{pointer-events:none}
 #bomb svg{width:28px;height:28px;color:#ff8a45}#bomb:active{background:var(--hot)}#bomb:active svg{color:#fff}
 #hud:has(#combat[hidden]) #bomb{display:none}
 @media(max-height:475px){#bomb{right:calc(5% + 108px);bottom:calc(21% + 74px);width:56px;height:56px}#bomb svg{width:23px;height:23px}}
+
+/* Slow motion: bars above and below, a caption and nothing else. */
+#lifeText{font-size:14px;letter-spacing:.04em;margin-left:5px}
+#film{position:fixed;inset:0;z-index:3;pointer-events:none;visibility:hidden}#film i{position:absolute;left:0;right:0;height:0;background:#000;transition:height .3s}#film i:first-child{top:0}#film i:last-child{bottom:0}
+.film #film{visibility:visible}.film #film i{height:9vh}.film #hud{visibility:hidden}
+#film p{position:absolute;left:50%;bottom:12vh;margin:0;transform:translateX(-50%) scale(1.15);opacity:0;text-align:center;width:94vw;color:#fff;text-shadow:0 2px 12px #000c;transition:transform .25s,opacity .2s}#film p.on,#film.on p{opacity:1;transform:translateX(-50%)}
+#film p b{display:block;font:clamp(24px,5.4vh,52px)/1.25 UI,Bangla,sans-serif;color:#ff7a3a}#film p span{font:clamp(13px,2.4vh,22px)/1.5 UI,Bangla,sans-serif;letter-spacing:.03em}

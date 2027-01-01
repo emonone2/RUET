@@ -96,6 +96,11 @@ export function gunfire(audio){
    else if(kind==='slap'){hiss(at,'lowpass',420*k,.9,.55,.07);hit(.004,1700,.28,3,.035);ring(.006,520,.05,.07)}
    else if(kind==='pull'){for(let i=0;i<5;i++)hit(i*.016,1500+i*190,.13,4,.022);hit(.085,2200,.24,4,.035);ring(.085,1240,.025,.08)}
    else if(kind==='snap'){hiss(at,'lowpass',600*k,.9,.42,.05);hit(.002,2700,.34,3.4,.035);hit(.03,1500,.22,3.5,.04);ring(.004,1680,.035,.1)}
+   else if(kind==='glide'){
+    // A bullet followed through slowed air.
+    hiss(at,'bandpass',240,1.1,.5,2.4);hiss(at+.1,'bandpass',900,5,.1,2);tone(at,'sine',74,38,.4,2.2);tone(at+.2,'sine',520,190,.05,2)
+   }
+   else if(kind==='impact'){hiss(at,'lowpass',330,.9,1,.16);tone(at,'sine',92,30,.9,.7);hiss(at+.02,'bandpass',1100,1.2,.3,.07);hiss(at+.05,'lowpass',160,.7,.5,1.3)}
    else if(kind==='click'){hit(0,3600,.2,7,.02);ring(0,4300,.022,.07)}
    else if(kind==='clack'){hit(0,2500,.3,4,.03);hit(.018,1400,.2,4,.03);ring(.002,3100,.04,.16)}
    else if(kind==='whoosh'||kind==='slash'){

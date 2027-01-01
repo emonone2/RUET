@@ -20,17 +20,18 @@ import * as T from 'three'
 import {campus,leftover} from './campus.js'
 import {prepare,painted,has} from './prints.js'
 import {armory} from './armory.js'
+import {cinema} from './film.js'
 import {beats} from './arsenal.js'
 import {ballistics} from './ballistics.js'
 import {impacts} from './impacts.js'
 import {destruction} from './destruction.js'
 import {gunfire} from './gunfire.js'
-import {rescue} from './mission.js'
+import {rescue,HEALTH} from './mission.js'
 import {landing} from './landing.js'
 import {interiors,indoors} from './interior.js'
 import {bombs} from './bombs.js'
 const $=id=>document.getElementById(id), canvas=$('scene'), V=T.Vector3
-const {sin,cos,PI,random,hypot,exp}=Math,clamp=T.MathUtils.clamp
+const {sin,cos,PI,random,hypot,exp,abs}=Math,clamp=T.MathUtils.clamp
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1
 if(touch)document.body.classList.add('touch')
 let lite=touch&&navigator.hardwareConcurrency<=6,renderer,pipeline
@@ -90,7 +91,7 @@ let selected=1,world,throwing,view=0,state='menu',tour=false,audio,muted=false,t
 let ammo,delay,reload,shotsFired,trigger=0,notice,vy,alt,stamina,tired
 // Motion on foot carries momentum. `run` blends from walking to sprinting.
 let vx=0,vz=0,run=0,runToggle=false,stride=0,dip=0,climb=0,drift2=0,jolt=0,tremor=0,spread=0,blast=0,steps=0
-let sounds,marks,rubble,quest,untying=false
+let film,sounds,marks,rubble,quest,untying=false
 const ear=new V()
 // Place a sound left or right of the player and fade it with distance.
 function noise(kind,p,vol=1,material){
@@ -102,9 +103,12 @@ function noise(kind,p,vol=1,material){
 function quake(p,power){
  const d=Math.max(1.5,ear.subVectors(worldCamera,p).setY(0).length())
  tremor=Math.max(tremor,Math.min(6,16*power/(d+1)))
- quest?.blast(p,power)
+ const before=quest?.phase;quest?.blast(p,power)
+ if(before==='assault'&&quest.phase==='free'&&state==='run')roll({b:quest.last.who.world[1],who:quest.last.who,joint:1,how:'বিস্ফোরণে শেষ শত্রু পড়ে গেল'})
  if(!tour&&state==='run'&&d<9){const k=power*9/d;ear.normalize();vx+=ear.x*k;vz+=ear.z*k}
 }
+// Slow motion for the last guard; the player stands still meanwhile.
+function roll(o){film.start(o);fire=ads=false;trigger=blast=recoil=0;vx=vz=run=0;halt=false}
 let down={},stick=[0,0],drag=null,shadowAt=new V(0,0,-24)
 const tmp=new V()
 const map=$('radar').getContext('2d'),plot=()=>chart??=radarBackground();let chart
@@ -262,7 +266,7 @@ $('resume').onclick=()=>{
  else if(state==='won')$('back').click()
  else start(false)
 }
-function clear(){marks.clear();rubble.reset();throwing.reset()}
+function clear(){film?.stop();marks.clear();rubble.reset();throwing.reset()}
 $('back').onclick=()=>{clear();quest.stop();ui('menu');heldUntil=0;sceneTime=0;shade=1;lensGoal=1;flash.visible=false;zoom=recoil=0}
 function say(text,time=2){$('notice').textContent=text;notice=time}
 // Only offer a seat during manual exploration, within reach of the slab.
@@ -310,6 +314,7 @@ function start(explore,shot,auto=false,route=null,offset=0,mission=false){
  clear();tour=explore;flash.visible=false
  shade=auto?0:1;lens=lensGoal=1;torch=settings.time==='night';$('torch').setAttribute('aria-pressed',torch)
  mags=guns.map(g=>g.size);swap=0;swapTo=null;shown=false;ejected=true;store.hands(true);wield(settings.gun);halt=false;slash=0;draw();ammo=arm.size;stamina=1;tired=runToggle=false;$('run').setAttribute('aria-pressed',false)
+ heft.fill(0);pace6.fill(0);before.shots=0
  delay=reload=trigger=shotsFired=notice=vy=alt=zoom=recoil=bob=vx=vz=run=stride=dip=climb=drift2=jolt=tremor=spread=blast=steps=0
  if(tour){
    selected=route?0:shot?view:view||1
@@ -351,7 +356,7 @@ function questHud(dt){
    if(quest.index+1<quest.missions.length)say(quest.here.bn+' মুক্ত!',4)
    else{quest.finishing=5;say('পুরো ক্যাম্পাস মুক্ত!',5)}
   }
-  if(e==='down'){popup('failed','MISSION FAILED','<p lang="bn">আপনি আহত হয়ে পড়েছেন। '+quest.here.bn+' এখনো শত্রুর দখলে।</p>','TRY AGAIN');return}
+  if(e==='down'){popup('failed','MISSION FAILED','<p lang="bn">আপনার ২০০% health শেষ, আপনি মারা গেছেন। '+quest.here.bn+' এখনো শত্রুর দখলে।</p>','TRY AGAIN');return}
  }
  const {phase,here,foes,held,missions,index}=quest,left=foes.filter(f=>!f.dead).length,safe=phase!=='assault'
  if(phase==='freed'){
@@ -373,8 +378,8 @@ function questHud(dt){
  let mx=spotAt.x,my=spotAt.y;if(behind){mx=-mx;my=-1}if(behind||Math.abs(mx)>.92)mx=clamp(mx>0?9:-9,-.92,.92);my=clamp(my,-.62,.62)
  mark.style.transform='translate('+((mx*.5+.5)*innerWidth).toFixed(1)+'px,'+((.5-my*.5)*innerHeight).toFixed(1)+'px) translate(-50%,-50%)';mark.className=safe?'safe':'';mark.hidden=phase==='freed'||far<5
  mark.lastChild.textContent=within?far+' m':'প্রবেশপথ '+Math.round(hypot(hx-worldCamera.x,hz-worldCamera.z))+' m'
- $('life').style.transform='scaleX('+quest.health.toFixed(3)+')';$('life').style.background=quest.health<.35?'#ff4530':''
- $('wounds').style.opacity=Math.min(1,quest.hurt*.5+Math.max(0,.45-quest.health)*1.6).toFixed(2)
+ $('life').style.transform='scaleX('+(quest.health/HEALTH).toFixed(3)+')';$('life').style.background=quest.health<.5?'#ff4530':'';set('lifeText','textContent',Math.ceil(quest.health*100)+'%')
+ $('wounds').style.opacity=Math.min(1,quest.hurt*.5+Math.max(0,.55-quest.health)*1.4).toFixed(2)
  $('wound').style.opacity=quest.hurt>.05?Math.min(1,quest.hurt*1.6).toFixed(2):0
  $('wound').style.transform='rotate('+(PI-(quest.hurtFrom-yaw)).toFixed(3)+'rad)'
  $('hitmark').style.opacity=quest.kill>0?1:quest.hit>0?.9:0;set('hitmark','className',quest.kill>0?'kill':'')
@@ -417,6 +422,7 @@ function turn(dx,dy){
 }
 document.addEventListener('keydown',e=>{
  if(e.repeat)return
+ if(film?.on&&state==='run'&&!['Escape','KeyP'].includes(e.code)){if(['Space','Enter'].includes(e.code)){e.preventDefault();film.skip(true)}else down[e.code]=true;return}
  if(state==='map'){
   if(e.target.tagName==='SELECT')return
   if(e.code==='Escape'||e.code==='KeyM')ui(returnTo)
@@ -581,6 +587,30 @@ function move(dt){
  const shake=settings.shake==='on'?jolt+tremor:0,sway=tour?0:pace01()*(.0025+.009*run)
  cam.rotation.set(clamp(pitch+climb+shake*.0088*sin(t*97),-1.5,1.5),yaw+drift2+shake*.0026*sin(t*83+1.7),shake*.0125*sin(t*71+.6)+sway*sin(stride/2),'YXZ')
 }
+// The weight of the gun in the hands. Six springs, for place and turn: they are
+// pulled by looking round, by steps and jumps and by every shot, and a heavy
+// gun answers later and swings on for longer than a light one.
+const heft=new Float32Array(6),pace6=new Float32Array(6),pulled=new Float32Array(6),home=new V(),before={yaw:0,pitch:0,vx:0,vz:0,vy:0,shots:0}
+const mass=()=>arm.blade?.45:arm.small?.6:{dragon:1.25,night:1.15,storm:1.75,carbon:.85}[arm.id]||1
+function weigh(dt,k){
+ const b=before,side=vx*cos(yaw)-vz*sin(yaw),ahead=-vx*sin(yaw)-vz*cos(yaw),loose=1-.86*zoom
+ let dy=yaw-b.yaw,dp=pitch-b.pitch;if(abs(dy)>1||abs(dp)>1)dy=dp=0
+ if(dt<=0)return
+ const ax=side-b.vx,az=ahead-b.vz,ay=vy-b.vy,shots=shotsFired>b.shots?1:0
+ b.yaw=yaw;b.pitch=pitch;b.vx=side;b.vz=ahead;b.vy=vy;b.shots=shotsFired
+ const m=mass(),stiff=150/m,damp=2*.52*Math.sqrt(stiff),n=Math.sin(shotsFired*12.9898)*43758.5453,luck=(n-Math.floor(n))*2-1
+ // Blows come as changes of speed.
+ pace6[0]+=(dy*.85-ax*.02)*loose;pace6[1]+=(-dp*.7-clamp(ay,-6,6)*.022)*loose;pace6[2]+=az*.016*loose
+ pace6[3]+=-dp*5.2*loose+shots*k*(.85-.55*zoom);pace6[4]+=-dy*5.4*loose+shots*luck*k*.3*loose;pace6[5]+=(-dy*3.4-ax*.05)*loose+shots*luck*k*.75*loose
+ if(shots)pace6[2]+=.2*k*(1-.55*zoom)/m
+ // Leaning into a side step and holding on in the air.
+ pulled[0]=-side*.0011*loose;pulled[1]=alt>0?-clamp(vy,-5,5)*.0028*loose:0;pulled[3]=alt>0?clamp(vy,-5,5)*.009*loose:0;pulled[5]=-side*.0095*loose
+ // A breath, and the small tremble of hands that hold a weight.
+ pulled[3]+=.0022*sin(t*1.7)*loose;pulled[4]=.0016*sin(t*1.13+.6)*loose
+ const steps=Math.max(1,Math.ceil(Math.min(dt,.1)*240)),h=Math.min(dt,.1)/steps
+ for(let s=0;s<steps;s++)for(let i=0;i<6;i++){pace6[i]+=((pulled[i]-heft[i])*stiff-pace6[i]*damp)*h;heft[i]+=pace6[i]*h}
+ for(let i=0;i<6;i++){const most=i<3?.045:.2,x=clamp(heft[i],-most,most);if(x!==heft[i]){heft[i]=x;pace6[i]*=.4}}
+}
 // How much of a full walking pace the player moves at.
 const pace01=()=>Math.min(1,hypot(vx,vz)/4.6)
 function onFoot(dt,f,r){
@@ -625,7 +655,7 @@ function eject(){
 function cut(){
  const dir=new V(0,0,-1).applyQuaternion(cam.quaternion),origin=worldCamera.clone(),foe=quest.active?quest.shoot(origin,dir,arm.reach,true):null,wall=world.ballistics.solidHit(origin,dir,arm.reach)
  if(wall&&!(foe&&foe.distance<wall.distance)){marks.sparks(wall.point,dir.clone().negate(),7);gunSound()?.strike('metal',0,1.4);jolt=Math.min(1.5,jolt+.5)}
- else if(foe){quest.wound(foe,origin.addScaledVector(dir,foe.distance),dir,arm.power);jolt=Math.min(1.5,jolt+.4)}
+ else if(foe){const last=quest.lethal(foe,arm.power),at=origin.addScaledVector(dir,foe.distance);quest.wound(foe,at,dir,arm.power);if(last)roll({b:at,who:foe.who,joint:foe.joint,how:'চাকুর কোপে শেষ শত্রু পড়ে গেল',gun:arm.name});jolt=Math.min(1.5,jolt+.4)}
 }
 function shoot(){
  if(shown&&!swap){swap=SWAP;swapTo=null;shown=false}
@@ -667,16 +697,18 @@ function shoot(){
  if(passing){range=passing;floor=false;foe=null}
  const end=origin.clone().addScaledVector(dir,range)
  for(const e of aim.leaves(origin,dir,range))rubble.leaf(e,origin.clone().addScaledVector(dir,e.distance))
- if(foe)quest.wound(foe,end,dir,arm.power)
  if(!surface&&floor)rubble.floor(end.clone())
  const muzzle=new V(0,0,arm.muzzle).applyEuler(gun.rotation).add(gun.position),same=Math.tan(cam.fov*PI/360)/Math.tan(eye.fov*PI/360)
  muzzle.x*=same;muzzle.y*=same;muzzle.applyQuaternion(cam.quaternion).add(origin)
- marks.fly(muzzle,end,arm.trail)
+ const finale=foe&&quest.lethal(foe,arm.power),{power,name}=arm
+ if(foe&&!finale)quest.wound(foe,end,dir,power)
+ if(!finale)marks.fly(muzzle,end,arm.trail)
  if(arm.scope)for(const s of [-1,1])marks.puff(muzzle,right.clone().multiplyScalar(s*2.6).addScaledVector(dir,1.1),.08,1,.75,.3,0xd5d8da)
  if(arm.quiet||shotsFired%2)marks.puff(muzzle,dir.clone().multiplyScalar(1.6).addScaledVector(right,.2),.05,arm.quiet?.9:.7,arm.quiet?.8:.55,arm.quiet?.27:.2,arm.fire?new T.Color(arm.fire).lerp(new T.Color(0xd9dcde),.45).getHex():0xd9dcde)
  if(!arm.quiet)marks.sparks(muzzle,dir,arm.scope?7:3)
  if(arm.scope)ejected=false;else eject()
  if(!ammo&&!endless)load()
+ if(finale)roll({a:muzzle,b:end,who:foe.who,joint:foe.joint,part:foe.part,gun:name,strike:()=>quest.wound(foe,end,dir,power)})
 }
 const reticle=$('reticle')
 function combat(dt){
@@ -767,6 +799,11 @@ function step(dt){
  lens+=(lensGoal-lens)*Math.min(1,dt*9)
  const menu=onMenu()
  if(menu)showcase(dt)
+ else if(state==='run'&&film.on){
+  shade=Math.max(0,shade-dt*3);const slow=film.update(dt),eyes=right.set(1,0,0).applyQuaternion(cam.quaternion);quest.update(slow,0,false);rubble.update(slow,worldCamera,air.look.night);marks.update(slow,worldCamera,eyes,air.look.night)
+  if(!film.on){fire=false;trigger=0;shade=.75;move(.001);return true}
+  return true
+ }
  else if(state==='run'){
   zoom+=((ads&&!tour&&!arm.blade&&!reload?1:0)-zoom)*Math.min(dt*14,1)
   recoil*=exp(-dt*21)
@@ -842,7 +879,7 @@ function picture(dt){
  // Each shot throws a little warm light on what is close.
  pipeline.world(scene,cam,air.look,torchLevel+(menu||tour?0:blast*(.012+.3*air.look.night)))
  showLabels(tour&&!menu&&demo[selected][0]==='CAMPUS OVERVIEW',cam)
- if(!tour||menu){
+ if((!tour||menu)&&!(film.on&&!menu)){
   const dark=air.look.night,scope=menu?0:scoped();armSky.intensity=.85*(1-.7*dark);glint.intensity=2.7*(1-.8*dark)
   arms.environmentIntensity=1.9*(1-.78*dark);arms.environmentRotation.y=-yaw*.6
   store.lit.intensity=menu?0:blast*arm.flash*.9
@@ -866,6 +903,10 @@ function picture(dt){
     gun.rotation.set(-1.05*q-away*.75-.25*carry,.1+.3*carry,.16+slashSide*(.85*w*Math.min(1,slash*8)*(slash>0?1:0))*Math.min(1,(1-slash)*6)-.3*carry+away*.5)
    }
   }
+  if(menu||shown)heft.fill(0);else weigh(dt,k)
+  gun.position.x+=heft[0];gun.position.y+=heft[1];gun.position.z+=heft[2];gun.rotation.x+=heft[3];gun.rotation.y+=heft[4];gun.rotation.z+=heft[5]
+  // The elbows stay by the body, wherever the gun goes.
+  store.limbs(home.set(hx*compact*(1-.75*zoom),hy+(-arm.sight-hy)*zoom*.55,hz+(arm.aim-hz)*zoom*.8),menu?0:fire&&!reload?1:Math.min(1,recoil*2))
   flash.visible=warming||!menu&&!shown&&blast>.22
   const glass=scope>.5;if($('scope').hidden===glass)$('scope').hidden=!glass;if(glass)$('scope').style.transform='translate('+(drift2*900).toFixed(1)+'px,'+(climb*700+recoil*16).toFixed(1)+'px)'
   if(warming||!menu||cam.aspect>=1&&view===0&&state!=='settings'){
@@ -966,6 +1007,8 @@ async function init(){
  rubble=destruction(world,scene,ground,marks,noise,()=>{renderer.shadowMap.needsUpdate=true},quake)
  await breathe()
  throwing=bombs({scene,arms,ray:world.ballistics,ground,rubble,marks,pond,foes:()=>quest?.active?quest.foes:[]})
+ film=cinema({scene,cam,ray:()=>world.ballistics,panel:$('film'),sound:gunSound})
+ document.addEventListener('pointerdown',()=>film.skip(),true)
  quest=rescue({scene,world,ground,free,marks,noise,camera:worldCamera,shot:p=>noise('rifle',p,1.7)})
  // Work for the graphics card comes last: it may still be waking up before.
  await card;await painted;ahead();surfaces=null
@@ -985,9 +1028,9 @@ async function init(){
  const destination=({
   '#east-construction':'#east-lobby','#electrical-machines':'#east-block','#electrical-measurements':'#east-block',
   '#lab-annex':'#heat-engine-lab','#gce-mte':'#lab-gardens','#new-block':'#me-east-front','#west-tower':'#east-tower','#urp-ce-lab':'#urp'})[location.hash]||location.hash
- const film=/^#film\/(\d{2})\/(\d{2})$/.exec(destination)
- const route=film&&routes.find(r=>r.id==='video-'+film[1])
- const step=route?.steps[Number(film?.[2])-1]
+ const take=/^#film\/(\d{2})\/(\d{2})$/.exec(destination)
+ const route=take&&routes.find(r=>r.id==='video-'+take[1])
+ const step=route?.steps[Number(take?.[2])-1]
  const initial=demo.findIndex(([name])=>'#'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-')===destination)
  if(destination==='#admin-civil')start(true,null,true,routes.find(r=>r.id==='admin-civil'))
  else if(step)start(true,null,true,route,step.begin)

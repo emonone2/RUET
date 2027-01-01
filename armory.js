@@ -3,6 +3,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {creased} from './crease.js'
 import {print} from './prints.js'
+import {hand,limbs} from './hands.js'
 import {extras,builders,grab,work,reach} from './arsenal.js'
 // Two guns built part by part: turned barrels, milled plates with real
 // cut-outs, rails, screws and cartridges. The muzzle points along -Z, the
@@ -34,13 +35,15 @@ function surfaces(){
   brass:std({metalness:1,roughness:.24}),
   fabric:std({metalness:0,roughness:.95,normalMap:cloth}),
   glove:std({metalness:0,roughness:.72,normalMap:pebbles,normalScale:new T.Vector2(.35,.35)}),
+  skin:std({metalness:0,roughness:.56,normalMap:pebbles,normalScale:new T.Vector2(.16,.16)}),
+  nail:std({metalness:0,roughness:.27}),
   smoke:new T.MeshPhysicalMaterial({vertexColors:true,metalness:0,roughness:.16,transparent:true,opacity:.42,clearcoat:1,clearcoatRoughness:.12,depthWrite:false}),
   lens:new T.MeshPhysicalMaterial({vertexColors:true,metalness:.9,roughness:.04,transparent:true,opacity:.34,depthWrite:false,side:T.DoubleSide}),
   mirror:std({metalness:1,roughness:.08}),
   glow:new T.MeshBasicMaterial({vertexColors:true})
  }
 }
-export const grain={metal:.09,steel:.09,paint:.09,polymer:.05,grip:.022,carbon:.015,knurl:.012,fabric:.016,glove:.03,smoke:.1,lens:.1,mirror:.1,glow:.1,brass:.1}
+export const grain={metal:.09,steel:.09,paint:.09,polymer:.05,grip:.022,carbon:.015,knurl:.012,fabric:.016,glove:.018,skin:.011,nail:.1,smoke:.1,lens:.1,mirror:.1,glow:.1,brass:.1}
 // ---- Building kit ------------------------------------------------------
 function bench(mats,twin,recolor){
  const root=new T.Group(),groups={body:new T.Group()},bins=new Map();root.add(groups.body);let at='body',shift=[0,0,0]
@@ -49,14 +52,15 @@ function bench(mats,twin,recolor){
  function put(mat,color,g,wear=0){
   if(twin)return
   if(g.index)g=g.toNonIndexed()
-  const p=g.attributes.position,n=p.count,colors=new Float32Array(n*3),uv=new Float32Array(n*2),s=1/grain[mat],a=new V(),b=new V(),c=new V()
+  // Without a colour the shape brings its own.
+  const p=g.attributes.position,n=p.count,own=color===null,colors=own?g.attributes.color.array:new Float32Array(n*3),uv=new Float32Array(n*2),s=1/grain[mat],a=new V(),b=new V(),c=new V()
   for(let i=0;i<n;i+=3){
    a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);c.fromBufferAttribute(p,i+2)
    normal.crossVectors(e1.subVectors(b,a),e2.subVectors(c,a)).normalize()
    const x=abs(normal.x),y=abs(normal.y),z=abs(normal.z),edge=wear&&g.userData.edge?.[i/3]?1+wear*(.65+.35*sin(a.z*170+a.y*230)):1
    col.set(color).multiplyScalar(edge)
    for(let k=0;k<3;k++){
-    const q=k===0?a:k===1?b:c;col.toArray(colors,(i+k)*3)
+    const q=k===0?a:k===1?b:c;if(!own)col.toArray(colors,(i+k)*3)
     uv[(i+k)*2]=(x>=y&&x>=z?q.z:q.x)*s;uv[(i+k)*2+1]=(y>x&&y>=z?q.z:q.y)*s
    }
   }
@@ -111,7 +115,7 @@ function bench(mats,twin,recolor){
   }
   return root
  }
- return {root,groups,put,plate,beam,box,lathe,rod,tube,screw,decal,part,finish,turn}
+ return {root,groups,twin,get at(){return at},put,plate,beam,box,lathe,rod,tube,screw,decal,part,finish,turn}
 }
 // Outline of a rounded slot from (a,y) to (b,y), leaning by k.
 export const slot=(a,b,y,h,k=0,n=5)=>{const r=h/2,p=[];for(let i=0;i<=n;i++){const t=PI/2+PI*i/n;p.push([a+r+r*cos(t)+k*r*sin(t),y+r*sin(t)])}for(let i=0;i<=n;i++){const t=-PI/2+PI*i/n;p.push([b-r+r*cos(t)+k*r*sin(t),y+r*sin(t)])}return p}
@@ -211,32 +215,6 @@ export function guard(b,mat,color,z0,z1,{w,h,c,y=0,rows=1,slotH=.0085,cant=0,ste
  for(const v of [-1,1])b.box(mat,color,0,y+v*(h/2-t/2),(z0+z1)/2,w-2*c+.001,t,len,{r:.0006})
  b.lathe('steel',0x111214,[[z0+.002,.0001],[z0+.002,.0095],[z1,.0095],[z1,.0001]],{seg:20})
  b.box('polymer',0x060607,0,y,z1-.002,w-.006,h-.006,.004,{r:0,wear:0})
-}
-// ---- Hands -------------------------------------------------------------
-// A gloved hand closed round a handle. U runs along the handle towards the
-// thumb, A points to the palm and F to where the fingers go round.
-export function hand(b,{at,U,A,F,ra,rf,elbow,thumb,wraps,point,spread=.0205,roll=0,wrist}){
- const O=new V(...at),u=new V(...U).normalize(),a=new V(...A).normalize(),f=new V(...F).normalize(),place=(t,y,k=0)=>O.clone().addScaledVector(a,(ra+k)*cos(t)).addScaledVector(f,(rf+k)*sin(t)).addScaledVector(u,y)
- const ball=(mat,color,p,r,sx=1,sy=1,sz=1)=>{const g=new T.SphereGeometry(r,16,12),m=new T.Matrix4().makeBasis(a,u,f.clone().negate());if(m.determinant()<0)m.makeBasis(a,u,f);g.scale(sx,sy,sz);g.applyMatrix4(m);g.translate(p.x,p.y,p.z);b.put(mat,color,g)}
- const skin=0x2c2e2c,pad=0x1a1b1b,cuff=0x474b42
- for(let i=0;i<4;i++){
-  if(point&&i===0)continue
-  const y=(1.5-i)*spread,r=[.0092,.0097,.0093,.0082][i],[t0,t1]=wraps?.[i]||[-.15,2.75-(i===3?.25:0)],pts=[];for(let k=0;k<=7;k++){const t=t0+(t1-t0)*k/7;pts.push(place(t,y*(1-.06*k/7),r*.92+(k===0?.007:0)+.0016*sin(k*PI/2.3)))}
-  b.tube('glove',skin,pts,r,{seg:26,radial:12});ball('glove',skin,pts[7],r*1.0);ball('glove',pad,pts[0],r*1.12)
-  // Knuckle guard, joint seams and a reinforced fingertip.
-  for(const [k,s] of [[2,1.04],[5,1.03]])ball('glove',pad,pts[k],r*s,1,.8,1)
- }
- if(point){const pts=point.map(p=>new V(...p));b.tube('glove',skin,pts,.0088,{seg:24,radial:12});ball('glove',skin,pts.at(-1),.0088);ball('glove',pad,pts[0],.0115);ball('glove',pad,pts[floor(pts.length/2)],.0098,1,.8,1)}
- // Palm and the back of the hand.
- for(const [t,y,r,k] of [[-.35,.024,.021,.006],[-.35,0,.022,.007],[-.35,-.022,.02,.006],[-.85,.02,.021,.008],[-.85,-.012,.022,.01],[-1.25,.02,.019,.006],[-1.25,-.012,.02,.009]])ball('glove',skin,place(t,y,k),r,.8,1,1)
- ball('glove',pad,place(-.5,.004,.02),.017,.5,1.5,1.1)
- const th=(thumb||[[-1.2,.022,.012],[-1.7,.036,.013],[-2.3,.044,.0115],[-2.85,.047,.0105]]).map(([t,y,k])=>place(t,y,k));b.tube('glove',skin,th,.0108,{seg:20,radial:12});ball('glove',skin,th.at(-1),.0108);ball('glove',pad,th[th.length-2],.0118);ball('glove',skin,th[0],.018)
- const w=wrist?new V(...wrist):place(-1.15,-.05,.022),e=new V(...elbow),d=e.clone().sub(w),l=d.length(),mid=place(-.95,-.022,.013)
- b.tube('glove',skin,[mid,mid.clone().lerp(w,.6),w,w.clone().addScaledVector(d,.12)],.0245,{seg:14,radial:18})
- // Strap and a sleeve with folds.
- const profile=[[0,.0275],[.004,.0305],[.02,.0305],[.024,.028]];const q=new T.Quaternion().setFromUnitVectors(new V(0,1,0),d.clone().normalize())
- const spin=(list,mat,color,fold)=>{const g=new T.LatheGeometry(list.map(([y,r])=>new T.Vector2(r,y)),30),p=g.attributes.position;if(fold)for(let i=0;i<p.count;i++){const y=p.getY(i),t=Math.atan2(p.getZ(i),p.getX(i)),k=1+.035*sin(y*120+2.2*sin(t*2+y*21))+.02*sin(t*5+y*60);p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}g.computeVertexNormals();g.applyQuaternion(q);g.translate(w.x,w.y,w.z);b.put(mat,color,g)}
- spin(profile,'glove',0x101112);const sleeve=[];for(let i=0;i<=46;i++){const t=i/46;sleeve.push([.026+(l-.026)*t,.034+.02*t+(i<2?.0025:0)])}spin(sleeve,'fabric',cuff,true)
 }
 // Hold of both hands round a pistol grip leaning by its rake.
 export const gripAxis=[0,.96,-.27]
@@ -436,7 +414,7 @@ function* carbon(b,mats){
 // chosen gun is made at once, the others by `rest` or when they are asked for.
 export function* armory(chosen=0){
  const mats=surfaces(),rack=new T.Group(),list=guns.map(spec=>({...spec}))
- const makers={carbon,...builders},handy=o=>o.isMesh&&(o.material===mats.glove||o.material===mats.fabric),started=[]
+ const makers={carbon,...builders},handy=o=>o.isMesh&&[mats.glove,mats.fabric,mats.skin,mats.nail].includes(o.material),started=[]
  // Work on gun `i`, in steps. The colours of the first rifle need its shapes.
  function* shape(i){
   const spec=list[i],first=spec.finish&&(yield* steps(0),list[0].groups),b=bench(mats,first,first&&repaint(finishes[0],finishes[spec.finish]))
@@ -497,5 +475,5 @@ export function* armory(chosen=0){
    for(const o of hands)o.visible=true;if(i===list.length-1){use(was);rt.dispose()}return c.toDataURL()
   })
  }
- use(chosen);return {rack,*rest(){for(let i=0;i<list.length;i++)yield* steps(i)},list,flash,lit,use,burst,pose,studio,portraits,hands(on){handsOn=on;for(const g of list)g.root?.traverse(o=>{if(handy(o))o.visible=on})},get now(){return list[now]}}
+ use(chosen);return {rack,*rest(){for(let i=0;i<list.length;i++)yield* steps(i)},list,flash,lit,use,burst,pose,limbs(home,pull){const g=list[now];limbs(g.root,g.groups,home,pull)},studio,portraits,hands(on){handsOn=on;for(const g of list)g.root?.traverse(o=>{if(handy(o))o.visible=on})},get now(){return list[now]}}
 }

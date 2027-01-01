@@ -54,7 +54,7 @@ assert.ok(!landmarks.some(([name])=>['EAST CONSTRUCTION','ELECTRICAL MACHINES','
 assert.ok(cmeTrees.filter(([,z])=>z< -155).length>=10&&cmeTrees.filter(([,z])=>z> -150).length>=10)
 const read=f=>readFileSync(f,'utf8')
 const bundle=await build({loader:{'.mp3':'base64'},stdin:{contents:read('game.js')+`
- window.inspectGame=()=>({twirl,slash,halt,cock,picture,arm,held,shown,store,cam,step,world,scene,worldCamera,ammo,settings,run,stamina,vx,vz,shotsFired,climb,jolt,marks,rubble,throwing,ground,quest,presets,air,scenery,view,lens,menuPoses:()=>scenes.map(s=>[demo[s.view]?.[0],...pose(s,s.length/2)]),state,reload,alt,fire,tour,free,walk,walkTime,pitch,yaw})
+ window.inspectGame=()=>({film,heft,weigh,look:(a,b)=>{yaw=a;pitch=b},fireOnce:()=>{swap=delay=reload=run=0;swapTo=null;shown=halt=false;ammo=9;trigger=1;shoot();trigger=0},twirl,slash,halt,cock,picture,arm,held,shown,store,cam,step,world,scene,worldCamera,ammo,settings,run,stamina,vx,vz,shotsFired,climb,jolt,marks,rubble,throwing,ground,quest,presets,air,scenery,view,lens,menuPoses:()=>scenes.map(s=>[demo[s.view]?.[0],...pose(s,s.length/2)]),state,reload,alt,fire,tour,free,walk,walkTime,pitch,yaw})
 `,resolveDir:process.cwd()},bundle:true,write:false,minify:true})
 // Source frame indices are local to each part. The camera follows the actual
 // presentation timestamps, including the variable frame rate segments.
@@ -811,8 +811,8 @@ try{
    click('back');click('rescue');step(.03);check(quest.index===0,'starts over')
    // Guards spot a player in the open, shoot, and can bring the player down.
    const foe=quest.foes[2];let time=0;eye.set(foe.x,1.72,foe.z+7)
-   let low=1 // Healing between hits is luck, so it is held off here.
-   for(;time<600&&get().state==='run';time+=.03){step(.03);if(get().state==='run')low=quest.health=Math.min(low,quest.health);if(quest.health<.999&&!quest.felt)quest.felt=time}
+   let low=2
+   for(;time<600&&get().state==='run';time+=.03){step(.03);if(get().state==='run')low=quest.health=Math.min(low,quest.health);if(quest.health<1.999&&!quest.felt)quest.felt=time}
    check(get().state==='failed'&&time>20,'player falls after '+time.toFixed(1)+' s, first hit '+quest.felt+', health '+low);window.fellAfter=time.toFixed(1)
    // The ground floors: every room can be walked into through its doors.
    click('resume');step(.03)
@@ -834,13 +834,39 @@ try{
     for(let k=0;k<900;k++)quest.update(.05,0,false);check(quest.held.every(o=>!inside([o.x,o.z])),'students leave '+m.id+' '+quest.held.map(o=>[o.x.toFixed(1),o.z.toFixed(1)]).join(' ')+' gate '+gate)
    }
    quest.begin(0);quest.health=0;step(.03);if(get().state!=='failed')quest.events.push('down');step(.03)
-   click('resume');step(.03);check(get().state==='run'&&quest.health===1&&quest.foes.every(o=>!o.dead),'mission restarts')
-   click('pause');click('back');click('play');step(.03);check(!quest.active&&el('quest').hidden,'free roam has no mission')
+   click('resume');step(.03);check(get().state==='run'&&quest.health===2&&quest.foes.every(o=>!o.dead),'mission restarts')
+   // Health starts at 200% and nothing gives it back during a building.
+   check(el('lifeText').textContent==='200%','health reads '+el('lifeText').textContent)
+   const end=new V3(0,0,-1),fell=o=>quest.wound({who:o,part:'head',joint:0},new V3(o.x,1.6,o.z),end)
+   // The last guard falls in slow motion, and the blow lands with the bullet.
+   const scene2=(skip)=>{
+    quest.begin(0);const all=quest.foes,last=all[2];for(const o of all)if(o!==last&&o!==all[3])fell(o)
+    const {free,world,look,fireOnce,film}=get(),aim=o=>{const to=o.world[1].clone().lerp(o.world[2],.5);to.y-=.12;for(let r=9;r>3;r--)for(let k=0;k<24;k++){const v=new V3(o.x+Math.sin(k*.2618)*r,1.72,o.z+Math.cos(k*.2618)*r),d=to.clone().sub(v),n=d.length();d.normalize();if(!free(v,.4)||world.ballistics.solidHit(v,d,n))continue;eye.copy(v);look(Math.atan2(-d.x,-d.z),Math.asin(d.y));get().cam.rotation.set(Math.asin(d.y),Math.atan2(-d.x,-d.z),0,'YXZ');get().cam.updateMatrixWorld();return}}
+    all[3].hp=1;aim(all[3]);fireOnce();check(all[3].dead&&!film.on,'no slow motion while a guard stands')
+    last.hp=100;aim(last);fireOnce();check(!last.dead&&!film.on&&last.hp<100,'a wound alone is not filmed '+last.hp)
+    last.hp=1;aim(last);const stood=eye.clone(),health=quest.health;fireOnce();check(film.on&&!last.dead&&document.body.classList.contains('film'),'slow motion starts')
+    let n=0;for(;film.on&&n<400;n++){step(.03);if(n===8)check(!last.dead,'the bullet is still flying');if(skip&&n===20)press('Space',true),press('Space',false)}
+    check(last.dead&&quest.phase==='free'&&quest.kills>0,'the last guard fell');check(eye.distanceTo(stood)<.3&&!document.body.classList.contains('film'),'player stands where they stood '+eye.distanceTo(stood));check(quest.health===health,'nobody hurt meanwhile')
+    return n
+   }
+   const whole=scene2(false),short=scene2(true);check(whole>100&&whole<260&&short<40,'slow motion lasts '+whole+', skipped '+short)
+   quest.health=1.2;for(let i=0;i<400;i++)quest.update(.05,0,false);check(quest.health===1.2,'health stays lost '+quest.health);step(.03);check(el('lifeText').textContent==='120%','health reads '+el('lifeText').textContent)
+  click('pause');click('back');click('play');step(.03);check(!quest.active&&el('quest').hidden,'free roam has no mission')
   }
   // Running: speed builds up, breath runs out, and momentum carries on.
   const pace=()=>Math.hypot(get().vx,get().vz),go=(x,z)=>{p.set(x,1.72,z)}
   go(-20,20);wait(2);key('KeyW');for(const c of ['ArrowLeft','ArrowRight'])key(c,false)
   get().step(.02);const first=pace();check(first>.2&&first<3,'speed builds up '+first)
+  // The gun has weight: it trails a turn, leans into a side step, kicks up
+  // with a shot and always comes back to rest.
+  {
+   key('KeyW',false);key('Digit1');wait(40);const {heft,weigh,look}=get(),rest=()=>{for(let i=0;i<240;i++)weigh(1/60,1);return heft.every(x=>Math.abs(x)<.006)}
+   const {yaw,pitch}=get();go(-20,20);get().step(.02);check(rest(),'gun at rest '+[...heft])
+   look(yaw+.5,pitch);weigh(1/60,1);for(let i=0;i<5;i++)weigh(1/60,1);check(heft[4]<-.02&&heft[4]>=-.2001,'gun trails a turn '+heft[4]);check(rest(),'gun catches up');look(yaw,pitch);check(rest(),'gun turns back')
+   key('KeyD');for(let i=0;i<30;i++){get().step(1/60);weigh(1/60,1)}check(heft[5]<-.02,'gun leans into a side step '+heft[5]);key('KeyD',false);for(let i=0;i<60;i++)get().step(1/60);check(rest(),'gun upright again')
+   get().fireOnce();weigh(1/60,1);weigh(1/60,1);check(heft[3]>.008,'shot kicks '+heft[3]);weigh(5,1);check(heft.every(Number.isFinite),'a long frame is harmless');check(rest(),'kick settles')
+   const {arm}=get(),made=arm.root.userData.arms;check(made.length===3&&made.every(o=>arm.groups[o.name])&&made.some(o=>o.pull),'two hands and a free one');get().picture(0);key('KeyW');wait(2)
+  }
   let jog=0,sprint=0
   for(let i=0;i<20;i++){go(-20,20);get().step(.04)}jog=pace()
   key('ShiftLeft');for(let i=0;i<60;i++){go(-20,20);get().step(.04)}sprint=pace()

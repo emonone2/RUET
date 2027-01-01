@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {slot,ring,oct,soft,rail,cartridges,lower,hand,counter,guard,gripAxis,grain} from './armory.js'
+import {slot,ring,oct,soft,rail,cartridges,lower,counter,guard,gripAxis,grain} from './armory.js'
+import {hand} from './hands.js'
 // The show pieces of the rack: a dragon rifle, a night rifle, a storm machine
 // gun, a golden pistol and two knives. Same kit and same axes as the others;
 // the knives stand upright, blade along +Y, in the plane that faces the player.
