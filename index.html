@@ -7,6 +7,7 @@
 // Phones get the game inside a page that keeps it in landscape.
 if(self===top&&location.protocol.startsWith('http')&&matchMedia('(pointer:coarse)').matches){window.leaving=true;location.replace('phone.html'+location.hash)}
 </script>
+<script>/*CREW*/</script>
 <style>/*CSS*/</style>
 <body>
 <div id="still"></div>
@@ -102,6 +103,7 @@ if(self===top&&location.protocol.startsWith('http')&&matchMedia('(pointer:coarse
 <div id="optionEnd"><button id="resetOptions">RESET ALL</button><span lang="bn">সব পরিবর্তন সাথে সাথে save হয়</span></div>
 </div>
 <div id="fps" hidden></div>
+<a id="maker" href="https://web.facebook.com/md.ar.emon.2024" target="_blank" rel="noopener" onclick="this.blur()">made by AR Emon</a>
 <div id="directory" hidden>
 <div id="atlasPanel">
 <div id="plot"><canvas id="atlas" width="1120" height="2120"></canvas><span>↑ N</span><button id="zoomRoad" aria-expanded="false" aria-label="পথের ম্যাপ বড় করুন" hidden>⛶</button></div>
@@ -147,7 +149,7 @@ if(self===top&&location.protocol.startsWith('http')&&matchMedia('(pointer:coarse
 <script>
 // The menu opens at once. Links to a place wait behind the loading screen.
 if(location.hash.length<2){document.getElementById('load').hidden=true;document.getElementById('menu').hidden=false;document.body.dataset.mode='menu'}
-if(window.frameElement)addEventListener('click',e=>{if(!e.target.closest?.('#full'))parent.wide?.()},{once:true,capture:true})
+if(window.frameElement)addEventListener('click',function first(e){if(e.target.closest?.('#maker'))return;removeEventListener('click',first,true);if(!e.target.closest?.('#full'))parent.wide?.()},true)
 // A button pressed too early is remembered and runs when the game is ready.
 addEventListener('click',e=>{
  const b=e.target.closest?.('button');if(!b||document.body.classList.contains('ready'))return
@@ -155,5 +157,6 @@ addEventListener('click',e=>{
 },true)
 </script>
 <style>/*FONTS*/</style>
+<!--GAME-->
 <script>/*JS*/</script>
 </body></html>

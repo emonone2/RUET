@@ -17,6 +17,7 @@ import {plant} from './planting.js'
 import {architecture} from './architecture.js'
 import {grounds} from './grounds.js'
 import * as T from 'three'
+import {print} from './prints.js'
 const PI=Math.PI, {sin,cos,hypot,min}=Math, V=T.Vector3
 let seed=173
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -26,6 +27,17 @@ function texture(w,h,paint){
  paint(c.getContext('2d',{willReadFrequently:true}),w,h)
  const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t
 }
+// Lettering is drawn in quiet moments after the start (see `leftover`), what
+// is in view first. Until then it is clear. Whoever reads the picture calls
+// `draw`.
+export const leftover=[]
+function later(w,h,paint){
+ const c=document.createElement('canvas');c.width=w;c.height=h
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;tex.version=0
+ let done=false
+ const draw=()=>{if(done)return;done=true;paint(c.getContext('2d',{willReadFrequently:true}),w,h);tex.needsUpdate=true;return tex}
+ tex.draw=draw;leftover.push(draw);return {tex,draw}
+}
 // Built in steps: the caller lets the page breathe at every yield.
 // The surfaces go to `early` before anything is made of them.
 export function* campus(scene,lite,early){
@@ -34,7 +46,7 @@ export function* campus(scene,lite,early){
  const shadeSpots=[],blockers=[],solid=[], batches=new Map(),mat=new T.MeshLambertMaterial(),dummy=new T.Object3D()
  const cyl=new T.CylinderGeometry(1,1,1,12),round=new T.CylinderGeometry(1,1,1,48),leaf=new T.DodecahedronGeometry(1),stone=new T.IcosahedronGeometry(1,0)
  const up=new V(0,1,0)
- const clock={value:0},finish=finishes(texture,special,lite,clock)
+ const clock={value:0},finish=finishes(special,lite,clock)
  // Parts made inside a group belong to one object: a car, a bike or a sheet.
  const groups=[];let tag=null
  function group(kind,make,turn=0,pedal=false){
@@ -42,6 +54,8 @@ export function* campus(scene,lite,early){
   tag={kind,turn,pedal,parts:[],blocks:[]};groups.push(tag)
   try{return make()}finally{tag=null}
  }
+ // A few hundred colours serve all the parts; each part gets its own copy.
+ const tones=new Map(),tone=c=>{let t=tones.get(c);if(!t)tones.set(c,t=new T.Color(c));return t.clone()}
  function add(g,c,x,y,z,w,h,d,rx=0,ry=0,rz=0){
   dummy.position.set(x,y,z);dummy.scale.set(w,h,d)
   if(rx.isQuaternion)dummy.quaternion.copy(rx);else dummy.rotation.set(rx,ry,rz)
@@ -51,7 +65,7 @@ export function* campus(scene,lite,early){
   if(g===finish.generic&&Math.max(w*h,w*d,h*d)<.16&&Math.min(w,h,d)<.08)g=finish.fittings
   let key=g.id+' '+Math.floor(x/48)+' '+Math.floor((z+24)/48)
   if(!batches.has(key)) batches.set(key,{g,list:[]})
-  batches.get(key).list.push([dummy.matrix.clone(),new T.Color(c),tag])
+  batches.get(key).list.push([dummy.matrix.clone(),tone(c),tag])
  }
  // Lamp heads and ceiling lights are the only parts in these colours.
  const lamps=[],lampColors=new Set([0xfff2b8,0xfff4d3,0xfdf6dc,0xfff5cf])
@@ -71,9 +85,10 @@ export function* campus(scene,lite,early){
  }
  function panel(x,y,z,w,h,paint,angle=0){
    const width=Math.min(768,Math.round(1536*w/h))
-   let tex=texture(width,Math.round(width*h/w),paint)
+   const {tex,draw}=later(width,Math.round(width*h/w),paint)
    const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.2}))
    m.position.set(x,y,z);m.rotation.y=angle;scene.add(m)
+   m.onBeforeRender=()=>{draw.seen=true;delete m.onBeforeRender}
  }
  function label(x,y,z,w,h,str,color='#142b43',angle=0){
   panel(x,y,z,w,h,(ctx,W,H)=>{
@@ -252,25 +267,8 @@ export function* campus(scene,lite,early){
  }
  yield
  // Sky dome with fractal cloud banks
- const skyTexture=texture(2048,512,(ctx,w,h)=>{
-  const data=ctx.createImageData(w,h),n=Float32Array.from({length:65536},rand)
-  function noise(x,y){
-   const a=Math.floor(x),b=Math.floor(y),dx=x-a,dy=y-b
-   const u=dx*dx*(3-2*dx),v=dy*dy*(3-2*dy),f=(i,j)=>n[(i&255)+(j&255)*256]
-   return ((1-u)*f(a,b)+u*f(a+1,b))*(1-v)+((1-u)*f(a,b+1)+u*f(a+1,b+1))*v
-  }
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   let t=Math.max(0,(y/h-.22)/.78),p=t**2.4,c=0
-   for(let i=1;i<=64;i*=2)c+=noise(x/99*i,y/58*i)/i
-   let a=Math.min(1,Math.max(0,(c-1.03)*2.4))*.91
-   let l=(x+w*y)*4
-   data.data[l]=(58+189*p)*(1-a)+255*a
-   data.data[l+1]=(134+107*p)*(1-a)+253*a
-   data.data[l+2]=(208+36*p)*(1-a)+249*a
-   data.data[l+3]=255
-  }
-  ctx.putImageData(data,0,0)
- })
+ // Whatever follows counts on the numbers the clouds once drew here.
+ const skyTexture=print('sky');for(let i=0;i<65536;i++)rand()
  yield
  const animate=ambience(kit);yield
  const sky=new T.Mesh(new T.SphereGeometry(340,56,28,0,PI*2,0,PI*.55),new T.MeshBasicMaterial({map:skyTexture,side:T.BackSide,fog:false,depthWrite:false}))
@@ -294,7 +292,8 @@ export function* campus(scene,lite,early){
    if(!tube&&g.type!=='BoxGeometry')continue
    for(const entry of list){
     if(entry[2])continue
-    const e=entry[0].elements,s=[0,4,8].map((k,j)=>hypot(e[k],e[k+1],e[k+2])*half.getComponent(j));if(Math.max(...s)>.75)continue
+    const e=entry[0].elements,l=k=>Math.sqrt(e[k]*e[k]+e[k+1]*e[k+1]+e[k+2]*e[k+2]),s0=l(0)*half.x,s1=l(4)*half.y,s2=l(8)*half.z;if(s0>.75||s1>.75||s2>.75)continue
+    const s=[s0,s1,s2]
     const o={entry,tube,s,c:new V(e[12],e[13],e[14]),reach:axis=>[0,4,8].reduce((t,k,j)=>t+Math.abs(e[k]*axis.x+e[k+1]*axis.y+e[k+2]*axis.z)*half.getComponent(j),0)}
     const k=key(e[12],e[14]);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(o);items.push(o)
     if(tube&&Math.abs(s[0]-s[2])<.01&&s[0]>.17&&s[0]<.32&&s[1]<.034&&Math.abs(e[5])<.02&&e[13]>.9)fans.push({o,axis:new V(e[4],e[5],e[6]).normalize()})
@@ -343,7 +342,7 @@ export function* campus(scene,lite,early){
      const o=parked.get(owner);o.list.push(matrix);o.box.union(new T.Box3().copy(g.boundingBox).applyMatrix4(matrix));continue
     }
     const a=matrix.elements
-    if(!box||a[13]>.6||Math.abs(a[5])<.01||hypot(a[4],a[6])>.02)continue
+    if(!box||a[13]>.6||Math.abs(a[5])<.01||a[4]*a[4]+a[6]*a[6]>.0004)continue
     size.setFromMatrixScale(matrix)
     const top=a[13]+size.y/2;if(top>0&&top<.6&&min(size.x,size.z)>.5)floors.push([top,matrix,hypot(size.x,size.z)/2])
    }
@@ -354,7 +353,7 @@ export function* campus(scene,lite,early){
    box.getCenter(p)
    const reach=hypot(box.max.x-box.min.x,box.max.z-box.min.z)/2
    for(const [top,matrix,half] of floors){
-    if(hypot(matrix.elements[12]-p.x,matrix.elements[14]-p.z)>half+reach+.01)continue
+    const u=matrix.elements[12]-p.x,v=matrix.elements[14]-p.z,r=half+reach+.01;if(u*u+v*v>r*r)continue
     e.copy(matrix).invert()
     for(const s of spots)if(top>s[2]){
      size.set(s[0],top,s[1]).applyMatrix4(e)

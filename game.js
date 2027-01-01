@@ -17,7 +17,8 @@ import {atmosphere} from './atmosphere.js'
 import {score} from './score.js'
 import {shots as scenes,pose,curtain} from './cinema.js'
 import * as T from 'three'
-import {campus} from './campus.js'
+import {campus,leftover} from './campus.js'
+import {prepare,painted,has} from './prints.js'
 import {armory} from './armory.js'
 import {ballistics} from './ballistics.js'
 import {impacts} from './impacts.js'
@@ -30,24 +31,33 @@ const $=id=>document.getElementById(id), canvas=$('scene'), V=T.Vector3
 const {sin,cos,PI,random,hypot,exp}=Math,clamp=T.MathUtils.clamp
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1
 if(touch)document.body.classList.add('touch')
-const testGL=document.createElement('canvas').getContext('webgl2')
-const driver=testGL?.getExtension('WEBGL_debug_renderer_info')
-const lite=(touch&&navigator.hardwareConcurrency<=6)||driver&&/swiftshader|llvmpipe|software/i.test(testGL.getParameter(driver.UNMASKED_RENDERER_WEBGL))
-testGL?.getExtension('WEBGL_lose_context')?.loseContext()
-let renderer
-try{
- renderer=new T.WebGLRenderer({canvas,antialias:!lite,powerPreference:'high-performance'})
-}catch(e){$('load').textContent='WebGL 2 required. Enable hardware acceleration or try another browser.';throw e}
-renderer.autoClear=false
-// Asking for the log of every shader takes long; keep that for the tests.
-renderer.debug.checkShaderErrors=!!lite
-const pipeline=daylight(renderer)
+let lite=touch&&navigator.hardwareConcurrency<=6,renderer,pipeline
 // The level that suits this machine, used while the quality is on Auto.
-let device=lite?'low':touch?'medium':'high',quality=profile(device)
-renderer.shadowMap.enabled=true
-renderer.shadowMap.type=T.PCFShadowMap
-renderer.shadowMap.autoUpdate=false
-renderer.shadowMap.needsUpdate=true
+let device,quality
+function grade(driver=''){
+ if(/swiftshader|llvmpipe|software/i.test(driver))lite=true
+ device=lite?'low':touch?'medium':'high';quality=profile(device);glint.castShadow=!lite
+}
+function probe(){
+ const gl=document.createElement('canvas').getContext('webgl2'),info=gl?.getExtension('WEBGL_debug_renderer_info')
+ const name=info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):'';gl?.getExtension('WEBGL_lose_context')?.loseContext();return name
+}
+// Opens the graphics card. The page would stand still until the card is
+// awake, so a worker wakes it first (see prints.js).
+function openCard(){
+ try{
+  renderer=new T.WebGLRenderer({canvas,antialias:!lite,powerPreference:'high-performance'})
+ }catch(e){$('load').textContent='WebGL 2 required. Enable hardware acceleration or try another browser.';throw e}
+ renderer.autoClear=false
+ // Asking for the log of every shader takes long; keep that for the tests.
+ renderer.debug.checkShaderErrors=!!lite
+ pipeline=daylight(renderer)
+ renderer.shadowMap.enabled=true
+ renderer.shadowMap.type=T.PCFShadowMap
+ renderer.shadowMap.autoUpdate=false
+ renderer.shadowMap.needsUpdate=true
+ resize()
+}
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(66,1,.045,480),worldCamera=cam.position
 cam.rotation.order='YXZ'
 const arms=new T.Scene(),eye=new T.PerspectiveCamera(59,1,.015,6)
@@ -56,13 +66,14 @@ const glint=new T.DirectionalLight(0xfff2dc,2.04)
 glint.position.set(-.55,1.2,.35);arms.add(glint)
 // The guns are lit by a small studio of soft lights and shade themselves.
 let store,gun,flash,guns
-glint.castShadow=!lite;glint.shadow.mapSize.set(1024,1024);Object.assign(glint.shadow.camera,{left:-.75,right:.75,top:.75,bottom:-.75,near:.01,far:3});glint.shadow.bias=-.0008;glint.shadow.normalBias=.0018
+grade();glint.shadow.mapSize.set(1024,1024);Object.assign(glint.shadow.camera,{left:-.75,right:.75,top:.75,bottom:-.75,near:.01,far:3});glint.shadow.bias=-.0008;glint.shadow.normalBias=.0018
 let held=0,arm,mags,swap=0,swapTo=null,shown=false,ejected=true
 function resize(){
+ cam.aspect=eye.aspect=innerWidth/innerHeight;eye.fov=cam.aspect<.8?78:59;cam.updateProjectionMatrix();eye.updateProjectionMatrix()
+ if(!renderer)return
  const {ratio,oversample=1,scale}=quality,pixels=lite&&settings.quality==='auto'?640000:quality.pixels
  renderer.setPixelRatio(Math.min(devicePixelRatio*oversample,ratio,Math.sqrt(pixels/(innerWidth*innerHeight)))*scale)
  renderer.setSize(innerWidth,innerHeight,false)
- cam.aspect=eye.aspect=innerWidth/innerHeight;eye.fov=cam.aspect<.8?78:59;cam.updateProjectionMatrix();eye.updateProjectionMatrix()
 }
 resize();window.addEventListener('resize',resize)
 // Menu camera: the running shot, or a viewpoint picked by hand for a while.
@@ -93,7 +104,7 @@ function quake(p,power){
 }
 let down={},stick=[0,0],drag=null,shadowAt=new V(0,0,-24)
 const tmp=new V()
-const map=$('radar').getContext('2d'),chart=radarBackground()
+const map=$('radar').getContext('2d'),plot=()=>chart??=radarBackground();let chart
 function beep(freq,duration=.08,vol=.04,to=freq,type='sine'){
  if(!audio||muted)return
  let osc=audio.createOscillator(),gain=audio.createGain(),at=audio.currentTime
@@ -658,7 +669,7 @@ function radar(){
  let s=tour?1.32:3.5
  c.globalAlpha=.64
  const [left,top,w,h]=atlasBounds
- c.drawImage(chart,(left-p.x)*s,(top-p.z)*s,w*s,h*s)
+ c.drawImage(plot(),(left-p.x)*s,(top-p.z)*s,w*s,h*s)
  c.globalAlpha=1
  if(tour&&walk?.route){
   c.save();c.scale(s,s);c.translate(-p.x,-p.z);trace(c,walk.route,1.75);c.restore()
@@ -815,7 +826,14 @@ channel.port1.onmessage=()=>resting.shift()()
 let rested=0
 async function breathe(){
  if(performance.now()-rested<300)return
- await new Promise(done=>{resting.push(done);channel.port2.postMessage(0)});rested=performance.now()
+ await new Promise(done=>{resting.push(done);channel.port2.postMessage(0)});ahead();rested=performance.now()
+}
+// Hands work to the graphics card as soon as it is awake.
+let awake=false,surfaces
+function ahead(){
+ if(!awake)return
+ if(!renderer)openCard()
+ if(!lite&&surfaces&&has('ground')&&has('walls')){early(surfaces);surfaces=null}
 }
 async function stageLoad(part,text){
  document.body.style.setProperty('--load',part);if(text)$('loadText').textContent=text
@@ -857,25 +875,42 @@ async function warm(){
  }while(performance.now()<end)
  warming=renderer.patient=false;flash.visible=false;renderer.shadowMap.needsUpdate=true
 }
+// What the first picture can do without: lettering that is not in view and the
+// other guns. Done in the moments a frame leaves over.
+function* leftovers(){
+ while(leftover.length){
+  const n=leftover.findIndex(draw=>draw.seen),t=leftover.splice(Math.max(0,n),1)[0]()
+  if(t){renderer.initTexture(t);yield}
+ }
+ plot();yield
+ yield* store.rest()
+}
+function tidy(){
+ const job=leftovers(),wait=window.requestIdleCallback?.bind(window)||(f=>setTimeout(()=>{const end=performance.now()+7;f({timeRemaining:()=>end-performance.now()})},30))
+ const go=idle=>{const end=performance.now()+4;do{if(job.next().done)return}while(idle.timeRemaining()>5||performance.now()<end);wait(go,{timeout:25})};wait(go,{timeout:25})
+}
 async function init(){
+ const card=prepare();if(!card){grade(probe());awake=true}
+ card?.then(driver=>{grade(driver??probe());awake=true})
  await stageLoad(.06,'LOADING FONTS')
  await Promise.all(['UI','Bangla','Display','Text'].map(f=>document.fonts.load('24px '+f)))
  await stageLoad(.1,'PREPARING THE GEAR')
- store=await build(armory(),.1,.3,7);({rack:gun,flash,list:guns}=store);arms.add(gun)
- arm=guns[0];mags=guns.map(g=>g.size)
+ store=await build(armory(settings.gun),.1,.3,16);({rack:gun,flash,list:guns}=store);arms.add(gun)
+ arm=guns[settings.gun];mags=guns.map(g=>g.size)
  await stageLoad(.3,'BUILDING THE CAMPUS')
- world=await build(campus(scene,lite,lite?null:early),.3,.8,16)
+ world=await build(campus(scene,lite,special=>{surfaces=special}),.3,.8,16)
  await stageLoad(.8,'SETTING THE LIGHT')
- // Work for the graphics card comes last: it may still be waking up before.
- arms.environment=store.studio(renderer);await breathe()
  if(!lite){forge.make();await breathe()}
- air=atmosphere(scene,world,world.clock)
- if(fresh)preset()
- panel=options(changed,describe);applyGraphics();await breathe()
+ air=atmosphere(scene,world,world.clock);await breathe()
  world.ballistics=ballistics(world.tiles);marks=impacts(scene,ground,gunSound)
  rubble=destruction(world,scene,ground,marks,noise,()=>{renderer.shadowMap.needsUpdate=true},quake)
  await breathe()
  quest=rescue({scene,world,ground,free,marks,noise,camera:worldCamera,shot:p=>noise('rifle',p,1.7)})
+ // Work for the graphics card comes last: it may still be waking up before.
+ await card;await painted;ahead();surfaces=null
+ arms.environment=store.studio(renderer);await breathe()
+ if(fresh)preset()
+ panel=options(changed,describe);applyGraphics()
  air.choose(settings.time,settings.weather,true);world.sunlight(shadowAt.x,shadowAt.z)
  // Small pictures of the guns for the selection bar.
  $('rack').innerHTML=[...$('rack').children].map(e=>e.src).map((src,i)=>'<button aria-label="'+guns[i].name+'"><b>'+(i+1)+'</b><img alt="" src="'+src+'"><small>'+guns[i].kind+'</small></button>').join('')
@@ -898,7 +933,7 @@ async function init(){
  else if(initial>=0){view=initial;change(0);start(true,demo[initial],true)}
  else if(destination==='#roads'||destination.startsWith('#roads/')){openMap();$('roadsTab').click()}
  else if(location.hash==='#distances'){openMap();$('compareTab').click()}
- $('load').hidden=true;document.body.classList.add('ready');requestAnimationFrame(frame)
+ $('load').hidden=true;document.body.classList.add('ready');requestAnimationFrame(frame);tidy()
  // A button pressed while the campus was still being built.
  window.wanted?.classList.remove('wanted');if(window.wanted){window.wanted.click();window.wanted=null;owed=state==='run'&&walkTime===null}
 }

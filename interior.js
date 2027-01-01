@@ -62,7 +62,11 @@ export function carve({batches,blockers,solid}){
  const hits=b=>cuts.filter(({c})=>b[0]<c[3]&&b[3]>c[0]&&b[1]<c[4]&&b[4]>c[1]&&b[2]<c[5]&&b[5]>c[2])
  // Most of the campus is nowhere near a room and is passed over quickly.
  const near=Array.from({length:6},(_,k)=>(k<3?min:max)(...cuts.map(o=>o.c[k])))
- const clear=(e,s)=>{for(let r=0;r<3;r++){const half=(abs(e[r])*s[0]+abs(e[4+r])*s[1]+abs(e[8+r])*s[2])/2;if(e[12+r]-half>=near[r+3]||e[12+r]+half<=near[r])return true}return !cuts.some(({c})=>{for(let r=0;r<3;r++){const half=(abs(e[r])*s[0]+abs(e[4+r])*s[1]+abs(e[8+r])*s[2])/2;if(e[12+r]-half>=c[r+3]||e[12+r]+half<=c[r])return false}return true})}
+ const flat=Float64Array.from(cuts.flatMap(o=>o.c))
+ const clear=(e,s)=>{for(let r=0;r<3;r++){const half=(abs(e[r])*s[0]+abs(e[4+r])*s[1]+abs(e[8+r])*s[2])/2;if(e[12+r]-half>=near[r+3]||e[12+r]+half<=near[r])return true}
+  const x=e[12],y=e[13],z=e[14],a=(abs(e[0])*s[0]+abs(e[4])*s[1]+abs(e[8])*s[2])/2,b=(abs(e[1])*s[0]+abs(e[5])*s[1]+abs(e[9])*s[2])/2,d=(abs(e[2])*s[0]+abs(e[6])*s[1]+abs(e[10])*s[2])/2
+  for(let i=0;i<flat.length;i+=6)if(x+a>flat[i]&&x-a<flat[i+3]&&z+d>flat[i+2]&&z-d<flat[i+5]&&y+b>flat[i+1]&&y-b<flat[i+4])return false
+  return true}
  for(const {g,list} of batches.values()){
   if(!g.boundingBox)g.computeBoundingBox()
   const size=g.boundingBox.getSize(new V()).toArray(),cube=g.type==='BoxGeometry',tube=g.type==='CylinderGeometry',extra=[]

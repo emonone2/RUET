@@ -5,6 +5,8 @@ import * as T from 'three'
 // through. Letters fixed straight to a wall drop off one by one.
 const V=T.Vector3,{random,min,max,abs,PI}=Math
 const up=new V(0,1,0)
+// Lettering not seen so far may still have to be drawn.
+function picture(o){const {map}=o.material;map.draw?.();return map.image}
 export function signs({world,scene,panels,marks,sounds,keep,put,hide,detach,lean,tilts,open,bodies,hidden,paint,changed,plain}){
  const m=new T.Matrix4(),q=new T.Quaternion(),a=new V(),b=new V(),caster=new T.Raycaster()
  const list=[],swinging=new Set(),nodes=[],letters=new Map(),trash=[]
@@ -88,7 +90,7 @@ export function signs({world,scene,panels,marks,sounds,keep,put,hide,detach,lean
  // Printed posters without a board of their own act as thin sheets. Clear
  // lettering is split at the gaps between its characters.
  function solidPrint(o){
-  const c=o.material.map.image,k=document.createElement('canvas');k.width=k.height=24
+  const c=picture(o),k=document.createElement('canvas');k.width=k.height=24
   const g=k.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,24,24)
   const d=g.getImageData(0,0,24,24).data;let n=0;for(let i=3;i<d.length;i+=4)n+=d[i]>150;return n>24*24*.8
  }
@@ -98,7 +100,7 @@ export function signs({world,scene,panels,marks,sounds,keep,put,hide,detach,lean
   s.planes.push({o,side:1,x:0,y:0,d:0,w,h});s.posts=0;s.paper=true;return s
  }
  function split(o){
-  const map=o.material.map.image,H=map.height,W=map.width,ranges=[],curve=bent(o)
+  const map=picture(o),H=map.height,W=map.width,ranges=[],curve=bent(o)
   if(!curve){
    const d=map.getContext('2d').getImageData(0,0,W,H).data,full=x=>{for(let y=0;y<H;y+=2)if(d[(y*W+x)*4+3]>70)return true}
    let from=-1,blank=0;const gap=max(2,H*.03)
@@ -189,7 +191,7 @@ export function signs({world,scene,panels,marks,sounds,keep,put,hide,detach,lean
   const planes=s.planes.filter(p=>p.side===side);if(!planes.length)return null
   const k=min(420,1024/max(2*s.W,2*s.H)),c=document.createElement('canvas');c.width=max(8,2*s.W*k);c.height=max(8,2*s.H*k)
   const g=c.getContext('2d');g.fillStyle='#'+new T.Color(s.colour).getHexString();g.fillRect(0,0,c.width,c.height)
-  for(const p of planes)g.drawImage(p.o.material.map.image,(side*p.x-p.w/2+s.W)*k,(s.H-p.y-p.h/2)*k,p.w*k,p.h*k)
+  for(const p of planes)g.drawImage(picture(p.o),(side*p.x-p.w/2+s.W)*k,(s.H-p.y-p.h/2)*k,p.w*k,p.h*k)
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;const mat=new T.MeshLambertMaterial({map});trash.push(map,mat);return mat
  }
  function shatter(s,h,dir){

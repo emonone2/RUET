@@ -42,6 +42,8 @@ export function grounds(kit){
    if(dx> -17&&dx<5&&dz< -39&&dz> -63)continue
    if(dx>hallX(1)&&dx<hallX(9)&&dz< -376&&dz> -392)continue
    if(roads.some(([x1,z1,x2,z2,width])=>{
+    // Most roads are far away.
+    const r=width/2+.45;if(dx<x1-r&&dx<x2-r||dx>x1+r&&dx>x2+r||dz<z1-r&&dz<z2-r||dz>z1+r&&dz>z2+r)return false
     if(x1===x&&z1===z&&u===x2&&v===z2)return false
     const q=T.MathUtils.clamp(((dx-x1)*(x2-x1)+(dz-z1)*(z2-z1))/((x2-x1)**2+(z2-z1)**2),0,1)
     return hypot(dx-x1-q*(x2-x1),dz-z1-q*(z2-z1))<width/2+.45

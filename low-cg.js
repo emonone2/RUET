@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {print} from './prints.js'
 import {court,benches} from './layout.js'
 
 const {PI,sin,cos}=Math
@@ -137,40 +138,9 @@ export function lowCG(kit){
 }
 
 // Worn ground beneath the benches, tapering into the two lawn shortcuts.
-function earth({scene,texture}){
+function earth({scene}){
  const width=19,depth=18
- const map=texture(1024,1024,(c,n)=>{
-  const pixels=c.createImageData(n,n)
-  let seed=831
-  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
-  const field=Float32Array.from({length:65536},rand)
-  function noise(x,y){
-   const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b
-   const f=(i,j)=>field[(i&255)+(j&255)*256]
-   return (1-u)*((1-v)*f(a,b)+v*f(a,b+1))+u*((1-v)*f(a+1,b)+v*f(a+1,b+1))-.5
-  }
-  const clamp=v=>Math.min(1,Math.max(0,v))
-  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-   const x=9+i/n*width,z=-21+j/n*depth,k=4*(j*n+i)
-   const coarse=noise(x*1.72,z*1.72),fine=noise(x*15,z*15),grit=rand()-.5
-   const patch=4.72-Math.hypot((x-court.x)*.99,(z-court.z)*.884)
-   const fork=1.03-Math.abs(z+6.93+1.23*(x-15))
-   const main=1.28-Math.abs(z+15.1+Math.max(0,x-13)*16.9/21)
-   const dist=Math.max(patch,Math.min(x-12,24.5-x,fork),Math.min(20-x,main))
-   const mix=clamp(.5+dist+coarse*.95+fine*.82+grit*.67)
-   const shade=28*coarse+33*fine+50*grit-54*(1-mix)
-   pixels.data[k]=222+shade;pixels.data[k+1]=188+shade;pixels.data[k+2]=152+shade
-   pixels.data[k+3]=255*mix*clamp((z+21)*1.2)*clamp((-3-z)*1.9)
-  }
-  c.putImageData(pixels,0,0)
-  c.globalCompositeOperation='source-atop'
-  for(let i=0;i<1170;i++){
-   c.fillStyle=i%3?'#502a1040':'#fff7d670'
-   c.beginPath()
-   c.ellipse(rand()*n,rand()*n,rand()*3+.65,rand()+.45,5*rand(),0,2*PI)
-   c.fill()
-  }
- })
+ const map=print('earth')
  const surface=new T.Mesh(new T.PlaneGeometry(width,depth),new T.MeshLambertMaterial({map,emissive:0x452d18,transparent:true,depthWrite:false}))
  surface.name='Low CG Chottor • packed earth'
  surface.position.set(9+width/2,.021,-12);surface.rotation.x=-PI/2

@@ -127,7 +127,7 @@ nav{z-index:3}
 #overview .west:after{right:-3px}#overview .east:after{left:-3px}
 @media(max-aspect-ratio:6/5),(max-height:356px){#overview{display:none}}
 /* Keep the flight hint below the landmark and clear of touch controls. */
-#tourMap:not([hidden])~#notice:not(:empty){top:auto;bottom:2%;font:clamp(10px,min(1.9vh,3vw),15px) UI;letter-spacing:.08em;background:#071427bc;padding:7px 12px}
+#tourMap:not([hidden])~#notice:not(:empty){top:auto;bottom:max(2%,22px);font:clamp(10px,min(1.9vh,3vw),15px) UI;letter-spacing:.08em;background:#071427bc;padding:7px 12px}
 
 /* Geometry and measurements share the same north-up map. */
 #mapModes{display:flex;gap:5px;margin:7px 0 13px}
@@ -537,3 +537,8 @@ article,#atlasPanel{background:linear-gradient(160deg,#122a44f7,#0a1828fa)}
 #aim svg{width:26px;height:26px}#aim[aria-pressed=true]{background:var(--hot);border-color:#fff}
 #hud:has(#combat[hidden]) #aim{display:none}
 @media(max-height:475px){#aim{right:calc(5% + 38px);bottom:calc(21% + 74px);width:56px;height:56px}#aim svg{width:22px;height:22px}}
+#maker{position:fixed;z-index:90;left:50%;bottom:0;transform:translateX(-50%);padding:1px 10px 2px;font:10px/12px Text,sans-serif;letter-spacing:.04em;white-space:nowrap;color:#fffc;text-decoration:none;text-shadow:0 1px 2px #000,0 0 4px #000a}
+#maker:hover{color:#ff8a45;text-decoration:underline}
+#fps:not([hidden])~#maker{left:calc(50% + 120px)}
+/* No stray taps on it while the thumbs are busy. */
+body.touch[data-mode=run] #maker{pointer-events:none}

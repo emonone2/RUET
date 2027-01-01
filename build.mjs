@@ -25,11 +25,17 @@ const patient={name:'patient',setup(b){b.onLoad({filter:/three\.module\.js$/},({
 })}}
 export const bundle=(entry,minify=true)=>build({...entry,plugins:[patient],bundle:true,minify,write:false,legalComments:'inline'})
 const result=await bundle({entryPoints:['game.js']})
-// Let the menu reach the screen before the game takes the processor.
-const later=js=>'(()=>{if(window.leaving)return;let on;const go=()=>{if(on)return;on=1;setTimeout(()=>{'+js+'\n})};try{new PerformanceObserver(go).observe({type:"paint",buffered:true})}catch{}setTimeout(go,document.hidden?50:1500)})()'
+// The painters set to work while the rest of the page is still on its way.
+// Their results wait in `mail` until the game picks them up (prints.js).
+const painter=(await build({entryPoints:['painter.js'],bundle:true,minify:true,write:false})).outputFiles[0].text
+const crew='if(!window.leaving&&window.Worker&&window.OffscreenCanvas)try{const u=URL.createObjectURL(new Blob(['+JSON.stringify(painter).replace(/</g,'\\x3c')+'],{type:"text/javascript"}));window.crew=[["ground"],["walls"],["sky"],["metal","earth"],"wake"].map(job=>{const w=new Worker(u),mail=[];w.onmessage=e=>mail.push(e.data);w.onerror=()=>mail.push({failed:1});if(job!=="wake")w.postMessage(job);return {w,mail,job}})}catch{window.crew=null}'
+// Let the menu reach the screen before the game takes the processor. The game
+// is plain text at first and becomes a script file of its own, which the
+// browser reads and compiles beside the page. It starts after the first paint.
+const later='(()=>{if(window.leaving)return;let on,play;const go=()=>{on=1;play?.();play=null};window.begin=f=>{play=f;if(on)go()};const paint=()=>{if(on)return;window.crew?.[4].w.postMessage("wake");go()};const s=document.createElement("script");s.src=URL.createObjectURL(new Blob(["begin((function(){",document.getElementById("game").textContent,"}))"],{type:"text/javascript"}));document.body.append(s);try{new PerformanceObserver(paint).observe({type:"paint",buffered:true})}catch{}setTimeout(paint,document.hidden?50:1500)})()'
 const licenses=['three/LICENSE',...fonts.map(([,pkg])=>'@fontsource/'+pkg+'/LICENSE')].map(f=>read('node_modules/'+f,'utf8')).join('\n')
 mkdirSync('docs',{recursive:true})
 // Pictures travel inside the page, so it stays a single file.
 const art=text=>text.replace(/art\/([\w-]+)\.(webp|png)/g,(f,name,type)=>'data:image/'+type+';base64,'+read(f).toString('base64'))
-writeFileSync('docs/index.html',art(read('index.html','utf8')).replace('/*CSS*/',()=>art(read('style.css','utf8'))).replace('/*FONTS*/',()=>faces).replace('/*JS*/',()=>later(result.outputFiles[0].text))+'<!--\n'+licenses+'\n-->')
+writeFileSync('docs/index.html',art(read('index.html','utf8')).replace('/*CSS*/',()=>art(read('style.css','utf8'))).replace('/*FONTS*/',()=>faces).replace('/*CREW*/',()=>crew).replace('/*JS*/',()=>later).replace('<!--GAME-->',()=>'<script type="text/plain" id="game">'+result.outputFiles[0].text+'</script>')+'<!--\n'+licenses+'\n-->')
 writeFileSync('docs/phone.html',art(read('phone.html','utf8')))
