@@ -5,7 +5,8 @@ import {median} from './gate-walk.js'
 import {courtTreeBase} from './low-cg.js'
 import {foliage} from './foliage.js'
 import * as T from 'three'
-import {cmeTrees,labTrees,bankTrees,soilTrees,lawnTrees,officeTrees,garageTrees,inGarageYard,onAdminDrive,onTowerApron,onOfficeDrive,civilWalk,studio,ziaHall,ceLab,eee,pond,parkingTrees,court,buildings,roads,formerRoads,newRoads,inCentralField,sportsCentre,fittingShop,views} from './layout.js'
+import {cmeTrees,labTrees,bankTrees,soilTrees,lawnTrees,officeTrees,garageTrees,inGarageYard,onAdminDrive,onTowerApron,onOfficeDrive,civilWalk,studio,ziaHall,ceLab,eee,pond,parkingTrees,court,buildings,formerBlocks,roads,formerRoads,newRoads,inCentralField,sportsCentre,fittingShop,views} from './layout.js'
+import {inHallNorth,hallPlants} from './hall-north.js'
 import {nearAdda,addaGarden,underCanopy} from './charu-adda.js'
 const {PI,sin,cos,hypot}=Math
 
@@ -78,7 +79,7 @@ export function plant(kit){
  }
  // The central field, Charu Adda and the two buildings beside it stay clear.
  const onPlot=(x,z,{x:a,z:b,w,d},m)=>Math.abs(x-a)<w/2+m&&Math.abs(z-b)<d/2+m
- const bare=(x,z,m=2.4)=>inGarageYard(x,z,m)||onAdminDrive(x,z,Math.min(m,.4))||onTowerApron(x,z,Math.min(m,1.1))||onOfficeDrive(x,z,Math.min(m,.6))||inCentralField(x,z,m/2)||nearAdda(x,z)||onPlot(x,z,sportsCentre,m)&&z<-311||onPlot(x,z,fittingShop,m+.6)
+ const bare=(x,z,m=2.4)=>inGarageYard(x,z,m)||onAdminDrive(x,z,Math.min(m,.4))||onTowerApron(x,z,Math.min(m,1.1))||onOfficeDrive(x,z,Math.min(m,.6))||inCentralField(x,z,m/2)||nearAdda(x,z)||inHallNorth(x,z)||onPlot(x,z,sportsCentre,m)&&z<-311||onPlot(x,z,fittingShop,m+.6)
  const clearing=(plant,m)=>(x,z,...rest)=>bare(x,z,m)?unseen(()=>plant(x,z,...rest)):plant(x,z,...rest)
  const tree=clearing(growTree),palm=clearing(growPalm),pine=clearing(growPine),hedge=clearing(growHedge,.4),shrub=clearing(growShrub,.4)
  function growTree(x,z,size=1,kind='shade'){
@@ -321,8 +322,8 @@ export function plant(kit){
  for(let x of [-36.54,-38.47])for(let z of [-131,-144,-158,-172,-181])hedge(x,z,4,0,-1.04)
  // The former Architecture plot stays an open lawn. Keep its footprint, paths
  // and viewpoints out of the seeded planting below.
- const plots=[...buildings.filter(([name])=>name!=='PHYSICAL EDUCATION'&&name!=='FITTING SHOP'&&name!=='BUS GARAGE'&&name!=='CHARU ADDA'),[,-32,-277,11,13],[,-67,-11,13.4,14.2],[,-31,-316,17,9],[,28,-349,20,15],[,-59,-77,22,17],[,-59,-110,22,18]]
- const spots=[...views.filter(([name])=>name!=='FITTING SHOP'&&name!=='BUS GARAGE'&&name!=='CHARU ADDA'),[,hallX(14.41),,-271.85],[,-47.25,,-5.81],[,6,,-350],...[[-41.8,-62.92],[-49,-92],[-53.6,-103.3],[-50.85,-106.1],[-53.2,-99]].map(([x,z])=>[,x,,z])]
+ const plots=[...formerBlocks,...buildings.filter(([name,,,,,,type])=>type!=='road'&&name!=='PHYSICAL EDUCATION'&&name!=='FITTING SHOP'&&name!=='BUS GARAGE'&&name!=='CHARU ADDA'),[,-32,-277,11,13],[,-67,-11,13.4,14.2],[,-31,-316,17,9],[,28,-349,20,15],[,-59,-77,22,17],[,-59,-110,22,18]]
+ const spots=[...views.filter(([name])=>!['FITTING SHOP','BUS GARAGE','CHARU ADDA','RESIDENTIAL HALLS','FIELD GATE','SHER-E-BANGLA HALL','SHAHIDUL ISLAM HALL','RUET CANTEEN','WELDING SHOP'].includes(name)),...[[10.36,-389.45],[-34,-351],[6.3,-326.25]].map(([x,z])=>[,hallX(x),,z]),[,hallX(14.41),,-271.85],[,-47.25,,-5.81],[,6,,-350],...[[-41.8,-62.92],[-49,-92],[-53.6,-103.3],[-50.85,-106.1],[-53.2,-99]].map(([x,z])=>[,x,,z])]
  // The west road counts at its former width, which these trees were set out by.
  const lanes=[...formerRoads,...roads.filter(road=>!newRoads.includes(road)).filter(([a])=>a!==civilWalk.east&&a!==westRoad.x&&a!==westRoad.mouth.x).map(([a,b,u,v,w])=>[a,b,u,v,a===-75&&u===-75?4:w]),[-43,-122,-72.4,-122,3.8],[-75,-65,-75,-253,4],[-43,-108,-57,-108,2.8],[-57,-108,-57,-112,2.8],[-43,-76,-47,-76,2.7]]
  // Fill open verges while keeping the roads, lawns and camera approaches clear.
@@ -395,7 +396,7 @@ export function plant(kit){
   [14.61,-302],[14.45,-313.3],[14.42,-320.37],[14.5,-330.7],[14.39,-338],[14.02,-349],
   [-7.8,-311.74],[-10,-319.7],[-13,-337.77],[-18,-344.62],[-26,-331.3]])tree(hallX(x),z,1.24,'marked')
  for(const z of [-317,-313,-339,-343])for(let x=-12;x<3;x+=2.4)hedge(hallX(x),z,1,0,0)
- for(const z of [-293,-297,-320,-332,-343,-351])hedge(hallX(13.96),z,2,0,-.84)
+ for(const z of [-293,-297,-320,-332,-343,-351])hedge(hallX(15),z,2,0,-.84)
  for(const z of [-96,-104,-127,-138,-148])pine(-6.29,z,9.9)
  for(const z of [-98,-112,-141,-149])hedge(5.37,z,3,0,-1.2,true)
  for(const x of [15,20,25,30,35,40])pine(x,-41,9.6)
@@ -704,5 +705,6 @@ export function plant(kit){
   rod=(c,a,b,...rest)=>underCanopy(...a)||underCanopy(...b)||open[1](c,a,b,...rest)
   growTree(...a);[add,rod]=open
  }
- addaGarden({add,wood,rod,spray,frond,growTree:shade,growShrub,rand,quaternion:kit.quaternion,box:kit.box,panel:kit.panel});[rand,pick]=shared
+ addaGarden({add,wood,rod,spray,frond,growTree:shade,growShrub,rand,quaternion:kit.quaternion,box:kit.box,panel:kit.panel})
+ hallPlants({grass,growTree,growShrub,growHedge,growPalm,growPine});[rand,pick]=shared
 }

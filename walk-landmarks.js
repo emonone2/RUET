@@ -146,98 +146,10 @@ export function library(kit){
 }
 
 // The full name over the entrance is not reliably legible in the footage.
-export function blueWing(kit,x,z,w,d,n){
- const {box,add,rod,round,block,label,finish,shadeSpots}=kit
- const blue=0x9dd8e3,lip=0xb7434e
- const east=x+w/2,h=n*3.46
- const plaster=(...dims)=>add(finish.render,blue,...dims)
- // Recessed connecting gallery and paired returns.
- plaster(x-1.68,h/2,z,w-3.36,h,d)
- block(x-1.68,z,w-3.36,d,h)
- shadeSpots.push([x,z,w*2,d*1.2])
- for(const s of [-1,1]){
-  const mid=z+s*9.4
-  plaster(east-1.68,h/2,mid,3.39,h,11.2)
-  block(east-1.68,mid,3.39,11.2,h)
-  plaster(east+.21,h/2,z+s*4.54,1.1,h+.56,1.62)
-  box(0x728e91,east+.78,h/2,z+s*4.54,.046,h-.44,.18)
-  for(let j=0;j<n;j++){
-   const y=j*3.46
-   box(lip,east+.52,y+3.19,mid,.99,.153,11.29)
-   box(lip,x,y+3.19,z+s*15.21,w,.16,.63)
-   for(let i=0;i<3;i++){
-    const a=z+s*(6.72+i*3.14)
-    box(glass,east+.04,y+2.21,a,.11,1.49,2.32)
-    for(let k=-1;k<2;k++)box(steel,east+.11,y+2.21,a+1.094*k,.08,1.53,.059)
-    box(steel,east+.12,y+2.55,a,.062,.064,2.34)
-    if(!j)for(let k=0;k<7;k++)box(white,east+.153,1.59+k*.21,a,.045,.018,2.34)
-    box(glass,x+(i-1)*3.67,y+2.19,z+s*15.06,2.6,1.57,.148)
-    box(glass,x-w/2-.064,y+2,mid+(i-1)*3.1,.13,1.62,2.51)
-   }
-   plaster(east+.17,y+1.72,mid+s*.87,.48,3.46,.39)
-   add(round,lip,east+.56,y+.84,z+s*7.97,.138,.14,.138,0,0,PI/2)
-  }
- }
- for(let j=0;j<n;j++){
-  for(let i=-2;i<3;i++){
-   box(glass,east-3.24,j*3.46+1.91,z+i*1.5,.26,2.5,1.47)
-   box(black,east-3.07,j*3.46+1.91,z+i*1.5-.74,.12,2.54,.052)
-  }
-  box(white,east-2.04,j*3.46+3.18,z,3.01,.2,7.64)
-  if(j>0)for(let k=0;k<5;k++)box(0x957f67,east-.59,j*3.46+.13+k*.16,z,.053,.056,7.62)
- }
- for(let i=0;i<3;i++)box(0xb0a397,east+.12-i*.4,.064+.115*i,z,3.34,.135,7.88)
- add(round,blue,east+.3,6.46,z,2.71,.38,4.2)
- for(const s of [-1,1])add(round,blue,east+1.24,3.26,z+s*2.67,.293,6.52,.293)
- box(white,east+2.88,6.72,z,.23,.66,7.31)
- label(east+3.01,6.77,z,6.91,.504,'রুয়েট   •   RAJSHAHI','#8f2941',PI/2)
- box(0xb0a397,-2.81,.013,z,8.1,.049,6.57)
- // Low wall with thin pale pickets, and paired lattice gates left open.
- for(let i=0;i<14;i++){
-  const a=-371.95-i*2.68
-  if(Math.abs(a-z)<4)continue
-  const low=a>z?.81:.41
-  box(0xb5b3ab,1.65,low/2,a,.31,low,2.68)
-  block(1.65,a,.36,2.68,1.53)
-  for(let j=0;j<9;j++){
-   const b=a-1.34+j*.298
-   rod(0xede7d7,[1.65,low,b],[1.65,1.48,b],.021)
-   rod(0xede7d7,[1.65,1.48,b],[1.65,1.62,b+.149],.017)
-   rod(0xede7d7,[1.65,1.62,b+.149],[1.65,1.48,b+.298],.017)
-  }
-  for(const y of [low+.17,1.35])box(white,1.65,y,a,.052,.043,2.68)
- }
- for(const s of [-1,1]){
-  const a=z+4*s
-  box(0xae4931,1.65,.946,a,.62,1.89,.57)
-  box(white,1.65,1.94,a,.69,.14,.67)
-  block(.06,a,3.7,.58,1.92)
-  for(let j=0;j<14;j++)box(0x969999,1.32-j*.243,.86,a,.04,1.5,.04)
-  for(let y of [.12,.37,1.34,1.59]){
-   box(0x969999,-.26,y,a,3.24,.045,.054)
-   if(y===.37||y===1.59)for(let j=0;j<13;j++){
-    const u=1.32-j*.243
-    for(let k=0;k<2;k++)rod(0x969999,[u,y-k*.25,a],[u-.243,y-(1-k)*.25,a],.018)
-   }
-  }
- }
- for(let i=0;i<4;i++){
-  const b=-372.51-i*.48
-  box(0x285f9e,1.23,1.31,b,.12,2.28,.5)
-  for(let k=0;k<6;k++)box(0x315d8d,1.31,1.31,b-.2+k*.08,.07,2.27,.024)
- }
- box(0xae4931,-5,.65,-365.12,13.12,1.33,.29)
- notices(kit,3.32,-371.92,PI/2)
- box(0xb0a397,4.08,-.009,-381.62,4.97,.057,8.2)
- rickshaw(kit,4.32,-380.13,PI-.1,0x225452)
- rickshaw(kit,4.52,-383.29,PI-.05,0x128151)
- motorcycle(kit,-.12,-379.95,1.7,0x92232d)
- motorcycle(kit,-.17,-381.14,1.84,0x2e3033)
-}
 export function roadside(kit){
  directions(kit,10.4,-52.67,[['Central Library',-1],['Auditorium',0],['Cafeteria',0]])
  notices(kit,14.11,-52.31)
- for(const [x,z,a] of [[5.9,-171.88,-.49],[-5.11,-171,.8],[-4.46,-217,1.02],[5.5,-207,-.83],[8.24,-26,-.62],[hallX(4.29),-395,1.19]]){
+ for(const [x,z,a] of [[5.9,-171.88,-.49],[-5.11,-171,.8],[-4.46,-217,1.02],[5.5,-207,-.83],[8.24,-26,-.62]]){
   kit.box(0x534a45,x,1.38,z,.069,2.74,.072)
   kit.box(0x453473,x,2.24,z,.831,.831,.072,0,a,.785)
   kit.label(x+.044*sin(a),2.26,z+.044*cos(a),.63,.186,'RUET','#fcf3e6',a)

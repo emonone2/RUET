@@ -4,12 +4,13 @@ import {archKit,archX,archZ} from './arch-site.js'
 import {busGarage} from './west-approach.js'
 import {gateTower} from './gate-tower.js'
 import {charuAdda} from './charu-adda.js'
-import {hallOffset,hallKit} from './hall-district.js'
+import {hallOffset,hallX,hallKit} from './hall-district.js'
+import {hallNorth} from './hall-north.js'
 import {surveyBuildings} from './survey-buildings.js'
 import {academicBlock} from './cme.js'
 import {cafeteria} from './cafeteria.js'
 import {hallRoad,roadsideBuilding} from './hall-road.js'
-import {blueWing,library} from './walk-landmarks.js'
+import {library} from './walk-landmarks.js'
 import {metrology} from './construction.js'
 import {electrical,eastBuilding} from './electrical.js'
 import {cse} from './cse.js'
@@ -27,7 +28,7 @@ export function architecture(kit,bus){
  // A wing can be part of an open quadrangle, or a complete block.
  function wing(x,z,w,d,n,type,base=0){
   const h=n*3.38,brickwork=['studio','brick'].includes(type)
-  const wall=brickwork?brick:type==='lab'?sky:type==='sand'?0xd9cbb4:cream
+  const wall=brickwork?brick:type==='lab'||type==='hall'?sky:type==='sand'?0xd9cbb4:cream
   const isTall=['tower','sand'].includes(type)
   const band=white
   const depth=brickwork?1.13:.52
@@ -118,7 +119,8 @@ export function architecture(kit,bus){
  for(const [name,x,z,w,d,n,type] of buildings){
   if(type==="institute"){institute(kit,strip,x,z,w,d,n);continue}
   if(type==="fitting"){fitting(kit,strip,x,z,w,d);continue}
-  if(type==='adda')continue
+  // Charu Adda and the buildings along Hall Road have their own modules.
+  if(type==='adda'||type==='road')continue
   if(type==='westTower'){gateTower(kit,strip,x,z,w,d,n);continue}
   if(type==='busGarage'){busGarage(kit,bus,x,z,w,d);continue}
   if(type==='architecture5'){
@@ -129,7 +131,6 @@ export function architecture(kit,bus){
   if(custom){custom(x,z,w,d,n);continue}
   if(['shops','tin','food','sports'].includes(type)){roadsideBuilding(district,x-hallOffset,z,w,d,type);continue}
   if(type==='cme'){academicBlock(kit,strip,n);continue}
-  if(type==='field'){blueWing(district,x-hallOffset,z,w,d,n);continue}
   if(type==='eee'){electrical(kit,x,z,w,d,n,strip);continue}
   if(type==='eastBlock'){eastBuilding(kit,x,z,w,d,n,strip);continue}
   if(type==='cse'){cse(kit,x,z,w,d,strip);continue}
@@ -183,7 +184,7 @@ export function architecture(kit,bus){
    add(round,white,x,3.52,z+d/2+2,6,.35,3.32)
    add(round,trim,x,3.79,z+d/2+2,6,.25,3.32)
    box(0x843831,x,3.57,z+d/2+5.22,5.31,.74,.24)
-   label(x,3.57,z+d/2+5.36,5.18,.48,'RESIDENTIAL HALL','white')
+   label(x,3.57,z+d/2+5.36,5.18,.48,'শহীদ আব্দুল হামিদ হল','white')
    porch(x,z+d/2,'',9)
    continue
   }
@@ -214,4 +215,5 @@ export function architecture(kit,bus){
  cafeteria(kit)
  library(kit)
  charuAdda(kit,strip)
+ hallNorth(district,(c,x,...rest)=>strip(c,hallX(x),...rest))
 }

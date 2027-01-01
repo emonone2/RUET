@@ -112,7 +112,10 @@ export function* campus(scene,lite,early){
  mainGate(kit);yield
  // The former hedge drew 500 numbers here. Everything planted later counts on it.
  for(let i=0;i<500;i++)rand()
- architecture(kit,bus);yield
+ architecture(kit,bus)
+ // The blocks replaced on Hall Road drew more numbers. Everything planted
+ // later counts on the state they left.
+ kit.reseed(1217694641);yield
  streetscape(kit);yield
  labRoad(kit)
  towerRoad(kit);yield
@@ -234,7 +237,7 @@ export function* campus(scene,lite,early){
      rod(0x464746,[x+side*11,8.14,v],[x+side*22,8.5,v],.021)
     }
  }
- for(let [x,z,name] of [[-5,-125,'← POND'],[5,-213,'↑ LIBRARY'],[hallX(14.87),-323,'FIELD →']]){
+ for(let [x,z,name] of [[-5,-125,'← POND'],[5,-213,'↑ LIBRARY']]){
    for(let a of [-1,1])rod(metal,[x+a,0,z],[x+a,2,z],.056)
    box(0x16688b,x,1.65,z,3.5,1.13,.15)
    label(x,1.65,z+.082,3.2,.38,name,'white')

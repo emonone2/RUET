@@ -1,5 +1,6 @@
 import {hallX} from './hall-district.js'
 import {addaSeats} from './charu-adda.js'
+import {hallSeats} from './hall-north.js'
 import * as T from 'three'
 const {sin,cos,PI,hypot}=Math
 const hair=0x251e22,shoe=0x21222a,denim=0x324055,strap=0x282830
@@ -21,8 +22,8 @@ const paths=[
  [-1.85,-117,-1.85,-178,[0x232b38,0x324958,0x523f46,0x2c3b4d]],
  [3.09,-125,3.09,-183,[0x152746,0x302936,0x433644]],
  [-2.79,-113,-2.79,-184,[0x2367aa],true],
- [hallX(7.42),-356,hallX(7.42),-423,[0x243752,0x5a3d58,0x1c1932,0x364238]],
- [hallX(12.3),-358,hallX(12.3),-403,[0x7f3741,0x16394f,0xc08c53]],
+ [hallX(7.42),-356,hallX(7.42),-470,[0x243752,0x5a3d58,0x1c1932,0x364238]],
+ [hallX(13.4),-358,hallX(13.4),-440,[0x7f3741,0x16394f,0xc08c53]],
  [-1.75,-181,-1.75,-254,[0x252331,0x344560,0x222633,0x403450]],
  [2.83,-181,2.83,-250,[0x327bbb,0x433151]],
  [.91,-196,.91,-250,[0x263743],true],
@@ -272,7 +273,7 @@ export function campusLife({scene,texture}){
    }
   }
   // Students at the tables of Charu Adda. They only breathe and look about.
-  for(const [i,[x,y,z,a,coat]] of addaSeats.entries()){
+  for(const [i,[x,y,z,a,coat]] of [...addaSeats,...hallSeats].entries()){
    const gap=hypot(cam.x-x,cam.y-y,cam.z-z)
    if(gap<1.2||gap>45)continue
    pose.position.set(x,y,z);pose.rotation.y=a+.16*sin(time*.31+i*2.1);pose.scale.setScalar(1);pose.updateMatrix()

@@ -47,7 +47,7 @@ export function area(p,yaw=0){
  if(p.x>8.6&&p.x<18&&Math.abs(p.z-court.z)<4.44)return court.name
  if(p.z>-5&&Math.abs(p.x)<23)return 'MAIN GATE'
  if(p.z>-45&&Math.abs(p.x)<10)return 'CENTRAL AVENUE'
- if(p.z<=-249&&p.z>=-432&&Math.abs(p.x-hallX(9+5*Math.max(0,Math.min(1,(p.z+299)/16))))<4.5)return 'HALL ROAD'
+ if(p.z<=-249&&p.z>=-516&&Math.abs(p.x-hallX(9+5*Math.max(0,Math.min(1,(p.z+299)/16))))<4.5)return 'HALL ROAD'
  if(p.x>=archX(-70)&&p.x<=archX(-39)&&p.z>=archZ(-91)&&p.z<=archZ(-61))return 'ARCHITECTURE'
  if(p.x>=archX(-62)&&p.x<archX(-47)&&p.z>=archZ(-107)&&p.z<archZ(-91))return 'ARCHITECTURE COURT'
  if(p.x>=-26&&p.x<=7&&p.z<=-249&&p.z>=-269)return 'CENTRAL LIBRARY'
@@ -274,7 +274,7 @@ export function directory(visit,follow){
   const match=landmarks.find(a=>a[0]===name)
   const offsets={0:[-3,4],1:[-50,17],2:[38,-9],4:[-15,-24],5:[0,-80],6:[academicTower.x,academicTower.z],16:[61,-239],18:hallPoint(-44,-373),21:[60,-79],23:[39,-83],22:[89,-75],24:[0,-56],25:[1,-147],26:[15,-31],27:[-24,-261],28:hallPoint(9,-275),29:hallPoint(0,-389),30:[0,-173],31:[-36,-11],
    32:hallPoint(10,-252),33:hallPoint(7,-302),34:[0,-122],35:[48,-56],36:hallPoint(-9,-341),37:hallPoint(-45,-324),
-   38:hallPoint(28,-281),39:hallPoint(32,-315),50:[-91,16],51:[16,-5],54:hallPoint(-20,-383),55:[67,-300],56:[48,-262],57:[30,-207],59:archPoint(-39,-99),
+   38:hallPoint(28,-281),39:hallPoint(32,-315),50:[-91,16],51:[16,-5],54:hallPoint(-17,-440),58:hallPoint(9,-323.5),79:hallPoint(-23,-361),81:hallPoint(-16,-290),55:[67,-300],56:[48,-262],57:[30,-207],59:archPoint(-39,-99),
    14:[69,-140],60:[58,-115],61:[91,-146],46:[82,-174],47:[92,-205],62:[67,-202],63:[50,-219],66:gateTurn,67:[-39,-132],68:[-76,-245],69:archPoint(-77,-94),70:archPoint(-34,-62),71:[20,-68],72:[-21,-86],77:[-62,-122]}
   const [u,v]=offsets[i]||(match?match.slice(1,3):[x,z])
   const btn=document.createElement('button'),pin=document.createElement('button')

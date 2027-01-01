@@ -3,7 +3,7 @@
 export const hallOffset=-43-14
 export const hallX=x=>x+hallOffset
 export const hallPoint=(x,z)=>[hallX(x),z]
-export const boundary={academic:-82,residential:hallX(-82),turn:-246}
+export const boundary={academic:-82,residential:hallX(-82),turn:-246,north:-519}
 export const westEdge=z=>z<boundary.turn?boundary.residential:boundary.academic
 
 // Model roadside details in the local frame of the walks. Translate positions

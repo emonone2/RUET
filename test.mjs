@@ -15,7 +15,7 @@ assert.ok(!buildings.some(([,x,z,w,d])=>Math.abs(x+43)<w/2&&Math.abs(z+282)<d/2)
 const siteX=name=>landmarks.find(([n])=>n===name)[1]
 assert.equal(siteX('CENTRAL LIBRARY'),-7)
 assert.ok(-43<siteX("CHARU ADDA")&&siteX("CHARU ADDA")<siteX('CENTRAL LIBRARY'))
-for(const name of ['STUDENT SHOPS','TINSHED HALL','TINSHED ANNEX','SHAHID ABDUL HAMID HALL','ZIA HALL'])
+for(const name of ['WELDING SHOP','SHER-E-BANGLA HALL','SHAHIDUL ISLAM HALL','TINSHED HALL','TINSHED ANNEX','SHAHID ABDUL HAMID HALL','ZIA HALL'])
  assert.ok(siteX(name)<-48,name+' should be west of Hall Road')
 const [left,top,width,height]=atlasBounds
 for(const [name,x,z,w,d] of buildings)
@@ -148,7 +148,7 @@ try{
   check(get().lens<1.01,'menu zoom reset')
   }
   click('openMap')
-  check(get().state==='map'&&el('stops').children.length===79,'campus directory')
+  check(get().state==='map'&&el('stops').children.length===82,'campus directory')
   const pins=[...el('plot').querySelectorAll('button:not(#zoomRoad)')].map(btn=>btn.getBoundingClientRect())
   check(pins.length===el('stops').children.length,'one pin per stop')
   for(const [i,pin] of pins.entries()){
@@ -207,7 +207,7 @@ try{
    }
   }
   click('compareTab')
-  check(!el('measurePanel').hidden&&el('siteA').options.length===51&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
+  check(!el('measurePanel').hidden&&el('siteA').options.length===50&&el('bearing').textContent.startsWith('পশ্চিম'),'CME to pond')
   click('reverse')
   check(el('bearing').textContent.startsWith('পূর্ব')&&el('siteB').value==='CME','reverse comparison')
   el('siteA').value='CME';el('siteA').dispatchEvent(new Event('change'))
@@ -577,7 +577,7 @@ try{
   for(let x=-43;x<=0;x+=.5)check(canWalk(x,-122),'pond south road '+x)
   check(flyAt(-20,17,-215)&&!flyAt(-20,17,-241),'water tank moved to library road')
   check(canWalk(-16.55,-215)&&!canWalk(-16.55,-241),'water tower supports moved')
-  check(flyAt(-101,9,-409)&&!flyAt(-94,15,-281)&&flyAt(-94,18,-281),'only five floors at new hall site')
+  check(!flyAt(-101,9,-409)&&flyAt(-80,9,-415)&&!flyAt(-94,15,-281)&&flyAt(-94,18,-281),'only five floors at new hall site')
   check(!flyAt(-60,6,-210)&&flyAt(-60,10,-210),'URP two-storey profile')
   for(let z=-253;z>=-271.5;z-=.25)check(canWalk(-94,z),'Zia entry '+z)
   for(let z=-139;z>=-253;z-=.25)for(const dx of [-.77,0,.77])
@@ -874,7 +874,7 @@ try{
   hold(true);for(let i=0;i<20;i++){go(-20,20);get().step(.04)}check(pace()<6,'firing slows to a walk');hold(false)
   for(let i=0;i<520;i++){go(-20,20);get().step(.04)}check(get().stamina<.6,'breath runs out')
   key('KeyW',false);key('ShiftLeft',false);go(-20,20);get().step(.04);check(pace()>1,'momentum');wait(60);check(pace()===0,'comes to rest')
-  return 'player fell after '+window.fellAfter+' s; West Hall Road, food court, campus map, gate tower and three-bus garage, 30 walking routes, 30660 source timestamps across 59 parts, 79 viewpoints, relocated Heat Engine Lab, lab gardens and planted pond banks, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 51-site distances, ten-storey East Block and both CME groves, unified ME, west administration return and pondside tower, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
+  return 'player fell after '+window.fellAfter+' s; West Hall Road, food court, campus map, gate tower and three-bus garage, 30 walking routes, 30660 source timestamps across 59 parts, 82 viewpoints, relocated Heat Engine Lab, lab gardens and planted pond banks, Academic Building 5 and its courtyard, Zia Hall, URP and relocated water tower, east-facing CE Lab gate and Civil link, 50-site distances, ten-storey East Block and both CME groves, unified ME, west administration return and pondside tower, twin EEE gates, CME courtyard, gallery and reflective pond, Low CG Chottor benches and paths, 20224 guided walk frames, timed traffic, CSE walk, tour activity, parking, construction frontage, routes, memorial steps, cafeteria steps and bank staircase, moving shuttle, leaf animation, controls, free flight, jump, pause, shooting, reload, loss, restart and all 3 waves passed.'
  },{times,filmPTS,trees:[...labTrees,...bankTrees,...cmeTrees,...soilTrees,...lawnTrees,...officeTrees,...garageTrees],lawnTrees,officeTrees,
   field:Array.from({length:30},(_,i)=>-333-i*3).map(z=>[z,centralField.west+2,fieldEast(z)-2]),shop:fittingShop,sports:sportsCentre,tong:adda,drive:adminDrive,fences:[towerFence,eastFence,westFence]}))
  if(errors.length)throw errors[0]

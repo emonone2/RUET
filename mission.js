@@ -190,6 +190,10 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
     const k=cell(o.x,o.z)
     if((o.lost>1.4||o.rush&&o.clear>0)&&(!o.keep||d<11)&&k>=0&&toPlayer[k]>1&&toPlayer[k]<(o.rush?260:75)){
      follow(o,k,toPlayer,o.rush?3.9:3.1,dt);face=o.want?o.heading:face
+    }else if(o.lost>2&&!o.keep&&k>=0&&toPlayer[k]<=1){
+     // Next to the player but behind a post, or off the walkable cells: step round.
+     if(!o.side||(o.side[2]-=dt)<0){const a=random()*6.28,x=o.x+cos(a)*2.2,z=o.z+sin(a)*2.2;o.side=open(x,z)?[x,z,1.2]:null}
+     if(o.side){walk(o,o.side[0],o.side[1],2.4,dt);face=o.want?o.heading:face}
     }else if(o.last)face=atan2(o.last[0]-o.x,o.last[1]-o.z)
    }
   }

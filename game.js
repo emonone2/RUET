@@ -537,7 +537,7 @@ function moveStick(e){
 hold('stick',(v,e)=>{if(v)moveStick(e);else{stick=[0,0];$('stick').firstChild.style.transform=''}})
 $('stick').onpointermove=e=>{if($('stick').hasPointerCapture(e.pointerId))moveStick(e)}
 function free(v,r=.38,fly=false){
- if(fly?(v.x>113||v.x<boundary.residential-13||v.z>82||v.z< -477):(v.x>98||v.x<westEdge(v.z)+1&&!inGroveCourt(v.x,v.z)&&!inSouthGrove(v.x,v.z)&&!inYard(v.x,v.z)&&!inPark(v.x,v.z)&&!onWestRoad(v.x,v.z)||v.z>28||v.z< -459))return false
+ if(fly?(v.x>113||v.x<boundary.residential-13||v.z>82||v.z<boundary.north-17):(v.x>98||v.x<westEdge(v.z)+1&&!inGroveCourt(v.x,v.z)&&!inSouthGrove(v.x,v.z)&&!inYard(v.x,v.z)&&!inPark(v.x,v.z)&&!onWestRoad(v.x,v.z)||v.z>28||v.z<boundary.north+1))return false
  if(!fly&&(((v.x-pond.x)/pond.rx)**2+((v.z-pond.z)/pond.rz)**2<1||v.x**2/41+(v.z-1.45)**2/14<1))return false
  return !(fly?world.solid:world.blockers).some(b=>b.min.x-r<v.x&&b.max.x+r>v.x&&b.min.z-r<v.z&&b.max.z+r>v.z&&(!fly||v.y+r>b.min.y&&v.y-r<b.max.y))
 }

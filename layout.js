@@ -134,7 +134,7 @@ export const labSheds=[
  [28.3,-262.51,23,6.85,3.7,true]
 ]
 // Map rectangle in world coordinates, including the west hall district.
-export const atlasBounds=[-150,-486,280,530]
+export const atlasBounds=[-150,-546,280,590]
 // Gate drive runs between the raised terrace and the admin passage. It
 // turns north along the existing west avenue, opposite Architecture.
 export const gateTurn=[-43,-33.6]
@@ -211,8 +211,8 @@ function swap(before,after){
 }
 function hallLane(w,...points){route(w,...points.map(([x,z])=>hallPoint(x,z)))}
 route(2.6,[-24.2,-253],[-24.2,-287],[-23,-296],[-23,-305])
-hallLane(7,[14,-253],[14,-283],[9,-299],[9,-432])
-hallLane(4,[-28,-305],[9,-305],[42,-305])
+swap(()=>hallLane(7,[14,-253],[14,-283],[9,-299],[9,-432]),()=>hallLane(7,[14,-253],[14,-283],[9,-299],[9,-516]))
+swap(()=>hallLane(4,[-28,-305],[9,-305],[42,-305]),()=>hallLane(4,[9,-305],[42,-305]))
 // The sports centre now stands across this short spur.
 swap(()=>hallLane(4,[42,-305],[42,-311]),()=>{})
 hallLane(3,[-28,-305],[-28,-315])
@@ -234,7 +234,12 @@ swap(()=>{
 })
 route(4,[11,-253],[11,-305])
 route(2.5,[27,-253],[27,-259])
-route(5,hallPoint(-76,-427),[84,-427])
+// North of the field the cross road leaves Hall Road at the fork with the palms.
+swap(()=>route(5,hallPoint(-76,-427),[84,-427]),()=>{
+ route(5,hallPoint(9,-452),[84,-452])
+ route(5,[84,-440],[84,-452])
+ route(4,hallPoint(9,-368),hallPoint(-19,-368))
+})
 // The blue roof, shutters and guest-house approach form a single group
 // southeast of the field in the drone view and the 11–16 min walking tour.
 route(5,[61,-253],[61,-302],[84,-353],[84,-440])
@@ -325,10 +330,10 @@ swap(()=>{},()=>{
 })
 // Central field: open grass from the hall road fence to the east road, whose
 // slanting stretch cuts off the south-east corner.
-export const centralField={west:-41.5,south:-331,north:-423.5,east:80}
+export const centralField={west:-36.5,south:-331,north:-446.5,east:80}
 export const fieldEast=z=>z>-353?57+(-302-z)*23/51:centralField.east
 export const inCentralField=(x,z,m=0)=>x>centralField.west-m&&x<fieldEast(z)+m&&z<centralField.south+m&&z>centralField.north-m
-export const sportsCentre={x:-18.28,z:-316,w:42.44,d:9,door:-31}
+export const sportsCentre={x:-18.28,z:-320,w:42.44,d:8,door:-31}
 export const fittingShop={x:28,z:-316,w:20,d:15}
 // [name, x, z, width, depth, storeys, exterior family]
 export const buildings=[
@@ -351,27 +356,28 @@ export const buildings=[
  ['ACADEMIC TOWER',academicTower.x,academicTower.z,academicTower.w,academicTower.d,academicTower.floors,'tower'],
  ['GUEST HOUSE',88,-300,18,13,4,'guest'],
  ['PHYSICAL EDUCATION',sportsCentre.x,sportsCentre.z,sportsCentre.w,sportsCentre.d,1,'sports'],
- ['BLUE WING',hallX(-13),-388,13,30,4,'field'],
  ['SERVICE BLOCK',50.5,-264,18,11,2,'service'],
  ['TRANSPORT',80.5,-269,33,17,2,'garage'],
- ['RESIDENCE',hallX(-42),-373,40,18,4,'hall'],
+ ['SHAHIDUL ISLAM HALL',hallX(-42),-370,40,18,4,'road'],
  ['ZIA HALL',ziaHall.x,ziaHall.z,ziaHall.w,ziaHall.d,5,'zia'],
- ['RESIDENCE',hallX(-2),-450,39,18,7,'tower'],
- ['RESIDENCE',hallX(-46),-450,33,17,8,'sand'],
+ ['SHER-E-BANGLA HALL',hallX(-16.5),-446,31,13,5,'road'],
+ ['SHER-E-BANGLA WEST WING',hallX(-44),-413,12,46,5,'road'],
  ['INSTITUTE BUILDING',39.5,-285,36,26,9,'institute'],
  ['FITTING SHOP',fittingShop.x,fittingShop.z,fittingShop.w,fittingShop.d,1,'fitting'],
- ['RESIDENCE',hallX(65),-446,29,16,5,'hall'],
+ ['RUET CANTEEN',hallX(33),-502,36,8,1,'road'],
  ['SHAHID ABDUL HAMID HALL',hallX(-48),-325,34,27,4,'hall'],
  ['TINSHED HALL',hallX(-12),-330,20,12,1,'tin'],
  ['TINSHED ANNEX',hallX(-12),-348,20,8,1,'tin'],
  ['CHARU ADDA',-30.85,-289.4,12.5,21.6,1,'adda'],
- ['STUDENT SHOPS',hallX(-2.1),-296,12,6,1,'shops'],
+ ['WELDING SHOP',hallX(-3.9),-291,8.6,19,1,'road'],
  ['EAST TOWER',71.5,-300,10.6,13,10,'eastTower'],
  ['GATE TOWER',towerSite.x,towerSite.z,towerSite.w,towerSite.d,10,'westTower'],
  ['BUS GARAGE',garage.x,garage.z,garage.w,garage.d,1,'busGarage'],
  // This street side continues behind the existing Civil garden.
  ['CIVIL EAST',-69.62,-144.25,6.76,41.5,4,'civilEast']
 ]
+// Blocks that stood by Hall Road before. The planting still counts on them.
+export const formerBlocks=[[,hallX(-13),-388,13,30],[,hallX(-42),-373,40,18],[,hallX(-2),-450,39,18],[,hallX(-46),-450,33,17],[,hallX(65),-446,29,16],[,hallX(-2.1),-296,12,6]]
 export const landmarks=[
  ['ENGINEERING OFFICE',-64,-51],['MAIN GATE',0,1],['SHAHEED MINAR',36,-9],['AUDITORIUM',72,-51],
  ['CAFETERIA',82,-21],['POND',pond.x,pond.z],['WATER TOWER',waterTower.x,waterTower.z],
@@ -399,7 +405,7 @@ const shots=[
  ['CENTRAL LIBRARY',-12,3,-250,-7,8,-282,58],
  ['NORTH CAMPUS',-22,65,-234,-23,3,-363,59],
  ['SPORTS FIELD',hallX(44),4,-358,hallX(43),4,-418,62],
- ['RESIDENTIAL HALLS',hallX(-34),6,-351,hallX(-45),6,-374,63],
+ ['RESIDENTIAL HALLS',hallX(20),34,-372,hallX(-30),6,-425,66],
  ['TRANSPORT',62.8,2,-251,79,3,-266,65],
  ['CAFETERIA',53.1,1.82,-21.5,73.5,4.24,-21.5,55,55],
  ['CSE WALK',60.1,1.72,-81.95,90,4.79,-82.96,58,58],
@@ -435,11 +441,11 @@ const shots=[
  [court.name,8.75,1.68,-7.34,court.x,1.01,court.z,59,59],
  [cme.name,-.37,1.735,-154,16,2.86,-157.23,60,60],
  ['ZIA HALL',-73,2.13,-253,-98,7.2,-273,61,61],
- ['BLUE WING',hallX(10.36),1.87,-389.45,hallX(-7),5.7,-388,65,65],
+ ['SHER-E-BANGLA HALL',hallX(1.5),1.8,-398.2,hallX(-30),7.5,-436,70,70],
  ['EAST TOWER',81,2.05,-279,72,13.7,-299,83,83],
  ['SERVICE BLOCK',53.91,1.85,-241,50.5,4.44,-260,60,60],
  ['LAB OVERVIEW',13,78,-161.06,26.67,0,-180.73,69,69],
- ['FIELD GATE',hallX(6.3),1.79,-326.25,hallX(15.32),1.9,-326,58],
+ ['FIELD GATE',hallX(5.6),1.79,-322,hallX(15.32),2.2,-326,64],
  ['CIVIL GALLERY',archX(-53.6),1.71,archZ(-103.3),archX(-66),3.87,archZ(-108),68,68],
  ['CSE TO EEE',58.3,1.735,-70.21,35,3.05,-71.48,59,59],
  ['EEE COURTYARD',68.7,1.74,-150.04,90,5.36,-146.7,56,56],
@@ -459,7 +465,10 @@ const shots=[
  ['INSTITUTE BUILDING',26.1,2,-251,35,10,-278,64,62],
  ['FITTING SHOP',6,1.74,-317,18,3.52,-316.45,63,60],
  ['CIVIL EAST',-85,1.74,-129,-73,7.8,-139,67,67],
- ['BECM',-48.8,1.72,-215.75,-54.2,3.59,-222,64,64]
+ ['BECM',-48.8,1.72,-215.75,-54.2,3.59,-222,64,64],
+ ['SHAHIDUL ISLAM HALL',hallX(5.5),1.8,-368,hallX(-20),4,-368,62,62],
+ ['RUET CANTEEN',hallX(17.5),1.8,-469,hallX(34),2.6,-500,68,68],
+ ['WELDING SHOP',hallX(7),1.8,-281.5,hallX(-1),2.9,-286.5,64,64]
 ]
 export const views=shots.map(([name,x,y,z,u,v,w,f,tourFov=69])=>
  [name,x,y,z,Math.atan2(x-u,z-w),Math.atan2(v-y,Math.hypot(x-u,z-w)),f,tourFov])

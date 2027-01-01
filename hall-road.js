@@ -77,37 +77,57 @@ export function roadsideBuilding(kit,x,z,w,d,type){
   return
  }
  if(type==='sports'){
-  // One long building. The entrance keeps its place opposite the path.
-  const door=hallDoor,last=10
-  add(finish.render,0xb3c7cc,x,1.96,z,w,3.93,d)
-  block(x,z,w,d,3.93)
-  box(0x85746b,x,4.02,z,w+.61,.2,d+.82)
-  for(let j=-2;j<=last;j++){
-   const a=door+3.18*j
-   box(j?0x284550:ink,a,j?1.86:1.47,-311.42,2.22,j?1.58:2.94,.21)
-   box(ivory,a+1.37,1.98,-311.25,.31,4,.58)
-   for(let k=-4;k<=4;k++)box(iron,a+k*.241,j?1.86:1.47,-311.28,.035,j?1.58:2.94,.04)
+  // One long building behind a garden. The passage faces the gate.
+  const door=hallDoor,front=z+d/2,x0=x-w/2,x1=x+w/2,gate=-308
+  add(finish.render,0xc3cfd4,x,1.8,z,w,3.6,d)
+  block(x,z,w,d,3.6)
+  box(0x4c4a48,x,3.72,z+.3,w+1.2,.2,d+1.7);box(0xd9dcd8,x,3.52,z+.3,w+1,.2,d+1.5)
+  for(let a=x0+.2;a<x1;a+=1.52){
+   if(Math.abs(a-door)<1.7)continue
+   box(0xe4e9ea,a,1.8,front+.42,.13,3.5,.8)
   }
-  for(let i=-2;i<=last;i++)if(i)box(0xa9503c,door+3.18*i,2.72,-311.11,2.37,.125,.79)
-  box(0x975b4a,door,3.05,-310.69,5.05,.19,1.9)
-  box(0x2e5892,door,3.63,-311,4.93,.96,.15)
-  label(door,3.74,-310.91,4.54,.44,'শারীরিক শিক্ষা কেন্দ্র','white')
-  label(door,3.39,-310.91,4.47,.26,'PHYSICAL EDUCATION','white')
-  for(let j=-1;j<=1;j++)for(const s of [-1,1])box(0x284550,x+s*(w/2+.05),1.83,z+j*2.54,.12,1.61,1.83)
-  for(const a of [door-5.52,...[0,1,2,3].map(k=>door+5.52+7.08*k)]){
-   box(0xae4931,a,.27,-309.86,7.08,.52,.33)
-   for(let j=-3;j<=3;j++)box(0xae4931,a+j*1.16,.64,-309.86,.21,1.29,.26)
-   for(let j=0;j<39;j++)box(iron,a-3.42+j*.18,1,-309.86,.03,.97,.031)
-   box(iron,a,1.32,-309.86,7.12,.048,.05)
-   block(a,-309.86,7.1,.3,1.41)
+  for(let a=x0+1.72,i=0;a<x1-.8;a+=3.04,i++){
+   if(Math.abs(a-door)<2.2)continue
+   box(0x33454f,a,2.1,front+.04,1.9,1.5,.1);box(0x9a6b4a,a,2.94,front+.08,2,.1,.14)
+   for(let k=-3;k<=3;k++)box(ivory,a+k*.27,2.1,front+.1,.028,1.5,.03)
+   if(i%4===1){box(0xe5e6e0,a+.4,4.1,z+1,.95,.62,.45);box(0x3b4145,a+.4,4.1,z+1.24,.7,.48,.03)}
   }
+  for(let i=0;i<=5;i++)box(0xe4e9ea,x0-.35,1.8,z-d/2+.1+i*(d-.2)/5,.7,3.5,.13)
+  for(let i=0;i<5;i++){const v=z-d/2+.9+i*1.56;box(0x33454f,x0-.04,2.1,v,.1,1.5,1.2);for(let k=-2;k<=2;k++)box(ivory,x0-.1,2.1,v+k*.24,.03,1.5,.028)}
+  box(0x1b2327,door,1.4,front+.06,2.6,2.8,.12);box(0x3c6f8c,door-.95,1.3,front+.16,.6,2.5,.06)
+  box(0x2e62a5,door,3.62,front+1.3,5.4,1,.16)
+  label(door,3.78,front+1.4,5,.46,'শারীরিক শিক্ষা কেন্দ্র','white')
+  label(door,3.36,front+1.4,4.9,.28,'PHYSICAL EDUCATION CENTRE','white')
+  add(finish.render,0xc9c3b6,door,.02,(front-303)/2,3.2,.09,-303-front)
+  // Low brick wall, piers with green caps, spikes and two open iron leaves.
+  const fence=(u,v,l,turn)=>{
+   const put=(c,t,y,w,h,k)=>turn?box(c,u,y,v+t,k,h,w):box(c,u+t,y,v,w,h,k)
+   put(0x84402f,0,.36,l,.72,.26);put(0x8b8378,0,.74,l,.06,.32)
+   for(const y of [.95,1.45])put(0xb9bab2,0,y,l,.045,.04)
+   for(let j=0;j<l/.2-1;j++)put(0xb9bab2,-l/2+.2+j*.2,1.2,.03,.9,.03)
+   turn?block(u,v,.3,l,1.6):block(u,v,l,.3,1.6)
+  }
+  const pier=(u,v,tall=0)=>{
+   box(0x84402f,u,.85+tall/2,v,.44,1.7+tall,.44);block(u,v,.46,.46,1.9+tall)
+   add(cyl,0x3f7f63,u,1.82+tall,v,.36,.1,.36);add(kit.stone,0x3f7f63,u,1.95+tall,v,.26,.17,.26)
+  }
+  for(let u=17.2;u<door-2.3;u+=3.2){const l=Math.min(3.2,door-2.25-u);fence(u+l/2,gate,l);pier(u,gate)}
+  for(let u=door+2.25;u<60;u+=3.5){fence(u+1.75,gate,3.5);pier(u+3.5,gate)}
+  for(let v=gate-4;v>front-1;v-=4){fence(17.2,v+2,4,true);pier(17.2,v)}
+  for(const s of [-1,1]){
+   pier(door+s*2.25,gate,.45)
+   for(let i=0;i<9;i++)rod(ink,[door+s*(2.05-i*.02),.1,gate-.3-i*.21],[door+s*(2.05-i*.02),1.85,gate-.3-i*.21],.016)
+   for(const y of [.14,.95,1.82])box(ink,door+s*1.98,y,gate-1.15,.05,.05,1.8)
+   block(door+s*1.98,gate-1.15,.1,1.8,1.85)
+  }
+  notices(kit,door-5.2,gate+.75,0)
   return
  }
- const shops=type==='shops',c=shops?0x768585:0xaaccce
+ const shops=type==='shops',c=shops?0x768585:0xa3cdd3
  add(finish.render,c,x,1.61,z,w,3.23,d)
  block(x,z,w,d,3.23)
  box(shops?0x873329:0x526f73,x,.23,z,w+.11,.46,d+.13)
- tinRoof(kit,x,z,w+.92,d+.94,3.27,shops?0x9a463b:teal)
+ tinRoof(kit,x,z,w+.92,d+.94,3.27,shops?0x9a463b:0x83aab0)
  for(let s of [-1,1]){
   for(let i=0;i<Math.floor(w/2.5);i++){
    const a=x-w/2+1.45+2.45*i,b=z+s*(d/2+.06)
@@ -121,10 +141,40 @@ export function roadsideBuilding(kit,x,z,w,d,type){
    box(shops?0x4e5252:ink,a,1.48,b,.17,2.86,d*.245)
    for(let k=0;k<12;k++)box(iron,a+s*.12,.18+k*.229,b,.079,.036,d*.245)
   }
-  box(shops?0xac483c:teal,a+s*.24,2.8,z,.93,.42,d+.44)
+  box(shops?0xac483c:0x83aab0,a+s*.24,2.8,z,.93,.42,d+.44)
  }
 }
 
+// Brick walls and two slim posts under a bowed blue board with a clock.
+function hamidGate(kit,x,z){
+ const {box,block,rod,add,leaf,panel,finish}=kit
+ for(const s of [-1,1]){
+  const b=z+2.5*s,bays=s===-1?3:1
+  rod(ink,[x,0,b],[x,4.15,b],.06);block(x,b,.3,.3,4)
+  box(0xd8d5cb,x,.95,b+s*.2,.14,1.9,.16)
+  for(let j=0;j<=bays;j++){
+   const v=b+s*(.45+j*3)
+   box(0x7c3b2e,x-.05,.85,v,.46,1.7,.46);box(0x77726a,x-.05,1.74,v,.56,.1,.56);add(leaf,red,x-.05,1.93,v,.16,.16,.16);block(x-.05,v,.48,.48,1.8)
+   if(j===bays)continue
+   box(0x7c3b2e,x-.05,.45,v+s*1.5,.26,.9,3);box(0x77726a,x-.05,.93,v+s*1.5,.34,.07,3);block(x-.05,v+s*1.5,.34,3,1.6)
+   for(let k=1;k<12;k++)rod(iron,[x-.05,.95,v+s*k*.25],[x-.05,1.6,v+s*k*.25],.016)
+   box(iron,x-.05,1.52,v+s*1.5,.04,.04,3)
+  }
+  for(let i=0;i<9;i++)rod(ink,[x-.3-i*.22,.1,b],[x-.3-i*.22,1.75,b],.016)
+  for(const y of [.14,1,1.72])box(ink,x-1.2,y,b,1.9,.045,.045);block(x-1.2,b,1.9,.1,1.75)
+ }
+ // The board is bowed like the real one, so its lower edge rises in the middle.
+ for(const s of [-1,1])panel(x+s*.05,3.75,z,5.3,1.4,(c,w,h)=>{
+  c.fillStyle='#26357e';c.beginPath();c.moveTo(0,h*.16);c.quadraticCurveTo(w/2,-h*.08,w,h*.16);c.lineTo(w,h);c.quadraticCurveTo(w/2,h*.74,0,h);c.fill()
+  c.strokeStyle='#8fa2d8';c.lineWidth=4;c.stroke();c.fillStyle='#fff';c.textAlign='center'
+  const arc=(t,y,f,wide)=>{const words=t.split(' ');c.font=f;const m=words.map(q=>c.measureText(q+' ').width),all=m.reduce((a,b)=>a+b),k=Math.min(1,wide/all);let u=w/2-all*k/2;words.forEach((q,i)=>{const at=u+m[i]*k/2,e=(at-w/2)/(w/2);c.save();c.translate(at,y+h*.15*e*e);c.rotate(.11*e);c.fillText(q,0,0,m[i]*k);c.restore();u+=m[i]*k})}
+  arc('শহীদ আব্দুল হামিদ হল',h*.4,'bold '+h*.3+'px Bangla,UI',w*.9);arc('SHAHID ABDUL HAMID HALL',h*.66,'bold '+h*.18+'px UI',w*.86)
+ },s*east)
+ box(ink,x,4.62,z,.14,.44,1.45)
+ for(const s of [-1,1])kit.label(x+s*.085,4.63,z,1.3,.42,'03 10','#3dffa0',s*east)
+ block(x,z,.3,5.2,1.2,3)
+ add(finish.render,0xcfc3b2,(x-27+5.6)/2,.02,z,5.6-x+27,.09,3.4)
+}
 function portal(kit,x,z,tin){
  const {box,block,rod,add,leaf,label,finish}=kit
  const color=tin?0x15584a:0x223f86
@@ -162,10 +212,12 @@ function portal(kit,x,z,tin){
  label(x+.136,3.54,z,width-.3,.55,tin?'টিনশেড হল':'শহীদ আব্দুল হামিদ হল','white',east)
  label(x+.136,3.05,z,width-.26,.31,tin?'রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়':'SHAHID ABDUL HAMID HALL','white',east)
  if(!tin){
-  box(ink,x,4.21,z,.34,.61,1.79)
+  box(ink,x,4.35,z,.3,.5,1.5)
   label(x+.184,4.22,z,1.52,.57,'03:40','#57ffac',east)
  }
- add(finish.pavers,0xf0d7ca,x+2.12,.01,z,9.52,.058,3.81)
+ // Concrete lane between two rows of bricks set on edge.
+ add(finish.render,0xc9b8a2,-3,.02,z,17,.09,3.5)
+ for(const s of [-1,1])for(let i=0;i<30;i++)box(i%4?0xa8745c:0xc39a80,5.3-i*.22,.1,z+s*1.9,.2,.2,.1,0,0,.75)
 }
 
 function stall(kit,x,z,c){
@@ -233,29 +285,27 @@ function junctionSign({box,block,panel}){
 export function hallRoad(kit){
  const {box,add,cyl,block,rod,shadeSpots}=kit
  junctionSign(kit)
- portal(kit,-.89,-315,false)
+ hamidGate(kit,-.89,-315)
  portal(kit,-.94,-341,true)
- utility(kit,[[19.1,-263.3],[18.7,-281.06],[14.6,-296],[14.21,-311],[14.23,-329],[14.06,-347],[13.87,-355]])
+ utility(kit,[[19.1,-263.3],[18.7,-281.06],[14.9,-296],[14.8,-311],[14.8,-329],[14.8,-347],[14.8,-361],[14.8,-377],[14.8,-393],[14.8,-409],[14.8,-425],[14.8,-441]])
  notices(kit,3.47,-319.54,east)
- for(let j=0;j<3;j++)add(cyl,0x2c6dbb,4.95,.29,-322.94+j*.95,.22,.58,.22)
  notices(kit,2.74,-344.37,east)
  stall(kit,20.91,-261.6,0x99442a)
  stall(kit,7.84,-284.09,red)
  stall(kit,3.11,-301.4,blue)
- stall(kit,3.54,-321.63,red)
- stall(kit,3.14,-331.51,0x707887)
- for(let i=0;i<4;i++)stall(kit,18.6+i*3.17,-302.2,i%2?0x24689c:0x28528a)
- for(let i=0;i<7;i++)motorcycle(kit,15.75+i*1.12,-307.65,-.46, i%2?red:ink)
+ // Heap of building sand before the Tinshed lane.
+ for(let i=0;i<260;i++){const a=i*2.4,r=1.9*Math.sqrt(i/260);add(kit.stone,i%3?0xd9d5cc:0xc9c5bb,1.7+r*cos(a),.9*(1-r/1.9),-332.4+r*1.2*sin(a),.3,.36,.3,i,a)}
+ block(1.7,-332.4,3.6,4.2,1)
  for(let x of [21.64,24.47])seating(kit,x,-269,true)
  seating(kit,6.08,-285.48,false)
  car(kit,43,-299,.1,0x313339)
- for(const [x,z] of [[8.6,-270],[14.35,-300],[14.35,-322],[14.35,-347]]){
+ for(const [x,z] of [[8.6,-270]]){
   box(0xaf9680,x,.53,z,.61,.14,2.52)
   for(let s of [-1,1])box(ivory,x,.24,z+s*.84,.47,.48,.29)
   block(x,z,.61,2.52,.64);shadeSpots.push([x,z,2.12,4.75])
  }
- for(let z of [-296,-318,-346]){
-  const x=14.87
+ for(let z of [-297.5,-312.4]){
+  const x=15.5
   for(let i=0;i<2;i++){
    const a=z+i*.72
    add(cyl,i?ink:red,x,.57,a,.317,1.12,.317)
@@ -272,18 +322,15 @@ export function hallRoad(kit){
   for(let j=1;j*.68<high;j++)box(0x8e8e82,14.935,j*.68,z+.34*s,.024,.016,1.29)
   for(let j=-1;j<=1;j++)box(0x908d89,14.94,high/2,z+s*.34+j*.44,.018,high,.014)
   block(15.32,z+.34*s,.75,1.28,high)
+  if(s<0)continue
   for(let i=0;i<14;i++)rod(ink,[15.34+.18*i,.14,z],[15.34+.18*i,2.39,z],.027)
   for(let y of [.15,.55,2.31])box(ink,16.52,y,z,2.52,.061,.092)
   block(16.54,z,2.5,.12,2.39)
  }
  box(0xe1dcd1,15.32,3.59,-326,.78,.46,8.91)
  block(15.32,-326,.78,8.91,.42,3.38)
- for(let j=0;j<9;j++){
-  const z=-330.5-j*3
-  box(0xae4931,15,.28,z,.28,.58,3)
-  box(0xae4931,15,.88,z+1.5,.51,1.78,.5)
-  for(let k=0;k<12;k++)box(iron,15,1.1,z-1.5+k*.25,.033,1.01,.035)
-  box(iron,15,1.49,z,.06,.068,3)
-  block(15,z,.47,3,1.78)
- }
+ // Railing from the gate back to the fence of the field.
+ for(let j=0;j<16;j++)rod(iron,[16+j*.26,0,-330],[16+j*.26,1.8,-330],.02)
+ for(const y of [.2,1.72])box(iron,18,y,-330,4.2,.05,.05)
+ block(18,-330,4.2,.14,1.8)
 }

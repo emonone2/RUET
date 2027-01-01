@@ -40,7 +40,8 @@ export function grounds(kit){
    if(dx< -3.3&&dx> -14.2&&dz<-77&&dz>-87)continue
    if(dx>8&&dx<33&&dz> -49&&dz< -39)continue
    if(dx> -17&&dx<5&&dz< -39&&dz> -63)continue
-   if(dx>hallX(1)&&dx<hallX(9)&&dz< -376&&dz> -392)continue
+   // Hall Road has its own raised footpath and a sandy west edge.
+   if(dz< -254.5&&dx<hallX(61)&&dx>hallX(-20)&&(w===7||z===-368||w===4&&dx>hallX(-3)&&dx<hallX(13.5)||z===-452&&dx<hallX(17)||dz< -300&&dz> -330&&dx>hallX(12)&&dx<hallX(17)))continue
    if(roads.some(([x1,z1,x2,z2,width])=>{
     // Most roads are far away.
     const r=width/2+.45;if(dx<x1-r&&dx<x2-r||dx>x1+r&&dx>x2+r||dz<z1-r&&dz<z2-r||dz>z1+r&&dz>z2+r)return false
@@ -159,14 +160,14 @@ export function grounds(kit){
   box(0xa45b45,xx,.8,z,.49,1.6,len);block(xx,z,.49,len,1.65)
   for(let k=a-4;k>b;k-=8)box(white,xx,.95,k,.67,1.95,.56)
  }
- wall(99,0,-460)
- const {residential,turn}=boundary
+ const {residential,turn,north}=boundary
+ wall(99,0,north)
  {
   const {z,east,west}=wallReturn,len=east-west,x=(east+west)/2
   box(0xa45b45,x,.8,z,len,1.6,.49);block(x,z,len,.49,1.65)
   box(white,east,.95,z,.67,1.95,.67)
  }
- wall(residential,turn,-460)
+ wall(residential,turn,north)
  // The same outer line carries on south to the highway frontage.
  wall(residential,0,turn)
  tinFence(kit)
@@ -177,8 +178,8 @@ export function grounds(kit){
  for(let x=residential;x<roadside;x+=8)if(x<left||x>=right)box(white,x,.95,turn,.56,1.95,.67)
  for(const x of [left,roadside])box(white,x,.95,turn,.56,1.95,.67)
  photocopy(kit)
- for(let s of [-1,1])box(steel,-20,.19,-473+s*.82,270,.1,.11)
- for(let i=-155;i<=115;i++)box(0x62473d,i,.076,-473,.25,.15,2.65)
+ for(let s of [-1,1])box(steel,-20,.19,north-14+s*.82,270,.1,.11)
+ for(let i=-155;i<=115;i++)box(0x62473d,i,.076,north-14,.25,.15,2.65)
 }
 
 function sportsField({box,block,rod,label}){
@@ -191,24 +192,20 @@ function sportsField({box,block,rod,label}){
   box(band%2?0x89ac4b:0x87a749,(left+east)/2,.004,z-deep/2,east-left,.03,deep)
   z-=deep
  }
- for(let i=0;i<23;i++){
-  const zz=-357-i*3
-  if(Math.abs(zz+390)<5)continue
-  box(brick,15,1.04,zz,.5,2.08,.57)
-  box(brick,15,.334,zz-1.5,.31,.67,3)
-  box(grey,15,.71,zz-1.5,.35,.084,3)
-  box(steel,15,1.02,zz-1.5,.08,.062,3)
-  box(white,15,2.13,zz,.57,.15,.69)
-  box(steel,15,1.61,zz-1.5,.1,.12,3)
-  for(let k=0;k<10;k++){
-   const q=zz-k*.3
-   rod(grey,[15,.71,q],[15,1.79,q],.023)
-   for(let s of [-1,1])rod(grey,[15,1.79,q],[15,1.66,q+s*.15],.021)
-  }
-  block(15,zz-1.5,.57,3,2.09)
+ // Brick piers with pale caps and a railing, set back behind the trees. The gap
+ // at -390 is the second way in.
+ const fence=(x,zz)=>{
+  box(0x9c4a38,x,.95,zz,.46,1.9,.46);box(grey,x,1.95,zz,.6,.12,.6);block(x,zz,.5,.5,2)
  }
- for(let side of [-1,1]){box(white,15,2,-390+side*4,1,4,.99);block(15,-390+side*4,1,1,4)}
- box(white,15,4.19,-390,1.41,.57,9.79);label(14.27,4.17,-390,6,.45,'RUET SPORTS FIELD','#3a4853',-PI/2)
+ for(let i=0;i<=38;i++){
+  const zz=-332-i*3
+  fence(20,zz)
+  if(i===38||i===19)continue
+  box(0x9c4a38,20,.34,zz-1.5,.26,.68,3);box(grey,20,.71,zz-1.5,.32,.07,3)
+  for(const y of [.95,1.62])box(steel,20,y,zz-1.5,.06,.05,3)
+  for(let k=1;k<11;k++)rod(steel,[20,.71,zz-k*.273],[20,1.78,zz-k*.273],.019)
+  block(20,zz-1.5,.4,3,1.9)
+ }
 }
 
 // Scatter along actual road segments so diagonal lanes get the same treatment.
