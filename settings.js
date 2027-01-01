@@ -25,7 +25,7 @@ export const settings={...defaults}
 for(const [name,value] of Object.entries(stored))
  if(name in defaults&&typeof value===typeof defaults[name])settings[name]=value
 if(settings.quality!=='auto'&&!presets[settings.quality])settings.quality='auto'
-settings.gun=Math.max(0,Math.min(5,Math.round(settings.gun)))
+settings.gun=Math.max(0,Math.min(8,Math.round(settings.gun)))
 export function save(){try{localStorage.setItem(key,JSON.stringify(settings))}catch{}}
 export const graphics=['scale','shadows','ao','effects','distance','particles']
 export function reset(){

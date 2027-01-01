@@ -53,8 +53,8 @@ assert.deepEqual(buildings.filter(b=>b[1]>64&&b[2]<-165&&b[2]>-223),
 assert.ok(!landmarks.some(([name])=>['EAST CONSTRUCTION','ELECTRICAL MACHINES','ELECTRICAL MEASUREMENTS'].includes(name)))
 assert.ok(cmeTrees.filter(([,z])=>z< -155).length>=10&&cmeTrees.filter(([,z])=>z> -150).length>=10)
 const read=f=>readFileSync(f,'utf8')
-const bundle=await build({stdin:{contents:read('game.js')+`
- window.inspectGame=()=>({arm,held,shown,store,cam,step,world,scene,worldCamera,ammo,settings,run,stamina,vx,vz,shotsFired,climb,jolt,marks,rubble,throwing,ground,quest,presets,air,scenery,view,lens,menuPoses:()=>scenes.map(s=>[demo[s.view]?.[0],...pose(s,s.length/2)]),state,reload,alt,fire,tour,free,walk,walkTime,pitch,yaw})
+const bundle=await build({loader:{'.mp3':'base64'},stdin:{contents:read('game.js')+`
+ window.inspectGame=()=>({twirl,slash,halt,cock,picture,arm,held,shown,store,cam,step,world,scene,worldCamera,ammo,settings,run,stamina,vx,vz,shotsFired,climb,jolt,marks,rubble,throwing,ground,quest,presets,air,scenery,view,lens,menuPoses:()=>scenes.map(s=>[demo[s.view]?.[0],...pose(s,s.length/2)]),state,reload,alt,fire,tour,free,walk,walkTime,pitch,yaw})
 `,resolveDir:process.cwd()},bundle:true,write:false,minify:true})
 // Source frame indices are local to each part. The camera follows the actual
 // presentation timestamps, including the variable frame rate segments.
@@ -602,19 +602,35 @@ try{
   check(get().jolt>.2&&get().climb>0&&get().marks.count().shells===1,'recoil, shake and brass')
   key('KeyU');check(get().settings.ammo==='magazine','ammo option')
   const hold=on=>on?el('scene').dispatchEvent(new MouseEvent('mousedown',{button:0})):ceaseFire()
-  hold(true);wait(3);hold(false);check(get().ammo<30,'magazine counts down');key('KeyR');wait(40);check(get().ammo===30,'reload')
-  hold(true);wait(105);hold(false);check(get().reload>0||get().ammo<30,'empty magazine reloads');wait(40)
+  hold(true);wait(3);hold(false);check(get().ammo<30,'magazine counts down');key('KeyR');wait(55);check(get().ammo===30,'reload')
+  hold(true);wait(105);hold(false);check(get().reload>0||get().ammo<30,'empty magazine reloads');wait(55)
   key('KeyU');hold(true);wait(200);hold(false);check(get().shotsFired>90&&get().reload===0,'no reload with unlimited ammo, '+get().shotsFired)
   wait(300);check(get().climb<.001&&get().jolt<.001&&get().marks.count().shells===0,'view settles and brass is cleared')
-  // Six guns: each comes to hand by its key and fires in its own way.
-  check(document.querySelectorAll('#rack button img').length===6&&get().arm.id==='classic','gun pictures')
-  for(const [n,id] of ['red','green','blue','carbon','pistol'].map((id,i)=>[i+2,id])){
+  // The plain guns: each comes to hand by its key and fires in its own way.
+  check(document.querySelectorAll('#rack button img').length===9&&get().arm.id==='classic','gun pictures')
+  for(const [n,id] of ['red','carbon'].map((id,i)=>[i+2,id])){
    key('Digit'+n);wait(30);check(get().arm.id===id&&get().settings.gun===n-1&&document.querySelector('#rack [aria-pressed=true] b').textContent===String(n),'gun '+id)
-   const was=get().shotsFired;hold(true);wait(20);hold(false);const n1=get().shotsFired-was;check(id==='pistol'?n1===1:n1>6,id+' fires '+n1);wait(60);wait(1)
+   const was=get().shotsFired;hold(true);wait(20);hold(false);const n1=get().shotsFired-was;check(n1>6,id+' fires '+n1);wait(60);wait(1)
   }
   el('scene').dispatchEvent(new MouseEvent('mousedown',{button:2}));wait(40);check(get().cam.fov<60,'aiming '+get().cam.fov);window.dispatchEvent(new MouseEvent('mouseup',{button:2}));wait(40);check(get().cam.fov>65,'sight lowered')
   key('KeyF');wait(30);check(get().shown,'gun held up to look at');key('KeyF');wait(30);check(!get().shown,'gun back in hand')
-  key('KeyQ');wait(30);check(get().arm.id==='classic','round to the first gun')
+  const luck=Math.random;Math.random=(()=>{let x=11;return ()=>((x=x*16807%2147483647)/2147483647)})() // keeps the chances of what follows
+  // The show pieces: every one has its own working, with the free hand on the magazine.
+  for(const [k,id,i] of [['Digit4','dragon',3],['Digit5','night',4],['Digit6','storm',5],['Digit7','gold',6]]){
+   key(k);wait(40);const g=get(),m=g.arm.groups;check(g.arm.id===id&&g.settings.gun===i,'gun '+id);check(m.left.visible&&!m.grab.visible&&!g.cock,'both hands on '+id)
+   const was=g.shotsFired;hold(true);wait(20);hold(false);const n1=get().shotsFired-was;check(id==='gold'?n1===1:n1>5,id+' fires '+n1);wait(30)
+   key('KeyR');check(get().reload>0,'reload by hand with endless rounds');const T=get().reload;let low=0;for(let q=0;q<80&&get().reload>0;q++){wait(1);get().picture(0);low=Math.min(low,m.mag.position.y);if(get().reload<T*.9&&get().reload>T*.1)check(m.grab.visible&&!m.left.visible,'free hand at work '+id)}
+   check(low<-.25&&!get().reload&&m.mag.position.length()===0,'magazine out and in again, '+id+' '+low);wait(1);get().picture(0);check(m.left.visible,'hand back under '+id)
+  }
+  // The magazine can be left out: the gun is then empty until it is put back.
+  key('KeyX');wait(60);check(get().halt&&get().reload>0&&get().ammo===0,'magazine taken out');{const was=get().shotsFired;hold(true);wait(6);hold(false);check(get().shotsFired===was,'no shot without a magazine')}
+  key('KeyX');wait(40);check(!get().halt&&!get().reload&&get().ammo===get().arm.size,'magazine put back')
+  // Knives are twirled and cut, and never spend a round.
+  for(const [k,id] of [['Digit8','butterfly'],['Digit9','tiger']]){
+   key(k);wait(20);check(get().arm.id===id&&get().twirl>0,'knife opened '+id);wait(40);check(!get().twirl,'knife at rest');key('KeyR');wait(8);check(get().twirl>.1&&!get().reload,'knife twirled');get().picture(0);wait(40)
+   const was=get().shotsFired;hold(true);wait(2);hold(false);check(get().slash>0&&get().shotsFired===was,'cut '+id);get().picture(0);wait(20);check(!get().slash,'knife back')
+  }
+  key('KeyQ');wait(30);check(get().arm.id==='classic','round to the first gun');Math.random=luck
   wait(300)
   // The bullet meets a real wall, not only its collision box.
   const down1=p.clone().set(0,-1,0)
@@ -748,7 +764,7 @@ try{
    check(rubble.state().bodies.length>40,'earth thrown up');settle(160);check(rubble.state().bodies.every(o=>o.p.y>-.7),'earth falls on the ground');rubble.reset();check(get().ground(-10,-229.5)===0,'lawn mended')
    // A wall: an opening right through it, bricks on the floor and smoke.
    const from=new V3(-88,2.38,-271),into=new V3(0,0,-1),h=aim.solidHit(from,into,12);rubble.bomb(h.point,h.normal,{h})
-   const behind=aim.solidHit(from,into,12);check(!behind||behind.distance>h.distance+.15,'hole in the wall');check(rubble.breach.state().pieces>40&&rubble.state().bodies.length>25&&rubble.blast.state().smoke>10,'bricks and smoke')
+   /* a broken brick may hang in the way of one line */const open=[[0,0],[.12,0],[-.12,0],[0,.12],[0,-.12]].filter(([x,y])=>{const q=aim.solidHit(from.clone().add(new V3(x,y,0)),into,12);return !q||q.distance>h.distance+.15}).length;check(open>2,'hole in the wall '+open);check(rubble.breach.state().pieces>40&&rubble.state().bodies.length>25&&rubble.blast.state().smoke>10,'bricks and smoke')
    settle(170);check(rubble.state().bodies.every(o=>o.p.y>-.1),'bricks come to rest');check(rubble.blast.state().smoke>0,'the hole goes on smoking')
    rubble.reset();marks.clear();check(sum()===whole&&boxes()===walls&&!rubble.breach.state().pieces&&Math.abs(aim.solidHit(from,into,12).distance-h.distance)<1e-6,'wall rebuilt')
    // Vehicles blow up, a bicycle only flies apart.

@@ -23,7 +23,7 @@ const patient={name:'patient',setup(b){b.onLoad({filter:/three\.module\.js$/},({
  }
  return {contents,loader:'js'}
 })}}
-export const bundle=(entry,minify=true)=>build({...entry,plugins:[patient],bundle:true,minify,write:false,legalComments:'inline'})
+export const bundle=(entry,minify=true)=>build({...entry,plugins:[patient],loader:{'.mp3':'base64'},bundle:true,minify,write:false,legalComments:'inline'})
 const result=await bundle({entryPoints:['game.js']})
 // The painters set to work while the rest of the page is still on its way.
 // Their results wait in `mail` until the game picks them up (prints.js).
