@@ -54,7 +54,7 @@ assert.ok(!landmarks.some(([name])=>['EAST CONSTRUCTION','ELECTRICAL MACHINES','
 assert.ok(cmeTrees.filter(([,z])=>z< -155).length>=10&&cmeTrees.filter(([,z])=>z> -150).length>=10)
 const read=f=>readFileSync(f,'utf8')
 const bundle=await build({stdin:{contents:read('game.js')+`
- window.inspectGame=()=>({arm,held,shown,store,cam,step,world,scene,worldCamera,ammo,settings,run,stamina,vx,vz,shotsFired,climb,jolt,marks,rubble,quest,presets,air,scenery,view,lens,menuPoses:()=>scenes.map(s=>[demo[s.view]?.[0],...pose(s,s.length/2)]),state,reload,alt,fire,tour,free,walk,walkTime,pitch,yaw})
+ window.inspectGame=()=>({arm,held,shown,store,cam,step,world,scene,worldCamera,ammo,settings,run,stamina,vx,vz,shotsFired,climb,jolt,marks,rubble,throwing,ground,quest,presets,air,scenery,view,lens,menuPoses:()=>scenes.map(s=>[demo[s.view]?.[0],...pose(s,s.length/2)]),state,reload,alt,fire,tour,free,walk,walkTime,pitch,yaw})
 `,resolveDir:process.cwd()},bundle:true,write:false,minify:true})
 // Source frame indices are local to each part. The camera follows the actual
 // presentation timestamps, including the variable frame rate segments.
@@ -731,6 +731,39 @@ try{
    check(rubble.state().bodies.filter(o=>o.node).every(o=>o.rest&&o.p.y>-.05&&o.p.y<2),'printed pieces come to rest')
    rubble.reset();check(world.solid.length===solidBefore&&print.visible&&print.position.distanceTo(at0)<1e-6&&!sign.broken&&centre(other).y>.9&&!rubble.boards.state().pieces,'signs restored')
    check(world.solid.length===solidBefore&&matrix()===whole&&breaks()===0&&!panes.list().length&&!rubble.state().bodies.length,'campus restored')
+  }
+  // Twenty bombs: thrown like a ball, and each surface breaks in its own way.
+  {
+   const {world,rubble,marks,step,throwing,worldCamera:eye}=get(),V3=p.constructor,aim=world.ballistics,up=new V3(0,1,0)
+   if(get().state!=='run')click('play');rubble.reset();marks.clear();throwing.reset();step(.03)
+   const sum=()=>{let n=0;for(const [mesh] of world.tiles){const a=mesh.instanceMatrix.array;for(let i=0;i<a.length;i++)n=(n*31+Math.round(a[i]*1e4))|0}return n},boxes=()=>[world.solid,world.blockers].map(l=>l.length+' '+l.reduce((n,b)=>n+b.min.x+b.max.z+b.max.y,0).toFixed(3)).join()
+   const whole=sum(),walls=boxes(),settle=n=>{for(let i=0;i<n;i++)step(.03)}
+   // The flight is a parabola with a little drag, and lands where the ring was.
+   eye.set(-10,1.72,-228);key('KeyG');settle(20);const mark=throwing.end?.point.clone();key('KeyG',false);const ball=throwing.live.find(e=>e.on);check(ball&&mark&&throwing.state.left===19,'bomb thrown')
+   const vy=ball.v.y,at=ball.age;let apex=0;step(.05);step(.05);step(.05);step(.05);check(Math.abs((ball.v.y-vy)/(ball.age-at)+9.81)<1,'gravity '+(ball.v.y-vy)/(ball.age-at))
+   for(let i=0;i<200&&ball.on;i++){apex=Math.max(apex,ball.p.y);step(1/60)}check(!ball.on&&ball.p.distanceTo(mark)<1,'lands where shown '+ball.p.distanceTo(mark))
+   settle(150);rubble.reset();marks.clear();check(sum()===whole&&boxes()===walls,'thrown bomb undone')
+   // Turf: a pit of bare earth that can be walked into.
+   const lawn=new V3(-10,-.0,-229.5);rubble.bomb(lawn.clone(),up);check(get().ground(-10,-229.5)<-.35&&get().ground(-10,-225)===0,'pit in the lawn')
+   check(rubble.state().bodies.length>40,'earth thrown up');settle(160);check(rubble.state().bodies.every(o=>o.p.y>-.7),'earth falls on the ground');rubble.reset();check(get().ground(-10,-229.5)===0,'lawn mended')
+   // A wall: an opening right through it, bricks on the floor and smoke.
+   const from=new V3(-88,2.38,-271),into=new V3(0,0,-1),h=aim.solidHit(from,into,12);rubble.bomb(h.point,h.normal,{h})
+   const behind=aim.solidHit(from,into,12);check(!behind||behind.distance>h.distance+.15,'hole in the wall');check(rubble.breach.state().pieces>40&&rubble.state().bodies.length>25&&rubble.blast.state().smoke>10,'bricks and smoke')
+   settle(170);check(rubble.state().bodies.every(o=>o.p.y>-.1),'bricks come to rest');check(rubble.blast.state().smoke>0,'the hole goes on smoking')
+   rubble.reset();marks.clear();check(sum()===whole&&boxes()===walls&&!rubble.breach.state().pieces&&Math.abs(aim.solidHit(from,into,12).distance-h.distance)<1e-6,'wall rebuilt')
+   // Vehicles blow up, a bicycle only flies apart.
+   for(const [kind,pedal] of [['car'],['bike'],['bus'],['bike',true]]){
+    const g=world.groups.find(g=>g.kind===kind&&!!g.pedal===!!pedal);rubble.bomb(new V3(g.at.x,.9,g.at.z),up,{});settle(12);check(g.wrecked&&!!g.burn===!pedal,kind+' hit by a bomb');settle(120)
+    rubble.reset();marks.clear();check(!g.wrecked&&sum()===whole&&boxes()===walls,kind+' rebuilt after a bomb')
+   }
+   // Moving traffic, the pond, and bombs side by side.
+   const ride=get().scene.children.find(o=>o.name==='Highway shuttle');if(ride){const was=ride.parent;rubble.bomb(ride.position.clone().setY(1.5),up,{on:ride});check(ride.parent!==was&&rubble.breach.state().lost===1,'moving bus wrecked');settle(60);rubble.reset();check(ride.parent===was&&!rubble.breach.state().lost,'bus back on the road')}
+   rubble.bomb(new V3(-23,.07,-155),up,{water:true});check(!rubble.breach.state().pits,'no pit in the pond')
+   for(let i=0;i<4;i++){const h=aim.solidHit(from.clone().setX(-88+i*.9),into,12);rubble.bomb(h.point,h.normal,{h});rubble.bomb(new V3(-10+i*.8,0,-229.5),up);settle(4)}
+   check(rubble.breach.state().pits===4,'four pits');rubble.reset();marks.clear();check(sum()===whole&&boxes()===walls,'many bombs undone')
+   // Twenty and no more; a new start hands out twenty again.
+   throwing.reset();for(let i=0;i<22;i++){eye.set(-10,1.72,-228);key('KeyG');settle(3);key('KeyG',false);settle(50)}
+   check(throwing.state.sent===20&&throwing.state.left===0&&el('bombs').textContent==='0','twenty bombs '+throwing.state.sent);click('pause');click('back');check(sum()===whole&&boxes()===walls,'campus restored after twenty bombs');click('play');step(.03);check(throwing.state.left===20,'twenty again')
   }
   // The rescue mission, building by building.
   {

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {signs} from './signs.js'
 import {blasts} from './blasts.js'
 import {shards} from './shards.js'
+import {breaches} from './breach.js'
 // How the campus gives way under fire. Every part stays in its own instanced
 // tile. A part that breaks off is moved there by a small rigid body, so
 // nothing new is created during play, and a restart puts everything back.
@@ -63,7 +64,7 @@ export function destruction(world,scene,ground,marks,sounds,changed,quake=()=>{}
   o.w=jitter(min(16,3.2/reach));o.thin=o.half.x<=o.half.y&&o.half.x<=o.half.z?'x':o.half.y<=o.half.z?'y':'z'
   o.loud=min(1,reach*1.6);bodies.push(o)
   // Old pieces make room for new ones.
-  if(bodies.length>420){const k=bodies.findIndex(e=>e.rest&&e.own);const e=bodies.splice(k<0?0:k,1)[0];if(e.own)put(e.mesh,e.i,none)}
+  if(bodies.length>900){const k=bodies.findIndex(e=>e.rest&&e.own);const e=bodies.splice(k<0?0:k,1)[0];if(e.own)put(e.mesh,e.i,none)}
   return o
  }
  function place(o){
@@ -72,6 +73,8 @@ export function destruction(world,scene,ground,marks,sounds,changed,quake=()=>{}
   put(o.mesh,o.i,m.compose(b.copy(o.p).sub(a),o.r,o.s))
  }
  const row=new V()
+ // The floor, canopy or roof that is under a piece.
+ const deck=o=>{let y=-9;for(const d of o.decks)if(d.y>y&&o.p.y>d.y-.35&&o.p.x>d.box.min.x&&o.p.x<d.box.max.x&&o.p.z>d.box.min.z&&o.p.z<d.box.max.z)y=d.y;return y}
  function step(o,dt){
   o.age+=dt
   if(o.own&&o.life&&o.age>o.life){put(o.mesh,o.i,none);o.dead=true;return}
@@ -79,7 +82,7 @@ export function destruction(world,scene,ground,marks,sounds,changed,quake=()=>{}
   o.v.y-=9.81*dt;o.v.multiplyScalar(exp(-dt*.12));o.p.addScaledVector(o.v,dt)
   const w=o.w.length();if(w>.01)o.r.premultiply(turn.setFromAxisAngle(a.copy(o.w).divideScalar(w),w*dt)).normalize()
   row.set(0,1,0).applyQuaternion(q.copy(o.r).invert())
-  const support=abs(row.x)*o.half.x+abs(row.y)*o.half.y+abs(row.z)*o.half.z,floor=max(ground(o.p.x,o.p.z)+.045,o.base??0)
+  const support=abs(row.x)*o.half.x+abs(row.y)*o.half.y+abs(row.z)*o.half.z,floor=max(ground(o.p.x,o.p.z)+.045,o.base??-9,o.decks?.length?deck(o):-9)
   if(o.p.y-support>floor)return
   const speed=-o.v.y;o.p.y=floor+support
   if(speed>.7){
@@ -363,7 +366,7 @@ export function destruction(world,scene,ground,marks,sounds,changed,quake=()=>{}
  // Traffic keeps moving, so shots only strike sparks or glass from it.
  const movers=['Highway shuttle','Library minibus','Passing auto'].map(name=>scene.getObjectByName(name)).filter(Boolean)
  function traffic(origin,dir,far){
-  const live=movers.filter(o=>o.visible);if(!live.length)return
+  const live=movers.filter(o=>o.visible&&o.parent);if(!live.length)return
   down.set(origin,dir);down.far=far
   const h=down.intersectObjects(live,true).find(h=>!h.object.material.transparent);if(!h)return
   const normal=h.face.normal.clone().transformDirection(h.object.matrixWorld)
@@ -372,10 +375,22 @@ export function destruction(world,scene,ground,marks,sounds,changed,quake=()=>{}
   else{marks.sparks(h.point,normal,6);sounds('metal',h.point,1)}
   return h.distance
  }
+ const breach=breaches({world,scene,marks,sounds,keep,hide,detach,paint,size,changed,blast,boards,glassy,tagOf,scraps,tin,leaf,lean,quake,ground,shard,sheet,splinter,panels,hidden,removed,movers})
+ // Moving traffic in the way of a thrown bomb.
+ function sweep(origin,dir,far){
+  const live=movers.filter(o=>o.visible&&o.parent&&o.position.distanceTo(origin)<12);if(!live.length)return
+  down.set(origin,dir);down.far=far;const h=down.intersectObjects(live,true)[0];if(!h)return
+  const on=live.find(o=>{let at=h.object;while(at&&at!==o)at=at.parent;return at})
+  return {point:h.point,normal:h.face.normal.clone().transformDirection(h.object.matrixWorld),distance:h.distance,on}
+ }
+ function bomb(p,n,hit){
+  if(n.y>.7&&!hit?.on){down.set(a.set(p.x,p.y+1,p.z),b.set(0,-1,0));down.far=2;p.hard=!!down.intersectObjects(street,false)[0]||!!hit?.h&&p.y<.32;const k=p.hard;p=p.clone();p.hard=k}
+  breach.bomb(p,n,hit)
+ }
  function floor(p){
   down.set(a.set(p.x,p.y+1,p.z),b.set(0,-1,0));down.far=2
   const at=down.intersectObjects(street,false)[0],hard=!!at
-  p.y=max(p.y,at?at.point.y:0)
+  const dug=breach.pitAt(p.x,p.z)<-.05;p.y=dug?ground(p.x,p.z):max(p.y,at?at.point.y:0)
   marks.mark(p,up,hard?.1:.16,hard?'stone':'earth')
   marks.dust(p,up,hard?0x9a958c:0x7a6244,1.2);marks.chips(p,up,hard?4:7,hard?0x77736c:0x5a4226)
   if(!hard)marks.leaves(p,3,0x7c9a45)
@@ -385,7 +400,7 @@ export function destruction(world,scene,ground,marks,sounds,changed,quake=()=>{}
   blast.reset();boards.reset();for(const s of sprigs.values()){s.list.length=0;for(let j=0;j<70;j++)s.mesh.setMatrixAt(j,none);s.mesh.instanceMatrix.needsUpdate=true}
   bodies.length=0;tilts.clear();craters.clear();hits.clear()
   for(const [mesh,list] of originals){for(const [i,data] of list){mesh.instanceMatrix.array.set(data,i*16);ray.moved(mesh,i)}mesh.instanceMatrix.needsUpdate=true}
-  originals.clear()
+  originals.clear();breach.reset()
   panes.reset()
   for(const make of [sheet,shard,splinter,chunk])make.clear()
   for(const g of groups){g.hits=0;g.down=g.flat=false;g.lean=null;for(const p of g.parts)p.gone=false}
@@ -393,9 +408,9 @@ export function destruction(world,scene,ground,marks,sounds,changed,quake=()=>{}
   while(removed.length){const [list,box]=removed.pop();list.push(box)}
   changed()
  }
- return {boards,blast,panes,strike,floor,traffic,leaf,reset,
+ return {breach,bomb,sweep,pitAt:breach.pitAt,boards,blast,panes,strike,floor,traffic,leaf,reset,
   update(dt,eye,night){
-   blast.update(dt,eye,night)
+   blast.update(dt,eye,night);breach.update(dt)
    for(const o of bodies)step(o,dt),o.dead||o.rest&&o.still||place(o),o.still=o.rest
    for(let k=bodies.length-1;k>=0;k--)if(bodies[k].dead)bodies.splice(k,1)
    for(const g of tilts)leaning(g,dt)

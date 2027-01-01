@@ -44,7 +44,7 @@ export function soil(kit){
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  g.setAttribute('color',new T.Float32BufferAttribute(color,3))
  g.setIndex(index);g.computeVertexNormals()
- const mat=new T.MeshLambertMaterial({map:finish.stoneMap,color:0x9a6a43,vertexColors:true,side:T.DoubleSide})
+ const mat=finish.pitted(new T.MeshLambertMaterial({map:finish.stoneMap,color:0x9a6a43,vertexColors:true,side:T.DoubleSide}))
  const mesh=new T.Mesh(g,mat)
  mesh.name='Filled ground';mesh.receiveShadow=true;scene.add(mesh)
  // Loose clods.

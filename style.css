@@ -542,3 +542,13 @@ article,#atlasPanel{background:linear-gradient(160deg,#122a44f7,#0a1828fa)}
 #fps:not([hidden])~#maker{left:calc(50% + 120px)}
 /* No stray taps on it while the thumbs are busy. */
 body.touch[data-mode=run] #maker{pointer-events:none}
+/* Bombs: a counter beside the guns, a round button on phones. */
+#bombBox{position:absolute;left:calc(50% + 359px);bottom:2.6vh;width:84px;height:54px;background:#0b182bb3;border:1px solid #ff6a2b80;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:5px}
+#bombBox b{position:absolute;left:6px;top:3px;font-size:12px;line-height:1}#bombBox small{position:absolute;right:6px;bottom:3px;font-size:9px;letter-spacing:.08em;line-height:1;opacity:.85}
+#bombBox svg{width:24px;height:24px;color:#ff8a45;margin-top:-4px}#bombBox strong{font-size:24px;line-height:1;margin-top:-4px}
+@media(max-width:1250px){#bombBox{left:calc(50% + 263px);width:66px;height:42px}#bombBox small{display:none}#bombBox svg,#bombBox strong{margin-top:0}#bombBox svg{width:19px}#bombBox strong{font-size:20px}}
+.touch #bombBox{display:none}
+#bomb{right:calc(5% + 128px);bottom:calc(21% + 90px);width:64px;height:64px;min-width:0;padding:0;border:2px solid #ff8a45;border-radius:50%;background:#101d3180;display:grid;place-content:center;justify-items:center;gap:0;font-size:13px;line-height:1;touch-action:none}
+#bomb svg{width:28px;height:28px;color:#ff8a45}#bomb:active{background:var(--hot)}#bomb:active svg{color:#fff}
+#hud:has(#combat[hidden]) #bomb{display:none}
+@media(max-height:475px){#bomb{right:calc(5% + 108px);bottom:calc(21% + 74px);width:56px;height:56px}#bomb svg{width:23px;height:23px}}

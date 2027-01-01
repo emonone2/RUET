@@ -22,6 +22,7 @@ if(self===top&&location.protocol.startsWith('http')&&matchMedia('(pointer:coarse
 <symbol id="plane" viewBox="0 0 24 24"><path d="M3 10l18-7-7 18-3-8zM11 13 21 3"/></symbol>
 <symbol id="pin" viewBox="0 0 24 24"><path d="M12 22S5 15 5 10a7 7 0 1 1 14 0c0 5-7 12-7 12"/><circle cx="12" cy="10" r="2"/></symbol>
 <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
+<symbol id="bombIcon" viewBox="0 0 24 24"><circle cx="10" cy="14.500" r="7" fill="currentColor"/><path d="M14.500 9l2-2M16 6.500q2-3.500 4.500-1.500M21.500 2.500l.5-1M22 6l1 .5"/></symbol>
 <symbol id="gear" viewBox="0 0 24 24"><path d="M4 6h9m5 0h2M4 12h2m5 0h9M4 18h9m5 0h2"/><circle cx="15.5" cy="6" r="2.3"/><circle cx="8.5" cy="12" r="2.3"/><circle cx="15.5" cy="18" r="2.3"/></symbol>
 <symbol id="steps" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="5" r="2.2"/><path d="M7.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/></symbol>
 <symbol id="sunrise" viewBox="0 0 24 24"><path d="M2 19h20M6.5 15a5.5 5.5 0 0 1 11 0M12 3v4M9.5 5.2 12 2.8l2.5 2.4M3.6 9.5l2 1.6m14.8-1.6-2 1.6"/></symbol>
@@ -77,6 +78,7 @@ if(self===top&&location.protocol.startsWith('http')&&matchMedia('(pointer:coarse
 <div id="scope" hidden><i></i><b></b></div>
 <div id="reticle"><b></b></div>
 <div id="rack"><img src="art/gun-0.webp"><img src="art/gun-1.webp"><img src="art/gun-2.webp"><img src="art/gun-3.webp"><img src="art/gun-4.webp"><img src="art/gun-5.webp"></div>
+<div id="bombBox"><b>G</b><svg viewBox="0 0 24 24"><use href="#bombIcon"/></svg><strong id="bombs">20</strong><small>BOMB</small></div>
 <div id="stamina">STAMINA<div><i id="meter"></i></div></div>
 <div id="gun"><small></small><strong id="rounds"></strong><span id="clip"> / 24</span></div>
 <div id="info"></div></div>
@@ -91,7 +93,7 @@ if(self===top&&location.protocol.startsWith('http')&&matchMedia('(pointer:coarse
 <button id="untie" hidden><i></i><span></span></button>
 <button id="travel" hidden></button>
 </div>
-<div id="touch"><div id="stick"><i></i></div><button id="action"><svg><use href="#target"/></svg></button><button id="extra">R</button><button id="aim" aria-label="Aim" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V5a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v4m0 6v4a2 2 0 0 1-2 2h-4m-6 0H5a2 2 0 0 1-2-2v-4M12 8v8m-4-4h8"/></svg><span>AIM</span></button></div>
+<div id="touch"><div id="stick"><i></i></div><button id="action"><svg><use href="#target"/></svg></button><button id="extra">R</button><button id="bomb" aria-label="Throw a bomb"><svg viewBox="0 0 24 24"><use href="#bombIcon"/></svg><span id="bombsTouch">20</span></button><button id="aim" aria-label="Aim" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V5a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v4m0 6v4a2 2 0 0 1-2 2h-4m-6 0H5a2 2 0 0 1-2-2v-4M12 8v8m-4-4h8"/></svg><span>AIM</span></button></div>
 </div>
 <div id="modal" hidden><article><div class="tag"><i></i>RUET RESCUE</div><h2></h2><div id="detail"></div><button class="primary" id="resume"></button><button id="pauseSettings" hidden>SETTINGS</button><button id="fromFirst" lang="bn" hidden>প্রথম মিশন থেকে শুরু</button><button id="back">MAIN MENU</button></article></div>
 <div id="settings" role="dialog" aria-label="Settings" hidden>

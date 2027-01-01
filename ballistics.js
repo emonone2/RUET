@@ -19,13 +19,15 @@ export function ballistics(tiles){
   for(let i=0;i<mesh.count;i++)measure(mesh,i,list)
   spheres.set(mesh,list);return list
  }
+ // Spare parts are only looked at as far as they are in use.
+ const used=(mesh,list)=>mesh.userData.spare?Math.min(mesh.count*4,list.length):list.length
  function along(origin,dir,far,set,size,visit){
   caster.set(origin,dir)
   for(const mesh of set){
    const {center,radius}=mesh.boundingSphere
    if(caster.ray.distanceSqToPoint(center)>radius*radius)continue
    const list=bounds(mesh)
-   for(let i=0;i<list.length;i+=4){
+   for(let i=0,end=used(mesh,list);i<end;i+=4){
     const x=list[i]-origin.x,y=list[i+1]-origin.y,z=list[i+2]-origin.z,r=list[i+3]*size
     const t=x*dir.x+y*dir.y+z*dir.z
     if(r&&t>=-r&&t-r<=far()&&x*x+y*y+z*z-t*t<=r*r)visit(mesh,i/4,t)
@@ -61,6 +63,18 @@ export function ballistics(tiles){
     if(mesh.boundingSphere.center.distanceTo(point)>mesh.boundingSphere.radius+radius)continue
     const list=bounds(mesh)
     for(let i=0;i<list.length;i+=4)if(list[i+3]&&(list[i]-point.x)**2+(list[i+1]-point.y)**2+(list[i+2]-point.z)**2<radius*radius)found.push({mesh,index:i/4})
+   }
+   return found
+  },
+  // Spare parts that are brought in during play.
+  add(mesh){solid.push(mesh);bounds(mesh)},
+  // Solid parts whose sphere reaches into another one.
+  touching(point,radius){
+   const found=[]
+   for(const mesh of solid){
+    if(mesh.boundingSphere.center.distanceTo(point)>mesh.boundingSphere.radius+radius)continue
+    const list=bounds(mesh)
+    for(let i=0,end=used(mesh,list);i<end;i+=4){const r=list[i+3];if(r&&(list[i]-point.x)**2+(list[i+1]-point.y)**2+(list[i+2]-point.z)**2<(r+radius)**2)found.push({mesh,index:i/4})}
    }
    return found
   },

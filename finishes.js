@@ -201,7 +201,20 @@ export function finishes(special,lite,clock){
   }
  }
  groundShading(road,true);groundShading(lawn,false)
- return {masonry,slabs,skyline,bark,panorama,generic,fittings,busWindow,vehicleGlass,surface,mosaic,marble,pavers,terrace,render,trunk,road,lawn,bowWindow,windowBox,
-  walkway:new T.MeshLambertMaterial({map:path}),stoneMap,
+ // Bomb pits are left out of the lawn and the roads (see breach.js).
+ const pits={value:Array.from({length:20},()=>new T.Vector4())}
+ function pitted(mat){
+  const before=mat.onBeforeCompile,key=mat.customProgramCacheKey.call(mat)
+  mat.customProgramCacheKey=()=>key.length<40?key+'pits':'pits'
+  mat.onBeforeCompile=(s,r)=>{
+   before.call(mat,s,r);s.uniforms.pits=pits
+   s.vertexShader='varying vec2 pitAt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n pitAt=(modelMatrix*vec4(position,1.)).xz;')
+   s.fragmentShader='varying vec2 pitAt; uniform vec4 pits[20];\n'+s.fragmentShader.replace('void main() {','void main() {\n for(int i=0;i<20;i++){if(pits[i].w<=0.)break;if(distance(pitAt,pits[i].xy)<pits[i].z)discard;}')
+  }
+  return mat
+ }
+ pitted(road);pitted(lawn)
+ return {pits,pitted,masonry,slabs,skyline,bark,panorama,generic,fittings,busWindow,vehicleGlass,surface,mosaic,marble,pavers,terrace,render,trunk,road,lawn,bowWindow,windowBox,
+  walkway:pitted(new T.MeshLambertMaterial({map:path})),stoneMap,
   textured:g=>g!==generic&&g!==render}
 }

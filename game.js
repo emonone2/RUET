@@ -27,6 +27,7 @@ import {gunfire} from './gunfire.js'
 import {rescue} from './mission.js'
 import {landing} from './landing.js'
 import {interiors,indoors} from './interior.js'
+import {bombs} from './bombs.js'
 const $=id=>document.getElementById(id), canvas=$('scene'), V=T.Vector3
 const {sin,cos,PI,random,hypot,exp}=Math,clamp=T.MathUtils.clamp
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1
@@ -83,7 +84,7 @@ const pointer=[0,0],drift=[0,0]
 let lens=1,lensGoal=1,torch=false,torchLevel=0
 let air,music,panel,warming=false
 let walkTime=null,walk=null,walkStart=0
-let selected=1,world,view=0,state='menu',tour=false,audio,muted=false,t=0,last=0,yaw=0,pitch=0,fire=false,ads=false,zoom=0,recoil=0,bob=0
+let selected=1,world,throwing,view=0,state='menu',tour=false,audio,muted=false,t=0,last=0,yaw=0,pitch=0,fire=false,ads=false,zoom=0,recoil=0,bob=0
 let ammo,delay,reload,shotsFired,trigger=0,notice,vy,alt,stamina,tired
 // Motion on foot carries momentum. `run` blends from walking to sprinting.
 let vx=0,vz=0,run=0,runToggle=false,stride=0,dip=0,climb=0,drift2=0,jolt=0,tremor=0,spread=0,blast=0,steps=0
@@ -142,7 +143,7 @@ function ui(mode,auto=false){
  $('combat').hidden=tour
  $('action').innerHTML=tour?'↑':'<svg><use href="#target"/></svg>'
  $('extra').textContent=tour?'↓':'R'
- down={};fire=ads=false;drag=null;stick=[0,0];$('stick').firstChild.style.transform=''
+ down={};fire=ads=false;drag=null;throwing?.cancel();stick=[0,0];$('stick').firstChild.style.transform=''
  if(mode==='run'){document.activeElement?.blur();if(!auto&&!(tour&&walkTime!==null))lock()}
  else if(document.pointerLockElement){activeLock=false;document.exitPointerLock()}
 }
@@ -224,8 +225,8 @@ $('menu').addEventListener('pointerover',e=>{
 for(const type of ['pointerdown','keydown'])window.addEventListener(type,()=>unlock(),{once:true})
 $('guide').onclick=()=>{
  from=state
- const rows=touch?[['Move','Left joystick'],['Look','Swipe right side'],['Fire / reload','Target / R'],['Aim','AIM, tap again to lower'],['Run','RUN'],['Unlimited ammo','∞'],['Fly up / down','↑ / ↓'],['Change gun','Tap a gun'],['Zoom','+ / −']]:
- [['Move','W A S D'],['Run','Hold Shift + W'],['Look','Mouse / drag / arrows'],['Fire / aim','Left / right click'],['Reload / jump','R / Space'],['Unlimited ammo','U'],['Change gun','1 – 6 / Q'],['Look at the gun','F'],['Free students / travel','Hold E / T'],['Fly up / down','Space / C'],['Zoom','Wheel or + / −'],['Torch','L'],['Pause','Esc / P']]
+ const rows=touch?[['Move','Left joystick'],['Look','Swipe right side'],['Fire / reload','Target / R'],['Aim','AIM, tap again to lower'],['Throw a bomb','Hold BOMB, let go'],['Run','RUN'],['Unlimited ammo','∞'],['Fly up / down','↑ / ↓'],['Change gun','Tap a gun'],['Zoom','+ / −']]:
+ [['Move','W A S D'],['Run','Hold Shift + W'],['Look','Mouse / drag / arrows'],['Fire / aim','Left / right click'],['Reload / jump','R / Space'],['Unlimited ammo','U'],['Change gun','1 – 6 / Q'],['Throw a bomb','Hold G, let go'],['Look at the gun','F'],['Free students / travel','Hold E / T'],['Fly up / down','Space / C'],['Zoom','Wheel or + / −'],['Torch','L'],['Pause','Esc / P']]
  popup('guide','CONTROLS','Clear the masked guards from each building, then hold E beside the students to untie them.<p></p>'+rows.map(([a,b])=>'<div>'+a+'<span>'+b+'</span></div>').join(''),'GOT IT')
 }
 $('sound').onclick=()=>{unlock();muted=!muted;$('sound').querySelector('use').setAttribute('href',muted?'#mute':'#vol');beep(600)}
@@ -259,7 +260,7 @@ $('resume').onclick=()=>{
  else if(state==='won')$('back').click()
  else start(false)
 }
-function clear(){marks.clear();rubble.reset()}
+function clear(){marks.clear();rubble.reset();throwing.reset()}
 $('back').onclick=()=>{clear();quest.stop();ui('menu');heldUntil=0;sceneTime=0;shade=1;lensGoal=1;flash.visible=false;zoom=recoil=0}
 function say(text,time=2){$('notice').textContent=text;notice=time}
 // Only offer a seat during manual exploration, within reach of the slab.
@@ -380,6 +381,17 @@ function questHud(dt){
  if(!go.hidden){const text=(touch?'':'T  •  ')+(phase==='freed'?missions[index+1].bn:here.bn)+'-এ দ্রুত যান';if(go.textContent!==text)go.textContent=text}
 }
 $('play').onclick=()=>start(false);$('tour').onclick=()=>start(true)
+// Bombs: taken in the hand while the key is down, thrown when it comes up.
+let toss2=0
+function ready(){
+ if(tour||state!=='run'||swap)return
+ if(!throwing.hold()){if(!throwing.state.left)say('বোমা শেষ  •  NO BOMBS LEFT',1.6);return}
+ ads=false;runToggle=false;beep(300,.05,.04,420,'triangle')
+}
+function toss(){
+ if(tour||state!=='run'||!throwing.release(cam,[vx,vz]))return
+ toss2=.32;gunSound()?.swap();if(!throwing.state.left)say('শেষ বোমা!',1.4)
+}
 function load(){
  if(!tour&&!reload&&!swap&&ammo<arm.size&&settings.ammo!=='unlimited'){reload=1.32;gunSound()?.reload()}
 }
@@ -419,6 +431,7 @@ document.addEventListener('keydown',e=>{
  if(e.code==='KeyU'&&!tour)toggleAmmo()
  if(!tour&&!e.repeat){
   const n=guns.findIndex((_,i)=>e.code==='Digit'+(i+1));if(n>=0)change1(n);if(e.code==='KeyQ')change1((settings.gun+1)%guns.length)
+  if(e.code==='KeyG')ready()
   if(e.code==='KeyF'&&!swap){swap=SWAP;swapTo=null;shown=!shown;gunSound()?.swap()}
  }
  if(e.code==='KeyR'){
@@ -427,7 +440,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.code==='Space'&&!tour&&alt===0)vy=5.7
 })
-document.addEventListener('keyup',e=>down[e.code]=false)
+document.addEventListener('keyup',e=>{down[e.code]=false;if(e.code==='KeyG')toss()})
 document.addEventListener('pointerlockchange',()=>{
  const locked=document.pointerLockElement===canvas
  if(activeLock&&!locked)pause()
@@ -483,13 +496,16 @@ hold('aim',(v,e)=>{
  if(v&&!tour){ads=!ads;if(ads)runToggle=false,$('run').setAttribute('aria-pressed',false)}
  fireDrag=v?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
 })
-$('aim').onpointermove=$('action').onpointermove=e=>{
+$('bomb').onpointermove=$('aim').onpointermove=$('action').onpointermove=e=>{
  if(state==='run'&&e.pointerId===fireDrag?.id){
   turn(e.clientX-fireDrag.x,e.clientY-fireDrag.y)
   fireDrag.x=e.clientX;fireDrag.y=e.clientY
  }
 }
 hold('untie',v=>{untying=v})
+// Hold to see where it will land, drag to steer, let go to throw.
+hold('bomb',(v,e)=>{fireDrag=v?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;if(v)ready();else toss()})
+$('bomb').onpointercancel=()=>throwing.cancel()
 hold('extra',v=>{if(tour)down.KeyC=v;else if(v)load()})
 function moveStick(e){
  const r=$('stick').getBoundingClientRect(),x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2
@@ -503,7 +519,7 @@ function free(v,r=.38,fly=false){
  if(!fly&&(((v.x-pond.x)/pond.rx)**2+((v.z-pond.z)/pond.rz)**2<1||v.x**2/41+(v.z-1.45)**2/14<1))return false
  return !(fly?world.solid:world.blockers).some(b=>b.min.x-r<v.x&&b.max.x+r>v.x&&b.min.z-r<v.z&&b.max.z+r>v.z&&(!fly||v.y+r>b.min.y&&v.y-r<b.max.y))
 }
-function ground(x,z){return addaHeight(x,z)+memorialHeight(x,z)+terraceHeight(x,z)+cafeteriaHeight(x,z)}
+function ground(x,z){return addaHeight(x,z)+memorialHeight(x,z)+terraceHeight(x,z)+cafeteriaHeight(x,z)+(rubble?rubble.pitAt(x,z):0)}
 function move(dt){
  const k=c=>down[c]?1:0
  turn((k('ArrowRight')-k('ArrowLeft'))*dt*720,(k('ArrowDown')-k('ArrowUp'))*dt*600)
@@ -591,7 +607,7 @@ function eject(){
 }
 function shoot(){
  if(shown&&!swap){swap=SWAP;swapTo=null;shown=false}
- if(reload||swap||delay>0||run>.35)return
+ if(reload||swap||delay>0||run>.35||throwing.state.charge>=0||toss2>0)return
  const endless=settings.ammo==='unlimited'
  if(!ammo&&!endless){load();return}
  // Keep the rhythm exact when a frame is longer than the gap between shots.
@@ -643,7 +659,8 @@ function combat(dt){
   const before=swap;swap=Math.max(0,swap-dt)
   if(before>=SWAP/2&&swap<SWAP/2){if(swapTo!==null){mags[held]=ammo;wield(swapTo);ammo=mags[held];shown=false;delay=0;ejected=true;swapTo=null}store.hands(!shown)}
  }else if(held!==settings.gun)change1(settings.gun)
- delay-=dt
+ delay-=dt;toss2=Math.max(0,toss2-dt)
+ set('bombs','textContent',String(throwing.state.left));set('bombsTouch','textContent',String(throwing.state.left))
  if(reload>0&&(reload-=dt)<=0){reload=0;ammo=arm.size}
  if(!ejected&&delay<arm.gap-.42){ejected=true;eject()}
  if(arm.scope&&delay>0&&delay<=arm.gap-.3&&delay+dt>arm.gap-.3)gunSound()?.bolt()
@@ -723,7 +740,7 @@ function step(dt){
   if(!tour)combat(dt)
   else seatHint()
   if(quest.active){quest.update(dt,pace01(),down.KeyE||untying);questHud(dt);if(state!=='run')return true}
-  rubble.update(dt,worldCamera,air.look.night);marks.update(dt,worldCamera,right.set(1,0,0).applyQuaternion(cam.quaternion),air.look.night)
+  throwing.update(dt,cam,[vx,vz]);rubble.update(dt,worldCamera,air.look.night);marks.update(dt,worldCamera,right.set(1,0,0).applyQuaternion(cam.quaternion),air.look.night)
   radar()
   const portrait=cam.aspect<.8?14:0
   let fov=72+portrait
@@ -795,7 +812,7 @@ function picture(dt){
   const dark=air.look.night,scope=menu?0:scoped();armSky.intensity=.85*(1-.7*dark);glint.intensity=2.7*(1-.8*dark)
   arms.environmentIntensity=1.9*(1-.78*dark);arms.environmentRotation.y=-yaw*.6
   store.lit.intensity=menu?0:blast*arm.flash*.9
-  const lift=reload>0&&!menu?sin(reload/1.32*PI):0,away=swap>0&&!menu?sin(PI*swap/SWAP):0,cycle=arm.scope&&!menu?clamp((arm.gap-delay-.3)/.68,0,1):0
+  const lift=reload>0&&!menu?sin(reload/1.32*PI):0,away=menu?0:Math.max(swap>0?sin(PI*swap/SWAP):0,throwing.state.charge>=0?.3*Math.min(1,throwing.state.charge*7):0,toss2>0?.3*toss2/.32:0),cycle=arm.scope&&!menu?clamp((arm.gap-delay-.3)/.68,0,1):0
   store.pose(menu?0:recoil,cycle,menu?0:reload/1.32,ammo??arm.size,settings.ammo==='unlimited'||menu)
   const compact=Math.min(cam.aspect/1.55,1),work=cycle>0&&cycle<1?sin(cycle*PI):0
   // At a run the rifle is carried low across the body and swings with the arms.
@@ -867,13 +884,13 @@ function early(special){
 // `patient` and `waiting` are added to the renderer by build.mjs.
 async function warm(){
  const end=performance.now()+9000;pipeline.compile(scene,cam)
- warming=renderer.patient=true
+ warming=renderer.patient=true;throwing.warm(true)
  do{
   renderer.waiting=0;renderer.shadowMap.needsUpdate=true;picture(0)
   if(forge.warm()&&!renderer.waiting)break
   await new Promise(done=>setTimeout(done,12))
  }while(performance.now()<end)
- warming=renderer.patient=false;flash.visible=false;renderer.shadowMap.needsUpdate=true
+ warming=renderer.patient=false;flash.visible=false;throwing.warm(false);renderer.shadowMap.needsUpdate=true
 }
 // What the first picture can do without: lettering that is not in view and the
 // other guns. Done in the moments a frame leaves over.
@@ -905,6 +922,7 @@ async function init(){
  world.ballistics=ballistics(world.tiles);marks=impacts(scene,ground,gunSound)
  rubble=destruction(world,scene,ground,marks,noise,()=>{renderer.shadowMap.needsUpdate=true},quake)
  await breathe()
+ throwing=bombs({scene,arms,ray:world.ballistics,ground,rubble,marks,pond,foes:()=>quest?.active?quest.foes:[]})
  quest=rescue({scene,world,ground,free,marks,noise,camera:worldCamera,shot:p=>noise('rifle',p,1.7)})
  // Work for the graphics card comes last: it may still be waking up before.
  await card;await painted;ahead();surfaces=null

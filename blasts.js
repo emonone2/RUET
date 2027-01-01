@@ -13,7 +13,7 @@ export function blasts({world,scene,panels,marks,sounds,keep,put,hide,detach,til
  const billow=picture(c=>{for(let i=0;i<34;i++){const x=64+(r()-.5)*64,y=64+(r()-.5)*64,s=12+r()*21,g=c.createRadialGradient(x-s*.2,y-s*.25,0,x,y,s),l=170+r()*85|0;g.addColorStop(0,`rgba(${l},${l},${l},.42)`);g.addColorStop(1,`rgba(${l*.7|0},${l*.7|0},${l*.7|0},0)`);c.fillStyle=g;c.fillRect(0,0,128,128)}})
  const flame=picture(c=>{for(let i=0;i<22;i++){const x=64+(r()-.5)*52,y=64+(r()-.5)*52,s=14+r()*24,g=c.createRadialGradient(x,y,0,x,y,s);g.addColorStop(0,'rgba(255,255,255,.4)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,128,128)}})
  const make=(n,map,extra,order)=>Array.from({length:n},()=>{const m=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,...extra}));m.visible=false;m.renderOrder=order;root.add(m);return {m,life:0,v:new V(),tint:new T.Color()}})
- const smoke=make(120,billow,{},3),fire=make(52,flame,{blending:T.AdditiveBlending,fog:false},4)
+ const smoke=make(200,billow,{},3),fire=make(80,flame,{blending:T.AdditiveBlending,fog:false},4)
  let turnS=0,turnF=0
  function emit(hot,p,v,from,to,life,opacity,color){
   const s=hot?fire[turnF++%fire.length]:smoke[turnS++%smoke.length]
@@ -116,6 +116,25 @@ export function blasts({world,scene,panels,marks,sounds,keep,put,hide,detach,til
   sounds('blast',c,.55);quake(c,.42)
   crack(c,3);changed()
  }
+ // Phones get a thinner cloud, which is quicker to draw.
+ const full=matchMedia('(pointer:coarse)').matches?.6:1
+ // A bomb: flash, fireball and a cloud in the colour of what it has hit.
+ function boom(c,n,k,kind=''){
+  const dust={wall:[0xa89684,0x8d6f5c,0xc2b5a4],earth:[0x6b4d31,0x50381f,0x7f6243],road:[0x6d6963,0x565250,0x8a847b]}[kind]||[0x3a3633,0x2b2826,0x5a544e]
+  const out=(s,rise)=>new V(random()-.5,random()-.5,random()-.5).normalize().multiplyScalar(s*random()).addScaledVector(n,s*(.35+random()*.6)).addScaledVector(up,rise)
+  emit(true,c,new V(),2.2*k,6.5*k,.15,1,0xffffff)
+  for(let j=0;j<24*full;j++)emit(true,near(c,.7*k),out(5.5*k,.6),(.6+random()*.7)*k,(1.8+random()*1.6)*k,.35+random()*.55,.95,0)
+  for(let j=0;j<16*full;j++)emit(false,near(c,1.1*k),out(4*k,.8),(.8+random()*.6)*k,(2.6+random()*2)*k,2.2+random()*2.2,.92,[0x1f1d1b,0x302c29,0x433d38][j%3])
+  for(let j=0;j<20*full;j++)emit(false,near(c,1.2*k),out(6.5*k,kind==='earth'?2.6:.5),(.6+random()*.6)*k,(2.4+random()*2.2)*k,1.6+random()*2.4,.85,dust[j%3])
+  // Dust runs out along the ground.
+  if(c.y<3)for(let j=0;j<12;j++){const t=j*.524+random()*.3;emit(false,new V(c.x,.35+max(0,c.y-1)*.3,c.z),new V(Math.cos(t)*(4+random()*3),.25,sin(t)*(4+random()*3)),.5*k,(2+random())*k,1.3+random()*1.2,.6,dust[j%3])}
+  for(let j=0;j<6;j++)marks.sparks(near(c,.3),n,11)
+ }
+ // Water stands up in a white column and falls back as spray.
+ function splash(c){
+  for(let j=0;j<26;j++){const t=random()*6.283,r=random();emit(false,new V(c.x+Math.cos(t)*r*.6,c.y+.1,c.z+sin(t)*r*.6),new V(Math.cos(t)*r*3.2,7.5*(1-r*.7)+random()*2,sin(t)*r*3.2),.4+random()*.4,1.5+random()*1.3,.9+random()*.9,.8,[0xe8f1f2,0xcfdde0,0xffffff][j%3])}
+  for(let j=0;j<4;j++)marks.chips(c,up,24,0xdfeef2)
+ }
  // The pressure wave through the windows around.
  function crack(c,reach){
   for(const e of world.ballistics.near(c,reach,world.tiles.map(t=>t[0]).filter(glassy)).slice(0,7)){
@@ -136,21 +155,21 @@ export function blasts({world,scene,panels,marks,sounds,keep,put,hide,detach,til
  }
  function feed(tag,dt,eye){
   const b=tag.burn;b.age+=dt;b.next-=dt
-  const ac=tag.kind==='ac',level=tag.hits-smokes(tag),end=ac?22:44
+  const ac=tag.kind==='ac',hole=tag.kind==='hole',pit=tag.kind==='pit',level=tag.hits-smokes(tag),end=hole?30:pit?9:ac?22:44
   if(b.dead&&b.age>end-2){active.delete(tag);return}
   if(b.next>0)return
-  const far=eye?eye.distanceTo(b.at):0,bike=tag.kind==='bike',k=ac?.5:bike?.65:tag.kind==='bus'?1.4:1
+  const far=eye?eye.distanceTo(b.at):0,bike=tag.kind==='bike',k=ac?.5:hole?.62:pit?.42:bike?.65:tag.kind==='bus'?1.4:1
   b.next=far>70?.6:b.dead?(b.age<20?.13:.26):max(.07,.13-.015*level);if(far>120)return
-  const heat=b.dead?b.age<(ac?7:16):tag.hits>=bursts(tag)-(ac?1:2)
+  const heat=b.dead?b.age<(hole?6:pit?1.2:ac?7:16):tag.hits>=bursts(tag)-(ac?1:2)
   const shade=b.dead?b.age<20?0x262322:0x57534f:[0x8d8985,0x6f6b67,0x524e4b,0x3a3735,0x292624][min(4,ac?level*2:level)]
   const fade=b.dead?max(.15,1-b.age/end):.85+.05*min(5,level)
-  emit(false,near(b.at,.5*k),new V(.35+(random()-.5)*.4,1.15+random()*.7,(random()-.5)*.4),(.45+random()*.25)*k,(b.dead?2.7:2)*(.8+random()*.5)*k,2.2+random()*1.3,.95*fade,shade)
+  emit(false,near(b.at,.5*k),new V(.35+(random()-.5)*.4,1.15+random()*.7,(random()-.5)*.4).addScaledVector(tag.front||up,hole?.9:0),(.45+random()*.25)*k,(b.dead?2.7:2)*(.8+random()*.5)*k,2.2+random()*1.3,.95*fade,shade)
   // A short circuit spits sparks, and the fallen case goes on smoking.
   if(ac&&!b.dead&&random()<.3)marks.sparks(near(b.at,.3),tag.front,4)
   if(ac&&b.dead&&tag.case&&random()<.6)emit(false,near(tag.case.p,.3),new V(.2,.8+random()*.4,0),.2,.9,1.6,.8*fade,shade)
   if(heat)for(let j=0;j<2;j++)emit(true,near(b.at,.8*k).addScaledVector(up,-.12),new V((random()-.5)*.3,1+random()*.9,(random()-.5)*.3),(.42+random()*.3)*k,.16*k,.35+random()*.3,.85*(b.dead?1-b.age/20:1),1)
  }
- return {hit,explode,
+ return {hit,explode,boom,splash,crack,bounds,burn:tag=>{active.add(tag)},
   update(dt,eye,night=0){
    for(let i=fuses.length-1;i>=0;i--)if((fuses[i].time-=dt)<=0){const {g}=fuses.splice(i,1)[0];if(!g.wrecked)smoulder(g)}
    for(const t of flying)fly(t,dt);for(const t of active)feed(t,dt,eye)
