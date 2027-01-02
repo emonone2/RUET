@@ -359,13 +359,13 @@ nav{z-index:3}
 @media(max-height:760px){#menu main>.tag{display:none}}
 
 /* Gun selection and the telescopic sight. */
-#rack{position:absolute;left:50%;max-width:94vw;bottom:2.6vh;transform:translateX(-50%);display:grid;grid-template-columns:repeat(9,72px);gap:6px}
+#rack{position:absolute;left:50%;max-width:94vw;bottom:2.6vh;transform:translateX(-50%);display:grid;grid-template-columns:repeat(7,72px);gap:6px}
 #rack button{position:relative;width:100%;min-width:0;height:54px;padding:0;margin:0;background:#0b182b8c;border:1px solid #ffffff2e;border-radius:4px;overflow:hidden;opacity:.72;transition:opacity .15s,border-color .15s}
 #rack button[aria-pressed=true]{opacity:1;border-color:#ff6a2b;box-shadow:inset 0 -3px #ff6a2b;background:#14263dc7}
 #rack img{position:absolute;inset:4px 4px 8px;width:calc(100% - 8px);height:calc(100% - 12px);object-fit:contain;pointer-events:none;filter:brightness(1.5) drop-shadow(0 0 1px #cfe4ff99)}
 #rack b{position:absolute;left:6px;top:3px;font-size:12px;line-height:1}#rack small{position:absolute;right:6px;bottom:4px;font-size:9px;letter-spacing:.08em;line-height:1;opacity:.85}
-.touch #rack{bottom:auto;top:15vh;gap:4px;grid-template-columns:repeat(9,minmax(0,50px))}.touch #rack button{width:100%;height:34px}.touch #rack small,.touch #rack b{display:none}
-@media(max-width:1250px){#rack{grid-template-columns:repeat(9,56px)}#rack button{height:42px}#rack small{display:none}}
+.touch #rack{bottom:auto;top:15vh;gap:4px;grid-template-columns:repeat(7,minmax(0,50px))}.touch #rack button{width:100%;height:34px}.touch #rack small,.touch #rack b{display:none}
+@media(max-width:1250px){#rack{grid-template-columns:repeat(7,56px)}#rack button{height:42px}#rack small{display:none}}
 #scope{position:absolute;inset:-12vh -12vw;pointer-events:none;background:radial-gradient(circle at center,transparent 0 40vh,#000c 41vh,#050505 42.5vh)}
 #scope:before,#scope:after{content:'';position:absolute;background:#080808}
 #scope:before{left:50%;top:calc(50% - 41vh);width:1.5px;height:82vh;margin-left:-.75px;background:linear-gradient(#080808 0 0) top/6px 24vh no-repeat,linear-gradient(#080808 0 0) bottom/6px 24vh no-repeat,linear-gradient(#080808 0 0) center/1.5px 100% no-repeat}

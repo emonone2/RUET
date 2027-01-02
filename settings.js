@@ -12,7 +12,7 @@ export const levels=Object.keys(presets)
 const defaults={
  quality:'auto',scale:100,shadows:'on',ao:'on',effects:'on',distance:100,particles:'on',fps:'off',
  time:'evening',look:1,weather:'clear',cinematic:'on',
- fov:0,sensitivity:100,invert:'off',ammo:'unlimited',shake:'on',gun:0,
+ fov:0,sensitivity:100,invert:'off',ammo:'unlimited',shake:'on',gun:0,rack:2,
  volume:80,music:55
 }
 const key='ruet-skyguard'
@@ -20,12 +20,14 @@ function read(){try{return JSON.parse(localStorage.getItem(key))||{}}catch{retur
 const stored=read()
 // Evening became the opening light; visits saved before that move over once.
 if(!stored.look)delete stored.time
+// The first two guns left the rack; the one in hand keeps its place.
+if(!stored.rack&&stored.gun)stored.gun-=2
 export const fresh=!stored.quality
 export const settings={...defaults}
 for(const [name,value] of Object.entries(stored))
  if(name in defaults&&typeof value===typeof defaults[name])settings[name]=value
 if(settings.quality!=='auto'&&!presets[settings.quality])settings.quality='auto'
-settings.gun=Math.max(0,Math.min(8,Math.round(settings.gun)))
+settings.gun=Math.max(0,Math.min(6,Math.round(settings.gun)))
 export function save(){try{localStorage.setItem(key,JSON.stringify(settings))}catch{}}
 export const graphics=['scale','shadows','ao','effects','distance','particles']
 export function reset(){

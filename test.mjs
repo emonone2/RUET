@@ -619,8 +619,8 @@ try{
   key('KeyU');hold(true);wait(200);hold(false);check(get().shotsFired>90&&get().reload===0,'no reload with unlimited ammo, '+get().shotsFired)
   wait(300);check(get().climb<.001&&get().jolt<.001&&get().marks.count().shells===0,'view settles and brass is cleared')
   // The plain guns: each comes to hand by its key and fires in its own way.
-  check(document.querySelectorAll('#rack button img').length===9&&get().arm.id==='classic','gun pictures')
-  for(const [n,id] of ['red','carbon'].map((id,i)=>[i+2,id])){
+  check(document.querySelectorAll('#rack button img').length===7&&get().arm.id==='carbon','gun pictures')
+  for(const [n,id] of [[2,'dragon'],[1,'carbon']]){
    key('Digit'+n);wait(30);check(get().arm.id===id&&get().settings.gun===n-1&&document.querySelector('#rack [aria-pressed=true] b').textContent===String(n),'gun '+id)
    const was=get().shotsFired;hold(true);wait(20);hold(false);const n1=get().shotsFired-was;check(n1>6,id+' fires '+n1);wait(60);wait(1)
   }
@@ -628,7 +628,7 @@ try{
   key('KeyF');wait(30);check(get().shown,'gun held up to look at');key('KeyF');wait(30);check(!get().shown,'gun back in hand')
   const luck=Math.random;Math.random=(()=>{let x=11;return ()=>((x=x*16807%2147483647)/2147483647)})() // keeps the chances of what follows
   // The show pieces: every one has its own working, with the free hand on the magazine.
-  for(const [k,id,i] of [['Digit4','dragon',3],['Digit5','night',4],['Digit6','storm',5],['Digit7','gold',6]]){
+  for(const [k,id,i] of [['Digit2','dragon',1],['Digit3','night',2],['Digit4','storm',3],['Digit5','gold',4]]){
    key(k);wait(40);const g=get(),m=g.arm.groups;check(g.arm.id===id&&g.settings.gun===i,'gun '+id);check(m.left.visible&&!m.grab.visible&&!g.cock,'both hands on '+id)
    const was=g.shotsFired;hold(true);wait(20);hold(false);const n1=get().shotsFired-was;check(id==='gold'?n1===1:n1>5,id+' fires '+n1);wait(30)
    key('KeyR');check(get().reload>0,'reload by hand with endless rounds');const T=get().reload;let low=0;for(let q=0;q<80&&get().reload>0;q++){wait(1);get().picture(0);low=Math.min(low,m.mag.position.y);if(get().reload<T*.9&&get().reload>T*.1)check(m.grab.visible&&!m.left.visible,'free hand at work '+id)}
@@ -638,11 +638,11 @@ try{
   key('KeyX');wait(60);check(get().halt&&get().reload>0&&get().ammo===0,'magazine taken out');{const was=get().shotsFired;hold(true);wait(6);hold(false);check(get().shotsFired===was,'no shot without a magazine')}
   key('KeyX');wait(40);check(!get().halt&&!get().reload&&get().ammo===get().arm.size,'magazine put back')
   // Knives are twirled and cut, and never spend a round.
-  for(const [k,id] of [['Digit8','butterfly'],['Digit9','tiger']]){
+  for(const [k,id] of [['Digit6','butterfly'],['Digit7','tiger']]){
    key(k);wait(20);check(get().arm.id===id&&get().twirl>0,'knife opened '+id);wait(40);check(!get().twirl,'knife at rest');key('KeyR');wait(8);check(get().twirl>.1&&!get().reload,'knife twirled');get().picture(0);wait(40)
    const was=get().shotsFired;hold(true);wait(2);hold(false);check(get().slash>0&&get().shotsFired===was,'cut '+id);get().picture(0);wait(20);check(!get().slash,'knife back')
   }
-  key('KeyQ');wait(30);check(get().arm.id==='classic','round to the first gun');Math.random=luck
+  key('KeyQ');wait(30);check(get().arm.id==='carbon','round to the first gun');Math.random=luck
   wait(300)
   // The bullet meets a real wall, not only its collision box.
   const down1=p.clone().set(0,-1,0)

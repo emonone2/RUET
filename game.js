@@ -242,7 +242,7 @@ for(const type of ['pointerdown','keydown'])window.addEventListener(type,()=>unl
 $('guide').onclick=()=>{
  from=state
  const rows=touch?[['Move','Left joystick'],['Look','Swipe right side'],['Fire / reload','Target / R'],['Aim','AIM, tap again to lower'],['Throw a bomb','Hold BOMB, let go'],['Run','RUN'],['Unlimited ammo','∞'],['Fly up / down','↑ / ↓'],['Change gun','Tap a gun'],['Zoom','+ / −']]:
- [['Move','W A S D'],['Run','Hold Shift + W'],['Look','Mouse / drag / arrows'],['Fire / aim','Left / right click'],['Reload / jump','R / Space'],['Take the magazine out / in','X'],['Unlimited ammo','U'],['Change gun','1 – 7 / Q'],['Knives','8, 9 (R to twirl)'],['Throw a bomb','Hold G, let go'],['Look at the gun','F'],['Free students / travel','Hold E / T'],['Fly up / down','Space / C'],['Zoom','Wheel or + / −'],['Torch','L'],['Pause','Esc / P']]
+ [['Move','W A S D'],['Run','Hold Shift + W'],['Look','Mouse / drag / arrows'],['Fire / aim','Left / right click'],['Reload / jump','R / Space'],['Take the magazine out / in','X'],['Unlimited ammo','U'],['Change gun','1 – 5 / Q'],['Knives','6, 7 (R to twirl)'],['Throw a bomb','Hold G, let go'],['Look at the gun','F'],['Free students / travel','Hold E / T'],['Fly up / down','Space / C'],['Zoom','Wheel or + / −'],['Torch','L'],['Pause','Esc / P']]
  popup('guide','CONTROLS','Clear the masked guards from each building, then hold E beside the students to untie them.<p></p>'+rows.map(([a,b])=>'<div>'+a+'<span>'+b+'</span></div>').join('')+'<p><a href="credits.txt" target="_blank" rel="noopener" style="color:#9fb4c4;font-size:11px">Models and pictures: credits</a></p>','GOT IT')
 }
 $('sound').onclick=()=>{unlock();muted=!muted;$('sound').querySelector('use').setAttribute('href',muted?'#mute':'#vol');beep(600)}

@@ -89,7 +89,6 @@ export function hand(b,{at,U,A,F,ra,rf,elbow,thumb,wraps,point,spread=.0205,wris
  // The forearm turns about the wrist and the first finger works the trigger.
  const arm=name+'Arm',pull=point?name+'Finger':null
  b.part(arm,()=>{},name);if(pull)b.part(pull,()=>{},name);(b.root.userData.arms??=[]).push({name:arm,pull,w,e})
- if(b.twin)return
  // Most guns are held alike, so a hand is shaped once for each hold.
  const near=p=>p&&p.map((x,i)=>+(x-at[i]).toFixed(5)),key=JSON.stringify([U,A,F,ra,rf,near(elbow),thumb,wraps,point?.map(near),spread,near(wrist)]);let kept=made.get(key)
  if(!kept){kept=[];made.set(key,kept);shape((part,mat,g)=>kept.push([part,mat,g.translate(-O.x,-O.y,-O.z)]))}
