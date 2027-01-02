@@ -338,9 +338,10 @@ nav{z-index:3}
 #objective.safe{border-color:#4be39a}
 #pips{display:flex;gap:4px;justify-content:center;margin-top:7px}#pips u{width:20px;height:4px;background:#ffffff38;border-radius:2px}#pips u.done{background:#4be39a}#pips u.now{background:var(--hot)}
 #hud:has(#quest:not([hidden])) #status{display:none}
-#marker{left:0;top:0;text-align:center;font:13px UI;letter-spacing:.04em;will-change:transform}
-#marker i{display:block;width:16px;height:16px;margin:0 auto 7px;transform:rotate(45deg);background:var(--hot);border:2px solid #fff;box-shadow:0 0 12px #000a}
-#marker.safe i{background:#33d88b}#marker span{display:block;transform:translateY(-2px)}
+:is(#marker,#foe){left:0;top:0;text-align:center;font:13px UI;letter-spacing:.04em;will-change:transform}
+:is(#marker,#foe) i{display:block;width:16px;height:16px;margin:0 auto 7px;transform:rotate(45deg);background:var(--hot);border:2px solid #fff;box-shadow:0 0 12px #000a}
+#marker.safe i{background:#33d88b}:is(#marker,#foe) span{display:block;transform:translateY(-2px)}
+#foe i{background:#ff3b24;width:12px;height:12px;border-radius:50%}#foe{color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000}
 #vital{left:4vw;bottom:calc(5vh + 38px);font-size:12px;letter-spacing:.16em}
 #vital div{background:#162539a3;margin-top:6px;width:18vw;height:9px}#life{display:block;height:100%;background:#58e08c;transform-origin:0 0}
 #wounds{inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 42%,#b3120a99 100%)}

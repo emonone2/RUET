@@ -317,11 +317,12 @@ function toggleSeat(){
 }
 seat.onclick=toggleSeat
 function start(explore,shot,auto=false,route=null,offset=0,mission=false){
- if(mission)quest.begin();else quest.stop()
+ // The campus is made whole first: the guards take their places in it.
+ clear();if(mission)quest.begin();else quest.stop()
  standingPosition=null;seat.hidden=true
  if(!auto)unlock()
  walkTime=walk=null;walkStart=offset
- clear();tour=explore;flash.visible=false
+ tour=explore;flash.visible=false
  shade=auto?0:1;lens=lensGoal=1;torch=settings.time==='night';$('torch').setAttribute('aria-pressed',torch)
  mags=guns.map(g=>g.size);swap=0;swapTo=null;shown=false;ejected=true;store.hands(true);wield(settings.gun);halt=false;slash=0;draw();ammo=arm.size;stamina=1;tired=runToggle=false;$('run').setAttribute('aria-pressed',false)
  heft.fill(0);pace6.fill(0);before.shots=0
@@ -356,6 +357,13 @@ function onward(){
 $('rescue').onclick=startRescue;$('travel').onclick=onward
 $('fromFirst').onclick=()=>{quest.restart();startRescue()}
 const set=(id,key,value)=>{const e=$(id);if(e[key]!==value)e[key]=value},spotAt=new V()
+// A marker over a place in the world; out of view it waits at the screen's edge.
+function point(mark,at,words){
+ mark.hidden=!at;if(!at)return
+ const behind=tmp.copy(at).sub(worldCamera).applyQuaternion(cam.quaternion.clone().invert()).z>0;at.project(cam)
+ let mx=at.x,my=at.y;if(behind){mx=-mx;my=-1}if(behind||Math.abs(mx)>.92)mx=clamp(mx>0?9:-9,-.92,.92);my=clamp(my,-.62,.62)
+ mark.style.transform='translate('+((mx*.5+.5)*innerWidth).toFixed(1)+'px,'+((.5-my*.5)*innerHeight).toFixed(1)+'px) translate(-50%,-50%)';mark.lastChild.textContent=words()
+}
 function questHud(dt){
  for(const e of quest.events.splice(0)){
   if(e==='kill')say('শত্রু বাকি '+quest.foes.filter(f=>!f.dead).length+(quest.rushed?'  •  ভেতর থেকে আরও বেরিয়ে আসছে!':''),quest.rushed?2.2:1.2)
@@ -383,18 +391,18 @@ function questHud(dt){
  if(title.textContent!==words){title.textContent=words;pips.innerHTML=missions.map((m,i)=>'<u class="'+(i<index?'done':i===index?'now':'')+'"></u>').join('')}
  if(line.textContent!==detail)line.textContent=detail
  // The marker hangs over the students and waits at the edge of the screen.
+ const nearest=quest.alert&&phase==='assault'?foes.filter(f=>!f.dead).sort((a,b)=>hypot(a.x-worldCamera.x,a.z-worldCamera.z)-hypot(b.x-worldCamera.x,b.z-worldCamera.z))[0]:null
+ point($('foe'),nearest&&!film.on?spotAt.set(nearest.x,nearest.y+2.15,nearest.z):null,()=>'শত্রু '+Math.round(hypot(nearest.x-worldCamera.x,nearest.z-worldCamera.z))+' m')
  const mark=$('marker'),within=indoors(worldCamera.x,worldCamera.z)?.id===here.id,[hx,hz]=within||phase==='freed'?here.hold:here.gate;spotAt.set(hx,2.6+Math.min(3,far*.03)+(held[0]?.y||0),hz)
- const behind=tmp.copy(spotAt).sub(worldCamera).applyQuaternion(cam.quaternion.clone().invert()).z>0;spotAt.project(cam)
- let mx=spotAt.x,my=spotAt.y;if(behind){mx=-mx;my=-1}if(behind||Math.abs(mx)>.92)mx=clamp(mx>0?9:-9,-.92,.92);my=clamp(my,-.62,.62)
- mark.style.transform='translate('+((mx*.5+.5)*innerWidth).toFixed(1)+'px,'+((.5-my*.5)*innerHeight).toFixed(1)+'px) translate(-50%,-50%)';mark.className=safe?'safe':'';mark.hidden=phase==='freed'||far<5
- mark.lastChild.textContent=within?far+' m':'প্রবেশপথ '+Math.round(hypot(hx-worldCamera.x,hz-worldCamera.z))+' m'
+ mark.className=safe?'safe':''
+ point(mark,phase==='freed'||far<5||nearest?null:spotAt,()=>within?far+' m':'প্রবেশপথ '+Math.round(hypot(hx-worldCamera.x,hz-worldCamera.z))+' m')
  $('life').style.transform='scaleX('+(quest.health/HEALTH).toFixed(3)+')';$('life').style.background=quest.health<.5?'#ff4530':'';set('lifeText','textContent',Math.ceil(quest.health*100)+'%')
  $('wounds').style.opacity=Math.min(1,quest.hurt*.5+Math.max(0,.55-quest.health)*1.4).toFixed(2)
  $('wound').style.opacity=quest.hurt>.05?Math.min(1,quest.hurt*1.6).toFixed(2):0
  $('wound').style.transform='rotate('+(PI-(quest.hurtFrom-yaw)).toFixed(3)+'rad)'
  $('hitmark').style.opacity=quest.kill>0?1:quest.hit>0?.9:0;set('hitmark','className',quest.kill>0?'kill':'')
  const untie=$('untie');untie.hidden=!quest.near;if(quest.near){untie.firstChild.style.transform='scaleX('+quest.progress.toFixed(3)+')';const text=(touch?'':'E  ')+'চেপে ধরে রাখুন  •  বাঁধন খুলুন';if(untie.lastChild.textContent!==text)untie.lastChild.textContent=text}
- const go=$('travel');go.hidden=!(phase==='freed'&&index+1<missions.length||phase==='assault'&&far>105&&!foes.some(f=>f.state!=='guard'&&!f.dead))
+ const go=$('travel');go.hidden=!(phase==='freed'&&index+1<missions.length||phase==='assault'&&far>105&&!foes.some(f=>f.seen&&!f.dead))
  if(!go.hidden){const text=(touch?'':'T  •  ')+(phase==='freed'?missions[index+1].bn:here.bn)+'-এ দ্রুত যান';if(go.textContent!==text)go.textContent=text}
 }
 $('play').onclick=()=>start(false);$('tour').onclick=()=>start(true)
@@ -781,7 +789,7 @@ function radar(){
  }
  if(quest.active){
   const dot=(x,z,color,r)=>{let a=(x-p.x)*s,b=(z-p.z)*s;const d=hypot(a,b);if(d>116){a*=116/d;b*=116/d}c.fillStyle=color;c.beginPath();c.arc(a,b,r,0,7);c.fill();c.lineWidth=2;c.strokeStyle='#041018';c.stroke()}
-  for(const f of quest.foes)if(!f.dead&&hypot(f.x-p.x,f.z-p.z)<40)dot(f.x,f.z,'#ff3b24',7)
+  for(const f of quest.foes)if(!f.dead&&(quest.alert||hypot(f.x-p.x,f.z-p.z)<40))dot(f.x,f.z,'#ff3b24',7)
   if(quest.phase!=='freed')dot(...quest.here.hold,quest.phase==='free'?'#43e597':'#ffb03a',10)
  }
  c.restore();c.fillStyle='#fff';c.beginPath();c.moveTo(130,111);c.lineTo(143,145);c.lineTo(130,139);c.lineTo(117,145);c.fill()

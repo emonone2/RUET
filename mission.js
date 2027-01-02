@@ -6,7 +6,7 @@ import {crew,pose,fall,flop,newBody,struck,HEAD} from './crew.js'
 const V=T.Vector3,{sin,cos,PI,hypot,random,min,max,abs,floor,ceil,atan2,exp,sign}=Math
 // start: where the player is dropped. hold: where the students kneel.
 // posts: where the guards stand, moved to the nearest free ground.
-// `k` marks the ones who stay with the students whatever happens.
+// `k` marks the ones who stand with the students until the alarm.
 export const missions=[
  {id:'cse',name:'CSE',bn:'সিএসই ভবন',start:[30,-42],hold:[86,-107],posts:[[73,-87.5],[85,-80],[79,-96.5],[73,-101],[83,-105,'k'],[89,-109,'k']]},
  {id:'eee',name:'EEE',bn:'ত্রিপল ই ভবন',start:[58.5,-102],hold:[70.5,-159.5],posts:[[60,-147],[76,-141.5],[86,-153],[91.5,-146.5],[95,-147],[80,-159.5,'k'],[74,-159.5,'k']]},
@@ -55,9 +55,12 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera,lite=fal
  }
  // Steps to the player from every open cell, followed downhill by the guards.
  function field(px,pz,flow=toPlayer){
-  flow.fill(-1);let k=cell(px,pz);if(k<0)return false
-  if(!cells[k]){let least=99;const c=k;for(let j=-3;j<4;j++)for(let i=-3;i<4;i++)if(cells[c+i+j*N]&&i*i+j*j<least){least=i*i+j*j;k=c+i+j*N}}
-  if(!cells[k])return false
+  flow.fill(-1);let k=cell(px,pz)
+  if(k<0||!cells[k]){
+   // Off the walkable ground, or off the grid: the nearest cell that is open.
+   let least=1e9;const u=(px-x0)*GRID-.5,v=(pz-z0)*GRID-.5;k=-1;for(let c=0;c<N*N;c++)if(cells[c]){const d=(c%N-u)**2+(floor(c/N)-v)**2;if(d<least){least=d;k=c}}
+   if(k<0)return false
+  }
   const q=[k];flow[k]=0
   for(let h=0;h<q.length;h++){const c=q[h],i=c%N;for(const a of [1,-1,N,-N]){const n=c+a;if(n<0||n>=N*N||(a===1&&i===N-1)||(a===-1&&i===0)||!cells[n]||flow[n]>=0)continue;flow[n]=flow[c]+1;q.push(n)}}
   return true
@@ -73,7 +76,7 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera,lite=fal
  }
  const figure=(x,z,yaw,more)=>({x,z,y:floorAt(x,z),yaw,phase:random()*6,speed:0,crouch:0,aim:0,pitch:0,local:newBody(),world:newBody(),front:new V(),gone:false,dead:null,...more})
  function deploy(index){
-  quest.index=index;here=missions[index];survey();quest.foes=[];quest.held=[];quest.phase='assault';quest.progress=0;quest.health=HEALTH;tokens=0;quest.waves=0
+  quest.index=index;here=missions[index];survey();quest.foes=[];quest.held=[];quest.phase='assault';quest.progress=0;quest.health=HEALTH;tokens=0;quest.alert=false;surveyed=clock;quest.waves=0
   const taken=[]
   for(const [i,[a,b]] of [[0,0],[1.4,.2],[-1.4,.2],[.7,1.2],[-.7,1.2]].entries()){
    const p=spot(here.hold[0]+a,here.hold[1]+b,taken,.95);if(!p)continue
@@ -100,14 +103,42 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera,lite=fal
   eye.set(o.x,o.y+1.6-.4*o.crouch,o.z);to.subVectors(camera,eye);const d=to.length();if(d>75)return false
   to.divideScalar(d);return !aim().solidHit(eye,to,d-.35)
  }
- function rouse(o,after=.2+random()*.5){if(o.dead||o.state!=='guard')return;o.state='fight';o.react=after;o.rest=0}
- function alarm(x,z,r){for(const o of quest.foes)if(hypot(o.x-x,o.z-z)<r)rouse(o,.3+random()*.9)}
+ function rouse(o,after=.2+random()*.5){if(o.dead||o.state!=='guard')return;o.state='fight';o.react=after;o.rest=0
+  // One who knows is enough: word goes round the whole building.
+  if(!quest.alert){quest.alert=true;alarm(o.x,o.z)}}
+ function alarm(x,z,r=1e9){for(const o of quest.foes)if(hypot(o.x-x,o.z-z)<r)rouse(o,.3+random()*.9)}
+ // A guard who cannot get through any more, with a wreck or rubble in the way,
+ // comes back into the fight from a place that the player does not see.
+ function regroup(o){
+  let best=null,score=1e9
+  for(let n=0;n<160;n++){
+   const c=floor(random()*N*N),far=toPlayer[c]/GRID;if(far<12||!cells[c])continue
+   const [x,z]=mid(c),s=abs(far-20);if(s>=score||hypot(x-camera.x,z-camera.z)<9||quest.foes.some(e=>e!==o&&!e.dead&&hypot(e.x-x,e.z-z)<1)||!free({x,y:1.72,z},.34))continue
+   if(sees({x,z,y:floorAt(x,z),crouch:0}))continue
+   best=[x,z];score=s
+  }
+  if(!best)return
+  [o.x,o.z]=best;o.y=o.level=floorAt(...best);o.vx=o.vz=0;o.way=o.goal=o.side=null;o.wayFor=0;quest.moved=(quest.moved||0)+1
+ }
+ // Every few seconds: has whoever is on the way to the player come closer?
+ let surveyed=-99
+ function progress(o,k,dt){
+  const far=k>=0&&toPlayer[k]>=0?toPlayer[k]/GRID:99
+  if(o.seen||far<4){o.mark=null;return}
+  o.mark??={t:0,x:o.x,z:o.z,far,px:camera.x,pz:camera.z,tries:0}
+  const w=o.mark;if((w.t+=dt)<2.5)return
+  const held=hypot(o.x-w.x,o.z-w.z)<1||hypot(camera.x-w.px,camera.z-w.pz)<2&&w.far-far<1
+  w.tries=held?w.tries+1:0;w.t=0;w.x=o.x;w.z=o.z;w.far=far;w.px=camera.x;w.pz=camera.z
+  // Look at the ground again first: something may have fallen or burnt out.
+  if(w.tries===1&&clock-surveyed>4){surveyed=clock;survey();flowAt=0;o.wayFor=0}
+  else if(w.tries>1){w.tries=0;regroup(o)}
+ }
  function kill(o,push,at){
   if(o.dead)return
   o.hp=0;if(o.token){o.token=false;tokens--}
   o.dead=fall(o.world,push,at,tmp.copy(o.front).multiplyScalar(o.speed));o.dead.v=0
   const g=o.gun;g.free=true;g.v=new V(push.x*.25+random()-.5,1.4+random(),push.z*.25+random()-.5);g.w=new V(random()*6-3,random()*6-3,random()*6-3);g.rest=false
-  quest.kills++;quest.kill=.5;quest.last={who:o,at:at.clone()};alarm(o.x,o.z,28)
+  quest.kills++;quest.kill=.5;quest.last={who:o,at:at.clone()};alarm(o.x,o.z)
   // Each loss outside brings help out of the building, two at a time.
   if(!indoors(camera.x,camera.z)){const help=quest.foes.filter(f=>!f.dead&&f.inside&&!f.keep&&!f.rush).sort((a,b)=>hypot(a.x-camera.x,a.z-camera.z)-hypot(b.x-camera.x,b.z-camera.z)).slice(0,2);for(const f of help){f.rush=true;rouse(f,.2);f.lost=2}quest.rushed=help.length}else quest.rushed=0
   if(!quest.foes.some(f=>!f.dead)){quest.phase='free';quest.events.push('clear')}else quest.events.push('kill')
@@ -127,7 +158,7 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera,lite=fal
  function wound({who:o,part,joint},point,dir,power=1){
   marks.dust(point,tmp.copy(dir).negate(),part==='head'?0x55585e:0x3c3e44,.8);noise(part==='head'?'metal':'earth',point,.8)
   if(o.dead){o.dead.still=0;o.dead.age=min(o.dead.age,3);o.dead.old[joint].addScaledVector(dir,-.05);return}
-  quest.hit=.22;o.hp-=harm(part,power);o.flinch=1;o.push={x:dir.x*power,z:dir.z*power};o.slow=.45;rouse(o,.25);alarm(o.x,o.z,18)
+  quest.hit=.22;o.hp-=harm(part,power);o.flinch=1;o.push={x:dir.x*power,z:dir.z*power};o.slow=.45;rouse(o,.25);alarm(o.x,o.z)
   if(part==='head')marks.sparks(point,tmp.copy(dir).negate(),5)
   if(o.hp<=0){if(part==='head')quest.heads++;kill(o,tmp.copy(dir).multiplyScalar(part==='head'?6:4.6).add(new V(0,.9,0)).clone(),point.clone())}
  }
@@ -195,7 +226,7 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera,lite=fal
    // Slide along what is in the way.
    if(free({x:tmp.x,y:1.72,z:o.z},.3)){tmp.z=o.z;o.vz=0}else if(free({x:o.x,y:1.72,z:tmp.z},.3)){tmp.x=o.x;o.vx=0}else{o.vx=o.vz=0;return false}
   }
-  for(const e of quest.foes)if(e!==o&&!e.dead&&hypot(e.x-tmp.x,e.z-tmp.z)<.6&&hypot(e.x-o.x,e.z-o.z)>hypot(e.x-tmp.x,e.z-tmp.z)){o.vx*=.5;o.vz*=.5;return true}
+  for(const e of quest.foes)if(e!==o&&!e.dead&&hypot(e.x-tmp.x,e.z-tmp.z)<.6&&hypot(e.x-o.x,e.z-o.z)>hypot(e.x-tmp.x,e.z-tmp.z)){if((o.jam=(o.jam||0)+dt)>.5&&o.jam<1.6)continue;if(o.jam>1.6)o.jam=0;o.vx*=.5;o.vz*=.5;return true}
   o.x=tmp.x;o.z=tmp.z;if(v>.15)o.heading=atan2(o.vx,o.vz);return true
  }
  function walk(o,x,z,speed,dt,stay=true){
@@ -225,7 +256,7 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera,lite=fal
  function think(o,dt,moving){
   const dx=camera.x-o.x,dz=camera.z-o.z,d=hypot(dx,dz),toward=atan2(dx,dz);let face=o.yaw,goal=null
   o.want=0;o.flinch*=exp(-dt*6)
-  if((o.see-=dt)<=0){o.see=.16+random()*.1;const ahead=cos(bearing(o.yaw,toward));o.seen=d<75&&(o.state==='fight'||d<9||d<30&&ahead>.2)&&sees(o);if(o.seen){o.last=[camera.x,camera.z];o.lost=0;if(o.state==='guard'){rouse(o,.55+random()*.5+d*.008);alarm(o.x,o.z,24)}}}
+  if((o.see-=dt)<=0){o.see=.16+random()*.1;const ahead=cos(bearing(o.yaw,toward));o.seen=d<75&&(o.state==='fight'||d<9||d<30&&ahead>.2)&&sees(o);if(o.seen){o.last=[camera.x,camera.z];o.lost=0;if(o.state==='guard'){rouse(o,.55+random()*.5+d*.008);alarm(o.x,o.z)}}}
   if(o.state==='guard'){
    // Walk the beat: a pause at each end, a slow look around.
    if((o.wait-=dt)>0)face=o.yaw+sin(clock*.6+o.post[0])*.25*dt
@@ -234,10 +265,13 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera,lite=fal
   }else{
    o.react-=dt;o.lost=(o.lost||0)+dt
    // Whoever is called outside runs clear of the doorway before fighting.
-   if(o.rush&&!sheltered){if(indoors(o.x,o.z))o.clear=.5+random()*1.6;else o.clear-=dt}
-   if(o.seen&&!(o.rush&&!sheltered&&o.clear>0&&d>7)){
+   const k=on(o,toPlayer),way=k>=0?toPlayer[k]/GRID:-1;progress(o,k,dt)
+   if(o.inside&&!sheltered){if(indoors(o.x,o.z))o.clear=.5+random()*1.6;else o.clear-=dt}
+   if(o.seen&&!(o.inside&&!sheltered&&o.clear>0&&d>7&&way>3)){
     face=toward;o.aimTo=1
     if(o.goal){if(walk(o,o.goal[0],o.goal[1],2.6,dt)||(o.goal[2]-=dt)<0)o.goal=null}
+    // Close in on the player with the rifle up, each to a distance of their own.
+    else if(d>(o.stand??=4.5+random()*4)+(o.closing?0:1.5)&&way>2){o.closing=true;follow(o,k,toPlayer,d>16?3.6:2.5,dt)}else o.closing=false
     if(o.react<=0&&abs(bearing(o.yaw,toward))<.3&&o.aim>.85){
      if(o.burst>0){if((o.next-=dt)<=0){o.next=.12+random()*.04;o.burst--;fireAt(o,moving);o.kick=1;if(!o.burst){tokens--;o.token=false;o.rest=.9+random()*1.3;
       // Shift position between bursts so that nobody stands still for long.
@@ -248,12 +282,10 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera,lite=fal
    }else{
     if(o.token){tokens--;o.token=false;o.burst=0}
     o.crouchTo=0;o.aimTo=o.lost<2?1:.35
-    // Search along the shortest way to the player; two always stay with
-    // the students.
-    const k=on(o,toPlayer)
-    if((o.lost>1.4||o.rush&&o.clear>0)&&(!o.keep||d<11)&&k>=0&&toPlayer[k]>GRID&&toPlayer[k]<GRID*(o.rush?260:75)){
-     follow(o,k,toPlayer,o.rush?3.9:3.1,dt);face=o.want?o.heading:face
-    }else if(o.lost>2&&!o.keep&&k>=0&&toPlayer[k]<=GRID){
+    // Everyone comes for the player along the shortest way.
+    if((o.lost>.5||o.inside&&o.clear>0)&&way>1){
+     follow(o,k,toPlayer,way>25?5:way>12?3.9:3.1,dt);face=o.want?o.heading:face
+    }else if(o.lost>2&&way>=0&&way<=1){
      // Next to the player but behind a post, or off the walkable cells: step round.
      if(!o.side||(o.side[2]-=dt)<0){const a=random()*6.28,x=o.x+cos(a)*2.2,z=o.z+sin(a)*2.2;o.side=open(x,z)?[x,z,1.2]:null}
      if(o.side){walk(o,o.side[0],o.side[1],2.4,dt);face=o.want?o.heading:face}
@@ -287,7 +319,7 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera,lite=fal
     if((o.dead.v+=dt)>24){for(const v of o.world)v.y-=dt*.25;g.p.y-=dt*.25;if(o.dead.v>26)o.gone=true;o.dead.still=9}
     continue
    }
-   if(near<130)think(o,dt,moving);stand(o,dt);o.phase+=o.speed*dt*2.75
+   if(near<130||o.state!=='guard')think(o,dt,moving);stand(o,dt);o.phase+=o.speed*dt*2.75
    if(!o.body)pose(o.local,{...o,time:clock+o.post[0],lean:-.16*o.flinch});team.set(o,dt)
   }
   // Untie the students: hold the key close to them once the guards are down.

@@ -885,8 +885,20 @@ try{
     eye.set(quest.held[0].x+.8,1.72,quest.held[0].z);for(let k=0;k<100;k++)quest.update(.03,0,true);check(quest.phase==='freed','freed '+m.id)
     for(let k=0;k<900;k++)quest.update(.05,0,false);check(quest.held.every(o=>!inside([o.x,o.z])),'students leave '+m.id+' '+quest.held.map(o=>[o.x.toFixed(1),o.z.toFixed(1)]).join(' ')+' gate '+gate)
    }
-   quest.begin(0);quest.health=0;step(.03);if(get().state!=='failed')quest.events.push('down');step(.03)
-   click('resume');step(.03);check(get().state==='run'&&quest.health===2&&quest.foes.every(o=>!o.dead),'mission restarts')
+   // One guard who knows is enough: all of them come for the player, also
+   // one who is shut in and cannot walk out.
+   for(const [i,m] of quest.missions.entries()){
+    quest.begin(i);eye.set(quest.here.gate[0],1.72,quest.here.gate[1]);const met=new Set(),shut=quest.foes.at(-1),walls=[[.9,0,.1,1],[-.9,0,.1,1],[0,.9,1,.1],[0,-.9,1,.1]].map(([u,w,a,b])=>({min:new V3(shut.x+u-a,0,shut.z+w-b),max:new V3(shut.x+u+a,1.9,shut.z+w+b)}))
+    world.blockers.push(...walls);quest.wound({who:quest.foes[0],part:'leg',joint:9},new V3(quest.foes[0].x,.5,quest.foes[0].z),new V3(0,0,-1))
+    check(quest.alert&&quest.foes.every(o=>o.state==='fight'),'all alarmed at '+m.id)
+    for(let k=0;k<1000&&met.size<quest.foes.length;k++){quest.health=2;quest.events.length=0;quest.update(.05,0,false);for(const o of quest.foes)if(o.seen)met.add(o)}
+    check(met.size===quest.foes.length,'every guard comes at '+m.id+' '+met.size+' of '+quest.foes.length);for(const b of walls)world.blockers.splice(world.blockers.indexOf(b),1)
+   }
+   quest.begin(0);const whole3=world.blockers.length
+   for(let k=0;k<10;k++){const a=k*.63,d=new V3(Math.cos(a),0,Math.sin(a)),o=new V3(quest.here.hold[0],1.5,quest.here.hold[1]),h=world.ballistics.solidHit(o,d,16);if(h)get().rubble.bomb(h.point,h.normal,{h})}
+   check(world.blockers.length<whole3,'walls blown open');quest.health=0;step(.03);if(get().state!=='failed')quest.events.push('down');step(.03)
+   click('resume');step(.03);check(world.blockers.length===whole3&&[...quest.foes,...quest.held].every(o=>free(new V3(o.x,1.72,o.z),.3)),'nobody stands in a wall after a new try')
+   check(get().state==='run'&&quest.health===2&&quest.foes.every(o=>!o.dead),'mission restarts')
    // Health starts at 200% and nothing gives it back during a building.
    check(el('lifeText').textContent==='200%','health reads '+el('lifeText').textContent)
    const end=new V3(0,0,-1),fell=o=>quest.wound({who:o,part:'head',joint:0},new V3(o.x,1.6,o.z),end)
