@@ -165,6 +165,7 @@ export function atmosphere(scene,world,clock){
   glassLight.night.value=now.night
   const shade=1-.72*now.night
   glassLight.shade.value.set(shade,shade*(1+.04*now.night),shade*(1+.13*now.night)).multiplyScalar(1-.3*gloom)
+  glassLight.sunFrom.value.copy(u.sunDir.value);glassLight.sunTone.value.copy(u.sunColor.value).multiplyScalar((1-gloom)*(1-.93*now.night)*Math.min(1,now.power/2.5))
   for(const s of signs)s.color.setScalar(shade)
   if(pond){const k=(1-.84*now.night)*(1-.35*gloom);pond.value.set(k*now.warm.x,k*now.warm.y,k*now.warm.z)}
   const lampOn=T.MathUtils.smoothstep(now.night,.15,.75)

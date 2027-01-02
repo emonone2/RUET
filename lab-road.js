@@ -76,36 +76,6 @@ function lowBlock(kit,x,z,w,d,high,tin=false){
   for(let i=1;i<high;i++)box(0x999b9a,x+w/2,i,z,.028,.025,d)
  }
 }
-// A west-facing side elevation across the end of the spur. The first bus
-// visible from the intersection is parked perpendicular to the road.
-function parkedBus({add,vehicleWindow,rod,round,box,block,label,shadeSpots},x,z){
- const belt=0x712933
- box(0xede4d3,x,1.76,z,2.51,2.61,10.24)
- box(belt,x,.75,z,2.58,.67,10.39)
- box(0x302f2e,x,.38,z,2.36,.26,10.37)
- for(const s of [-1,1]){
-  const a=x+s*1.29
-  box(belt,a,1.26,z,.055,.106,10.31)
-  for(let k=-4;k<=4;k++){
-   vehicleWindow(a,2.32,z+k*1.12,.052,1.12,1.033)
-   box(steel,a+s*.042,2.53,z+k*1.12,.046,.043,1.1)
-  }
-  vehicleWindow(x,2.31,z+s*5.13,2.38,1.24,.063)
-  box(0xded9ce,x,.94,z+s*5.21,.64,.28,.07)
-  box(0x303032,x,.47,z+s*5.21,2.51,.21,.17)
-  for(const t of [-1,1]){
-   rod(0x202427,[x+t*.54-.45,1.78,z+s*5.18],[x+t*.54+.39,1.95,z+s*5.18],.025)
-   box(0x373536,a+s*.22,2.36,z+t*4.82,.139,.48,.166)
-   box(steel,a+s*.101,2.53,z+t*4.82,.33,.053,.059)
-   box(0xf2e5c9,x+t*.93,1.04,z+s*5.21,.42,.27,.08)
-   add(round,0x282628,a,.537,z+t*3.32,.54,.37,.54,0,0,PI/2)
-   add(round,steel,a,.537,z+t*3.32,.287,.411,.287,0,0,PI/2)
-  }
- }
- label(x-1.329,1.53,z,6.24,.378,'রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়','#512a2a',-PI/2)
- block(x,z,2.74,10.32,3.16)
- shadeSpots.push([x,z,5.6,13.32])
-}
 // Yellow cab and blue dropside bed at the palm avenue footpath.
 function flatbed({box,block,add,round,shadeSpots,vehicleWindow},x,z){
  const yellow=0xe8a625,blue=0x315381
@@ -128,7 +98,8 @@ function flatbed({box,block,add,round,shadeSpots,vehicleWindow},x,z){
 }
 export function labRoad(kit){
  for(const row of labSheds)lowBlock(kit,...row)
- kit.group('bus',()=>parkedBus(kit,93.36,-254.1))
+ // The first bus visible from the intersection stands across the end of the spur.
+ kit.bus(93.36,-254.1,Math.PI)
  kit.group('car',()=>flatbed(kit,30.82,-246.6))
  const {box,block,add,stone,cyl,round,rod,label,panel,shadeSpots}=kit
  // West side of the road opposite CSE, behind the wall returning from the red hut.

@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {life,stage} from './life.js'
+import {embody,stand,lie} from './stance.js'
 // The figures of the rescue mission: masked armed captors in black combat
 // gear, and the students they hold. Every figure is drawn from fourteen
 // joints, posed while it stands and moved as a jointed body once it falls.
@@ -80,7 +82,7 @@ export function flop(d,dt,ground,free){
  }
 }
 
-export function crew(scene){
+export function crew(scene,lite=false){
  const group=new T.Group();group.name='Rescue mission';group.visible=false;scene.add(group)
  const cloth=new T.MeshLambertMaterial(),glow=new T.MeshBasicMaterial({toneMapped:false}),pools=[]
  const pool=(g,n,mat=cloth)=>{const m=new T.InstancedMesh(g,mat,n);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.receiveShadow=true;m.setColorAt(0,new T.Color(1,1,1));m.count=0;group.add(m);pools.push(m);return m}
@@ -155,16 +157,32 @@ export function crew(scene){
   worn(box,0x131416,0,0,.06,.045,.085,.36);worn(box,0x202226,0,.005,.35,.04,.055,.24);worn(rod,0x0c0d0e,0,.008,.55,.012,.2,.012,PI/2)
   worn(box,0x1a1b1e,0,-.12,.11,.03,.17,.06,.22);worn(box,0x131416,0,-.075,-.05,.032,.1,.045,-.3);worn(box,0x17181b,0,-.015,-.24,.036,.095,.24);worn(box,0x26282c,0,.065,.05,.028,.045,.1)
  }
- const root=new T.Matrix4()
- return {group,
+ const root=new T.Matrix4();let troupe=null,arms=null
+ return {group,get casts(){return troupe&&[troupe.casts,...arms.map(a=>a.userData.cast)]},
   // Turn the local pose into world space, unless physics has taken over.
-  set(o){if(o.dead)return;root.makeRotationY(o.yaw).setPosition(o.x,o.y,o.z);o.local.forEach((v,i)=>o.world[i].copy(v).applyMatrix4(root));o.front.set(sin(o.yaw),0,cos(o.yaw))},
+  set(o,dt=0){if(o.dead)return
+   if(life.ready&&(o.body||embody(o,o.foe?'foe':GUESTS[(o.seed||0)%GUESTS.length]))){if(o.foe)o.body.tint=TONES[o.tone??=Math.floor(Math.random()*TONES.length)];return stand(o,dt)}
+   root.makeRotationY(o.yaw).setPosition(o.x,o.y,o.z);o.local.forEach((v,i)=>o.world[i].copy(v).applyMatrix4(root));o.front.set(sin(o.yaw),0,cos(o.yaw))},
   render(list,camera,range=130){
    for(const p of pools)p.count=0
-   for(const o of list)if(!o.gone&&hypot(o.world[HEAD].x-camera.x,o.world[HEAD].z-camera.z)<range)draw(o)
+   if(life.ready){troupe??=stage(group,{lite});troupe.clear();arms??=weapon(group,lite);for(const a of arms)a.count=0}
+   for(const o of list){
+    const far=hypot(o.world[HEAD].x-camera.x,o.world[HEAD].z-camera.z);if(o.gone||far>range)continue
+    if(!o.body){draw(o);continue}
+    if(o.dead)lie(o);troupe.show(o.body,o.blend?0:far)
+    if(o.foe){const a=arms[!lite&&(far<11||o.blend)?0:1];if(a.count<24){frame.compose(o.gun.p,o.gun.q,s.set(1,1,1));a.setMatrixAt(a.count++,frame)}}
+    hipM.addVectors(o.world[PL],o.world[PR]).multiplyScalar(.5);m.makeScale(o.dead?1.35:1.05,1,o.dead?1.35:1.05).setPosition(hipM.x,o.y+.028,hipM.z);put(shade,0xffffff)
+   }
+   if(troupe){troupe.commit();for(const a of arms){a.visible=a.count>0;const c=a.userData.cast;c.count=a.count;c.visible=a.visible;if(a.count)a.instanceMatrix.needsUpdate=true}}
    for(const p of pools){p.visible=p.count>0;if(p.count){p.instanceMatrix.needsUpdate=true;p.instanceColor.needsUpdate=true}}
   }}
 }
+// The students that are held, and the shades of the captors' clothes.
+const GUESTS=['m08','f06','m10','f14','m02'],TONES=[[1.9,1.9,1.95],[2.9,2.7,2.05],[2.1,2.3,2.7],[3.5,2.95,2.2]]
+const weapon=(group,lite)=>life.gun.lods.map(index=>{
+ const g=new T.BufferGeometry();for(const a in life.gun.attributes)g.setAttribute(a,life.gun.attributes[a]);g.setIndex(index)
+ const m=new T.InstancedMesh(g,lite?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.25}),24);m.frustumCulled=false;m.receiveShadow=true;m.instanceMatrix.setUsage(T.DynamicDrawUsage);group.add(m)
+ const c=m.userData.cast=new T.InstancedMesh(g,new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,blending:T.NoBlending}),1);c.instanceMatrix=m.instanceMatrix;c.count=0;c.frustumCulled=false;return m})
 // Nearest hit of a bullet on a figure: returns distance and struck part.
 const parts=[[HEAD,HEAD,.145,'head'],[SL,PR,.17,'body'],[SR,PL,.17,'body'],[PL,KL,.1,'leg'],[KL,FL,.085,'leg'],[PR,KR,.1,'leg'],[KR,FR,.085,'leg'],[SL,EL,.075,'arm'],[SR,ER,.075,'arm'],[EL,HL,.07,'arm'],[ER,HR,.07,'arm']]
 const u=new V(),v=new V(),r0=new V()

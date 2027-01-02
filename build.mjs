@@ -16,7 +16,13 @@ const patient={name:'patient',setup(b){b.onLoad({filter:/three\.module\.js$/},({
  let contents=read(path,'utf8')
  for(const [a,b] of [
   [/program = getProgram\( material, scene, object \);\s*\}/,'$&\nif(_this.patient&&!program.isReady()){_this.waiting++;return null}'],
-  [/const program = setProgram\( camera, scene, geometry, material, object \);/,'$&\nif(program===null)return;']
+  [/const program = setProgram\( camera, scene, geometry, material, object \);/,'$&\nif(program===null)return;'],
+  // What moves is sent anew every frame. Handing the card a fresh buffer keeps
+  // it from waiting until the last frame has done with the old one.
+  [/gl\.bufferSubData\( bufferType, 0, array \);/,'if(attribute.usage===35048)gl.bufferData(bufferType,array,35048);else $&'],
+  // Tiles that share one shape each keep their own list of buffers, so the
+  // lists need not be told to the card anew for every tile in every frame.
+  [/const state = getBindingState\( geometry, program, material \);/,'const state = getBindingState( geometry, object.isInstancedMesh?{id:program.id+"_"+object.id}:program, material );']
  ]){
   if(contents.match(new RegExp(a,'g'))?.length!==1)throw Error('three.js has changed: '+a)
   contents=contents.replace(a,b)

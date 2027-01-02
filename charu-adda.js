@@ -28,6 +28,8 @@ const verge=z=>{const t=min(1,max(0,(z+299)/16));return hallOffset+9+5*t*t*(3-2*
 
 const tables=[[-32.3,-297.7],[-33.2,-287.7],[-30.3,-284.3],[-30.4,-280.9]]
 const chairs=[[0,.82],[2.1,.85],[4.2,.8]]
+const folding=[[-33.6,-276.9,.1],[-30.8,-276.5,-.2],[-33.9,-273.4,.2],[-31,-272.6,0]]
+export const addaPlaces={tables,chairs,folding}
 // People at the tables and on the granite: x, seat height, z, facing, shirt.
 export const addaSeats=[]
 for(const [i,[x,z]] of tables.entries())for(const [j,[a,r]] of chairs.entries()){
@@ -217,31 +219,9 @@ export function charuAdda(kit,strip){
  },west)
  box(0x6a3fa0,-34.62,high+.45,-294.2,.5,.9,.5);block(-34.62,-294.2,.5,.5,.9+high)
 
- // Plastic tables and chairs.
- const chair=(c,x,z,a,y=high)=>{
-  const s=sin(a),q=cos(a)
-  box(c,x,y+.43,z,.44,.05,.44,0,a);box(c,x+s*.21,y+.68,z+q*.21,.42,.46,.04,0,a)
-  for(const u of sides){
-   for(const v of sides)strip(c,x+.18*(u*q+v*s),y+.21,z+.18*(v*q-u*s),.045,.43,.045,0,a)
-   strip(c,x+.22*u*q,y+.63,z-.22*u*s,.04,.04,.4,0,a)
-  }
- }
- const seats=[0xd9772b,0xb3261e,0x7a4a2c,0xc85f22]
- for(const [i,[x,z]] of tables.entries()){
-  add(round,[0xf0ece0,0xb3261e,0xd9d4c4,0x2f6db5][i],x,high+.74,z,.46,.045,.46);add(cyl,ink,x,high+.37,z,.045,.74,.045);add(cyl,ink,x,high+.03,z,.27,.05,.27)
-  for(const [a,r] of chairs)chair(seats[i],x+r*sin(a+i*1.3),z+r*cos(a+i*1.3),a+i*1.3)
-  add(cyl,0xe9e2cd,x+.12,high+.81,z,.04,.1,.04);add(cyl,0xb5612b,x-.15,high+.8,z+.1,.035,.08,.035)
-  block(x,z,2,2,.95+high)
- }
-
  // The open court to the south, with folding tables and an umbrella.
  flat(0xb9b3a6,court.west,court.east,court.north,court.south,.09,.12)
  for(let i=0;i<4;i++)for(let j=0;j<3;j++)add(finish.marble,(i+j)%2?0xd0ccc1:0xc6c1b5,court.west+2.675*(i+.5),.095,court.north+2.533*(j+.5),2.65,.02,2.51)
- for(const [x,z,a] of [[-33.6,-276.9,.1],[-30.8,-276.5,-.2],[-33.9,-273.4,.2],[-31,-272.6,0]]){
-  box(0xc9ccca,x,.86,z,.75,.035,1.5,0,a);box(0x8b8f8f,x,.83,z,.7,.03,1.44,0,a)
-  for(const s of sides)for(const t of sides)rod(ink,[x+s*.28,.1,z+t*.62],[x-s*.28,.83,z+t*.5],.016)
-  chair(0xb3261e,x-.85,z+.2,west,.1);chair(0xb3261e,x+.85,z-.2,PI/2,.1);block(x,z,2.05,1.5,.95)
- }
  const ux=-32.3,uz=-274.9
  rod(0xe4e1d8,[ux,.1,uz],[ux,2.75,uz],.03);add(cyl,0x9a9d9b,ux,.17,uz,.3,.14,.3);block(ux,uz,.3,.3,2)
  for(let i=0;i<8;i++){

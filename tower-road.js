@@ -207,7 +207,7 @@ export function towerRoad(kit){
   box(0x8d7e76,-2.48+.21*i,.078+j*.142,-70+i*.079,.205,.137,.38)
  block(-2.06,-69.84,1.06,.79,.61)
  add(round,0x646565,-1.08,.036,-68.3,1.13,.012,1.95)
- for(let j=0;j<3;j++)motorcycle(kit,3.22,-71.21+j*1.43,-1.07,[iron,0x8f2128,0x34436a][j])
+ for(let j=0;j<3;j++)motorcycle(kit,3.03,-71.21+j*1.43,-1.07,[iron,0x8f2128,0x34436a][j])
  // Blue litter bin and low planted beds by the auditorium.
  add(cyl,0x245d99,50.63,.56,-40.51,.37,1.12,.37)
  add(cyl,blue,50.63,1.17,-40.51,.42,.13,.42)

@@ -13,8 +13,9 @@ try{
  const errors=[]
  page.on('console',entry=>{if(entry.type()==='error')errors.push(entry.text())})
  page.on('pageerror',e=>errors.push(e.message))
- await page.evaluate(()=>{window.requestAnimationFrame=handler=>window.renderNext=handler})
- await page.setContent(readFileSync('docs/index.html','utf8'),{timeout:120000})
+ await page.addInitScript(()=>{window.requestAnimationFrame=handler=>window.renderNext=handler})
+ await page.route('http://campus.test/**',route=>{const f=new URL(route.request().url()).pathname.slice(1);return route.fulfill({contentType:f.endsWith('.bin')?'application/octet-stream':'text/html',body:readFileSync('docs/'+(f.endsWith('.bin')?f:'index.html'))})})
+ await page.goto('http://campus.test/',{timeout:120000})
  await page.waitForFunction(()=>window.renderNext||document.getElementById('load').textContent.includes('error'),null,{polling:200,timeout:120000})
  for(let n of [0,5,7,3,2,4,9,15,13,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,42,43,50,51,52,64,65,66,8,40,59,67,10,41,53,68,69,70,11,71,72,44,57,73,46,47,62,74,75,76]){
   if(errors.length)throw Error(errors.join('\n'))

@@ -6,7 +6,7 @@ const up=new V(0,1,0)
 export const SMOKE=15,BLAST=20
 // Air conditioners give out sooner: smoke from eight hits, gone at eleven.
 const smokes=tag=>tag.kind==='ac'?8:SMOKE,bursts=tag=>tag.kind==='ac'?11:BLAST
-export function blasts({world,scene,panels,marks,sounds,keep,put,hide,detach,tilts,hidden,paint,changed,boards,glass,shard,sheet,glassy,size,knock,quake}){
+export function blasts({world,scene,panels,marks,sounds,keep,put,hide,detach,tilts,hidden,paint,changed,boards,glass,shard,sheet,glassy,size,middle,knock,quake}){
  const root=new T.Group();root.name='Fire and smoke';scene.add(root)
  const picture=paint=>{const c=document.createElement('canvas');c.width=c.height=128;paint(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
  let seed=41;const r=()=>(seed=seed*16807%2147483647)/2147483647
@@ -55,20 +55,21 @@ export function blasts({world,scene,panels,marks,sounds,keep,put,hide,detach,til
   const hull=[],crowd=tag.parts.length>90
   for(const p of tag.parts){
    if(p.gone)continue
-   const {mesh,i}=p,s=size(mesh,i),long=max(s.x,s.y,s.z);mesh.getMatrixAt(i,m);const at=new V().setFromMatrixPosition(m)
+   const {mesh,i}=p,s=size(mesh,i),long=max(s.x,s.y,s.z);const at=middle(mesh,i),role=mesh.geometry.userData.role
    if(glassy(mesh)){
     p.gone=true;hide(mesh,i)
     for(let j=0;j<(bus?2:4);j++){const e=.05+random()*.12;shard(near(at,long*.6),new V(e,e,e),at.clone().sub(c).normalize().multiplyScalar(3+random()*4).add(new V(0,2+random()*2,0)),0xffffff,16,'glass')}
     continue
    }
-   if(long>(bus?.9:.5)&&(bike||mesh.geometry.type==='BoxGeometry')&&(!bike||random()<.86)){keep(mesh,i);marks.lift(mesh,i);char(mesh,i,.09+random()*.1);const e=new T.Matrix4();mesh.getMatrixAt(i,e);hull.push({p,e});continue}
+   if(role?role==='hull'||role==='fitting'||role==='wheel'&&(bike||bus)||role==='panel'&&random()<.5:long>(bus?.9:.5)&&(bike||mesh.geometry.type==='BoxGeometry')&&(!bike||random()<.86)){keep(mesh,i);marks.lift(mesh,i);char(mesh,i,.09+random()*.1);const e=new T.Matrix4();mesh.getMatrixAt(i,e);hull.push({p,e});continue}
    p.gone=true
-   if(long<.09||crowd&&random()<.45){hide(mesh,i);continue}
+   if(role==='lamp'||long<.09||crowd&&random()<.45){hide(mesh,i);continue}
    char(mesh,i,.14+random()*.3)
    const out=at.sub(c);out.y=0;if(out.length()<.05)out.set(random()-.5,0,random()-.5);out.normalize()
    const speed=(2.2+random()*4.6)*(bike?.8:1)/(1+long*.5)
    const o=detach(mesh,i,out.multiplyScalar(speed).add(new V((random()-.5)*2,3+random()*4.4/(1+long),(random()-.5)*2)));o.kind='metal';o.base=floor
   }
+  if(hull.some(h=>h.p.mesh.geometry.userData.ride))for(let j=0;j<16*scale;j++){const e=.05+random()*.22,at=near(c,1.3*scale);sheet(at,new V(e,e*(.5+random()*.8),e),at.clone().sub(c).normalize().multiplyScalar(2+random()*5).add(new V(0,2.5+random()*4,0)),[0x2b2927,0x4a443e,0x8a857c][j%3],0,'metal')}
   for(const p of panels)if(p.visible&&box.distanceToPoint(p.position)<.25){p.visible=false;hidden.push(p)}
   boards.smash(box)
   // Without its wheels the shell comes down onto its belly.
@@ -169,7 +170,7 @@ export function blasts({world,scene,panels,marks,sounds,keep,put,hide,detach,til
   if(ac&&b.dead&&tag.case&&random()<.6)emit(false,near(tag.case.p,.3),new V(.2,.8+random()*.4,0),.2,.9,1.6,.8*fade,shade)
   if(heat)for(let j=0;j<2;j++)emit(true,near(b.at,.8*k).addScaledVector(up,-.12),new V((random()-.5)*.3,1+random()*.9,(random()-.5)*.3),(.42+random()*.3)*k,.16*k,.35+random()*.3,.85*(b.dead?1-b.age/20:1),1)
  }
- return {hit,explode,boom,splash,crack,bounds,burn:tag=>{active.add(tag)},
+ return {hit,explode,boom,splash,crack,bounds,burn:tag=>{active.add(tag)},cool:tag=>{active.delete(tag)},
   update(dt,eye,night=0){
    for(let i=fuses.length-1;i>=0;i--)if((fuses[i].time-=dt)<=0){const {g}=fuses.splice(i,1)[0];if(!g.wrecked)smoulder(g)}
    for(const t of flying)fly(t,dt);for(const t of active)feed(t,dt,eye)

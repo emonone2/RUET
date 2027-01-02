@@ -187,7 +187,7 @@ export function eastBuilding(kit,x,centre,w,d,n,strip){
  }
  box(0x284550,entry,1.61,south+.09,5.4,3.22,.21)
  doorHardware(strip,entry,.24,south+.23,3.14,2.91)
- for(let i=0;i<3;i++)box(0xb6aca1,entry,.06+i*.096,south+1.28-i*.17,7.16,.114,2.64-i*.34)
+ box(0xb6aca1,entry,.035,south+1.28,7.16,.07,2.64)
  solid(entry,3.45,south+1.38,8.34,.34,3.14)
  for(const s of [-1,1])solid(entry+s*3.34,1.65,south+2.44,.38,3.3,.38)
  shadeSpots.push([entry,south,14,10])

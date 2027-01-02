@@ -91,16 +91,19 @@ npm run build
 npm start
 ```
 
-Serve the contents of `docs` as static files on port 3000. The generated `docs/index.html` can also be copied alone. To run the fixed-step gameplay tests, set `CHROMIUM` to a local Chromium binary (default `/usr/bin/chromium`) and run `npm test`. The tests use Playwright and a seeded simulation to exercise controls, flight, damage, reload, defeat, replay and victory. They do not benchmark real-time frame rate.
+Serve the contents of `docs` as static files on port 3000. Four files of models and pictures are loaded behind the menu: `life.bin` (people and animals), `rides.bin` (vehicles), `rooms.bin` (furniture) and `ground.bin` (road, turf, bark, leaves and straw). If one of them cannot be reached the game goes on with the simpler shapes it draws itself; the rooms and the yards then stay empty. Who made the models is listed in `docs/credits.txt`, which must stay beside the game. To run the fixed-step gameplay tests, set `CHROMIUM` to a local Chromium binary (default `/usr/bin/chromium`) and run `npm test`. The tests use Playwright and a seeded simulation to exercise controls, flight, damage, reload, defeat, replay and victory. They do not benchmark real-time frame rate.
 
 Run `node render-test.mjs` after building to check WebGL shader compilation in Chromium. Software rendering can take several minutes.
 
 - `layout.js` records roads, landmarks and cameras shared by the scene and the map in `navigator.js`.
 - `architecture.js`, `facades.js` and `landmarks.js` model the buildings and memorial steps.
-- `finishes.js` generates surface textures, road wear and projected canopy shading. `glazing.js` shades both static and moving glass using a shared synthetic skyline.
+- `finishes.js` generates surface textures, road wear and projected canopy shading. `glazing.js` shades both static and moving glass: sashes, the room behind, cracks and gaps. `mirror.js` draws the surroundings of the player into a small cube that the glass reflects, and `shards.js` breaks the sheets into pieces that fall as thin plates.
 - `daylight.js` samples depth at half resolution and reconstructs contact shadows before applying colour correction. Desktop uses multisampling and touch or software rendering uses edge smoothing.
 - `campus-life.js` animates walkers and riders with instanced parts. Fine details are culled by distance.
-- `grounds.js`, `planting.js` and `foliage.js` model roads, paving, trees, shrubs and wind.
+- `life.js` loads the figures and their recorded movements and poses them. `crowd.js` walks the students, `crew.js` and `stance.js` move the guards and students of the missions, `riders.js` seats people on vehicles and `herd.js` leads cows, goats, dogs and birds.
+- `rides.js` loads the vehicles, `traffic.js` drives them: they keep their distance, brake for people and animals, sound the horn and are left behind by their riders before they are blown up. `sunshade.js` adds the shadows of everything that moves.
+- `interior.js` cuts the ground floors of 22 buildings out of their blocks and furnishes them. `rooms.js` holds everything that stands there, and how it tips, falls and breaks; `props.js` draws it, `roomlight.js` lights the rooms and `roomshell.js` paints walls and floors. `court.js` lists the same kind of things out of doors: the canteen, Charu Adda and the cafeteria.
+- `grounds.js`, `planting.js` and `foliage.js` model roads, paving, trees, shrubs and wind. `greens.js` loads the photographed surfaces and grows the grass round the player, `thatch.js` makes the straw roofs.
 - `walks.js` with `east-walk.js` and `analysis/pans.json` drive ten automatic tours, including the earlier CSE walk. Tests read timestamps from the frame table. The game bundle only needs the camera tracks.
 - `electrical.js`, `cse.js` and `lab-road.js` cover the EEE courtyard, ten-storey East Block, CSE elevations and the walk to the transport junction.
 - `hall-district.js` aligns the walking clips, actors, props and road geometry with the west junction at the library.

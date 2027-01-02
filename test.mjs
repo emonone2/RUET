@@ -54,7 +54,7 @@ assert.ok(!landmarks.some(([name])=>['EAST CONSTRUCTION','ELECTRICAL MACHINES','
 assert.ok(cmeTrees.filter(([,z])=>z< -155).length>=10&&cmeTrees.filter(([,z])=>z> -150).length>=10)
 const read=f=>readFileSync(f,'utf8')
 const bundle=await build({loader:{'.mp3':'base64'},stdin:{contents:read('game.js')+`
- window.inspectGame=()=>({film,heft,weigh,look:(a,b)=>{yaw=a;pitch=b},fireOnce:()=>{swap=delay=reload=run=0;swapTo=null;shown=halt=false;ammo=9;trigger=1;shoot();trigger=0},twirl,slash,halt,cock,picture,arm,held,shown,store,cam,step,world,scene,worldCamera,ammo,settings,run,stamina,vx,vz,shotsFired,climb,jolt,marks,rubble,throwing,ground,quest,presets,air,scenery,view,lens,menuPoses:()=>scenes.map(s=>[demo[s.view]?.[0],...pose(s,s.length/2)]),state,reload,alt,fire,tour,free,walk,walkTime,pitch,yaw})
+ window.inspectGame=()=>({film,heft,weigh,look:(a,b)=>{yaw=a;pitch=b},fireOnce:()=>{swap=delay=reload=run=0;swapTo=null;shown=halt=false;ammo=9;trigger=1;shoot();trigger=0},twirl,slash,halt,cock,picture,arm,held,shown,store,cam,step,world,scene,worldCamera,ammo,settings,run,stamina,vx,vz,shotsFired,climb,jolt,marks,rubble,throwing,ground,quest,presets,air,scenery,view,lens,menuPoses:()=>scenes.map(s=>[demo[s.view]?.[0],...pose(s,s.length/2)]),state,reload,alt,fire,tour,free,walk,walkTime,pitch,yaw,life,rides,props})
 `,resolveDir:process.cwd()},bundle:true,write:false,minify:true})
 // Source frame indices are local to each part. The camera follows the actual
 // presentation timestamps, including the variable frame rate segments.
@@ -103,9 +103,12 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/
 try{
  const page=await browser.newPage({viewport:{width:960,height:540},hasTouch:true})
  const errors=[];page.on('pageerror',e=>{console.error(e);errors.push(e)})
- await page.evaluate(()=>{window.requestAnimationFrame=f=>window.draw=f;Math.random=(()=>{let x=107;return ()=>((x=x*16807%2147483647)/2147483647)})()})
- await page.setContent(read('index.html').replace('/*CSS*/',()=>read('style.css')).replace('/*JS*/',()=>bundle.outputFiles[0].text))
- await page.waitForFunction(()=>typeof window.draw==='function',null,{polling:100,timeout:60000})
+ // People and vehicles come as files next to the page. The touch screen of
+ // this browser must not send it on to the page for phones.
+ await page.route('http://campus.test/**',route=>{const f=new URL(route.request().url()).pathname.slice(1);return f.endsWith('.bin')?route.fulfill({contentType:'application/octet-stream',body:readFileSync('docs/'+f)}):route.fulfill({contentType:'text/html',body:f?'':read('index.html').replace("startsWith('http')","startsWith('no')").replace('/*CSS*/',()=>read('style.css')).replace('/*JS*/',()=>bundle.outputFiles[0].text)})})
+ await page.addInitScript(()=>{window.requestAnimationFrame=f=>window.draw=f;Math.random=(()=>{let x=107;return ()=>((x=x*16807%2147483647)/2147483647)})()})
+ await page.goto('http://campus.test/')
+ await page.waitForFunction(()=>typeof window.draw==='function'&&window.inspectGame().life.ready&&window.inspectGame().rides.ready&&window.inspectGame().props.ready&&window.inspectGame().world.traffic,null,{polling:100,timeout:90000})
  console.log(await page.evaluate(({times,filmPTS,trees,lawnTrees,officeTrees,field,shop,sports,tong,drive,fences})=>{
   const check=(pass,message)=>{if(!pass)throw Error(message)}
   const get=window.inspectGame, el=id=>document.getElementById(id), click=id=>el(id).click()
@@ -302,22 +305,22 @@ try{
    const {world,worldCamera,scene}=get()
    const pts=times[clip]
    check(pts.length===frames,'frame count '+clip)
-   const id=Number(String(clip).replace('.','')),auto=scene.getObjectByName('Passing auto'),mini=scene.getObjectByName('Library minibus')
+   const id=Number(String(clip).replace('.','')),there=n=>world.actors.has(n),auto=()=>world.actors.get('Passing auto'),mini=()=>world.actors.get('Library minibus')
    world.cull(worldCamera,0,true,id,3)
-   check(mini.visible===(id===3),'minibus follows the library clip')
+   check(there('Library minibus')===(id===3),'minibus follows the library clip')
    world.cull(worldCamera,0,true,id,id===1?36:id===22?35:id===21?26:id===4?2:8)
-   check(auto.visible===(id!==6),'timed auto on walk '+stop)
-   if([1,21,22].includes(id))check(auto.position.x< -40&&auto.position.x> -52,'hall traffic '+id)
+   check(there('Passing auto')===(id!==6),'timed auto on walk '+stop)
+   if([1,21,22].includes(id))check(auto().x< -40&&auto().x> -52,'hall traffic '+id)
    if(id===4){
     world.cull(worldCamera,0,true,id,56.4)
-    check(auto.visible,'second passing auto')
+    check(there('Passing auto'),'second passing auto')
     world.cull(worldCamera,0,true,id,110)
-    check(mini.visible&&mini.position.z< -180,'CME approach minibus')
+    check(there('Library minibus')&&mini().z< -180,'CME approach minibus')
     const crowd=scene.getObjectByName('Campus life')
     for(const m of crowd.children)check(m.count<=m.instanceMatrix.count,'traffic pool capacity')
    }
    world.cull(worldCamera,0,false,id,8)
-   check(!mini.visible&&!auto.visible,'no tour traffic during combat')
+   check(!there('Library minibus')&&!there('Passing auto'),'no tour traffic during combat')
    for(let f=0;f<frames;f++){
     const {worldCamera:p,free,step,walkTime}=get()
     check(walkTime!==null && Math.abs(walkTime-(pts[f]-pts[0]))<.00001,'unexpected walk end at '+stop+' '+f)
@@ -348,7 +351,7 @@ try{
    }
    wait(1);check(get().walkTime===null,'end of '+clip)
    world.cull(p,0,true,clip,clip===71?38:49)
-   check(scene.getObjectByName('Passing auto').visible,'auto on '+clip)
+   check(world.actors.has('Passing auto'),'auto on '+clip)
    key('KeyR');wait(1);key('KeyR',false)
    check(get().walkTime>0,'restart '+clip)
    key('KeyM')
@@ -359,13 +362,13 @@ try{
   check(!get().free({x:63.39,y:1.7,z:-146.5},.38),'EEE island tree')
   const enterWalk=()=>el('stops').children[21].click()
   enterWalk()
-  const life=get().scene.getObjectByName('Campus life')
+  const life=get().scene.getObjectByName('Campus life'),{people}=get().world,where=()=>people.walkers.map(w=>(w.f.x+w.f.z).toFixed(3)).join()
   get().world.cull(get().worldCamera,1,true)
-  const before=life.children[0].instanceMatrix.array[12]
+  const before=where()
   get().world.cull(get().worldCamera,2,true)
-  check(life.visible&&life.children[0].count>0&&before!==life.children[0].instanceMatrix.array[12],'tour animation')
+  check(people.group.visible&&people.walkers.length>40&&before!==where(),'tour animation')
   get().world.cull(get().worldCamera,3,false)
-  check(!life.visible,'no people during combat')
+  check(!people.group.visible,'no people during combat')
   for(let i=0;i<313;i++){
    wait(1)
    check(get().free(get().worldCamera,.37,true),'blocked at CSE walk step '+i)
@@ -385,11 +388,20 @@ try{
   check(walk.z>-10.55&&walk.y>2.79,'memorial platform')
   key('KeyS');wait(71);key('KeyS',false)
   check(Math.abs(walk.y-1.65)<.02,'memorial descent')
-  const shuttle=scene.getObjectByName('Highway shuttle')
-  const panes=object=>object.children.filter(m=>m.material?.name==='Vehicle glazing')
-  const shared=panes(shuttle)[0]?.material
-  check(shared&&panes(scene.getObjectByName('Library minibus'))[0]?.material===shared,'moving vehicle glass')
-  check(panes(scene).some(m=>m.isInstancedMesh&&m.count>=20&&m.material===shared),'parked vehicle glass')
+  // Traffic: everybody keeps to the road, clear of each other and of people.
+  {
+   const {traffic,garage}=world;world.cull(walk,0,true);traffic.update(.05,walk,null,true);const list=traffic.list;check(list.length>16&&garage.parked.length>40,'vehicles '+list.length+' '+garage.parked.length)
+   for(const id of ['auto','rickshaw','cycle','commuter','saloon','hatch','bus','coach'])check(list.some(c=>c.id===id)&&list.every(c=>c.driver),'on the road: '+id)
+   const gone=list.map(()=>0),corners=c=>[-.46,-.2,0,.2,.46].flatMap(k=>[-.42,.42].map(e=>[c.x+Math.sin(c.yaw)*c.l*k+Math.cos(c.yaw)*c.w*e,c.z+Math.cos(c.yaw)*c.l*k-Math.sin(c.yaw)*c.w*e])),inside=(c,x,z)=>{const dx=x-c.x,dz=z-c.z,s=Math.sin(c.yaw),k=Math.cos(c.yaw);return Math.abs(dx*s+dz*k)<c.l/2-.06&&Math.abs(dx*k-dz*s)<c.w/2-.06}
+   const offRoad=[],walls=world.blockers.filter(b=>b.min.y<1.4&&b.max.y>.3);let seenOn=0;
+   for(let i=0;i<900;i++){people.update(1000+i*.06,walk,true);traffic.update(.06,walk,null,true);list.forEach((c,n)=>{if(!c.high&&i%5===0)for(const [x,z] of corners(c).filter((q,j)=>j<2||j>7)){seenOn++;if(!traffic.paved(x,z)||walls.some(b=>b.min.x<x&&b.max.x>x&&b.min.z<z&&b.max.z>z))offRoad.push(c.id+' '+c.line+' '+x.toFixed(1)+','+z.toFixed(1)+' side '+c.side.toFixed(2))}gone[n]+=Math.max(0,c.v)*.06;if(i%5===0)for(const o of list)if(o!==c&&Math.hypot(o.x-c.x,o.z-c.z)<12)for(const [x,z] of corners(o))check(!inside(c,x,z),c.id+' drives into '+o.id)})}
+   check(gone.reduce((a,d)=>a+d,0)/gone.length>110&&gone.filter(d=>d<15).length<4,'traffic flows '+gone.map(Math.round))
+   check(offRoad.length<seenOn*.004,'vehicles leave the road '+offRoad.length+' of '+seenOn+' '+offRoad.filter((v,j)=>j%Math.ceil(offRoad.length/8)===0).join(' | '))
+   // It stops for whoever stands in front of it, and goes on afterwards.
+   const c=list.find(c=>c.id==='saloon'&&!c.high),spot={x:0,z:0};c.side=c.want=0;c.p.place(c.s+21,0,spot);for(const o of list)if(o!==c&&!o.high&&Math.hypot(o.x-c.x,o.z-c.z)<34)o.s=(o.s+90)%o.p.length
+   let close=99;for(let i=0;i<260;i++){for(const [x,z] of [[0,0]]){const me=walk.clone().set(spot.x,1.7,spot.z);traffic.update(.05,me,me,true)}const s=Math.sin(c.yaw),k=Math.cos(c.yaw),dx=spot.x-c.x,dz=spot.z-c.z;if(Math.abs(dx*k-dz*s)<c.w/2+.2)close=Math.min(close,Math.abs(dx*s+dz*k)-c.l/2)}
+   check(close>.6,'car keeps off the player '+close);check(!traffic.list.some(o=>!Number.isFinite(o.x+o.z+o.yaw+o.v)),'finite traffic')
+  }
   for(const [x,z] of [[70,-82],[58,-143],[5,-16],[0,-154],[-47,-367]]){
    for(let i=0;i<=12;i++){
     world.cull(walk.clone().set(x,1.72,z),i*2.51,true)
@@ -398,9 +410,9 @@ try{
   }
   const leaves=scene.getObjectByName('Falling leaves')
   world.cull(walk,1)
-  const busX=shuttle.position.x,leafY=leaves.instanceMatrix.array[13]
-  world.cull(walk,2)
-  check(shuttle.visible&&shuttle.position.x>busX&&shuttle.position.z>29.5,'shuttle in outer lane')
+  const shuttle=world.traffic.list.find(c=>c.id==='coach'&&c.line==='west2'),busX=shuttle.x,leafY=leaves.instanceMatrix.array[13]
+  world.cull(walk,2);world.traffic.update(.1,walk,null,true)
+  check((shuttle.x<busX||shuttle.x>busX+200)&&shuttle.z>24,'coach in the outer lane')
   check(leaves.visible&&leaves.instanceMatrix.array[13]!==leafY,'leaf animation')
   key('KeyM')
   el('stops').children[1].click();wait(1)
@@ -557,7 +569,7 @@ try{
   for(let x=14;x<=42;x+=.25)check(canWalk(x,-201.2),'garden path '+x)
   // Sample every storey across both former labs, the old gap and the tower.
   for(let i=0;i<10;i++)for(const x of [68,75,86.5,91,96])for(let z=-170;z>=-218;z-=.5)if((x>86||Math.abs(z+194.25)>17)&&(i<9||Math.abs(z+194.25)>8.5))
-   check(!flyAt(x,(i+.5)*3.4,z),'gap in East Block '+[x,i,z])
+   check(!i&&doorway(x,z)||!flyAt(x,(i+.5)*3.4,z),'gap in East Block '+[x,i,z])
   for(const [z,y] of [[-173,36.6],[-183.8,37.4],[-194,31.6],[-215,36.6]])check(flyAt(90,y,z)&&!flyAt(90,y-2,z),'East Block roof height '+z)
   for(let x=64;x<=76;x+=.5)for(let z=-184;z>=-205;z--)check(canWalk(x,z)&&flyAt(x,20,z),'East Block court '+[x,z])
   for(let x=58;x<=84;x+=.25)check(canWalk(x,-165),'EEE lane '+x)
@@ -682,14 +694,24 @@ try{
     for(let i=0;i<260;i++)step(.03);const lie=panes.list();check(lie.length>30&&lie.every(o=>o.rest&&o.p.y<=top&&o.p.y>-.05),'shards settle')
     check(rubble.strike({mesh:pane.mesh,index:pane.i,uv:panes.uv,point:pane.from.clone(),normal:pane.dir.clone().negate()},pane.dir)===true||panes.gone(pane.mesh,pane.i),'bullets pass the gap')
    }
+   {
+    // The windows of every hall are glass, and two sashes share their frame:
+    // shots that fall now on one, now on the other, still bring one down.
+    const all=world.tiles.filter(([m])=>/Architectural/.test(m.material.name)),number=all.reduce((n,[m])=>n+m.count,0);check(number>4000,'all windows are glass '+number)
+    rubble.reset();let e,mesh,index=-1
+    for([mesh] of all){e=mesh.instanceMatrix.array;for(let i=0;i<mesh.count&&index<0;i++){const k=i*16,l=j=>Math.hypot(e[k+j],e[k+j+1],e[k+j+2]);if(l(0)>1.6&&l(0)<2.6&&l(4)>1.2&&l(4)<2.2&&l(8)<.2)index=i}if(index>=0)break}
+    const k=index*16,normal=new V3(e[k+8],e[k+9],e[k+10]).normalize(),point=new V3(e[k+12],e[k+13],e[k+14]),shoot=u=>panes.hit({mesh,index,uv:{x:u,y:.5},point,normal},normal.clone().negate())
+    for(let i=0;i<5;i++)shoot(i%2?.3:.7);check(!panes.gone(mesh,index),'five shots leave two sashes standing');for(let i=5;i<9;i++)shoot(i%2?.3:.7);const gone=panes.gone(mesh,index);check(gone>0,'two sashes share the shock '+gone)
+    for(let i=0;i<300;i++)step(.03);check(panes.list().every(o=>o.rest&&Number.isFinite(o.p.y)),'both sashes settle');check(panes.list().some(o=>panes.under(o.p.x,o.p.y,o.p.z)),'glass lies under foot')
+   }
    // The windows of the moving shuttle follow the same rule.
    {
-    const bus=scene.getObjectByName('Highway shuttle'),seen=bus.visible;bus.visible=true;bus.updateMatrixWorld(true)
-    const glass=bus.children.find(m=>m.material?.name==='Vehicle glazing'),g=glass.geometry.attributes.position,n0=panes.list().length;let face=0,best=0
-    for(let f=0;f<g.count;f+=4){const c=k=>new V3().fromBufferAttribute(g,f+k),area=c(0).distanceTo(c(1))*c(0).distanceTo(c(2));if(area>best+.01){best=area;face=f}}
-    const c=k=>new V3().fromBufferAttribute(g,face+k).applyMatrix4(glass.matrixWorld),mid=c(0).add(c(3)).multiplyScalar(.5),out=c(1).sub(c(0)).cross(c(0).sub(c(2))).normalize(),from=mid.clone().addScaledVector(out,1.5)
-    for(let i=0;i<6;i++)rubble.traffic(from,out.clone().negate(),4);const level=()=>glass.userData.panes[2].array.slice(face*4+2,face*4+4).join();check(level()==='6,0','bus window cracks '+level())
-    rubble.traffic(from,out.clone().negate(),4);check(level()==='7,1'&&panes.list().length>n0+60,'bus window breaks');bus.visible=seen
+    const bus=world.traffic.list.find(c=>c.id==='coach').e.group,seen=bus.visible;bus.visible=true;bus.updateMatrixWorld(true)
+    const e=bus.userData.mover,out=new V3(Math.cos(bus.rotation.y),0,-Math.sin(bus.rotation.y)),into=out.clone().negate(),n0=panes.list().length,sheets=bus.children.filter(m=>m.material.name==='Ride glazing'),state=()=>sheets.map(m=>[...m.userData.panes[2].array.slice(2,4)].join())
+    const from=bus.position.clone().addScaledVector(out,e.reach).setY(bus.position.y+2.5),hit=()=>state().findIndex(s=>s!=='0,0'&&s!=='0,1');let n=-1
+    for(let i=0;i<9&&n<0;i++){from.addScaledVector(new V3(Math.sin(bus.rotation.y),0,Math.cos(bus.rotation.y)),i?.35:0);rubble.traffic(from,into,e.reach+2);n=hit()}
+    check(n>=0,'a coach window takes the shot');for(let i=0;i<5;i++)rubble.traffic(from,into,e.reach+2);check(state()[n]==='6,0','bus window cracks '+state()[n])
+    rubble.traffic(from,into,e.reach+2);check(state()[n]==='7,1'&&panes.list().length>n0+40,'bus window breaks '+state()[n]+' '+(panes.list().length-n0));bus.visible=seen;world.traffic.reset()
    }
    // Fifteen hits set an engine smoking, twenty blow the vehicle up.
    {
@@ -728,7 +750,7 @@ try{
     for(let i=0;i<12;i++)step(.03);const speed=marks.falling().map(s=>s.v.y);check(speed.every(v=>v>-2.4)&&speed.some(v=>v<-.4),'leaves float down')
     for(let i=0;i<5;i++)rubble.leaf({mesh,index:0},at);check(size()===0,'sprig cut away')
     for(let i=0;i<640;i++)step(.03);check(marks.falling().length>0&&marks.falling().every(s=>s.rest),'leaves lie on the ground')
-    rubble.reset();marks.clear();check(size()===was,'leaves back')
+    rubble.reset();marks.clear();world.rooms.reset();check(size()===was,'leaves back')
    }
    // Signs: holes, a swinging board, printed pieces, a post shot through.
    const all=rubble.boards.list,facing=(point,normal,n)=>{for(let i=0;i<n;i++){const from=point.clone().addScaledVector(normal,1.2),dir=normal.clone().negate(),h=aim.solidHit(from,dir,2);if(h)rubble.strike(h,dir);for(let k=0;k<4;k++)step(.03)}}
@@ -751,14 +773,14 @@ try{
   // Twenty bombs: thrown like a ball, and each surface breaks in its own way.
   {
    const {world,rubble,marks,step,throwing,worldCamera:eye}=get(),V3=p.constructor,aim=world.ballistics,up=new V3(0,1,0)
-   if(get().state!=='run')click('play');rubble.reset();marks.clear();throwing.reset();step(.03)
+   if(get().state!=='run')click('play');rubble.reset();marks.clear();world.rooms.reset();throwing.reset();step(.03)
    const sum=()=>{let n=0;for(const [mesh] of world.tiles){const a=mesh.instanceMatrix.array;for(let i=0;i<a.length;i++)n=(n*31+Math.round(a[i]*1e4))|0}return n},boxes=()=>[world.solid,world.blockers].map(l=>l.length+' '+l.reduce((n,b)=>n+b.min.x+b.max.z+b.max.y,0).toFixed(3)).join()
    const whole=sum(),walls=boxes(),settle=n=>{for(let i=0;i<n;i++)step(.03)}
    // The flight is a parabola with a little drag, and lands where the ring was.
    eye.set(-10,1.72,-228);key('KeyG');settle(20);const mark=throwing.end?.point.clone();key('KeyG',false);const ball=throwing.live.find(e=>e.on);check(ball&&mark&&throwing.state.left===19,'bomb thrown')
    const vy=ball.v.y,at=ball.age;let apex=0;step(.05);step(.05);step(.05);step(.05);check(Math.abs((ball.v.y-vy)/(ball.age-at)+9.81)<1,'gravity '+(ball.v.y-vy)/(ball.age-at))
    for(let i=0;i<200&&ball.on;i++){apex=Math.max(apex,ball.p.y);step(1/60)}check(!ball.on&&ball.p.distanceTo(mark)<1,'lands where shown '+ball.p.distanceTo(mark))
-   settle(150);rubble.reset();marks.clear();check(sum()===whole&&boxes()===walls,'thrown bomb undone')
+   settle(150);rubble.reset();marks.clear();world.rooms.reset();check(sum()===whole&&boxes()===walls,'thrown bomb undone')
    // Turf: a pit of bare earth that can be walked into.
    const lawn=new V3(-10,-.0,-229.5);rubble.bomb(lawn.clone(),up);check(get().ground(-10,-229.5)<-.35&&get().ground(-10,-225)===0,'pit in the lawn')
    check(rubble.state().bodies.length>40,'earth thrown up');settle(160);check(rubble.state().bodies.every(o=>o.p.y>-.7),'earth falls on the ground');rubble.reset();check(get().ground(-10,-229.5)===0,'lawn mended')
@@ -766,17 +788,28 @@ try{
    const from=new V3(-88,2.38,-271),into=new V3(0,0,-1),h=aim.solidHit(from,into,12);rubble.bomb(h.point,h.normal,{h})
    /* a broken brick may hang in the way of one line */const open=[[0,0],[.12,0],[-.12,0],[0,.12],[0,-.12]].filter(([x,y])=>{const q=aim.solidHit(from.clone().add(new V3(x,y,0)),into,12);return !q||q.distance>h.distance+.15}).length;check(open>2,'hole in the wall '+open);check(rubble.breach.state().pieces>40&&rubble.state().bodies.length>25&&rubble.blast.state().smoke>10,'bricks and smoke')
    settle(170);check(rubble.state().bodies.every(o=>o.p.y>-.1),'bricks come to rest');check(rubble.blast.state().smoke>0,'the hole goes on smoking')
-   rubble.reset();marks.clear();check(sum()===whole&&boxes()===walls&&!rubble.breach.state().pieces&&Math.abs(aim.solidHit(from,into,12).distance-h.distance)<1e-6,'wall rebuilt')
+   rubble.reset();marks.clear();world.rooms.reset();check(sum()===whole&&boxes()===walls&&!rubble.breach.state().pieces&&Math.abs(aim.solidHit(from,into,12).distance-h.distance)<1e-6,'wall rebuilt')
    // Vehicles blow up, a bicycle only flies apart.
    for(const [kind,pedal] of [['car'],['bike'],['bus'],['bike',true]]){
     const g=world.groups.find(g=>g.kind===kind&&!!g.pedal===!!pedal);rubble.bomb(new V3(g.at.x,.9,g.at.z),up,{});settle(12);check(g.wrecked&&!!g.burn===!pedal,kind+' hit by a bomb');settle(120)
-    rubble.reset();marks.clear();check(!g.wrecked&&sum()===whole&&boxes()===walls,kind+' rebuilt after a bomb')
+    rubble.reset();marks.clear();world.rooms.reset();check(!g.wrecked&&sum()===whole&&boxes()===walls,kind+' rebuilt after a bomb')
    }
    // Moving traffic, the pond, and bombs side by side.
-   const ride=get().scene.children.find(o=>o.name==='Highway shuttle');if(ride){const was=ride.parent;rubble.bomb(ride.position.clone().setY(1.5),up,{on:ride});check(ride.parent!==was&&rubble.breach.state().lost===1,'moving bus wrecked');settle(60);rubble.reset();check(ride.parent===was&&!rubble.breach.state().lost,'bus back on the road')}
+   {const ride=world.traffic.list.find(c=>c.id==='coach').e.group,was=ride.parent;rubble.bomb(ride.position.clone().setY(1.5),up,{on:ride});check(ride.parent!==was&&rubble.breach.state().lost===1,'moving bus wrecked');settle(60);rubble.reset();world.traffic.reset();check(ride.parent===was&&!rubble.breach.state().lost&&!world.traffic.list.some(c=>c.gone),'bus back on the road')}
+   // Bullets: smoke after fifteen hits, up in flames at twenty, and the shell
+   // stays in the way of the others. A bomb close by is enough as well.
+   for(const id of ['auto','saloon']){
+    const c=world.traffic.list.find(c=>c.id===id&&!c.high),o=c.e.group;o.visible=true;o.updateMatrixWorld(true);const out=new V3(-Math.sin(c.yaw),0,-Math.cos(c.yaw)),from=o.position.clone().addScaledVector(out,5).setY(o.position.y+.7),into=out.clone().negate()
+    let n=0;while(n<40&&!c.gone){rubble.traffic(from,into,9);n++;if(n===14)check(!c.e.tag,id+' smokes too soon');if(n===16)check(c.e.tag&&!c.gone,id+' smokes')}
+    check(n===20&&!o.parent&&world.traffic.hulks.length===1,id+' blown up by bullets '+n);settle(60)
+    const h=world.traffic.hulks[0];check(world.traffic.blocks(h.o.position.x,h.o.position.z,.3)||(world.traffic.update(.02,h.o.position,null,true),world.traffic.blocks(h.x,h.z,.3)),id+' shell is solid')
+    rubble.reset();world.traffic.reset();check(!c.gone&&!c.e.hits&&!c.e.tag&&o.parent&&!world.traffic.hulks.length,id+' whole again')
+   }
+   {const c=world.traffic.list.find(c=>c.id==='cycle'),o=c.e.group;o.visible=true;o.updateMatrixWorld(true);const from=o.position.clone().add(new V3(Math.cos(c.yaw)*4,.5,-Math.sin(c.yaw)*4));for(let i=0;i<30;i++)rubble.traffic(from,new V3(-Math.cos(c.yaw),0,Math.sin(c.yaw)),8);check(!c.gone,'a bicycle has no engine')}
+   {const c=world.traffic.list.find(c=>c.id==='auto'&&!c.high),o=c.e.group;o.visible=true;o.updateMatrixWorld(true);rubble.bomb(o.position.clone().add(new V3(Math.cos(c.yaw)*1.7,.05,-Math.sin(c.yaw)*1.7)),up);check(c.gone,'bomb beside a moving auto');settle(30);rubble.reset();world.traffic.reset();check(!c.gone,'auto back')}
    rubble.bomb(new V3(-23,.07,-155),up,{water:true});check(!rubble.breach.state().pits,'no pit in the pond')
    for(let i=0;i<4;i++){const h=aim.solidHit(from.clone().setX(-88+i*.9),into,12);rubble.bomb(h.point,h.normal,{h});rubble.bomb(new V3(-10+i*.8,0,-229.5),up);settle(4)}
-   check(rubble.breach.state().pits===4,'four pits');rubble.reset();marks.clear();check(sum()===whole&&boxes()===walls,'many bombs undone')
+   check(rubble.breach.state().pits===4,'four pits');rubble.reset();marks.clear();world.rooms.reset();check(sum()===whole&&boxes()===walls,'many bombs undone')
    // Twenty and no more; a new start hands out twenty again.
    throwing.reset();for(let i=0;i<22;i++){eye.set(-10,1.72,-228);key('KeyG');settle(3);key('KeyG',false);settle(50)}
    check(throwing.state.sent===20&&throwing.state.left===0&&el('bombs').textContent==='0','twenty bombs '+throwing.state.sent);click('pause');click('back');check(sum()===whole&&boxes()===walls,'campus restored after twenty bombs');click('play');step(.03);check(throwing.state.left===20,'twenty again')
@@ -816,12 +849,31 @@ try{
    check(get().state==='failed'&&time>20,'player falls after '+time.toFixed(1)+' s, first hit '+quest.felt+', health '+low);window.fellAfter=time.toFixed(1)
    // The ground floors: every room can be walked into through its doors.
    click('resume');step(.03)
-   const {free,world}=get(),spots=world.rooms.list;check(spots.length===8,'eight buildings with rooms')
+   const {free,world}=get(),spots=world.rooms.list;check(spots.length===22&&quest.missions.every((m,i)=>m.id===spots[i].id),'twenty-two buildings with rooms '+spots.length)
    for(const [i,o] of spots.entries()){
-    const m=quest.missions[i],N=200,x0=Math.floor((m.start[0]+m.hold[0])/2-N/2),z0=Math.floor((m.start[1]+m.hold[1])/2-N/2),far=new Int32Array(N*N).fill(-1),v=new V3(0,1.72,0),cell=(x,z)=>(Math.floor(z)-z0)*N+Math.floor(x)-x0,queue=[cell(...m.start)];far[queue[0]]=0
+    const m=quest.missions[i]||{start:o.entrance,hold:o.rooms[0]},N=200,x0=Math.floor((m.start[0]+m.hold[0])/2-N/2),z0=Math.floor((m.start[1]+m.hold[1])/2-N/2),far=new Int32Array(N*N).fill(-1),v=new V3(0,1.72,0),cell=(x,z)=>(Math.floor(z)-z0)*N+Math.floor(x)-x0,queue=[cell(...m.start)];far[queue[0]]=0
     for(let h=0;h<queue.length;h++)for(const a of [1,-1,N,-N]){const n=queue[h]+a;if(n<0||n>=N*N||far[n]>=0)continue;v.x=x0+n%N+.5;v.z=z0+Math.floor(n/N)+.5;if(free(v,.37)){far[n]=far[queue[h]]+1;queue.push(n)}}
-    for(const [a,b,c,d,kind] of o.rooms){let n=0;for(let x=Math.ceil(a);x+1<c;x++)for(let z=Math.ceil(b);z+1<d;z++)if(far[cell(x+.5,z+.5)]>0)n++;check(n>8,kind+' of '+o.id+' can be entered '+n)}
-    for(const [x,z] of o.doors)check(far[cell(x,z)]>0||far[cell(x-.01,z)]>0||far[cell(x,z-.01)]>0,'door of '+o.id+' is open at '+[x,z])
+    check(far.filter(v=>v>=0).length>1500,'one can walk up to '+o.id+' '+far.filter(v=>v>=0).length)
+    if(i<8)check(far[cell(...o.entrance)]>0,'one can walk from the start to '+o.id)
+    // Inside, in steps of a quarter of a metre between the furniture.
+    const B=o.cuts.reduce((r,[a,b,c,d])=>[Math.min(r[0],a-2),Math.min(r[1],b-2),Math.max(r[2],c+2),Math.max(r[3],d+2)],[1e9,1e9,-1e9,-1e9]),W=Math.ceil((B[2]-B[0])*4)+24,H=Math.ceil((B[3]-B[1])*4)+24,X=B[0]-3,Z=B[1]-3,at=(x,z)=>Math.floor((z-Z)*4)*W+Math.floor((x-X)*4),near=world.blockers.filter(b=>b.max.x>X-1&&b.min.x<X+W/4+1&&b.max.z>Z-1&&b.min.z<Z+H/4+1),seen=new Uint8Array(W*H),line=[]
+    for(let r=0;r<8&&!line.length;r++)for(const [u,w] of [[0,r],[0,-r],[r,0],[-r,0]])if(!line.length&&free({x:o.entrance[0]+u/4,y:1.72,z:o.entrance[1]+w/4},.37,false,near)){line.push(at(o.entrance[0]+u/4,o.entrance[1]+w/4));seen[line[0]]=1}
+    for(let h=0;h<line.length;h++)for(const [u,w] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=line[h]%W+u,b=Math.floor(line[h]/W)+w;if(a<0||b<0||a>=W||b>=H||seen[b*W+a]||!free({x:X+(a+.5)/4,y:1.72,z:Z+(b+.5)/4},.37,false,near))continue;seen[b*W+a]=1;line.push(b*W+a)}
+    for(const [a,b,c,d,kind] of o.rooms){let n=0,all=0;for(let x=a+.5;x<c-.4;x+=.25)for(let z=b+.5;z<d-.4;z+=.25){n+=seen[at(x,z)];all++}check(n>all*.18,kind+' of '+o.id+' can be entered '+n+' of '+all)}
+    for(const [x,z] of o.doors){let n=0;for(let u=-1;u<2;u++)for(let w=-1;w<2;w++)n+=seen[at(x+u*.25,z+w*.25)];check(n>1,'door of '+o.id+' is open at '+[x,z])}
+   }
+   // What stands in the rooms: each thing breaks where it is hit, falls and
+   // comes to rest, the lamps go out, and a new start puts all of it back.
+   {
+    const R=world.rooms,house=R.houses[0],near=house.rooms.find(r=>r.kind==='lab'),find=id=>near.items.find(o=>o.id===id),from=new V3(near.rect[0]+1,1.6,near.rect[3]-.6),feet=new V3(...[near.rect[0]+1,.07,near.rect[3]-.6]),run=n=>{for(let i=0;i<n;i++)R.update(.033,from,get().cam,feet)}
+    world.rooms.reset();run(40);check(R.state().home==='cse'&&R.state().items>3500,'rooms are furnished '+R.state().items)
+    const fire=(it,n=1)=>{for(let i=0;i<n;i++){const c=it.bodies?it.bodies[0].p:it.centre,d=c.clone().sub(from),l=d.length();d.normalize();R.shot(from,d,l+1,1.2);run(4)}}
+    const screen=find('monitor'),lamp=find('tube'),chair=find('officechair'),before=R.state().touched
+    fire(screen,4);check(R.state().touched>before,'a screen is hit');fire(lamp,2);run(20);check(lamp.hits>0||lamp.burst,'a tube is hit');fire(chair,3)
+    R.blast(new V3((near.rect[0]+near.rect[2])/2,.3,(near.rect[1]+near.rect[3])/2),5);check(R.state().awake>12,'a blast throws the room about '+R.state().awake)
+    for(let i=0;i<900&&R.state().awake;i++)run(1);check(R.state().awake<6,'things come to rest, still awake '+R.state().awake)
+    check([...near.items].every(o=>!o.bodies||o.bodies.every(b=>Number.isFinite(b.p.y)&&b.p.y>-.2&&b.p.y<3.3)),'nothing falls through the floor')
+    R.reset();run(20);check(!R.state().touched&&!R.state().awake&&near.items.every(o=>!o.bodies&&!o.holes),'the room is whole again')
    }
    // Shots outside bring the guards out of the building, and the freed
    // students find their own way out of it.

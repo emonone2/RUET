@@ -6,7 +6,7 @@ const {sin,cos,PI,hypot}=Math
 const hair=0x251e22,shoe=0x21222a,denim=0x324055,strap=0x282830
 // Each row defines a short fictional walk between two corners of the model.
 // They walk in every mode. They have no hit boxes, and shots pass them by.
-const paths=[
+export const paths=[
  [-48,-170,-48,-209,[0x656a73,0x823b48]],
  [-49.48,-223,-49.48,-247,[0x9c958b]],
  [-52,-253.91,-87,-253.91,[0x303e5d],true],
@@ -253,9 +253,10 @@ export function campusLife({scene,texture}){
   }
  }
  const iron=0x41444a
- return (time,cam,explore,tower)=>{
-  group.visible=explore
-  if(!explore)return
+ // `bare`: everybody is drawn by crowd.js and traffic.js.
+ return (time,cam,explore,tower,bare)=>{
+  group.visible=explore&&!bare
+  if(!group.visible)return
   for(const m of pools)m.count=0
   for(const [x,z,u,v,coats,ride] of paths){
    const dx=u-x,dz=v-z,length=hypot(dx,dz),angle=Math.atan2(dx,dz)

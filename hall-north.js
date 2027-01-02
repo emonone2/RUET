@@ -6,6 +6,8 @@ import {hallOffset,hallX} from './hall-district.js'
 import {motorcycle,car,rickshaw} from './street.js'
 import {directions,notices} from './walk-landmarks.js'
 import {utility} from './streetscape.js'
+import {courtSeats} from './court.js'
+import {thatch} from './thatch.js'
 const {PI,sin,cos,min,max,atan}=Math
 const east=PI/2,west=-east
 const ink=0x2e3337,ivory=0xe8e6da,iron=0x54524c,red=0xb8343a,blue=0x2367a1,brick=0x86412f,cement=0xb9b6ad,sand=0xd8c4a4
@@ -14,9 +16,7 @@ const sky=0x6fb9d6,skyDark=0x4f97b8,ledge=0xbf3f45,wood=0x6b4630,glass=0x24343b
 export const hallAxis=z=>{const t=min(1,max(0,(z+299)/16));return 9+5*t*t*(3-2*t)}
 // Students on the red chairs, under the thatch and on the canteen deck:
 // x, seat height, z, facing, shirt.
-export const hallSeats=[]
-for(const [x,z,n] of [[-12.6,-404.4,3],[-20,-411,2]])for(let i=0;i<n;i++){const a=i*PI/2+.4;hallSeats.push([hallX(x+.95*sin(a)),.47,z+.95*cos(a),a+PI,[0x3a2f5c,0x23324a,0x6b3a35][i]])}
-for(const [x,y,z,a,c] of [[28.6,.52,-474.7,PI,0x47608a],[29.5,.52,-477.3,0,0x2b2f36],[42.3,.91,-478.68,PI,0x2b5a55],[43,.91,-478.68,PI,0x33415f],[47.4,.91,-474.5,PI,0x6b6f58],[42.7,.91,-471.9,0,0x8a3a35],[52.5,.91,-470.4,PI,0x23262e]])hallSeats.push([hallX(x),y,z,a,c])
+export const hallSeats=courtSeats
 // Openings in the raised east footpath: the cross lane, the field and the fork.
 const crossings=[[-307.2,-302.8],[-328.2,-323.8],[-455.2,-448.8]]
 // Ground cleared of the older planting, in local x.
@@ -25,7 +25,7 @@ export const inHallNorth=(x,z)=>z<-355.5&&x-hallOffset>-63&&x-hallOffset<62||z<-
 export function hallNorth(kit,strip){
  const {box,add,rod,cyl,round,leaf,stone,block,label,panel,finish,shadeSpots}=kit,sides=[-1,1]
  const slab=(c,a,b,n,s,y=.06,h=.08)=>add(finish.render,c,(a+b)/2,y-h/2,(n+s)/2,b-a,h,s-n)
- const wall=(c,x,y,z,w,h,d)=>add(finish.render,c,x,y,z,w,h,d)
+ const wall=(c,x,y,z,w,h,d)=>add(finish.render,c,x,y,z,w,h,d),straw=thatch(kit)
  earth(kit);footpath();workshop();sideWalls()
  shahidul();huq();canteen();huts();platform();northWest();traffic()
 
@@ -203,7 +203,6 @@ export function hallNorth(kit,strip){
   for(const a of sides)box(0x7e3a34,-30+a*.98,2.95,-392,2.3,.1,4.3,0,0,-a*.5)
   for(let i=0;i<7;i++)motorcycle(kit,-28.4+i*1.35,-402.6,.4,[ink,0x8d2a2c,0x2b4b7a][i%3])
   for(let i=0;i<9;i++)motorcycle(kit,-25+i*1.15,-436.6,.12,[0x7f2b2c,ink,0x35506b][i%3])
-  for(const [a,b] of [[-12.6,-404.4],[-20,-411]])chairs(a,b)
   // Stained wall, white spiked railings and brick gate piers with cages.
   const x=3,gates=[[-400.2,-396],[-420.1,-416.3]],runs=[[-395.6,-384],[-415.9,-400.6],[-452.5,-420.5]]
   for(const [k,[a,b]] of runs.entries()){
@@ -244,16 +243,6 @@ export function hallNorth(kit,strip){
   const map=kit.texture(1024,Math.round(1024*h/(r*(b-a))),paint)
   kit.scene.add(new T.Mesh(g,new T.MeshBasicMaterial({map,color:0xd8d8d8})))
  }
- // Red plastic chairs round a small gap.
- function chairs(x,z,c=0xc02a2b){
-  for(let i=0;i<4;i++){
-   const a=i*PI/2+.4,u=x+.95*sin(a),v=z+.95*cos(a),s=sin(a),q=cos(a)
-   box(c,u,.44,v,.44,.05,.44,0,a);box(c,u+s*.21,.7,v+q*.21,.42,.46,.04,0,a)
-   for(const k of sides)for(const l of sides)strip(c,u+.18*(k*q+l*s),.22,v+.18*(l*q-k*s),.045,.44,.045,0,a)
-  }
-  block(x,z,1.9,1.9,.9)
- }
-
  // RUET Canteen: a long low front on white posts under a red band.
  function canteen(){
   const x=33,z=-502,w=36,d=8,f=z+d/2
@@ -282,45 +271,33 @@ export function hallNorth(kit,strip){
   box(0x8b9093,a.x,3.42,a.z,w*0+a.w+1.3,.12,a.d+1.3);block(a.x,a.z,a.w+1,a.d+1,.5,3)
   for(let i=0;i<10;i++)box(i%2?0xe0ab2d:0xd89a22,a.x-a.w/2-.62,3.14,a.z-a.d/2+.15+i*1.63,.08,.5,1.6)
   for(let i=0;i<6;i++)box(i%2?0x2f8c86:0xe0ab2d,a.x-a.w/2+.75+i*1.5,3.14,a.z+a.d/2+.62,1.48,.5,.08)
-  for(let i=0;i<4;i++)bench(a.x+1,a.z-5+i*3.2,0x8a5a3a)
-  // Blue wheeled bin and an easel by the step.
-  box(0x1f63ad,49.3,.55,-486.2,.72,.95,.8);box(0x184f8c,49.3,1.07,-486.2,.8,.1,.88);block(49.3,-486.2,.8,.9,1.15)
+  // An easel by the step.
   for(const s of sides)rod(wood,[50.4,0,-483.6+s*.5],[50.4,1.9,-483.6],.03);rod(wood,[49.9,0,-483.6],[50.4,1.9,-483.6],.03);box(wood,50.38,.85,-483.6,.06,.05,.6);block(50.3,-483.6,.6,1,1.5)
   slab(0xaaa59a,14.6,51,-497.6,-496.9,.14,.2)
  }
- // Long table with a seat on either side.
- function bench(x,z,c=0x6f93a8){
-  box(c,x,.76,z,1.9,.06,.72);for(const s of sides){box(c,x,.46,z+s*.72,1.9,.05,.3);for(const t of sides){strip(c,x+t*.82,.38,z+s*.28,.06,.74,.06);strip(c,x+t*.82,.23,z+s*.72,.06,.45,.06)}}
-  block(x,z,1.9,1.7,.8)
- }
- // Round thatched roof on six posts.
- function hut(x,z,r=2.5,c=0x74624b){
-  for(let i=0;i<6;i++){const a=i*PI/3+.3,u=x+(r-.35)*sin(a),v=z+(r-.35)*cos(a);rod(0x7c7466,[u,0,v],[u,2.45,v],.075);block(u,v,.18,.18,2.5)}
-  for(let j=0;j<7;j++){
-   const q=(r+.55)*(1-j/7),y=2.35+j*.235
-   add(round,[c,0x68573f,0x7f6c52][j%3],x,y,z,q,.2,q)
-   const n=Math.round(q*13);for(let i=0;i<n;i++){const a=i*2*PI/n+j*.4;strip([0x574830,0x8b7757,0x4c3e2a][(i*7+j)%3],x+q*.985*sin(a),y-.1,z+q*.985*cos(a),.1,.26,.05,.32,a)}
+ // Round thatched roof on six posts of wood, with its rafters and ties.
+ function hut(x,z,r=2.5,c=0xc2a06a){
+  const post=0x6f5338,pole=0x8a6c46,R=r+.62
+  for(let i=0;i<6;i++){
+   const a=i*PI/3+.3,u=x+(r-.35)*sin(a),v=z+(r-.35)*cos(a),b=a+PI/3,y=2.42
+   rod(post,[u,0,v],[u,2.5,v],.07);for(const h of [.62,1.34,1.98])rod(0x59422c,[u,h,v],[u,h+.05,v],.078);add(finish.render,0xa39d90,u,.08,v,.3,.16,.3,0,a);block(u,v,.18,.18,2.5)
+   rod(pole,[u,y,v],[x+(r-.35)*sin(b),y,z+(r-.35)*cos(b)],.042)
+   for(const k of [0,.5]){const q=a+k*PI/3;rod(pole,[x+(R-.16)*sin(q),2.34,z+(R-.16)*cos(q)],[x+.1*sin(q),3.94,z+.1*cos(q)],.03)}
+   for(const [f,h] of [[.72,2.66],[.42,3.2]])rod(pole,[x+R*f*sin(a),h,z+R*f*cos(a)],[x+R*f*sin(b),h,z+R*f*cos(b)],.02)
+   add(straw.roof,[c,0xb9965f,0xc7a873][(i+(x|0))%3],x,2.3,z,R,1.78,R,0,i*PI/3+.3)
+   add(straw.cap,0xa98653,x,3.9,z,R*.2,.42,R*.2,0,i*PI/3)
   }
-  add(leaf,0x6b5436,x,4,z,.3,.2,.3);block(x,z,r*1.6,r*1.6,1.6,2.3);shadeSpots.push([x,z,r*2.9,r*2.9])
+  // A bulb on its wire.
+  rod(ink,[x,2.62,z],[x,3.9,z],.008);box(0xfff2b8,x,2.56,z,.11,.13,.11);box(ink,x,2.65,z,.07,.06,.07)
+  block(x,z,r*1.6,r*1.6,1.6,2.3);shadeSpots.push([x,z,r*2.9,r*2.9])
  }
  function huts(){
-  // Kitchen hut, hut with concrete benches, and the red tea counters.
-  hut(22.5,-463.6)
-  box(wood,21.6,.82,-462.6,1.5,.08,.8);box(ink,21.6,.45,-462.6,1.3,.06,.7);for(const a of sides)for(const b of sides)strip(wood,21.6+a*.68,.4,-462.6+b*.34,.07,.8,.07)
-  box(0x8c7a60,23.6,.74,-464.4,1.5,.07,.8);for(const a of sides)for(const b of sides)strip(0x8c7a60,23.6+a*.66,.36,-464.4+b*.32,.07,.72,.07)
-  add(cyl,0x3d4246,21.3,.98,-462.6,.28,.24,.28);add(cyl,0x9ea3a4,22,.96,-462.7,.2,.2,.2);block(21.6,-462.6,1.5,.9,.9);block(23.6,-464.4,1.5,.9,.8)
-  add(cyl,0x1f55a5,24.5,.45,-462.4,.3,.9,.3);block(24.5,-462.4,.6,.6,.9);box(0x8f4a38,21.2,.16,-464.8,.9,.3,.5)
+  // Kitchen hut, hut with the long table, and the tea stall. What stands under
+  // them and round them is listed in court.js.
+  hut(22.5,-463.6);rod(0x1f55a5,[24.5,0,-462.4],[24.5,.9,-462.4],.3);for(const y of [.28,.6,.88])rod(0x1a478b,[24.5,y,-462.4],[24.5,y+.03,-462.4],.312);block(24.5,-462.4,.6,.6,.9)
+  for(let i=0;i<9;i++)box([0x8f4a38,0x9a5541,0x84402f][i%3],20.95+.26*(i%3),.1+.13*(i/3|0),-465.2,.24,.12,.5,0,.04*(i%2))
   hut(29,-476,2.8);slab(0xb7b1a4,26.4,31.6,-478.6,-473.4,.07)
-  box(0x9d988c,29,.78,-476,1.5,.12,.95);box(0x85817a,29,.38,-476,.4,.74,.6);block(29,-476,1.5,1,.85)
-  for(const [a,b,s] of [[0,1.35,0],[0,-1.35,0],[1.7,0,1],[-1.7,0,1]]){box(0xa5a094,29+a,.47,-476+b,s?.45:2,.1,s?1.8:.45);for(const t of sides)box(0x85817a,29+a+(s?0:t*.75),.22,-476+b+(s?t*.65:0),.36,.44,.36);block(29+a,-476+b,s?.45:2,s?1.8:.45,.52)}
   hut(23.4,-488.6,2.7)
-  for(const [a,b,w,d] of [[-1.9,0,.6,3],[0,1.9,3,.6],[1.9,.3,.6,2.2]]){box(0xa5262b,23.4+a,.5,-488.6+b,w,1,d);box(0xd8cdb8,23.4+a,1.03,-488.6+b,w+.12,.07,d+.12);block(23.4+a,-488.6+b,w,d,1.1)}
-  box(0xc4242b,26.3,.55,-487.2,1.7,1.05,.9);for(let i=0;i<8;i++)strip(0x9f1c22,25.55+i*.21,.5,-486.73,.05,.95,.04);block(26.3,-487.2,1.7,.9,1.1)
-  add(cyl,0x1f55a5,20.4,.48,-487.4,.32,.96,.32);block(20.4,-487.4,.64,.64,1);add(cyl,0xe5e2da,24.6,.2,-486,.16,.34,.16)
-  for(const [i,c] of [0x2c6b62,0x8a5a3a,0xc9c4b8].entries())add(cyl,c,22.2+i*.7,1.2,-486.7,.13,.26,.13)
-  // Blue round folding table.
-  add(round,0x2a9fd6,19.3,.78,-481.2,.72,.04,.72);for(let i=0;i<4;i++)rod(ink,[19.3+.5*cos(i*1.57),0,-481.2+.5*sin(i*1.57)],[19.3-.3*cos(i*1.57),.76,-481.2-.3*sin(i*1.57)],.016);block(19.3,-481.2,1.3,1.3,.8)
-  for(const z of [-484.5,-486.4])bench(17.4,z,0x94764f)
   // Curved brick borders on the sand.
   for(let i=0;i<46;i++){const a=i*.07;box(0xb3ab9c,33-15*cos(a),.07,-469-15*sin(a),.3,.14,1.07,0,-a)}
   for(let i=0;i<22;i++)box(0xb3ab9c,17.2+i*.95,.07,-470.6+1.2*sin(i*.25),.97,.14,.28,0,-.3*cos(i*.25))
@@ -341,11 +318,9 @@ export function hallNorth(kit,strip){
    box(0xc9cdcb,cx-.4,top(cx-.4)-.13,z,20.6,.13,.09,0,0,-tilt)
   }
   block(cx,cz,21,s-n,1.6,4.5);shadeSpots.push([cx,cz,26,27])
-  for(let i=0;i<4;i++)for(let j=0;j<5;j++){
-   const x=42.6+i*4.9,z=n+2.6+j*4.1,c=0x6f93a8
-   if((i+j)%7===5)continue
-   box(c,x,y+.76,z,1.8,.06,.72);for(const a of sides){box(c,x,y+.46,z+a*.72,1.8,.05,.3);for(const b of sides){strip(c,x+b*.8,y+.38,z+a*.28,.05,.74,.05);strip(c,x+b*.8,y+.23,z+a*.72,.05,.45,.05)}}
-  }
+  // Joints of the concrete, and the lamps under the roof.
+  for(let i=1;i<7;i++)strip(0x9b988e,x0+i*20/7,y+.002,cz,.03,.006,s-n);for(let i=1;i<8;i++)strip(0x9b988e,cx,y+.002,n+i*22/8,x1-x0,.006,.03)
+  for(const x of [45.5,54])for(let i=0;i<3;i++){const z=n+5+i*6;box(0xe6e6e0,x,top(x)-.34,z,.14,.06,1.24,0,0,-tilt);box(0xfff5cf,x,top(x)-.385,z,.07,.04,1.16,0,0,-tilt);for(const k of sides)rod(ink,[x,top(x)-.31,z+k*.5],[x,top(x)-.08,z+k*.5],.008)}
   // Green net beyond the deck and a low white wall under it.
   for(let i=0;i<=9;i++){const z=-496+i*4.4;rod(0x2f7a4d,[62.6,0,z],[62.6,5,z],.05);block(62.6,z,.15,.15,5)}
   box(0xdcdcd4,62.6,.45,-476,.2,.9,40);block(62.6,-476,.24,40,2.6)
@@ -411,7 +386,7 @@ function earth({finish,scene}){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(color,3))
  g.setIndex(index);g.computeVertexNormals()
- const mesh=new T.Mesh(g,finish.pitted(new T.MeshLambertMaterial({map:finish.stoneMap,color:0xcbb08f,vertexColors:true,side:T.DoubleSide})))
+ const mesh=new T.Mesh(g,finish.earthen(finish.pitted(new T.MeshLambertMaterial({map:finish.stoneMap,color:0xcbb08f,vertexColors:true,side:T.DoubleSide}))))
  mesh.name='Hall Road sand';mesh.receiveShadow=true;scene.add(mesh)
 }
 

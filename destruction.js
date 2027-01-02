@@ -1,8 +1,9 @@
 import * as T from 'three'
 import {signs} from './signs.js'
-import {blasts} from './blasts.js'
+import {blasts,SMOKE,BLAST} from './blasts.js'
 import {shards} from './shards.js'
 import {breaches} from './breach.js'
+import {indoors} from './interior.js'
 // How the campus gives way under fire. Every part stays in its own instanced
 // tile. A part that breaks off is moved there by a small rigid body, so
 // nothing new is created during play, and a restart puts everything back.
@@ -23,6 +24,7 @@ export function destruction(world,scene,ground,marks,sounds,changed,quake=()=>{}
  const paint=(mesh,i)=>{if(mesh.instanceColor)mesh.getColorAt(i,color);else color.set(0xffffff);return color}
  const count=(mesh,i,add=1)=>{let list=hits.get(mesh);if(!list)hits.set(mesh,list=new Map());const k=(list.get(i)||0)+add;list.set(i,k);return k}
  function keep(mesh,i){
+  const t=mesh.userData.tags?.[i];if(t)t.touched=true
   let list=originals.get(mesh);if(!list)originals.set(mesh,list=new Map())
   if(!list.has(i))list.set(i,mesh.instanceMatrix.array.slice(i*16,i*16+16))
  }
@@ -182,7 +184,42 @@ export function destruction(world,scene,ground,marks,sounds,changed,quake=()=>{}
   const bike=b.set(Math.sin(tag.turn),0,Math.cos(tag.turn)),across=new V(bike.z,0,-bike.x),s1=across.dot(dir)<0?-1:1
   lean(tag,new V().crossVectors(up,across.multiplyScalar(s1)),new V(tag.at.x,.05,tag.at.z).addScaledVector(across,.1),1.36);open(tag)
  }
+ // The middle of a part: the parts of one vehicle all start from its centre.
+ const middle=(mesh,i)=>{const g=mesh.geometry;if(!g.boundingBox)g.computeBoundingBox();mesh.getMatrixAt(i,m);return g.boundingBox.getCenter(new V()).applyMatrix4(m)}
+ // Windows that sit in a door go with it.
+ function fall(tag,mesh,i,push){
+  gone(tag,mesh,i);const at=middle(mesh,i),half=size(mesh,i).multiplyScalar(.5),e=m.clone().invert(),box=mesh.geometry.boundingBox
+  if(mesh.geometry.userData.role==='panel')for(const p of tag.parts){
+   if(p.gone||p.mesh.geometry.userData.role!=='glass')continue
+   a.copy(middle(p.mesh,p.i)).applyMatrix4(e);if(a.x<box.min.x-.12||a.x>box.max.x+.12||a.z<box.min.z||a.z>box.max.z||a.y<box.min.y-.1||a.y>box.max.y+.35)continue
+   p.gone=true;const c=middle(p.mesh,p.i);hide(p.mesh,p.i);for(let j=0;j<16;j++){const r=.02+random()*.05;shard(c.clone().add(jitter(.6)),new V(r,r,r),push.clone().multiplyScalar(.5).add(jitter(1.2)),0xffffff,20,'glass')}sounds('shatter',c,.8,1.1)
+  }
+  detach(mesh,i,push).kind='metal';sounds('tin',at,min(1,.3+half.length()*.5));changed()
+ }
+ const holds={small:2,lamp:2,bumper:5,panel:7,fitting:6}
+ function ride(tag,h,dir){
+  const {mesh,index:i}=h,{role}=mesh.geometry.userData,cycle=tag.kind==='bike',k=tag.hits=(tag.hits||0)+1,own=count(mesh,i)
+  if(role==='wheel'&&mesh.geometry.userData.name!=='crank')sounds('hiss',h.point,1)
+  else if(role==='lamp'){sounds(own>1?'shatter':'crack',h.point,.7,1.3);for(let j=0;j<7;j++){const r=.012+random()*.03;shard(h.point.clone(),new V(r,r,r),h.normal.clone().multiplyScalar(1+random()*1.6).add(jitter(1.5)),0xffffff,14,'glass')}}
+  else{sounds('metal',h.point,1);marks.sparks(h.point,h.normal,6);stamp(h,.05,'dent')}
+  if(blast.hit(tag,h))return
+  // Three hits are enough to push a parked bike over its wheels.
+  if(cycle&&k===3&&!tag.down){knock(tag,dir);return}
+  if(role==='wheel'&&!cycle&&own===2&&!tag.flat){
+   // A flat tyre lets that corner down.
+   tag.flat=true;touch(tag);const out=middle(mesh,i).setY(0).sub(new V(tag.at.x,0,tag.at.z))
+   lean(tag,new V().crossVectors(up,out),new V(tag.at.x,.05,tag.at.z).sub(out),.03,.4);return
+  }
+  if(tilts.has(tag))return
+  const kick=new V(dir.x,.25,dir.z).multiplyScalar(1.3).addScaledVector(h.normal,.5)
+  if(role==='lamp'&&own===2){gone(tag,mesh,i);hide(mesh,i);return}
+  if(own>=(holds[role]||99)){fall(tag,mesh,i,kick.add(jitter(.9)));return}
+  if(tag.pedal&&k===10){for(const p of tag.parts)if(!p.gone&&p.mesh.geometry.userData.role!=='hull')fall(tag,p.mesh,p.i,kick.clone().multiplyScalar(.6).add(jitter(2)));return}
+  // Flakes of paint and torn sheet where the same place is hit again.
+  if(own%4===0)for(let j=0;j<3;j++)sheet(h.point.clone().addScaledVector(h.normal,.06),new V(.05+random()*.09,.04+random()*.08,.05),h.normal.clone().multiplyScalar(1.4).add(jitter(1.6)),paint(mesh,i).getHex(),25,'metal')
+ }
  function vehicle(tag,h,dir){
+  if(h.mesh.geometry.userData.ride){ride(tag,h,dir);return}
   const {mesh,index:i}=h,k=tag.hits=(tag.hits||0)+1,s=size(mesh,i),long=max(s.x,s.y,s.z),own=count(mesh,i)
   const cycle=tag.kind==='bike',tyre=paint(mesh,i).getHex()===0x23242a
   sounds(tyre?'hiss':'metal',h.point,1);if(!tyre)marks.sparks(h.point,h.normal,5)
@@ -312,7 +349,7 @@ export function destruction(world,scene,ground,marks,sounds,changed,quake=()=>{}
   }
  }
  const boards=signs({world,scene,panels,marks,sounds,keep,put,hide,detach,lean,tilts,open,bodies,hidden,paint,changed,plain:mapped})
- const blast=blasts({world,scene,panels,marks,sounds,keep,put,hide,detach,tilts,hidden,paint,changed,boards,glass,shard,sheet,glassy,size,knock,quake})
+ const blast=blasts({world,scene,panels,marks,sounds,keep,put,hide,detach,tilts,hidden,paint,changed,boards,glass,shard,sheet,glassy,size,middle,knock,quake})
  // Decide what was struck. Returns true when the bullet flies on through it.
  // A burst wanders, and pipes, rails and grilles stand before many units. A
  // bullet that passes through or right beside one still counts against it.
@@ -363,29 +400,45 @@ export function destruction(world,scene,ground,marks,sounds,changed,quake=()=>{}
   if(!mapped.has(g)&&min(s.x,s.y,s.z)<.09&&long>.3&&!flat){sounds('metal',h.point,.8);stamp(h,min(.05,min(s.x,s.z)*.9),'dent');marks.sparks(h.point,h.normal,4);return}
   wall(h,dir,brick.has(g)?'brick':'stone',c)
  }
- // Traffic keeps moving, so shots only strike sparks or glass from it.
- const movers=['Highway shuttle','Library minibus','Passing auto'].map(name=>scene.getObjectByName(name)).filter(Boolean)
+ // Traffic keeps moving while it is shot at. Its engine smokes and goes up
+ // after as many hits as that of a parked one; bicycles have none.
+ const live=(p,r)=>world.garage.movers.filter(e=>!e.broken&&e.group.visible&&e.group.parent&&(!p||e.group.position.distanceTo(p)<r+e.reach)).map(e=>e.group),owner=o=>{while(o&&!o.userData.mover)o=o.parent;return o}
+ function wound(o,p){
+  const e=o.userData.mover;if(/cycle|rickshaw/.test(e.id))return
+  e.hits=(e.hits||0)+1
+  if(e.hits>=SMOKE&&!e.tag){e.tag={kind:/bus|coach/.test(e.id)?'bus':/commuter|tourer/.test(e.id)?'bike':'car',hits:0,burn:{at:p.clone(),next:0,age:0}};blast.burn(e.tag);sounds('hiss',p,1);e.soot=.3}
+  if(e.tag)e.tag.hits=e.hits
+  if(e.hits>=BLAST)wreckMover(o)
+ }
+ function wreckMover(o){const e=o.userData.mover;if(e.tag)blast.cool(e.tag);e.tag=null;breach.bomb(o.position.clone().setY(o.position.y+.8),up,{on:o})}
  function traffic(origin,dir,far){
-  const live=movers.filter(o=>o.visible&&o.parent);if(!live.length)return
   down.set(origin,dir);down.far=far
-  const h=down.intersectObjects(live,true).find(h=>!h.object.material.transparent);if(!h)return
-  const normal=h.face.normal.clone().transformDirection(h.object.matrixWorld)
+  const near=live(origin,far).filter(o=>down.ray.distanceSqToPoint(a.copy(o.position).setY(o.position.y+1))<(o.userData.mover.reach+.3)**2);if(!near.length)return
+  const open=h=>glassy(h.object)&&h.object.userData.panes[2].array[3]>0
+  const h=down.intersectObjects(near,true).find(h=>!open(h));if(!h)return
+  const normal=h.face.normal.clone().transformDirection(h.object.matrixWorld),o=owner(h.object);if(normal.dot(dir)>0)normal.negate()
+  world.traffic?.struck(o.userData.mover)
   // The windows of a moving bus break too, and the pieces keep its speed.
-  if(glassy(h.object)){const o=live.find(o=>{let at=h.object;while(at&&at!==o)at=at.parent;return at});if(glass({mesh:h.object,face:h.face,uv:h.uv,point:h.point,normal},dir,o.userData.speed))return}
+  let through=false
+  if(glassy(h.object))through=glass({mesh:h.object,index:h.instanceId,face:h.face,uv:h.uv,point:h.point,normal},dir,o.userData.speed)
   else{marks.sparks(h.point,normal,6);sounds('metal',h.point,1)}
+  wound(o,h.point);if(through)return
   return h.distance
  }
- const breach=breaches({world,scene,marks,sounds,keep,hide,detach,paint,size,changed,blast,boards,glassy,tagOf,scraps,tin,leaf,lean,quake,ground,shard,sheet,splinter,panels,hidden,removed,movers})
+ const breach=breaches({world,scene,marks,sounds,keep,hide,detach,paint,size,changed,blast,boards,glassy,tagOf,scraps,tin,leaf,lean,quake,ground,shard,sheet,splinter,panels,hidden,removed,middle})
  // Moving traffic in the way of a thrown bomb.
  function sweep(origin,dir,far){
-  const live=movers.filter(o=>o.visible&&o.parent&&o.position.distanceTo(origin)<12);if(!live.length)return
-  down.set(origin,dir);down.far=far;const h=down.intersectObjects(live,true)[0];if(!h)return
-  const on=live.find(o=>{let at=h.object;while(at&&at!==o)at=at.parent;return at})
+  const thing=world.rooms.meet(origin,dir,far),near=live(origin,3);if(thing)far=thing.distance;if(!near.length)return thing&&{point:thing.point,normal:thing.normal,distance:far}
+  down.set(origin,dir);down.far=far;const h=down.intersectObjects(near,true)[0];if(!h)return thing&&{point:thing.point,normal:thing.normal,distance:far}
+  const on=owner(h.object)
   return {point:h.point,normal:h.face.normal.clone().transformDirection(h.object.matrixWorld),distance:h.distance,on}
  }
  function bomb(p,n,hit){
-  if(n.y>.7&&!hit?.on){down.set(a.set(p.x,p.y+1,p.z),b.set(0,-1,0));down.far=2;p.hard=!!down.intersectObjects(street,false)[0]||!!hit?.h&&p.y<.32;const k=p.hard;p=p.clone();p.hard=k}
+  if(n.y>.7&&!hit?.on){down.set(a.set(p.x,p.y+1,p.z),b.set(0,-1,0));down.far=2;p.hard=!!down.intersectObjects(street,false)[0]||!!hit?.h&&p.y<.32||!!indoors(p.x,p.z);const k=p.hard;p=p.clone();p.hard=k}
   breach.bomb(p,n,hit)
+  // Whatever drives past close by goes up as well.
+  for(const o of live(p,2)){if(o===hit?.on||!o.parent)continue;o.updateMatrixWorld(true);if(new T.Box3().setFromObject(o).distanceToPoint(p)<1.7)wreckMover(o)}
+  world.rooms.blast(p);world.rooms.opened(p)
  }
  function floor(p){
   down.set(a.set(p.x,p.y+1,p.z),b.set(0,-1,0));down.far=2
@@ -397,13 +450,14 @@ export function destruction(world,scene,ground,marks,sounds,changed,quake=()=>{}
   sounds(hard?'stone':'earth',p,.9)
  }
  function reset(){
-  blast.reset();boards.reset();for(const s of sprigs.values()){s.list.length=0;for(let j=0;j<70;j++)s.mesh.setMatrixAt(j,none);s.mesh.instanceMatrix.needsUpdate=true}
+  blast.reset();boards.reset();for(const e of world.garage.movers){e.hits=e.soot=0;e.tag=null}
+  for(const s of sprigs.values()){s.list.length=0;for(let j=0;j<70;j++)s.mesh.setMatrixAt(j,none);s.mesh.instanceMatrix.needsUpdate=true}
   bodies.length=0;tilts.clear();craters.clear();hits.clear()
   for(const [mesh,list] of originals){for(const [i,data] of list){mesh.instanceMatrix.array.set(data,i*16);ray.moved(mesh,i)}mesh.instanceMatrix.needsUpdate=true}
   originals.clear();breach.reset()
   panes.reset()
   for(const make of [sheet,shard,splinter,chunk])make.clear()
-  for(const g of groups){g.hits=0;g.down=g.flat=false;g.lean=null;for(const p of g.parts)p.gone=false}
+  for(const g of groups){g.hits=0;g.down=g.flat=g.touched=false;g.lean=null;for(const p of g.parts)p.gone=false}
   for(const p of hidden)p.visible=true;hidden.length=0
   while(removed.length){const [list,box]=removed.pop();list.push(box)}
   changed()
@@ -415,7 +469,8 @@ export function destruction(world,scene,ground,marks,sounds,changed,quake=()=>{}
    for(let k=bodies.length-1;k>=0;k--)if(bodies[k].dead)bodies.splice(k,1)
    for(const g of tilts)leaning(g,dt)
    drift(min(dt,.034));panes.update(dt)
-   for(const o of movers){
+   for(const {group:o} of world.garage.movers){
+    const e=o.userData.mover;if(e.tag)e.tag.burn.at.set(0,e.tag.kind==='bus'?1.5:.85,e.s.size[2]*(e.tag.kind==='bike'?0:.3)).applyQuaternion(o.quaternion).add(o.position)
     const was=o.userData.was??=o.position.clone(),v=o.userData.speed??=new V();v.copy(o.position).sub(was).divideScalar(max(dt,.001));if(v.length()>40)v.set(0,0,0);was.copy(o.position)
    }
    boards.update(dt)

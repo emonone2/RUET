@@ -11,6 +11,7 @@ import {routes,followRoute} from './routes.js'
 import {trace} from './route-guide.js'
 import {walks} from './walks.js'
 import {radarBackground,directory,area,overviewLabels} from './navigator.js'
+import {mirror} from './mirror.js'
 import {settings,save,presets,levels,graphics,profile,fresh} from './settings.js'
 import {options} from './options.js'
 import {atmosphere} from './atmosphere.js'
@@ -23,6 +24,10 @@ import {armory} from './armory.js'
 import {cinema} from './film.js'
 import {beats} from './arsenal.js'
 import {ballistics} from './ballistics.js'
+import {fetchRides,rides} from './rides.js'
+import {fetchGreens,meadow} from './greens.js'
+import {fetchProps,props} from './props.js'
+import {traffic} from './traffic.js'
 import {impacts} from './impacts.js'
 import {destruction} from './destruction.js'
 import {gunfire} from './gunfire.js'
@@ -30,6 +35,8 @@ import {rescue,HEALTH} from './mission.js'
 import {landing} from './landing.js'
 import {interiors,indoors} from './interior.js'
 import {bombs} from './bombs.js'
+import {awaken,life} from './life.js'
+import {sunshade} from './sunshade.js'
 const $=id=>document.getElementById(id), canvas=$('scene'), V=T.Vector3
 const {sin,cos,PI,random,hypot,exp,abs}=Math,clamp=T.MathUtils.clamp
 const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1
@@ -91,13 +98,16 @@ let selected=1,world,throwing,view=0,state='menu',tour=false,audio,muted=false,t
 let ammo,delay,reload,shotsFired,trigger=0,notice,vy,alt,stamina,tired
 // Motion on foot carries momentum. `run` blends from walking to sprinting.
 let vx=0,vz=0,run=0,runToggle=false,stride=0,dip=0,climb=0,drift2=0,jolt=0,tremor=0,spread=0,blast=0,steps=0
-let film,sounds,marks,rubble,quest,untying=false
+let shades=null,whizAt=0,motorAt=0,film,sounds,marks,rubble,quest,untying=false,mirrors,reflected=9
 const ear=new V()
+// Everybody outside hears a shot, on foot, on wheels or on four legs.
+const alarm=(x,z,r)=>{world.people.startle(x,z,r);world.traffic.startle(x,z,r)}
 // Place a sound left or right of the player and fade it with distance.
 function noise(kind,p,vol=1,material){
- if(kind==='drop')kind={glass:'crack',tin:'tin',metal:'metal',wood:'wood'}[material]||'stone',vol*=.35
+ if(kind==='blast')alarm(p.x,p.z,80)
+ if(kind==='drop')kind={glass:'tinkle',tin:'tin',metal:'metal',wood:'wood'}[material]||'stone',vol*=.35
  ear.subVectors(p,worldCamera);const d=ear.length()
- if(d<75)gunSound()?.strike(kind,clamp(ear.dot(right)/Math.max(1,d),-1,1)*.8,vol/(1+d*.07))
+ if(d<75)gunSound()?.strike(kind,clamp(ear.dot(right)/Math.max(1,d),-1,1)*.8,vol/(1+d*.07),typeof material==='number'?material:1)
 }
 // An exploding vehicle shakes the ground and pushes back whoever is close.
 function quake(p,power){
@@ -180,7 +190,7 @@ function applyGraphics(){
   sun.shadow.radius=1.75*size/3072
  }
  sun.shadow.intensity=quality.shadows?1:0;renderer.shadowMap.needsUpdate=true
- world.range=quality.range;air.particles(quality.particles);resize()
+ world.range=quality.range;air.particles(quality.particles);mirrors?.quality(quality);resize()
 }
 function preset(){
  const p=presets[settings.quality==='auto'?device:settings.quality]
@@ -233,7 +243,7 @@ $('guide').onclick=()=>{
  from=state
  const rows=touch?[['Move','Left joystick'],['Look','Swipe right side'],['Fire / reload','Target / R'],['Aim','AIM, tap again to lower'],['Throw a bomb','Hold BOMB, let go'],['Run','RUN'],['Unlimited ammo','∞'],['Fly up / down','↑ / ↓'],['Change gun','Tap a gun'],['Zoom','+ / −']]:
  [['Move','W A S D'],['Run','Hold Shift + W'],['Look','Mouse / drag / arrows'],['Fire / aim','Left / right click'],['Reload / jump','R / Space'],['Take the magazine out / in','X'],['Unlimited ammo','U'],['Change gun','1 – 7 / Q'],['Knives','8, 9 (R to twirl)'],['Throw a bomb','Hold G, let go'],['Look at the gun','F'],['Free students / travel','Hold E / T'],['Fly up / down','Space / C'],['Zoom','Wheel or + / −'],['Torch','L'],['Pause','Esc / P']]
- popup('guide','CONTROLS','Clear the masked guards from each building, then hold E beside the students to untie them.<p></p>'+rows.map(([a,b])=>'<div>'+a+'<span>'+b+'</span></div>').join(''),'GOT IT')
+ popup('guide','CONTROLS','Clear the masked guards from each building, then hold E beside the students to untie them.<p></p>'+rows.map(([a,b])=>'<div>'+a+'<span>'+b+'</span></div>').join('')+'<p><a href="credits.txt" target="_blank" rel="noopener" style="color:#9fb4c4;font-size:11px">Models and pictures: credits</a></p>','GOT IT')
 }
 $('sound').onclick=()=>{unlock();muted=!muted;$('sound').querySelector('use').setAttribute('href',muted?'#mute':'#vol');beep(600)}
 // On a phone the page around the game takes the screen, see phone.html.
@@ -266,7 +276,7 @@ $('resume').onclick=()=>{
  else if(state==='won')$('back').click()
  else start(false)
 }
-function clear(){film?.stop();marks.clear();rubble.reset();throwing.reset()}
+function clear(){film?.stop();marks.clear();rubble.reset();throwing.reset();world.traffic.reset();world.rooms.reset()}
 $('back').onclick=()=>{clear();quest.stop();ui('menu');heldUntil=0;sceneTime=0;shade=1;lensGoal=1;flash.visible=false;zoom=recoil=0}
 function say(text,time=2){$('notice').textContent=text;notice=time}
 // Only offer a seat during manual exploration, within reach of the slab.
@@ -536,10 +546,12 @@ function moveStick(e){
 }
 hold('stick',(v,e)=>{if(v)moveStick(e);else{stick=[0,0];$('stick').firstChild.style.transform=''}})
 $('stick').onpointermove=e=>{if($('stick').hasPointerCapture(e.pointerId))moveStick(e)}
-function free(v,r=.38,fly=false){
+// A vehicle on the road is as solid as one that is parked.
+const stuck=p=>p.y<3.4&&world.traffic.blocks(p.x,p.z,.3)
+function free(v,r=.38,fly=false,list=fly?world.solid:world.blockers){
  if(fly?(v.x>113||v.x<boundary.residential-13||v.z>82||v.z<boundary.north-17):(v.x>98||v.x<westEdge(v.z)+1&&!inGroveCourt(v.x,v.z)&&!inSouthGrove(v.x,v.z)&&!inYard(v.x,v.z)&&!inPark(v.x,v.z)&&!onWestRoad(v.x,v.z)||v.z>28||v.z<boundary.north+1))return false
  if(!fly&&(((v.x-pond.x)/pond.rx)**2+((v.z-pond.z)/pond.rz)**2<1||v.x**2/41+(v.z-1.45)**2/14<1))return false
- return !(fly?world.solid:world.blockers).some(b=>b.min.x-r<v.x&&b.max.x+r>v.x&&b.min.z-r<v.z&&b.max.z+r>v.z&&(!fly||v.y+r>b.min.y&&v.y-r<b.max.y))
+ return !list.some(b=>b.min.x-r<v.x&&b.max.x+r>v.x&&b.min.z-r<v.z&&b.max.z+r>v.z&&(!fly||v.y+r>b.min.y&&v.y-r<b.max.y))
 }
 function ground(x,z){return addaHeight(x,z)+memorialHeight(x,z)+terraceHeight(x,z)+cafeteriaHeight(x,z)+(rubble?rubble.pitAt(x,z):0)}
 function move(dt){
@@ -578,8 +590,8 @@ function move(dt){
  }
  const sub=Math.max(1,Math.ceil(hypot(dx,dz)/.45))
  for(let i=0;i<sub;i++){
-  p.x+=dx/sub;if(!free(p,.37,tour)){p.x-=dx/sub;vx=0}
-  p.z+=dz/sub;if(!free(p,.37,tour)){p.z-=dz/sub;vz=0}
+  p.x+=dx/sub;if(!free(p,.37,tour)||stuck(p)){p.x-=dx/sub;vx=0}
+  p.z+=dz/sub;if(!free(p,.37,tour)||stuck(p)){p.z-=dz/sub;vz=0}
  }
  const step=ground(p.x,p.z)-base
  if(!tour||p.y<=1.65+base+.01)p.y+=step
@@ -633,7 +645,7 @@ function onFoot(dt,f,r){
   stride+=speed*dt*(2.25-.35*run);bob=stride/2
   // One foot lands every full cycle.
   const n=Math.floor(stride/(2*PI))
-  if(n>steps){steps=n;if(speed>1.2)gunSound()?.step(run>.4,n%2)}
+  if(n>steps){steps=n;if(speed>1.2){gunSound()?.step(run>.4,n%2);if(rubble.panes.under(worldCamera.x,ground(worldCamera.x,worldCamera.z),worldCamera.z))gunSound()?.strike('crunch',n%2?-.16:.16,.7+.3*run)}}
  }
  return [vx*dt,vz*dt]
 }
@@ -654,6 +666,7 @@ function eject(){
 // A knife cuts once in the middle of its swing.
 function cut(){
  const dir=new V(0,0,-1).applyQuaternion(cam.quaternion),origin=worldCamera.clone(),foe=quest.active?quest.shoot(origin,dir,arm.reach,true):null,wall=world.ballistics.solidHit(origin,dir,arm.reach)
+ if(!foe&&world.rooms.shot(origin,dir,Math.min(wall?.distance??9,arm.reach+.25),.55)){jolt=Math.min(1.5,jolt+.4);return}
  if(wall&&!(foe&&foe.distance<wall.distance)){marks.sparks(wall.point,dir.clone().negate(),7);gunSound()?.strike('metal',0,1.4);jolt=Math.min(1.5,jolt+.5)}
  else if(foe){const last=quest.lethal(foe,arm.power),at=origin.addScaledVector(dir,foe.distance);quest.wound(foe,at,dir,arm.power);if(last)roll({b:at,who:foe.who,joint:foe.joint,how:'চাকুর কোপে শেষ শত্রু পড়ে গেল',gun:arm.name});jolt=Math.min(1.5,jolt+.4)}
 }
@@ -683,8 +696,12 @@ function shoot(){
  // A guard in the line of fire stops the bullet unless a wall does first.
  let foe=quest.active?quest.shoot(origin,dir,range,arm.quiet):null
  if(foe){range=foe.distance;floor=false}
+ // In a room the furniture is met first. What is heavy stops the bullet.
+ const open=aim.solidHit(origin,dir,range)?.distance??range,halted=world.rooms.shot(origin,dir,open,Math.min(1.7,.75+arm.power*.25))
+ if(!arm.quiet&&indoors(origin.x,origin.z))world.rooms.glow(origin.clone().addScaledVector(dir,.9),.7)
+ if(halted){range=halted;foe=null;floor=false}
  // Thin sheet does not stop a bullet, so follow it through up to two panels.
- for(let i=0,start=0;i<3;i++){
+ for(let i=0,start=0;i<3&&!halted;i++){
   surface=aim.solidHit(from,dir,range-start)
   if(!surface)break
   surface.distance+=start
@@ -693,7 +710,8 @@ function shoot(){
   start=distance+.22;from=point.clone().addScaledVector(dir,.22);surface=null
   if(start>=range)break
  }
- const passing=rubble.traffic(origin,dir,range)
+ if(quest.active)world.traffic.startle(origin.x,origin.z,arm.quiet?16:48);else alarm(origin.x,origin.z,arm.quiet?16:48)
+ const passing=!halted&&rubble.traffic(origin,dir,range)
  if(passing){range=passing;floor=false;foe=null}
  const end=origin.clone().addScaledVector(dir,range)
  for(const e of aim.leaves(origin,dir,range))rubble.leaf(e,origin.clone().addScaledVector(dir,e.distance))
@@ -710,7 +728,7 @@ function shoot(){
  if(!ammo&&!endless)load()
  if(finale)roll({a:muzzle,b:end,who:foe.who,joint:foe.joint,part:foe.part,gun:name,strike:()=>quest.wound(foe,end,dir,power)})
 }
-const reticle=$('reticle')
+const feet=new V(),reticle=$('reticle')
 function combat(dt){
  if(swap>0){
   const before=swap;swap=Math.max(0,swap-dt)
@@ -794,13 +812,14 @@ function showcase(dt){
  cam.fov=fov+(portrait?16:0)
 }
 const onMenu=()=>state==='menu'||(state==='guide'||state==='settings')&&from==='menu'
+let pulse=0
 function step(dt){
- t+=dt
+ t+=dt;pulse=dt
  lens+=(lensGoal-lens)*Math.min(1,dt*9)
  const menu=onMenu()
  if(menu)showcase(dt)
  else if(state==='run'&&film.on){
-  shade=Math.max(0,shade-dt*3);const slow=film.update(dt),eyes=right.set(1,0,0).applyQuaternion(cam.quaternion);quest.update(slow,0,false);rubble.update(slow,worldCamera,air.look.night);marks.update(slow,worldCamera,eyes,air.look.night)
+  shade=Math.max(0,shade-dt*3);const slow=pulse=film.update(dt),eyes=right.set(1,0,0).applyQuaternion(cam.quaternion);quest.update(slow,0,false);rubble.update(slow,worldCamera,air.look.night);marks.update(slow,worldCamera,eyes,air.look.night)
   if(!film.on){fire=false;trigger=0;shade=.75;move(.001);return true}
   return true
  }
@@ -865,8 +884,14 @@ function frame(ms){
 function picture(dt){
  const menu=onMenu()
  world.sky.position.copy(worldCamera);world.cull(worldCamera,t,!quest.active,menu?undefined:walk?.id,menu?null:walkTime)
+ const walking=!menu&&tour&&walkTime!==null
+ world.traffic.update(pulse,worldCamera,!menu&&state==='run'&&!walking&&worldCamera.y<3.6?worldCamera:null,!walking)
+ world.garage.update(worldCamera,dt,cam)
+ if(audio&&t>motorAt){motorAt=t+.07;gunSound()?.motors(world.traffic.loud(worldCamera).map(e=>({...e,pan:clamp(((e.c.x-worldCamera.x)*Math.cos(yaw)-(e.c.z-worldCamera.z)*Math.sin(yaw))/Math.max(2,e.d),-1,1)*.8})),muted||menu||film.on)}
  if(air.update(dt,worldCamera)){world.sunlight(shadowAt.x,shadowAt.z);renderer.shadowMap.needsUpdate=true}
- readouts();world.rooms.cull(worldCamera,air.look.night)
+ // The windows show the light and weather of the moment.
+ const {night,gloom,direction}=air.look,mood=night*3+gloom*2+direction.x+direction.y;if(Math.abs(mood-reflected)>.04){reflected=mood;mirrors.renew()}
+ readouts();lawns?.update(worldCamera,cam,world.rooms.within);world.rooms.cull(worldCamera);world.rooms.update(pulse,worldCamera,cam,!menu&&state==='run'&&!walking&&held[0]?.y!==99?feet.set(worldCamera.x,ground(worldCamera.x,worldCamera.z),worldCamera.z):null)
  focus.copy(worldCamera)
  // Aerial menu shots look far ahead, so light the ground they show.
  if(menu&&focus.y>20){cam.getWorldDirection(tmp);focus.addScaledVector(tmp,Math.min(75,focus.y*1.25)/Math.max(.3,hypot(tmp.x,tmp.z)))}
@@ -877,6 +902,11 @@ function picture(dt){
  scene.fog.density*=air.look.haze/(1+(quality.range-1)*.35)
  torchLevel+=((torch&&!menu?air.look.night:0)-torchLevel)*Math.min(1,dt*12)
  // Each shot throws a little warm light on what is close.
+ if(!warming)mirrors.update(worldCamera,dt)
+ if(shades&&quality.shadows){
+  for(const g of [world.people.casts,world.garage.casts,world.traffic.casts,...(quest.casts||[]),world.rooms.casts])if(g&&g.parent!==shades.cast)shades.cast.add(g)
+  shades.frame(worldCamera)
+ }
  pipeline.world(scene,cam,air.look,torchLevel+(menu||tour?0:blast*(.012+.3*air.look.night)))
  showLabels(tour&&!menu&&demo[selected][0]==='CAMPUS OVERVIEW',cam)
  if((!tour||menu)&&!(film.on&&!menu)){
@@ -990,6 +1020,35 @@ function tidy(){
  const job=leftovers(),wait=window.requestIdleCallback?.bind(window)||(f=>setTimeout(()=>{const end=performance.now()+7;f({timeRemaining:()=>end-performance.now()})},30))
  const go=idle=>{const end=performance.now()+4;do{if(job.next().done)return}while(idle.timeRemaining()>5||performance.now()<end);wait(go,{timeout:25})};wait(go,{timeout:25})
 }
+// The people come in a file of their own, behind the menu. Until they are here
+// the campus has simpler figures.
+let moved=()=>{}
+async function company(){
+ if(!await awaken('life.bin',{small:lite,plain:lite}))return
+ life.ready=false;while(!renderer)await new Promise(f=>setTimeout(f,120))
+ for(const k of life.kinds.values())for(const t of [k.map,k.bump])if(t){renderer.initTexture(t);await new Promise(f=>setTimeout(f,12))}
+ life.ready=true;moved()
+}
+company()
+// The vehicles come the same way.
+async function wheels(){
+ if(!await fetchRides('rides.bin',{small:lite}))return
+ rides.ready=false;while(!renderer||!world)await new Promise(f=>setTimeout(f,120))
+ if(rides.atlas)renderer.initTexture(rides.atlas);rides.ready=true;renderer.shadowMap.needsUpdate=true
+}
+// And so do the furniture and machines of the rooms.
+async function fittings(){
+ if(!await fetchProps('rooms.bin',{small:lite}))return
+ props.ready=false;while(!renderer||!world)await new Promise(f=>setTimeout(f,150))
+ renderer.initTexture(props.atlas);props.ready=true
+}
+// Then the photographs of the ground and the leaves, and the grass itself.
+let lawns=null
+async function greenery(){
+ while(!renderer||!world||!awake)await new Promise(f=>setTimeout(f,150))
+ if(await fetchGreens('ground.bin',{small:lite,renderer})){renderer.shadowMap.needsUpdate=true;lawns=meadow(renderer,scene,world,{lite})}
+}
+wheels().then(fittings).then(greenery)
 async function init(){
  const card=prepare();if(!card){grade(probe());awake=true}
  card?.then(driver=>{grade(driver??probe());awake=true})
@@ -1002,14 +1061,17 @@ async function init(){
  world=await build(campus(scene,lite,special=>{surfaces=special}),.3,.8,16)
  await stageLoad(.8,'SETTING THE LIGHT')
  if(!lite){forge.make();await breathe()}
- air=atmosphere(scene,world,world.clock);await breathe()
+ air=atmosphere(scene,world,world.clock);world.garage.shadows(renderer,world.sun);if(!lite)shades=sunshade(renderer,world.sun);mirrors=mirror(renderer,scene,world);mirrors.quality(quality);await breathe()
  world.ballistics=ballistics(world.tiles);marks=impacts(scene,ground,gunSound)
  rubble=destruction(world,scene,ground,marks,noise,()=>{renderer.shadowMap.needsUpdate=true},quake)
  await breathe()
+ world.rooms.hear({marks,sounds:noise,ground});world.people.seats?.(world.rooms.kept)
+ world.traffic=traffic({scene,world,lite,height:ground});world.traffic.hear((kind,p)=>noise(kind,p,1));world.people.roads(()=>world.traffic.list)
  throwing=bombs({scene,arms,ray:world.ballistics,ground,rubble,marks,pond,foes:()=>quest?.active?quest.foes:[]})
  film=cinema({scene,cam,ray:()=>world.ballistics,panel:$('film'),sound:gunSound})
  document.addEventListener('pointerdown',()=>film.skip(),true)
- quest=rescue({scene,world,ground,free,marks,noise,camera:worldCamera,shot:p=>noise('rifle',p,1.7)})
+ quest=rescue({scene,world,ground,free,marks,noise,lite,pierce:(s,d)=>rubble.strike(s,d),whiz:(p,gap)=>{if(t>whizAt){whizAt=t+.07;noise('whiz',p,.9-.35*gap)}},camera:worldCamera,shot:p=>noise('rifle',p,1.7)})
+ world.traffic.company(()=>quest.active?[...quest.foes.filter(f=>!f.dead),...quest.held]:[])
  // Work for the graphics card comes last: it may still be waking up before.
  await card;await painted;ahead();surfaces=null
  arms.environment=store.studio(renderer);await breathe()

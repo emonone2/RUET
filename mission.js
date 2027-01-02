@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {interiors,indoors} from './interior.js'
-import {crew,pose,fall,flop,newBody,struck,HEAD,HL,PL} from './crew.js'
+import {crew,pose,fall,flop,newBody,struck,HEAD} from './crew.js'
 // Rescue mission. Masked gunmen have seized one building after another and
 // hold students there. Clear the guards, untie the students, move on.
 const V=T.Vector3,{sin,cos,PI,hypot,random,min,max,abs,floor,ceil,atan2,exp,sign}=Math
@@ -22,42 +22,50 @@ export const HEALTH=2
 const key='ruet-skyguard-rescue'
 const load=()=>{try{const n=JSON.parse(localStorage.getItem(key));return Number.isInteger(n)&&n>=0&&n<missions.length?n:0}catch{return 0}}
 const store=n=>{try{localStorage.setItem(key,JSON.stringify(n))}catch{}}
-const N=112,GUARD=34,coats=[0x2f6f8f,0x9a3f4a,0x3f7a55,0xc08a3a,0x5d4c8f],skins=[0xb87856,0xcd9068,0xa96440,0xc58960],hairs=[0x251e22,0x1b1b22,0x362722]
+// The ways are looked up on a grid of half metres, fine enough to pass
+// between the tables of a room.
+const N=224,GRID=2,GUARD=34,coats=[0x2f6f8f,0x9a3f4a,0x3f7a55,0xc08a3a,0x5d4c8f],skins=[0xb87856,0xcd9068,0xa96440,0xc58960],hairs=[0x251e22,0x1b1b22,0x362722]
 const bearing=(a,b)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d}
 
-export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
- const team=crew(scene),aim=()=>world.ballistics
+export function rescue({scene,world,ground,free,marks,noise,shot,camera,lite=false,pierce=()=>false,whiz}){
+ const team=crew(scene,lite),aim=()=>world.ballistics
  const quest={active:false,index:load(),phase:'idle',health:HEALTH,hurt:0,hurtFrom:0,progress:0,foes:[],held:[],kills:0,heads:0,hit:0,kill:0,time:0,events:[]}
  let here=missions[0],cells=new Uint8Array(N*N),toPlayer=new Int16Array(N*N),leave=new Int16Array(N*N),flowAt=0,x0=0,z0=0,clock=0,tokens=0,noiseAt=-9
  const from=new V(),to=new V(),tmp=new V(),down=new V(0,-1,0)
- const cell=(x,z)=>{const i=floor(x-x0),j=floor(z-z0);return i<0||j<0||i>=N||j>=N?-1:j*N+i}
+ const cell=(x,z)=>{const i=floor((x-x0)*GRID),j=floor((z-z0)*GRID);return i<0||j<0||i>=N||j>=N?-1:j*N+i}
  const open=(x,z)=>{const k=cell(x,z);return k>=0&&cells[k]===1}
  // The visible floor: slabs and steps lie a little above the flat ground.
  function floorAt(x,z){
   const g=ground(x,z);from.set(x,g+.75,z);const h=aim().solidHit(from,down,.8);return h&&h.normal.y>.8?max(g,h.point.y):g+.03
  }
  function survey(){
-  x0=floor((here.hold[0]+here.start[0]-N)/2);z0=floor((here.hold[1]+here.start[1]-N)/2)
+  x0=floor((here.hold[0]+here.start[0]-N/GRID)/2);z0=floor((here.hold[1]+here.start[1]-N/GRID)/2)
   // Only what can be reached on foot from the students counts as open.
   const seen=new Uint8Array(N*N),list=[];tmp.y=1.72
-  const ok=k=>{tmp.x=x0+k%N+.5;tmp.z=z0+floor(k/N)+.5;return free(tmp,.36)}
-  let k=cell(...here.hold);if(k>=0&&!ok(k))for(let r=1;r<6&&!seen[k];r++)for(const [i,j] of [[r,0],[-r,0],[0,r],[0,-r]])if(ok(k+i+j*N)){k+=i+j*N;r=9;break}
+  // What stands in the way, sorted into squares of eight metres.
+  const S=16,W=ceil(N/S),near=Array.from({length:W*W},()=>[])
+  for(const b of world.blockers){
+   const a=max(0,floor((b.min.x-.4-x0)*GRID/S)),c=min(W-1,floor((b.max.x+.4-x0)*GRID/S)),d=max(0,floor((b.min.z-.4-z0)*GRID/S)),e=min(W-1,floor((b.max.z+.4-z0)*GRID/S))
+   for(let j=d;j<=e;j++)for(let i=a;i<=c;i++)near[j*W+i].push(b)
+  }
+  const ok=k=>{const i=k%N,j=floor(k/N);tmp.x=x0+(i+.5)/GRID;tmp.z=z0+(j+.5)/GRID;return free(tmp,.36,false,near[floor(j/S)*W+floor(i/S)])}
+  let k=cell(...here.hold);if(k>=0&&!ok(k))for(let r=1;r<12&&!seen[k];r++)for(const [i,j] of [[r,0],[-r,0],[0,r],[0,-r]])if(ok(k+i+j*N)){k+=i+j*N;r=99;break}
   cells.fill(0);seen[k]=1;list.push(k)
   while(list.length){const c=list.pop();if(!ok(c))continue;cells[c]=1;const i=c%N,j=floor(c/N);for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=c+a+b*N;if(i+a>=0&&i+a<N&&j+b>=0&&j+b<N&&!seen[n]){seen[n]=1;list.push(n)}}}
  }
  // Steps to the player from every open cell, followed downhill by the guards.
  function field(px,pz,flow=toPlayer){
   flow.fill(-1);let k=cell(px,pz);if(k<0)return false
-  if(!cells[k])for(const a of [1,-1,N,-N,N+1,N-1,-N+1,-N-1])if(cells[k+a]){k+=a;break}
+  if(!cells[k]){let least=99;const c=k;for(let j=-3;j<4;j++)for(let i=-3;i<4;i++)if(cells[c+i+j*N]&&i*i+j*j<least){least=i*i+j*j;k=c+i+j*N}}
   if(!cells[k])return false
   const q=[k];flow[k]=0
   for(let h=0;h<q.length;h++){const c=q[h],i=c%N;for(const a of [1,-1,N,-N]){const n=c+a;if(n<0||n>=N*N||(a===1&&i===N-1)||(a===-1&&i===0)||!cells[n]||flow[n]>=0)continue;flow[n]=flow[c]+1;q.push(n)}}
   return true
  }
  function spot(x,z,taken,gap=1.3){
-  let best=null,score=1e9;const R=14
+  let best=null,score=1e9;const R=14*GRID
   for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){
-   const a=floor(x)+i+.5,b=floor(z)+j+.5;if(!open(a,b))continue
+   const a=(floor(x*GRID)+i+.5)/GRID,b=(floor(z*GRID)+j+.5)/GRID;if(!open(a,b))continue
    const d=hypot(a-x,b-z);if(d>=score||taken.some(t=>hypot(t[0]-a,t[1]-b)<gap))continue
    score=d;best=[a,b]
   }
@@ -76,7 +84,7 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
    const second=beat(p,[...taken])
    quest.foes.push(figure(p[0],p[1],atan2(here.start[0]-p[0],here.start[1]-p[1]),{foe:true,armed:true,hp:100,post:p,beat:[p,second],leg:0,wait:random()*4,state:'guard',keep:!!stay,inside:!!indoors(...p),see:random()*.2,seen:false,react:0,burst:0,next:0,rest:0,goal:null,flinch:0,colors:[0x24262b,0x1d1f24],look:new V(0,0,1),gun:{p:new V(),q:new T.Quaternion(),dir:new V(0,0,1),free:false}}))
   }
-  quest.total=quest.foes.length;const {entrance,doors:[[dx,dz]]}=interiors.find(o=>o.id===here.id),[gx,gz]=here.gate=entrance,g=spot(gx+sign(gx-dx)*4,gz+sign(gz-dz)*4,[])||entrance;field(g[0],g[1],leave)
+  quest.total=quest.foes.length;for(const b of flight)b.live=false;seenAt.copy(camera);pace.set(0,0,0);const {entrance,doors:[[dx,dz]]}=interiors.find(o=>o.id===here.id),[gx,gz]=here.gate=entrance,g=spot(gx+sign(gx-dx)*4,gz+sign(gz-dz)*4,[])||entrance;field(g[0],g[1],leave)
  }
  // The far end of a beat lies on a straight, open line from the post.
  function beat(p){
@@ -119,7 +127,7 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
  function wound({who:o,part,joint},point,dir,power=1){
   marks.dust(point,tmp.copy(dir).negate(),part==='head'?0x55585e:0x3c3e44,.8);noise(part==='head'?'metal':'earth',point,.8)
   if(o.dead){o.dead.still=0;o.dead.age=min(o.dead.age,3);o.dead.old[joint].addScaledVector(dir,-.05);return}
-  quest.hit=.22;o.hp-=harm(part,power);o.flinch=1;rouse(o,.25);alarm(o.x,o.z,18)
+  quest.hit=.22;o.hp-=harm(part,power);o.flinch=1;o.push={x:dir.x*power,z:dir.z*power};o.slow=.45;rouse(o,.25);alarm(o.x,o.z,18)
   if(part==='head')marks.sparks(point,tmp.copy(dir).negate(),5)
   if(o.hp<=0){if(part==='head')quest.heads++;kill(o,tmp.copy(dir).multiplyScalar(part==='head'?6:4.6).add(new V(0,.9,0)).clone(),point.clone())}
  }
@@ -128,36 +136,91 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
   if(quest.phase!=='assault')return
   for(const o of quest.foes)if(!o.dead){const d=hypot(o.x-p.x,o.z-p.z),reach=2.2+5*power;if(d<reach&&abs(o.y+1-p.y)<4){kill(o,new V(o.x-p.x,0,o.z-p.z).normalize().multiplyScalar(9*(1-d/reach)+3).add(new V(0,4,0)),new V(p.x,o.y+.6,p.z))}else if(d<35)rouse(o)}
  }
+ // A shot leaves along the barrel, flies at its own speed, drops with gravity
+ // and is stopped by whatever it meets: a wall, a car, a pane, or the player.
+ const SPEED=330,flight=Array.from({length:40},()=>({live:false,p:new V(),v:new V(),far:0,who:null,near:9})),stride=new V(),heart=new V(),pace=new V(),seenAt=new V()
  function fireAt(o,moving){
-  const g=o.gun,muzzle=g.p.clone().addScaledVector(g.dir,.66),d=muzzle.distanceTo(camera)
-  shot(muzzle);marks.sparks(muzzle,g.dir,2);marks.puff(muzzle,g.dir.clone().multiplyScalar(1.5),.05,.8,.4,.2,0xc9c4b8)
+  const g=o.gun,muzzle=g.p.clone().addScaledVector(g.dir,.46),d=muzzle.distanceTo(camera)
+  shot(muzzle);marks.sparks(muzzle,g.dir,3);marks.puff(muzzle,g.dir.clone().multiplyScalar(1.5),.05,.8,.4,.2,0xc9c4b8)
+  // The empty case is thrown out to the right of the gun.
+  tmp.set(0,.03,-.02).applyQuaternion(g.q).add(g.p);marks.shell(tmp.clone(),new V(-1,.75,-.1).applyQuaternion(g.q).multiplyScalar(1.7+random()).add(new V(0,.6,0)),1)
   // The first rounds of an exchange go wide, and running makes a hard target.
-  const chance=min(.42,max(.07,.5-d*.0085))*(1-.5*moving)*(o.shots++<2?.25:1),hits=random()<chance
+  const chance=min(.42,max(.07,.5-d*.0085))*(1-.5*moving)*(o.shots++<2?.25:1)*(o.flinch>.2?.4:1),good=random()<chance
   to.copy(camera);to.y-=.25
-  if(!hits){const a=random()*6.28,r=.45+random()*(.4+d*.03);to.x+=cos(a)*r;to.z+=sin(a)*r;to.y+=(random()-.35)*r}
-  const dir=to.clone().sub(muzzle).normalize()
-  if(hits&&sees(o)){marks.fly(muzzle,to.clone().addScaledVector(dir,-min(3,d*.4)));damage(.015+random()*.009,o)}
-  else{
-   const h=aim().solidHit(muzzle,dir,70),end=h?h.point:muzzle.clone().addScaledVector(dir,dir.y<0?min(70,-(muzzle.y-ground(muzzle.x,muzzle.z))/dir.y):70);marks.fly(muzzle,end)
-   if(h){marks.dust(h.point,h.normal,0xb9b0a0,.8);marks.chips(h.point,h.normal,3,0x9a9184);noise('stone',h.point,.6)}else if(dir.y<0){marks.dust(end,new V(0,1,0),0x8d8474,.8);noise('earth',end,.5)}
+  if(good){const a=random()*6.28,r=random()*.13;to.x+=cos(a)*r;to.z+=sin(a)*r;to.y-=random()*.35}
+  else{const a=random()*6.28,r=.45+random()*(.4+d*.03);to.x+=cos(a)*r;to.z+=sin(a)*r;to.y+=(random()-.35)*r}
+  // Aim ahead of a runner, and above a far one for the drop.
+  const time=d/SPEED;to.addScaledVector(pace,time*(good?1:.6));to.y+=4.9*time*time
+  const b=flight.find(b=>!b.live)||flight[0];b.live=true;b.p.copy(muzzle);b.v.subVectors(to,muzzle).normalize().multiplyScalar(SPEED);b.far=0;b.who=o;b.near=9;b.through=0
+  const h=aim().solidHit(muzzle,stride.copy(b.v).normalize(),90);marks.fly(muzzle,h?h.point:muzzle.clone().addScaledVector(stride,90))
+ }
+ function bullets(dt){
+  for(const b of flight){
+   if(!b.live)continue
+   let left=dt;b.v.y-=9.81*dt;b.v.multiplyScalar(1-.35*dt)
+   while(left>0&&b.live){
+    const speed=b.v.length(),step=min(left,6/speed),far=speed*step,dir=stride.copy(b.v).divideScalar(speed);left-=step
+    // The player stands as a post from the feet to the crown.
+    heart.copy(camera);const dx=heart.x-b.p.x,dz=heart.z-b.p.z,flat=hypot(dir.x,dir.z)||1e-4,t=(dx*dir.x+dz*dir.z)/(flat*flat),gap=abs(dx*dir.z-dz*dir.x)/flat,y=b.p.y+dir.y*t
+    const body=t>0&&t<=far&&gap<.27&&y<camera.y+.16&&y>camera.y-1.62?t:-1
+    const wall=aim().solidHit(b.p,dir,body>0?body:far)
+    if(world.rooms.shot(b.p,dir,wall?wall.distance:body>0?body:far,.8)){b.live=false;continue}
+    if(wall){
+     if(b.through++<2&&pierce(wall,dir)){b.p.copy(wall.point).addScaledVector(dir,.05);b.v.multiplyScalar(.82);continue}
+     b.live=false;marks.dust(wall.point,wall.normal,0xb9b0a0,.8);marks.chips(wall.point,wall.normal,3,0x9a9184);marks.sparks(wall.point,wall.normal,1);noise('stone',wall.point,.6)
+    }else if(body>0){b.live=false;damage((y>camera.y-.18?.03:y<camera.y-.85?.012:.019)*(speed/SPEED)**2,b.who)}
+    else{
+     if(t>0&&t<=far&&gap<1.6&&abs(y-camera.y)<1.6)whiz?.(tmp.copy(b.p).addScaledVector(dir,t),gap)
+     b.p.addScaledVector(b.v,step);b.far+=far;const g=ground(b.p.x,b.p.z)
+     if(b.p.y<g){b.live=false;const u=(g-b.p.y)/min(-.001,dir.y);b.p.addScaledVector(dir,u);marks.dust(b.p.clone(),new V(0,1,0),0x8d8474,.8);noise('earth',b.p,.5)}
+     else if(b.far>140)b.live=false
+    }
+   }
   }
  }
  function damage(n,o){
   if(quest.health<=0||!quest.active||o.blend)return
   quest.health=max(0,quest.health-n);quest.hurt=1;quest.hurtFrom=atan2(o.x-camera.x,o.z-camera.z);quest.events.push(quest.health?'hurt':'down')
  }
- function walk(o,x,z,speed,dt){
-  const dx=x-o.x,dz=z-o.z,d=hypot(dx,dz);if(d<.12){o.want=0;return true}
-  o.want=speed;const s=min(d,o.speed*dt);tmp.set(o.x+dx/d*s,1.72,o.z+dz/d*s)
-  if(!free(tmp,.3)&&free({x:o.x,y:1.72,z:o.z},.3)){o.want=0;return true}
-  for(const e of quest.foes)if(e!==o&&!e.dead&&hypot(e.x-tmp.x,e.z-tmp.z)<.6&&hypot(e.x-o.x,e.z-o.z)>hypot(e.x-tmp.x,e.z-tmp.z)){o.want=0;return false}
-  o.x=tmp.x;o.z=tmp.z;o.heading=atan2(dx,dz);return false
+ // A body has weight: it gathers speed, swings round a corner and needs a
+ // step or two to come to rest. vx and vz are its velocity over the ground.
+ const PUSH=7.5,STOP=10
+ function steer(o,tx,tz,dt){
+  const dx=tx-(o.vx||0),dz=tz-(o.vz||0),d=hypot(dx,dz),most=(hypot(tx,tz)<.01?STOP:PUSH)*dt,k=d>most?most/d:1;o.vx=(o.vx||0)+dx*k;o.vz=(o.vz||0)+dz*k
  }
- // One step down a field of distances. Where a corner is in the way, the
- // middle of the present cell comes first.
+ function shift(o,dt){
+  const v=hypot(o.vx||0,o.vz||0);if(v<.02){o.vx=o.vz=0;return true}
+  tmp.set(o.x+o.vx*dt,1.72,o.z+o.vz*dt)
+  if(!free(tmp,.3)&&free({x:o.x,y:1.72,z:o.z},.3)){
+   // Slide along what is in the way.
+   if(free({x:tmp.x,y:1.72,z:o.z},.3)){tmp.z=o.z;o.vz=0}else if(free({x:o.x,y:1.72,z:tmp.z},.3)){tmp.x=o.x;o.vx=0}else{o.vx=o.vz=0;return false}
+  }
+  for(const e of quest.foes)if(e!==o&&!e.dead&&hypot(e.x-tmp.x,e.z-tmp.z)<.6&&hypot(e.x-o.x,e.z-o.z)>hypot(e.x-tmp.x,e.z-tmp.z)){o.vx*=.5;o.vz*=.5;return true}
+  o.x=tmp.x;o.z=tmp.z;if(v>.15)o.heading=atan2(o.vx,o.vz);return true
+ }
+ function walk(o,x,z,speed,dt,stay=true){
+  const dx=x-o.x,dz=z-o.z,d=hypot(dx,dz);if(d<(stay?.12:.3)){if(stay)o.want=0;return true}
+  // Slow down in time to come to rest on the spot.
+  const s=stay?min(speed,Math.sqrt(2*STOP*.6*d)+.15):speed;o.want=s;steer(o,dx/d*s,dz/d*s,dt);if(!shift(o,dt)){o.want=0;return true}return false
+ }
+ // Down a field of distances, straight to the furthest cell that is in reach.
+ const clearWay=(o,x,z)=>{const d=hypot(x-o.x,z-o.z),n=ceil(d/.35);for(let i=1;i<=n;i++){tmp.set(o.x+(x-o.x)*i/n,1.72,o.z+(z-o.z)*i/n);if(!free(tmp,.34))return false}return true}
+ // Where somebody stands on the grid. Close to a table or a wall the middle of
+ // their square may not be free: then the nearest one that is.
+ function on(o,flow){
+  const k=cell(o.x,o.z);if(k<0||flow[k]>=0)return k
+  let best=k,least=1.6;for(let j=-2;j<3;j++)for(let i=-2;i<3;i++){const n=k+i+j*N;if(n<0||n>=N*N||!(flow[n]>=0))continue;const [x,z]=mid(n),d=hypot(x-o.x,z-o.z);if(d<least){least=d;best=n}}
+  return best
+ }
+ const mid=c=>[x0+(c%N+.5)/GRID,z0+(floor(c/N)+.5)/GRID]
  function follow(o,k,flow,speed,dt){
-  let n=k;for(const a of [1,-1,N,-N])if(flow[k+a]>=0&&flow[k+a]<flow[n])n=k+a
-  walk(o,x0+n%N+.5,z0+floor(n/N)+.5,speed,dt);if(!o.want)walk(o,x0+k%N+.5,z0+floor(k/N)+.5,speed*.7,dt)
+  if((o.wayFor-=dt)>0&&o.wayFlow===flow&&hypot(o.way[0]-o.x,o.way[1]-o.z)>.45)walk(o,o.way[0],o.way[1],speed,dt,false)
+  else{
+   let n=k,best=null
+   for(let i=0;i<9;i++){let m=n;for(const a of [1,-1,N,-N])if(flow[n+a]>=0&&flow[n+a]<flow[m])m=n+a;if(m===n)break;n=m;const p=mid(n);if(i&&!clearWay(o,...p))break;best=p}
+   best??=mid(k);o.way=best;o.wayFor=.3+random()*.15;o.wayFlow=flow;walk(o,best[0],best[1],speed,dt,false)
+  }
+  if(!o.want||hypot(o.vx||0,o.vz||0)<.05){o.wayFor=0;walk(o,...mid(k),speed*.7,dt)}
  }
  function think(o,dt,moving){
   const dx=camera.x-o.x,dz=camera.z-o.z,d=hypot(dx,dz),toward=atan2(dx,dz);let face=o.yaw,goal=null
@@ -187,17 +250,21 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
     o.crouchTo=0;o.aimTo=o.lost<2?1:.35
     // Search along the shortest way to the player; two always stay with
     // the students.
-    const k=cell(o.x,o.z)
-    if((o.lost>1.4||o.rush&&o.clear>0)&&(!o.keep||d<11)&&k>=0&&toPlayer[k]>1&&toPlayer[k]<(o.rush?260:75)){
+    const k=on(o,toPlayer)
+    if((o.lost>1.4||o.rush&&o.clear>0)&&(!o.keep||d<11)&&k>=0&&toPlayer[k]>GRID&&toPlayer[k]<GRID*(o.rush?260:75)){
      follow(o,k,toPlayer,o.rush?3.9:3.1,dt);face=o.want?o.heading:face
-    }else if(o.lost>2&&!o.keep&&k>=0&&toPlayer[k]<=1){
+    }else if(o.lost>2&&!o.keep&&k>=0&&toPlayer[k]<=GRID){
      // Next to the player but behind a post, or off the walkable cells: step round.
      if(!o.side||(o.side[2]-=dt)<0){const a=random()*6.28,x=o.x+cos(a)*2.2,z=o.z+sin(a)*2.2;o.side=open(x,z)?[x,z,1.2]:null}
      if(o.side){walk(o,o.side[0],o.side[1],2.4,dt);face=o.want?o.heading:face}
     }else if(o.last)face=atan2(o.last[0]-o.x,o.last[1]-o.z)
    }
   }
-  o.yaw+=bearing(o.yaw,face)*min(1,dt*(o.state==='guard'?2.5:7));o.speed+=(o.want-o.speed)*min(1,dt*8);if(o.want)o.speed=max(o.speed,.4)
+  // Nobody spins on the spot: the turn has a speed of its own.
+  const swing=bearing(o.yaw,face),most=o.state==='guard'?2.6:6.5;o.spin=(o.spin||0)+(max(-most,min(most,swing*(o.state==='guard'?3:9)))-(o.spin||0))*min(1,dt*14);o.yaw+=max(-abs(swing),min(abs(swing),o.spin*dt))
+  if(!o.want&&(o.vx||o.vz)){steer(o,0,0,dt);shift(o,dt)}
+  if((o.slow=(o.slow||0)-dt)>0){o.vx*=1-3*dt;o.vz*=1-3*dt}
+  o.speed=hypot(o.vx||0,o.vz||0)
   o.crouch+=((o.want?0:o.crouchTo||0)-o.crouch)*min(1,dt*6);o.aim+=((o.aimTo||0)-o.aim)*min(1,dt*6);o.kick=(o.kick||0)*exp(-dt*18)
   o.pitch=atan2(camera.y-.25-(o.y+1.4),max(1,d))*o.aim+.07*o.kick
   o.look.set(sin(o.yaw+(o.state==='guard'?.5*sin(clock*.8+o.post[1]):0)),sin(o.pitch*.6),0);o.look.z=cos(o.yaw+(o.state==='guard'?.5*sin(clock*.8+o.post[1]):0));o.look.normalize()
@@ -206,6 +273,7 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
  function stand(o,dt){if((o.probe=(o.probe||0)-dt)<=0&&o.speed>.1){o.probe=.22;o.level=floorAt(o.x,o.z)}if(o.level!==undefined)o.y+=(o.level-o.y)*min(1,dt*9)}
  function update(dt,moving,holding){
   if(!quest.active)return
+  if(dt>0){tmp.subVectors(camera,seenAt).divideScalar(dt);if(tmp.length()<12)pace.lerp(tmp.setY(0),min(1,dt*10));seenAt.copy(camera)}bullets(dt)
   clock+=dt;quest.time+=dt;quest.hurt*=exp(-dt*1.9);quest.hit-=dt;quest.kill-=dt
   if((flowAt-=dt)<=0){flowAt=.45;if(!field(camera.x,camera.z))toPlayer.set(leave)}
   sheltered=!!indoors(camera.x,camera.z)
@@ -220,7 +288,7 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
     continue
    }
    if(near<130)think(o,dt,moving);stand(o,dt);o.phase+=o.speed*dt*2.75
-   pose(o.local,{...o,time:clock+o.post[0],lean:-.16*o.flinch});team.set(o)
+   if(!o.body)pose(o.local,{...o,time:clock+o.post[0],lean:-.16*o.flinch});team.set(o,dt)
   }
   // Untie the students: hold the key close to them once the guards are down.
   const reach=quest.held.length?min(...quest.held.map(o=>hypot(o.x-camera.x,o.z-camera.z))):99
@@ -234,22 +302,23 @@ export function rescue({scene,world,ground,free,marks,noise,shot,camera}){
     o.cheer=min(1,max(0,since<5?min(1,(since-1)*2):1-(since-5)*2));o.want=0
     if(since>5.2){
      // Out through the door by the shortest way, then clear of the building.
-     const k=cell(o.x,o.z);o.run=(o.run||0)+dt
-     if(k>=0&&leave[k]>2&&!o.out){follow(o,k,leave,3.6-.15*o.seed,dt);if(o.want)o.yaw+=bearing(o.yaw,o.heading)*min(1,dt*8)}
+     const k=on(o,leave);o.run=(o.run||0)+dt
+     if(k>=0&&leave[k]>2*GRID&&!o.out){follow(o,k,leave,3.6-.15*o.seed,dt);if(o.want)o.yaw+=bearing(o.yaw,o.heading)*min(1,dt*8)}
      else{o.out=true;o.bearing??=away(o);if(!walk(o,o.x+sin(o.bearing)*2,o.z+cos(o.bearing)*2,3.4,dt)&&o.want)o.yaw+=bearing(o.yaw,o.bearing)*min(1,dt*7);else o.bearing=away(o);if((o.gap=(o.gap||0)+dt)>5)o.gone=true}
      if(o.run>40)o.gone=true
     }
     else o.yaw+=bearing(o.yaw,toward)*min(1,dt*4)
-    o.speed+=((o.want||0)-o.speed)*min(1,dt*6);if(o.want)o.speed=max(.4,o.speed)
+    if(!o.want&&(o.vx||o.vz)){steer(o,0,0,dt);shift(o,dt)}o.speed=hypot(o.vx||0,o.vz||0)
    }
    stand(o,dt);o.phase+=o.speed*dt*2.75;o.look.set(sin(o.yaw+.25*sin(clock*.9+o.seed*2)),since>0?0:-.25+.2*sin(clock*.5+o.seed),0);o.look.z=cos(o.yaw+.25*sin(clock*.9+o.seed*2));o.look.normalize()
-   pose(o.local,{...o,time:clock+o.seed*1.7});team.set(o)
+   if(!o.body||o.kneel>0||o.bound>0)pose(o.local,{...o,time:clock+o.seed*1.7});team.set(o,dt)
   }
   team.render([...quest.foes,...quest.held],camera)
  }
  // A direction with open ground ahead, away from the building if possible.
  function away(o){let best=0,score=-1;for(let k=0;k<16;k++){const a=k*PI/8;let r=0;while(r<24&&open(o.x+sin(a)*r,o.z+cos(a)*r)&&!indoors(o.x+sin(a)*r,o.z+cos(a)*r))r++;const s=r+4*cos(bearing(a,atan2(here.start[0]-o.x,here.start[1]-o.z)))+random();if(s>score){score=s;best=a}}return best}
  Object.defineProperty(quest,'here',{get:()=>here})
+ Object.defineProperty(quest,'casts',{get:()=>quest.active?team.casts:null})
  return Object.assign(quest,{
   missions,lethal,wound,shoot,blast,
   begin(index=quest.index){quest.active=true;team.group.visible=true;quest.hurt=0;quest.kills=quest.index===index&&quest.phase!=='idle'?quest.kills:0;quest.events.length=0;deploy(index);flowAt=0;update(.001,0,false)},

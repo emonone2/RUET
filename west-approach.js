@@ -6,27 +6,6 @@ const blue=0x1f63d8,roof=0x2f74dd,black=0x26282b,brick=0x9c4433,white=0xf2f1e8,
  steel=0x565d63,paving=0xb0a397,concrete=0xc4c1ba,green=0x5f8f86,ink=0x3a4246
 const {PI}=Math
 
-// Stand a model that faces east so that it faces north, about (cx, cz).
-function northward(kit,cx,cz){
- const turn=(rx=0,ry=0,rz=0)=>{
-  const [a,b,c]=[rx,ry,rz].map(v=>v/2),[p,q]=[Math.cos,Math.sin]
-  // Euler XYZ as a quaternion, then a quarter turn about the vertical.
-  const x=q(a)*p(b)*p(c)+p(a)*q(b)*q(c),y=p(a)*q(b)*p(c)-q(a)*p(b)*q(c),
-   z=p(a)*p(b)*q(c)+q(a)*q(b)*p(c),w=p(a)*p(b)*p(c)-q(a)*q(b)*q(c),k=Math.SQRT1_2
-  return kit.quaternion(k*(x+z),k*(y+w),k*(z-x),k*(w-y))
- }
- const put=(x,y,z)=>[cx+z,y,cz-x]
- const mesh=fn=>(x,y,z,w,h,d,...rot)=>fn(...put(x,y,z),w,h,d,turn(...rot))
- return {...kit,
-  add:(g,c,...args)=>mesh(kit.add.bind(null,g,c))(...args),
-  box:(c,...args)=>mesh(kit.box.bind(null,c))(...args),
-  vehicleWindow:mesh(kit.vehicleWindow),
-  rod:(c,a,b,...rest)=>kit.rod(c,put(...a),put(...b),...rest),
-  block:(x,z,w,d,...rest)=>kit.block(cx+z,cz-x,d,w,...rest),
-  label:(x,y,z,w,h,text,color,angle=0)=>kit.label(...put(x,y,z),w,h,text,color,angle+PI/2)
- }
-}
-
 export function busGarage(kit,bus,x,z,w,d){
  const {box,block,rod,add,cyl,finish,shadeSpots}=kit
  const west=x-w/2,east=x+w/2,front=z-d/2,back=z+d/2,eave=5.15,bays=6,bay=w/bays
@@ -82,11 +61,8 @@ export function busGarage(kit,bus,x,z,w,d){
  // Buses keep the numbers they had in the former garage.
  for(const [j,u] of busBays.entries()){
   const v=z+.15
-  const model=northward(kit,u,v)
-  bus(0,0,model)
-  shadeSpots.push([u,v,4.5,13])
-  model.box(0x263639,4.86,2.82,0,.09,.39,2.37)
-  model.label(4.911,2.82,0,1.98,.276,'RUET   •   0'+(j+1),'#ffdf94',PI/2)
+  bus(u,v,PI)
+  kit.label(u,1.13,v-4.69,1.1,.2,'RUET   •   0'+(j+1),'#6d1f1c',PI)
  }
  for(let j=0;j<bays;j++)box(0xf2bd5e,west+(j+.5)*bay,.16,back-.65,2.31,.23,.3)
 

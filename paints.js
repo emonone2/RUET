@@ -114,31 +114,11 @@ function walls(sheet,blank){
    for(let k=0;k<3;k++){c.beginPath();c.ellipse(x,y,r+k*2,r*2+k*3,.11,0,2*Math.PI);c.stroke()}
   }
  })
- sheet('panorama',2048,512,(c,w,h)=>{
-  const g=c.createLinearGradient(0,0,0,h)
-  for(const [t,col] of [[0,'#4c9bd9'],[.35,'#a3d5f9'],[.48,'#ffefd5'],[.54,'#91a883'],[1,'#6a604e']])g.addColorStop(t,col)
-  c.fillStyle=g;c.fillRect(0,0,w,h)
-  for(let j=0;j<240;j++){
-   c.fillStyle='#fff9eb30';c.beginPath();c.ellipse(random()*w,80+random()*151,random()*68,random()*10,0,0,Math.PI*2);c.fill()
-  }
-  for(let i=0;i<15;i++){
-   let x=random()*w,y=162+random()*57,b=56+random()*84
-   c.fillStyle=i%2?'#a99580':'#b8c0bd';c.fillRect(x,y,b,300-y)
-   for(let yy=y+5;yy<300;yy+=15)for(let xx=x+6;xx<x+b-10;xx+=11){
-    c.fillStyle='#526566';c.fillRect(xx,yy,7,8);c.fillStyle='#c1bcab';c.fillRect(xx+3,yy,.65,8);c.fillRect(xx-1,yy+8,9,1.25)
-   }
-  }
-  for(let i=0;i<74;i++){
-   const x=random()*w,y=166+random()*85
-   c.fillStyle='#413e31';c.fillRect(x-1.7,y,3.4,312-y)
-   for(let j=0;j<128;j++){
-    c.fillStyle=['#344534','#466048','#273831','#546842','#67824a'][j%5]
-    const u=x+random()*93-46,v=y+random()*53-26
-    c.beginPath();c.arc(u,v,1+random()*3,0,Math.PI*2);c.fill()
-    for(let k=0;k<11;k++)c.fillRect(u+random()*17-8,v+random()*17-8,.87+random()*2,1.51)
-   }
-  }
- })
+ // The printed skyline once reflected in the windows is gone (see mirror.js),
+ // but the pictures after it count on the numbers it used.
+ for(let j=0;j<240*4;j++)random()
+ for(let j=0;j<15*3;j++)random()
+ for(let j=0;j<74*(2+128*(3+11*3));j++)random()
  tile('blocks',512,(c,n)=>{
   c.fillStyle='#ddd6c8';c.fillRect(0,0,n,n)
   for(let j=0;j<5;j++){

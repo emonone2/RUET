@@ -112,7 +112,9 @@ export function architecture(kit,bus){
   // The ground in front of the Academic Tower is lawn up to the steps.
   if(name!=='ACADEMIC TOWER')box(0xc7a480,x,.024,z+5.22*facing,w*.87,.07,5.4)
   if(name)label(x,3.71,z+3.38*facing,w-.4,.61,name,'#fff9e8',angle)
-  for(let j=0;j<3;j++)box(0xc8b5a2,x,.08+j*.114,z+(1.83-j*.29)*facing,w,.14,3.71-j*.59)
+  // One can walk in here, so the platform is level with the floor behind it.
+  if(name){box(0xc8b5a2,x,.035,z+1.83*facing,w,.07,3.71);box(0xa08c7a,x,.074,z+3.6*facing,w,.006,.05)}
+  else for(let j=0;j<3;j++)box(0xc8b5a2,x,.08+j*.114,z+(1.83-j*.29)*facing,w,.14,3.71-j*.59)
  }
  const district=hallKit(kit)
  const models=surveyBuildings(kit,strip)

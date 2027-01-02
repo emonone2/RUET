@@ -182,14 +182,14 @@ export function grounds(kit){
  for(let i=-155;i<=115;i++)box(0x62473d,i,.076,north-14,.25,.15,2.65)
 }
 
-function sportsField({box,block,rod,label}){
+function sportsField({box,add,finish,block,rod,label}){
  // Central field: nothing but mown grass inside the fence. Narrow rows follow
  // the slanting road at the south-east corner.
  const {west,south,north}=centralField,left=west+57
  for(let z=south,i=0;z>north;i++){
   const deep=z>-353?1:Math.min(5.5,z-north),east=fieldEast(z-(z>-353?0:deep/2))+57
   const band=z>-353?Math.floor((south-z)/5.5):i
-  box(band%2?0x89ac4b:0x87a749,(left+east)/2,.004,z-deep/2,east-left,.03,deep)
+  add(finish.turf,0xffffff,(left+east)/2,.004,z-deep/2,east-left,.03,deep)
   z-=deep
  }
  // Brick piers with pale caps and a railing, set back behind the trees. The gap

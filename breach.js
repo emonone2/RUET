@@ -6,7 +6,7 @@ import * as T from 'three'
 const V=T.Vector3,{random,min,max,abs,sqrt,hypot,sign,exp,cos,sin,PI}=Math
 const up=new V(0,1,0),REACH=1.5,PITS=20
 const CLAY=[0xa9583f,0x98472f,0xb96a4c,0x8a3f2a,0xc07a5c],EARTH=[0x5a3b22,0x6d492b,0x49301c,0x7d5734]
-export function breaches({world,scene,marks,sounds,keep,hide,detach,paint,size,changed,blast,boards,glassy,tagOf,scraps,tin,leaf,lean,quake,ground,shard,sheet,splinter,panels,hidden,removed,movers}){
+export function breaches({world,scene,marks,sounds,keep,hide,detach,paint,size,changed,blast,boards,glassy,tagOf,scraps,tin,leaf,lean,quake,ground,shard,sheet,splinter,panels,hidden,removed,middle}){
  const {finish,solid,blockers}=world,ray=world.ballistics
  const m=new T.Matrix4(),q=new T.Quaternion(),back=new T.Quaternion(),a=new V(),b=new V(),c3=new V(),color=new T.Color()
  const brick=scraps(new T.BoxGeometry(),new T.MeshLambertMaterial(),330),lump=scraps(new T.DodecahedronGeometry(.5,0),new T.MeshLambertMaterial(),240)
@@ -194,14 +194,14 @@ export function breaches({world,scene,marks,sounds,keep,hide,detach,paint,size,c
 
  // Moving traffic: the live model is taken off the road and its burnt shell
  // rolls on, drops and burns out.
- const lost=[],charred=new T.MeshLambertMaterial({color:0x24201d,side:T.DoubleSide})
+ const lost=[]
  function wreck(o,c){
-  const w=o.clone(true),parent=o.parent;w.traverse(e=>{if(e.isMesh)glassy(e)||e.material.transparent?e.visible=false:e.material=charred});w.visible=true;parent.remove(o);parent.add(w)
+  const e=o.userData.mover,parent=o.parent,shell=world.garage.husk(e),w=shell.group;world.traffic?.bail(e);world.traffic?.hulk(e,w);parent.remove(o);w.updateMatrixWorld(true)
   const box=new T.Box3().setFromObject(w),at=box.getCenter(new V()),v=(o.userData.speed||new V()).clone().multiplyScalar(.7);v.y=2.6
   const tag={kind:'bus',hits:99,wrecked:true,burn:{at:at.clone(),next:0,age:0,dead:true}};blast.burn(tag)
   const long=max(box.max.x-box.min.x,box.max.z-box.min.z),k=min(1.5,.6+long*.11)
   blast.boom(at.clone().setY(box.min.y+.9),up,k);for(let j=0;j<46;j++){const e=.1+random()*.4,p=new V(T.MathUtils.lerp(box.min.x,box.max.x,random()),box.min.y+.4+random()*(box.max.y-box.min.y),T.MathUtils.lerp(box.min.z,box.max.z,random()));sheet(p,new V(e,e*(.6+random()*.7),e),p.clone().sub(at).normalize().multiplyScalar(2+random()*5).add(new V(v.x,2+random()*4,v.z)),pick([0x2b2927,0x57524c,0x8f8b82]),0,'metal');if(j<26)shard(p,new V(.1,.1,.1),p.clone().sub(at).normalize().multiplyScalar(4).add(new V(v.x,2,v.z)),0xffffff,18,'glass')}
-  lost.push({o,w,parent,v,floor:w.position.y,tag,off:at.sub(w.position),axis:shake(1).setY(0).normalize(),tilt:0,home:w.quaternion.clone()})
+  lost.push({o,w,shell,parent,v,floor:w.position.y,tag,off:at.sub(w.position),axis:shake(1).setY(0).normalize(),tilt:0,home:w.quaternion.clone()})
  }
  function roll(e,dt){
   const {w,v}=e;if(e.rest)return
@@ -275,7 +275,7 @@ export function breaches({world,scene,marks,sounds,keep,hide,detach,paint,size,c
  }
  // A bicycle has nothing to burn: its frame and wheels are thrown about.
  function scatter(g,c){
-  g.wrecked=true;for(const o of g.parts){if(o.gone)continue;o.gone=true;const s=size(o.mesh,o.i),long=max(s.x,s.y,s.z);if(long<.05||random()<.25){hide(o.mesh,o.i);continue}o.mesh.getMatrixAt(o.i,m);detach(o.mesh,o.i,throwing(new V().setFromMatrixPosition(m),c,REACH,up,long)).kind='metal'}
+  g.wrecked=true;for(const o of g.parts){if(o.gone)continue;o.gone=true;const s=size(o.mesh,o.i),long=max(s.x,s.y,s.z);if(!o.mesh.geometry.userData.ride&&(long<.05||random()<.25)){hide(o.mesh,o.i);continue}detach(o.mesh,o.i,throwing(middle(o.mesh,o.i),c,REACH,up,long)).kind='metal'}
   for(const box of g.blocks)for(const list of [solid,blockers]){const k=list.indexOf(box);if(k>=0){list.splice(k,1);removed.push([list,box])}}
  }
  return {bomb,pitAt,pits,
@@ -290,7 +290,7 @@ export function breaches({world,scene,marks,sounds,keep,hide,detach,paint,size,c
    brick.clear();lump.clear();later.length=0;decks=[]
    while(added.length){const [list,box]=added.pop(),k=list.indexOf(box);if(k>=0)list.splice(k,1);else{const j=removed.findIndex(r=>r[0]===list&&r[1]===box);if(j>=0)removed.splice(j,1)}}
    pits.length=0;for(const p of finish.pits.value)p.set(0,0,0,0);for(const o of bowls)o.position.y=-9
-   for(const {o,w,parent} of lost){parent.remove(w);parent.add(o)}lost.length=0
+   for(const {o,shell,parent} of lost){world.garage.drop(shell);parent.add(o)}lost.length=0
    for(const g of world.groups)if(g.pedal)g.wrecked=false
   }}
 }

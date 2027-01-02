@@ -1,5 +1,5 @@
 import {settings} from './settings.js'
-// Recordings of real guns, see sounds/README.txt.
+// Recordings of real guns and real window panes, see sounds/README.txt.
 import dragon0 from './sounds/dragon-0.mp3'
 import dragon1 from './sounds/dragon-1.mp3'
 import dragon2 from './sounds/dragon-2.mp3'
@@ -15,7 +15,24 @@ import storm0 from './sounds/storm-0.mp3'
 import storm1 from './sounds/storm-1.mp3'
 import gold0 from './sounds/gold-0.mp3'
 import gold1 from './sounds/gold-1.mp3'
-const takes={dragon:[dragon0,dragon1,dragon2],rifle:[rifle0,rifle1,rifle2],night:[night0,night1],carbon:[carbon0,carbon1,carbon2],storm:[storm0,storm1],gold:[gold0,gold1]}
+import glass_break0 from './sounds/glass-break-0.mp3'
+import glass_break1 from './sounds/glass-break-1.mp3'
+import glass_break2 from './sounds/glass-break-2.mp3'
+import glass_break3 from './sounds/glass-break-3.mp3'
+import glass_hit0 from './sounds/glass-hit-0.mp3'
+import glass_hit1 from './sounds/glass-hit-1.mp3'
+import glass_hit2 from './sounds/glass-hit-2.mp3'
+import glass_hit3 from './sounds/glass-hit-3.mp3'
+import glass_crack0 from './sounds/glass-crack-0.mp3'
+import glass_fall0 from './sounds/glass-fall-0.mp3'
+import glass_fall1 from './sounds/glass-fall-1.mp3'
+import glass_fall2 from './sounds/glass-fall-2.mp3'
+import glass_fall3 from './sounds/glass-fall-3.mp3'
+import glass_fall4 from './sounds/glass-fall-4.mp3'
+import glass_fall5 from './sounds/glass-fall-5.mp3'
+import glass_step0 from './sounds/glass-step-0.mp3'
+const takes={dragon:[dragon0,dragon1,dragon2],rifle:[rifle0,rifle1,rifle2],night:[night0,night1],carbon:[carbon0,carbon1,carbon2],storm:[storm0,storm1],gold:[gold0,gold1],
+ 'glass-break':[glass_break0,glass_break1,glass_break2,glass_break3],'glass-hit':[glass_hit0,glass_hit1,glass_hit2,glass_hit3],'glass-crack':[glass_crack0],'glass-fall':[glass_fall0,glass_fall1,glass_fall2,glass_fall3,glass_fall4,glass_fall5],'glass-step':[glass_step0]}
 // Voices of the guns: k raises the pitch, `low` and `thump` carry the weight
 // (most of a close shot lies under 300 Hz), `crack` is the snap at the front,
 // `tail` the seconds of air after it and `mech` the working of the bolt.
@@ -26,6 +43,8 @@ const voices={
  storm:{k:.72,crack:.5,body:.95,low:1.35,thump:1.5,from:98,tail:.42,mech:.2,rate:1500,zap:.16},
  rifle:{k:1,crack:.52,body:.82,low:1.05,thump:1.15,from:128,tail:.32,mech:.13,rate:3200}
 }
+// What is played for glass, and how loud.
+const glassy={crack:['glass-hit',.85],split:['glass-crack',1.25],shatter:['glass-break',1.65],tinkle:['glass-fall',1.25],crunch:['glass-step',.5]}
 // Rifle, brass and footstep sounds, layered from filtered noise and tones.
 export function gunfire(audio){
  const noise=audio.createBuffer(1,audio.sampleRate,audio.sampleRate),data=noise.getChannelData(0)
@@ -60,12 +79,13 @@ export function gunfire(audio){
   const raw=atob(text),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
   audio.decodeAudioData(bytes.buffer).then(b=>(ready[kind]??=[]).push(b)).catch(()=>{})
  }catch{}
- function take(at,kind,vol,pitch,to=loud){
+ function take(at,kind,vol,pitch,to=loud,from=0){
   const list=ready[kind];if(!list?.length)return null
   // Never the same one twice in a row, and never at quite the same pitch.
   let n=Math.floor(Math.random()*list.length);if(n===last[kind]&&list.length>1)n=(n+1)%list.length;last[kind]=n
-  const s=audio.createBufferSource(),g=audio.createGain();s.buffer=list[n];s.playbackRate.value=pitch*(.975+Math.random()*.05);g.gain.value=vol*(.94+Math.random()*.06);s.connect(g);g.connect(to);s.start(at);return g
+  const s=audio.createBufferSource(),g=audio.createGain();s.buffer=list[n];s.playbackRate.value=pitch*(.975+Math.random()*.05);g.gain.value=vol*(.94+Math.random()*.06);s.connect(g);g.connect(to);s.start(at,from);return g
  }
+ const motors=[]
  const play=fn=>(...a)=>{level.gain.value=settings.volume/80;if(settings.volume)fn(audio.currentTime+.002,...a)}
  return {
   shot:play((at,kind)=>{
@@ -125,10 +145,20 @@ export function gunfire(audio){
   }),
   land:play((at,hard)=>{hiss(at,'lowpass',260,.8,.24*hard,.16);tone(at,'sine',95,42,.2*hard,.13)}),
   // What a struck or falling piece sounds like, by material.
-  strike:play((at,kind,pan,vol)=>{
+  strike:play((at,kind,pan,vol,pitch=1)=>{
+   if(glassy[kind]){
+    // Glass is heard beside the shots, not under them. The encoder left a
+    // short silence at the front of each take.
+    const [name,gain]=glassy[kind],p=audio.createStereoPanner(),f=audio.createBiquadFilter();p.pan.value=Math.max(-1,Math.min(1,pan))
+    f.type='lowpass';f.frequency.value=2600+17000*Math.min(1,vol*1.15);p.connect(f);f.connect(loud)
+    const real=take(at+(kind==='shatter'?.012:0),name,gain*vol,pitch,p,.023)
+    if(real){if(kind==='shatter'){real.connect(echo);if(pitch<1)take(at+.05,name,gain*vol*.55,pitch*.86,p,.023)}return}
+    kind=kind==='shatter'?'shatter':'crack'
+   }
    const to=side(pan),k=.85+Math.random()*.3
    const ring=(list,v,t)=>list.forEach((f,i)=>tone(at,'sine',f*k,f*k*.99,v*vol/(1+i*.5),t/(1+i*.3),to))
    if(kind==='stone'){hiss(at,'bandpass',1300+Math.random()*900,1.2,.22*vol,.07,to);hiss(at+.03,'highpass',3000,.7,.045*vol,.16,to)}
+   else if(kind==='whiz'){hiss(at,'bandpass',5200*k,7,.5*vol,.05,to);hiss(at+.012,'bandpass',2300*k,5,.4*vol,.13,to)}
    else if(kind==='earth')hiss(at,'lowpass',520*k,.8,.3*vol,.12,to)
    else if(kind==='wood'){hiss(at,'bandpass',620*k,2.4,.32*vol,.07,to);tone(at,'triangle',240*k,120,.1*vol,.07,to)}
    else if(kind==='snap'){for(let i=0;i<5;i++)hiss(at+i*.035*Math.random()*2,'bandpass',900+Math.random()*1800,3,.24*vol,.04,to);hiss(at+.05,'highpass',2400,.6,.07*vol,.7,to)}
@@ -149,8 +179,26 @@ export function gunfire(audio){
     const f=audio.createBiquadFilter();f.type='lowpass';f.frequency.value=700+4200*Math.min(1,vol);f.connect(to);take(at,'dragon',.85*vol,1.06,f)
    }
    else if(kind==='rifle'){hiss(at,'bandpass',1500*k,.6,.5*vol,.06,to);hiss(at,'lowpass',620*k,.7,.9*vol,.22,to);tone(at,'triangle',130*k,42,.5*vol,.14,to)}
+   // Horns: two reeds a third apart, sounded once or twice; and a bell.
+   else if(kind==='horn'||kind==='beep'||kind==='toot'||kind==='air'){
+    const [a,b,long,times]={horn:[408,512,.34,1+(Math.random()<.4)],beep:[620,784,.13,2],toot:[466,554,.2,1+(Math.random()<.6)],air:[233,311,.6,1]}[kind],f=audio.createBiquadFilter(),g=audio.createGain();f.type='lowpass';f.frequency.value=1500+1700*Math.min(1,vol);f.Q.value=1.2;f.connect(g);g.connect(to);g.gain.value=0
+    for(let i=0;i<times;i++){const t=at+i*(long+.07);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16*vol,t+.014);g.gain.setValueAtTime(.16*vol,t+long-.03);g.gain.linearRampToValueAtTime(0,t+long)}
+    for(const [h,kind2] of [[a,'sawtooth'],[b,'sawtooth'],[a*1.004,'square']]){const o=audio.createOscillator();o.type=kind2;o.frequency.value=h*(.99+k*.01);o.connect(f);o.start(at);o.stop(at+times*(long+.07)+.05)}
+   }
+   else if(kind==='bell'){for(let i=0;i<7;i++){const t=at+i*.055;for(const [f,v] of [[2480,.05],[4170,.03],[6010,.018]])tone(t,'sine',f,f*.998,v*vol*(1-i*.08),i===6?.9:.16,to)}}
    else if(kind==='fall'){hiss(at,'bandpass',700,.7,.4*vol,.35,to);for(let i=0;i<5;i++)hiss(at+.05+Math.random()*.4,'bandpass',900+Math.random()*2200,2,.16*vol,.1,to);ring([310,520,870],.07,.6)}
   }),
-  empty:play(at=>hiss(at,'bandpass',2900,4,.16,.03))
+  empty:play(at=>hiss(at,'bandpass',2900,4,.16,.03)),
+  // Engines close by. Each is a row of firing strokes, duller with distance.
+  motors(list,quiet){
+   if(!motors.length&&!list.length)return
+   while(motors.length<3){const o=audio.createOscillator(),u=audio.createOscillator(),f=audio.createBiquadFilter(),g=audio.createGain(),p=audio.createStereoPanner(),n=audio.createBufferSource(),h=audio.createGain(),w=audio.createBiquadFilter();o.type='sawtooth';u.type='square';n.buffer=noise;n.loop=true;f.type='lowpass';w.type='bandpass';w.frequency.value=700;w.Q.value=.5;g.gain.value=h.gain.value=0;o.connect(f);u.connect(f);f.connect(g);g.connect(p);n.connect(w);w.connect(h);h.connect(p);p.connect(out);o.start();u.start();n.start();motors.push({o,u,f,g,p,h})}
+   level.gain.value=settings.volume/80;const at=audio.currentTime
+   motors.forEach((m,i)=>{
+    const e=quiet?null:list[i],soft=(p,x,t=.09)=>p.setTargetAtTime(x,at,t);if(!e){soft(m.g.gain,0);soft(m.h.gain,0);return}
+    const [idle,rise,vol,cut]={bike:[34,13,.1,900],car:[28,7,.06,420],auto:[40,12,.085,1000],bus:[19,4.2,.13,360]}[e.kind],gear=e.v<.3?0:((e.v*.62)%2.3)/2.3*.55+.45,f=idle+rise*gear*(1.3+e.pull*.25)*2,far=1/(1+(e.d/5)**1.7)
+    soft(m.o.frequency,f);soft(m.u.frequency,f*.5);soft(m.f.frequency,cut*(.55+gear*.6+e.pull*.3)*(.4+.6*far));soft(m.p.pan,e.pan||0);soft(m.g.gain,vol*far*(.55+.5*gear+.25*e.pull));soft(m.h.gain,.05*far*Math.min(1,e.v/9))
+   })
+  }
  }
 }

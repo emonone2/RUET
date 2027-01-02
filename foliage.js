@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {onPhoto} from './greens.js'
 const {PI,cos,sin}=Math
 
 // Branch silhouettes with pointed blades, veins and pale new growth. The
@@ -86,12 +87,14 @@ export function foliage({texture,special,clock,add,lite}){
     #include <opaque_fragment>
    `)
   }
-  special.set(g,m)
+  special.set(g,m);return m
  }
  const tuft=new T.PlaneGeometry(1,1,2,2),pos=tuft.attributes.position
  for(let i=0;i<pos.count;i++)pos.setZ(i,.19-.81*(pos.getX(i)**2+pos.getY(i)**2))
  tuft.computeVertexNormals()
- foliageMaterial(tuft,sprayTex,.029,lite?59:103)
+ const spray=foliageMaterial(tuft,sprayTex,.029,lite?59:103)
+ // Photographed mango leaves take the place of the drawn ones.
+ onPhoto(got=>{spray.map=got.spray;if(got.sprayN){spray.normalMap=got.sprayN;spray.normalScale.set(.8,.8)}spray.needsUpdate=true})
  const frond=new T.PlaneGeometry(1,1,2,9),p=frond.attributes.position
  for(let j=0;j<p.count;j++){
   const t=p.getY(j)+.5
