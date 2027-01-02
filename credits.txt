@@ -1,0 +1,144 @@
+RUET Rescue: models, pictures and movements made by others
+===========================================================
+
+Everything else in the game was made for it.
+
+
+People and animals
+------------------
+Figures, clothes and movements come from the Microsoft Rocketbox Avatar
+Library, (c) Microsoft Corporation, MIT License.
+  https://github.com/microsoft/Microsoft-Rocketbox
+Changed: fewer triangles, joined materials, smaller pictures, other colours.
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions: the above copyright
+  notice and this permission notice shall be included in all copies or
+  substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS",
+  WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+  TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+  FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+  TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR
+  THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+Vehicles
+--------
+From Sketchfab, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Changed: fewer triangles, maker's marks removed, new paint, split into parts.
+
+  Nissan Sylphy ev 2018, by a0930582398
+    https://sketchfab.com/3d-models/26b14a10024e4a3ca5f27af75b0d6d88
+  Suzuki Esteem 1998, by temp0.crazy
+    https://sketchfab.com/3d-models/d0ef65285179484191b75602d67804a1
+  1991 Honda Civic EG6, by rifdanzz
+    https://sketchfab.com/3d-models/f81da34570b145deb463fa091604d251
+  Indonesia Ecolin Bus, by Adityakm
+    https://sketchfab.com/3d-models/08d4c1b35f82404e9f6b50e970baadb9
+  Laz 695, by whisper.alt
+    https://sketchfab.com/3d-models/ddfd0b9846c24a058874521e9d170bcb
+  Rickshaw, by mdtanvirulhaq71
+    https://sketchfab.com/3d-models/8ffe8bae79d645aaaf83e46ce7791e49
+  Tuk Tuk, by hariharan.htmfx
+    https://sketchfab.com/3d-models/22f4f16b3d30497b827b74c5a2931099
+  MaleCycle_03, by srijan09
+    https://sketchfab.com/3d-models/a18eacf25ab74cfa9d2097755ae52c4c
+  125cc Naked Motorcycle, by drydoctoregg
+    https://sketchfab.com/3d-models/c8c2a4c00c464c99969b1fc7503b14d2
+  Motorcycle, by Silas6
+    https://sketchfab.com/3d-models/693e83d86e1e4e5b95e4314dbdd95d40
+
+
+Furniture, computers and machines
+---------------------------------
+From Sketchfab, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Changed: fewer triangles, maker's marks removed, other colours and sizes,
+split into parts.
+
+  Monitor Dell P2314H, by login166
+    https://sketchfab.com/3d-models/c69f09bb812e46cdbd5bf6c62499b848
+  PC Tower, by Aroy-Art
+    https://sketchfab.com/3d-models/ce36e083019d4ed2a4ea883648c2791a
+  PC Case, by guantanamera
+    https://sketchfab.com/3d-models/c5b474c2d4d248679ef875a8299f5826
+  LAPTOP, by VISIONNEW
+    https://sketchfab.com/3d-models/dc3daa4c867a4582b6aaeeb484ca7bf4
+  Plastic chair, by iperbole
+    https://sketchfab.com/3d-models/ef34e3f4c45348cfa92b993f3fc44531
+  lathe, by OlegJob
+    https://sketchfab.com/3d-models/cfaed4ba749a46f2baf4012bedd00b6d
+  Office Chair, by Mountrise
+    https://sketchfab.com/3d-models/3c8fabdb9e4c4bcd832e2c0b6913a17f
+  School Chair, by toxicaura_
+    https://sketchfab.com/3d-models/a253aaeff97549348566a5ee8e0f23c4
+  Electric motor, by takeboncog
+    https://sketchfab.com/3d-models/19d028eb4e504314bf909a381b6796eb
+  Electric Motor, by Scarecrow_original
+    https://sketchfab.com/3d-models/66b2ea9eb6e5468d91d814395036a537
+  Oscilloscope U1602B, by volkovatatyana
+    https://sketchfab.com/3d-models/ad4ed966c87e43c0b2358577d2ba9f73
+  Server Rack, by nashalanandas
+    https://sketchfab.com/3d-models/c144d837358d446998c7b63cd1bdf825
+  Control Panel, by HPrendering
+    https://sketchfab.com/3d-models/c0970b731fea45ec97f403a969988904
+  Drill Press, by jake.martinez
+    https://sketchfab.com/3d-models/c89d0f20cb9e421c94606540df665d82
+  Water cooler, by tboiston
+    https://sketchfab.com/3d-models/4b88c4c4e94c497ca39f831f374e89fc
+  Refrigerator - Grey Polished Metal, by ra3id
+    https://sketchfab.com/3d-models/2071bda681b642218b6829b82e4fd93b
+  Microscope, by eugen_vahrushin
+    https://sketchfab.com/3d-models/9562226299a045bab13c3d66f8593208
+  RF Signal Generator, by Blender3D
+    https://sketchfab.com/3d-models/87400f4b01674ace8abc57858a17a370
+  3D Printer, by Gregsterius
+    https://sketchfab.com/3d-models/0e825a8d48b14bee883a131fe029d4fc
+  Compressor, by starkerg
+    https://sketchfab.com/3d-models/7283f1d02de9429d9a1e41ca68fb2f12
+  Projector WIP, by DeltsDash
+    https://sketchfab.com/3d-models/e310b6ec92c64a5f9c8a8beb8d95a48e
+  Teapot - Weathered Metal Teapot, by whitewashstudio
+    https://sketchfab.com/3d-models/a76c0d14cc7949d79751a402eff7811e
+  Locker, by neverfollow81
+    https://sketchfab.com/3d-models/41f55ae53fca41c3b861cebe5244b5dd
+  Old Tea Cup, by Saba.Lanchava
+    https://sketchfab.com/3d-models/eec2cfa2536d42239b3b3c1ca2021c51
+  File Cabinet, by LtxxwSibeRia
+    https://sketchfab.com/3d-models/f0742791a0ea432db1f432c24de83867
+  Whiteboard, by tboiston
+    https://sketchfab.com/3d-models/d0b05bd140734a799666f0a29e1fe1bb
+  Single Bed 2, by rhcreations
+    https://sketchfab.com/3d-models/81ada0e24e1647d8a0d6d0708a696f84
+  bunk bed, by filthycent
+    https://sketchfab.com/3d-models/ea60847abaaf4662b5f7c75b44f3ce9d
+  Power Supply Device, by stella.apparatus
+    https://sketchfab.com/3d-models/62afc655988f4960b127afaacbe1e9a7
+  Chalkboard, by hellfa
+    https://sketchfab.com/3d-models/84c2350e2e54442ea4b7066014759e97
+  Lab Table, by zeeshanfareed
+    https://sketchfab.com/3d-models/a6585466b3bb4417bd0338c74328b209
+  Realistic Fire Extinguisher, by RED2000
+    https://sketchfab.com/3d-models/8b52b1f4c4c44bb9866146f60dbe534c
+  Display Case for Groceries, by k.che4in
+    https://sketchfab.com/3d-models/2b777f898a3d4ee9bf124390f0440b31
+  MFP Office Printer, by nokillnando
+    https://sketchfab.com/3d-models/d55f6fca7c3d45c883bbff770672970d
+  Fluorescent Lamp, by shedmon
+    https://sketchfab.com/3d-models/af93d3b7cb034d72b9369460722efb0b
+
+
+Further furniture, grounds, bark, leaves and straw
+--------------------------------------------------
+From Poly Haven, CC0 (public domain). Thank you all the same.
+  https://polyhaven.com
+
+
+Sounds of breaking glass
+------------------------
+From Freesound, CC0 (public domain).
+  https://freesound.org
